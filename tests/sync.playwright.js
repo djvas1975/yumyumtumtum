@@ -7,7 +7,8 @@ const path = require('path'), http = require('http'), fs = require('fs');
 const R = path.join(__dirname, '..');
 const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-sync-'));
 {
-  let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true');
+  let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true')
+    .split("'__test_host__'").join("'localhost'"); // 0.5a: run the copy like the real app, not as a preview
   const i = s.lastIndexOf('boot();');
   s = s.slice(0, i) + 'boot();\nwindow.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, putSettings, now, cloudBackup, CLOUD, SYNC, IDB, syncSig, syncPayload, refresh};' + s.slice(i + 7);
   fs.mkdirSync(path.join(SP, 'srv'), { recursive: true }); fs.writeFileSync(path.join(SP, 'srv', 'index.html'), s);

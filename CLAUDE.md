@@ -217,7 +217,7 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 | `tests/video.test.js` | Fill in from a video: the real api/video.js with a pretend Gemini (start, model fallback on a used-up free limit, tidying Gemini's answer, quote-blocked retry, YouTube, delete after, health check). |
 | `tests/video.playwright.js` | The button, sending, preview, Use it, the recipe-page note, YouTube, errors, Cancel, a dropped upload, dark mode, and Share > YumYum (a video, a screenshot, and a plain link) through the real service worker; since v2.4 also Fill in from a screenshot (sizes sent, a long screenshot cut in pieces, a camera photo made smaller, no recipe, not a picture, dark mode); since v2.4.1 the screenshot rescue (fills by itself, Undo, the Instagram card on an Android phone, the kept form); since v2.5 the copied link, the dish photo cut out, @creator, the Instagram app links and similar steps (Playwright + ffmpeg, about two minutes; not in the quick list). Run after building when this feature changes. |
 | `tests/sync.playwright.js` | A phone and a tablet syncing through the real api/backup.js on a pretend Blob store (Playwright, about a minute; not in the quick list). Run after building when sync changes. |
-| `package.json` | Only for Vercel: the `@vercel/blob` SDK used by api/backup.js. (npm's registry refused `@vercel/blob` inside Claude sessions on Sept 29, 2026, so tests fake it; Vercel installs it on deploy.) |
+| `package.json`, `package-lock.json` | Only for Vercel: the `@vercel/blob` SDK used by api/backup.js. Since 0.5a pinned to exactly **2.9.0** with a lockfile, so every build uses the same SDK (before, `^2.8.0` with no lockfile took the newest 2.x on each build; 2.9.0 came out Nov 9, 2026, so the Nov 21 build most likely had it). Tests fake the store either way. (npm's registry refused `@vercel/blob` inside Claude sessions on Sept 29, 2026; it worked Dec 20.) |
 | `vercel.json` | Function time limits (reader 60 s, Discover 30 s, cook 45 s, backup 30 s, similar 30 s, video 180 s; Hobby with Fluid compute allows up to 300 s), and `/api/video/:tag` -> `/api/video` for live checks. |
 | `icons/` | App icons. `tools/make_photo_icons.py` makes the current ones from `tools/icon-art.jpg`. |
 
@@ -229,7 +229,11 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit `tools/app.html` for the app, or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js`
+   (since 0.5a the last three check the preview guard, the backup server against Vercel Blob's documented rules, and the
+   field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
+   `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest).
 5. App changes: bump the version text in `V.me` (`version 2.6`).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
@@ -242,6 +246,44 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 for live checks. WebFetch drops query params named `src` or `t` and long base64-looking
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
+
+## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; branch `redesign-0.5a`, NOT merged)
+Part of the redesign plan worked out with ChatGPT (planning and independent QA) and approved step by step by Dave:
+*YumYum Optimization Master Handoff v0.1* (ChatGPT), *Consolidated Assessment v0.1* and *Implementation Plan v0.2*
+(Claude), *Review and Release Gates v0.3* (ChatGPT), *Milestone 0.5 Safety Spec v0.4* (Claude). Dave's decisions on
+Dec 20: build 0.5a on its own branch; storage isolation as proposed; old-device upgrade path A (hold, confirm, then gate);
+0.5b only after 0.5a passes independent QA; rely on Vercel's documented conditional writes plus simulated tests (no
+second store). **Nothing merges to `main` or deploys to production without Dave's separate OK.** Free services only.
+- **Server guard** (api/backup.js, top of the handler): every request is refused (`403 {previewBlocked:true, env}`) unless
+  `VERCEL_ENV` is `production`, before the code, the family list or the store is read. Missing `VERCEL_ENV` fails closed.
+  The offline tests swap in a fake store with `_setBlob` and run with no `VERCEL_ENV`, which is the only other way in.
+  Everything below the guard is unchanged (tests/backup.contract.test.js compares every store call with the 2.6 file).
+- **Preview mode** (tools/app.html, a small script at the top of the page): only `djvas1975.github.io`,
+  `yumyumtumtum.vercel.app`, `yumyumtumtum-yumyumtumtum.vercel.app` and `yumyumtumtum-git-main-yumyumtumtum.vercel.app` are
+  the real app. Anywhere else (Vercel previews, localhost, the claude.ai copy) `window.YYT_PREVIEW` is true: the manifest
+  link is removed (not installable, no share target or shortcuts), a "PREVIEW 0.5a · cloud sync off" banner shows, `READER`
+  is the page's own address, `cloudFetch` refuses every backup/sync request, Me > Sync & backup only explains it, and
+  Share the app is hidden. The browser tests' copies swap the placeholder `'__test_host__'` for `'localhost'` so they run as
+  the real app (tests/sync, holidays and video .playwright.js do this).
+- Layers in place for previews: (0) Vercel Authentication on preview URLs (project setting, on); (1) the server guard;
+  (2) the Blob store connection without Preview (Dave's settings change); (3) preview mode in the app; plus the API's CORS
+  only allows `https://djvas1975.github.io` or the page's own address, so a preview page can't call the real API anyway.
+- `manifest.webmanifest` `orientation` is now `"any"` (tools/build.py) so the tablet can turn sideways; an installed app
+  picks this up when Chrome updates it from the manifest (up to about a day, see "App icon status").
+- README's "Nothing is uploaded anywhere" fixed in tools/build.py.
+- New tests: tests/preview-isolation.test.js, tests/backup.contract.test.js (with tests/lib/blobstore.js, a pretend store
+  following Vercel Blob's documented rules, with switches for a non-atomic store, lost answers and SDK retries; part B
+  records today's known weak spots E1-E5 as `KNOWN` for 0.5b to change), tests/preserve.test.js (tests/lib/preserve.js),
+  tests/legacy-harness.playwright.js (the 2.6 build from commit 7780dc9 as a phone and this build as a tablet,
+  tests/fixtures/box-full.json, every field compared), tests/app-preview.playwright.js. tests/fixtures/backup-2.6.js is
+  the 2.6 api/backup.js, kept for the comparison.
+
+## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
+Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
+they also edited the built index.html and sw.js by hand) added a one-tap import of a photographed magazine recipe:
+opening `?import=magazine-carnitas` saves "Instant Pot Carnitas" as recipe id `r-magazine-instant-pot-carnitas-2026`
+(`importMagazineCarnitas` in tools/app.html). Still in the app; opening the link twice keeps one copy (checked in
+tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave asked ChatGPT for on Dec 20.
 
 ## Recipe reader: what works (confirmed live Sept 26, 2026)
 - **Websites:** schema.org Recipe data plus WP Recipe Maker, Tasty Recipes, and Mediavine card
@@ -429,21 +471,24 @@ values. Playwright's Chromium works for screenshots of the app. Make a test copy
   replaced by `photoRef`), `days/<YYYY-MM-DD>.json` (the first backup of each day, newest 30 kept),
   `photos/<photoKey>` (each photo once). `backup/_people.json` lists the hashes (max 10).
   Since v1.6 (family); before that it was single-owner, but no store existed yet, so nothing moved.
-- The whole family shares Dave's free Hobby limits (1 GB, 2,000 advanced ops a month). Phones back
-  up at most every 10 minutes to stay well under that.
+- The whole family shares Dave's free Hobby limits (1 GB, 2,000 advanced ops a month). (Before 2.2, phones backed up at
+  most every 10 minutes; since 2.2 sync sends a real change after 15 s, at most every 30 s. See "Sync between devices".)
 - Phone (`tools/app.html`, "cloud backup" block): state in localStorage `yyt-cloud-v1`
   `{on, key, last, lastDay, lastRev, lastCount, err, sent}`; `yyt-rev` counts saved changes
   (bumped in `persist`). Backs up 90 s after the last change, at most every 10 minutes, 20 s after
   opening if something changed, and when the app goes to the background. Settings `kroger`, `stores`,
-  `mydeals` are left out. Safety: an automatic backup is skipped if the phone has less than half the
-  recipes of the last backup (Back up now still works). Restore uses `restoreData(o, getPhoto)`,
-  shared with the file restore.
+  `mydeals` are left out. Restore uses `restoreData(o, getPhoto)`, shared with the file restore.
+  **Correction (Dec 20, 2026):** the old "skip an automatic backup if the phone has less than half the recipes" guard
+  is **not in 2.6**; it went away when sync (2.2) replaced plain backup. Milestone 0.5b adds a real shrink guard.
+  (Artistry still has its own "under half the ideas" guard.)
 - Tested offline end to end (Playwright + the real api/backup.js with a fake store): turn on, photo
   sent once, second backup, wrong code refused, restore on a fresh phone with the photo, and the
   "waiting on Vercel" state.
 - **Store created Oct 1, 2026** by Dave from his phone (project > Storage > Create Database > Blob):
   `yumyumtumtum-blob`, **Private**, region SFO1 (San Francisco), default `BLOB` prefix, connected to
-  Production and Preview with OIDC (`BLOB_STORE_ID`; the read-write token box was left unchecked).
+  Production and Preview with OIDC (`BLOB_STORE_ID`; the read-write token box was left unchecked). **0.5a plan
+  (approved by Dave Dec 20, 2026):** untick Preview (and Development) on that connection so previews can't reach the
+  store at all; see "Milestone 0.5a" below.
   **Confirmed working live the same day:** Dave's phone (YumYum, reinstalled) showed "Backed up today at 5:08 PM ·
   8 recipes". Artistry uses the same store (`&app=artistry`); its first real backup is still to come (Steph turns it on
   in Studio > Cloud backup).

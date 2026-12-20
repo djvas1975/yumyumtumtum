@@ -39,6 +39,7 @@ const KEEP_DAYS = 30;
 const MAX_BACKUP = 4 * 1024 * 1024;
 const MAX_PHOTO = 4 * 1024 * 1024;
 let BLOB = null; // the @vercel/blob SDK (tests swap in a fake)
+let FAKE = false; // true once a test has swapped in a fake store
 const blob = () => BLOB || (BLOB = require('@vercel/blob'));
 let PEOPLE = {}; // cached lists of code hashes that have a backup folder, per app
 
@@ -48,6 +49,15 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'content-type, x-backup-key, x-photo-type');
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   res.setHeader('Cache-Control', 'private, no-store');
+  // Previews never touch the real store (0.5a). Only a production deployment goes on. Anything else, a missing
+  // VERCEL_ENV included, is refused here, before the code, the people list or the store is read. The offline tests swap
+  // in a fake store (_setBlob) and run with no VERCEL_ENV at all; on Vercel, VERCEL_ENV is always set, so that can't
+  // open this door there.
+  const env = process.env.VERCEL_ENV;
+  if (env !== 'production' && !(FAKE && env === undefined)) {
+    res.status(403).json({ ok: false, previewBlocked: true, env: env || 'unset', error: 'Cloud sync is off in previews.' });
+    return;
+  }
   const qp = req.query || {};
   const op = String(qp.op || '');
   if (!setUp()) { res.status(200).json({ ok: false, needsSetup: true, error: 'Cloud backup isn’t turned on in Vercel yet.' }); return; }
@@ -220,5 +230,5 @@ function plain(e) {
   return 'The backup didn’t go through. It’ll try again later.';
 }
 
-module.exports._setBlob = b => { BLOB = b; PEOPLE = {}; };
+module.exports._setBlob = b => { BLOB = b; FAKE = !!b; PEOPLE = {}; };
 module.exports.MAX_PEOPLE = MAX_PEOPLE;

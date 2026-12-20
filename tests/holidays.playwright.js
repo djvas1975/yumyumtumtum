@@ -7,7 +7,8 @@ const R = path.join(__dirname, '..');
 const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-hol-'));
 const SRV = path.join(SP, 'srv'); fs.mkdirSync(SRV, { recursive: true });
 {
-  let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true');
+  let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true')
+    .split("'__test_host__'").join("'localhost'"); // 0.5a: run the copy like the real app, not as a preview
   const i = s.lastIndexOf('boot();');
   s = s.slice(0, i) + 'boot();\nwindow.__t = {list, Store, go, refresh, putRecipe, cur};' + s.slice(i + 7);
   fs.writeFileSync(path.join(SRV, 'index.html'), s);

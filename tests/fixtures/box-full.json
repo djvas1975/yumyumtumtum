@@ -1,0 +1,52 @@
+{
+  "_about": "Made-up recipe box for the 0.5a/0.5b harness: every kind of field YumYum keeps, plus fields a future version might add (x_*), so a test can prove nothing is dropped. No real recipes or personal data.",
+  "photoPng": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "collections": [
+    { "id": "c-test-sunday", "name": "Test Sunday dinners", "createdAt": "2026-10-01T18:00:00.000Z" },
+    { "id": "c-test-party", "name": "Test party food", "createdAt": "2026-10-02T18:00:00.000Z" }
+  ],
+  "recipes": [
+    {
+      "id": "fx-web", "title": "Test Chicken Enchiladas", "url": "https://www.example.com/test-enchiladas/", "platform": "web", "source": "example.com",
+      "meal": ["Dinner"], "time": 45, "servings": 6, "cuisine": "Mexican", "tags": ["test", "chicken"], "collections": ["c-test-sunday"],
+      "ingredients": ["## For the sauce", "2 cups test sauce", "1 tsp cumin", "## Filling", "3 cups shredded chicken", "1 1/2 cups cheese"],
+      "steps": ["Heat the oven to 375°F.", "Roll and bake 20 minutes."], "srcNotes": ["Make ahead: up to a day."], "equipment": ["9x13 pan"],
+      "notes": "Test note with \"quotes\", an apostrophe's and ñ.", "rating": 5, "fav": true, "madeCount": 8, "lastMade": "2026-12-01T01:00:00.000Z",
+      "cats": ["mains"], "hols": ["christmas"], "nutrition": { "calories": "410" }, "photoKey": "p-fx-web",
+      "video": { "kind": "youtube", "id": "abcdefghijk" }, "videoCk": "18", "importedAt": "2026-10-03T18:00:00.000Z",
+      "createdAt": "2026-10-03T18:00:00.000Z", "updatedAt": "2026-12-01T01:00:00.000Z",
+      "x_future": { "nested": [1, { "deep": true }], "text": "kept as is" }, "x_future_flag": false
+    },
+    {
+      "id": "fx-tiktok", "title": "Test Chicken and Dumplings", "url": "https://www.tiktok.com/@test/video/7404617088431557931", "platform": "tiktok", "source": "@test",
+      "meal": ["Dinner"], "tags": [], "collections": [], "ingredients": ["1 rotisserie chicken", "2 cans biscuits"], "steps": [],
+      "speech": "today we're making chicken and dumplings in my big pot", "similar": { "q": "chicken and dumplings", "at": "2026-11-01T00:00:00.000Z", "items": [] },
+      "srcNotes": [], "equipment": [], "notes": "", "rating": 0, "fav": false, "madeCount": 0, "mediaUrl": "https://www.tiktok.com/@test/video/7404617088431557931",
+      "createdAt": "2026-11-01T00:00:00.000Z", "updatedAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "fx-shot", "title": "Test Adobo Pork", "url": "", "platform": "none", "source": "@test_cook",
+      "meal": ["Dinner"], "tags": ["pork"], "collections": ["c-test-party"], "ingredients": ["2 lb pork shoulder", "1/2 cup soy sauce"], "steps": ["Simmer 45 minutes."],
+      "srcNotes": [], "equipment": [], "notes": "", "rating": 4, "fav": false, "madeCount": 2,
+      "shot": { "app": "instagram", "creator": "@test_cook" }, "aiFill": { "at": "2026-11-21T20:00:00.000Z", "src": "image", "guesses": ["Oven temperature isn't given"], "lang": "Spanish" },
+      "igLocked": true, "stepsFrom": null,
+      "createdAt": "2026-11-21T20:00:00.000Z", "updatedAt": "2026-11-21T20:00:00.000Z"
+    },
+    {
+      "id": "fx-blank", "title": "Test Want To Try", "url": "https://www.example.com/test-try/", "platform": "web", "source": "example.com",
+      "meal": [], "tags": [], "collections": [], "ingredients": [], "steps": [], "srcNotes": [], "equipment": [], "notes": "",
+      "rating": 0, "fav": false, "madeCount": 0, "cats": [], "createdAt": "2026-12-10T00:00:00.000Z", "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "id": "fx-delete-me", "title": "Test Delete Me", "url": "", "platform": "none", "source": "",
+      "meal": ["Snack"], "tags": [], "collections": [], "ingredients": ["1 test"], "steps": ["Test."], "srcNotes": [], "equipment": [], "notes": "",
+      "rating": 0, "fav": false, "madeCount": 0, "createdAt": "2026-12-11T00:00:00.000Z", "updatedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ],
+  "settings": {
+    "name": "Test Dave",
+    "listView": "aisle",
+    "grocery": [{ "id": "g-fx-milk", "name": "Milk", "food": "milk", "detail": "", "recipes": [], "done": false, "t": "2026-12-12T00:00:00.000Z" }],
+    "pantry": { "items": [{ "id": "chicken", "name": "Chicken", "t": "2026-12-12T00:00:00.000Z" }], "basics": ["salt", "pepper"] }
+  }
+}

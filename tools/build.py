@@ -58,7 +58,7 @@ def build_manifest():
         "start_url": BASE or "./",
         "scope": BASE or "./",
         "display": "standalone",
-        "orientation": "portrait",
+        "orientation": "any",  # 0.5a: the tablet can turn sideways (phones too, like any app)
         "background_color": "#FAF7FB",
         "theme_color": "#E0431F",
         "categories": ["food", "lifestyle"],
@@ -200,9 +200,10 @@ or by recipe, and you can add anything else too. Tap **Done shopping** to move w
 the cart into your kitchen.
 
 ## Where recipes are stored
-On the phone itself (works offline). Nothing is uploaded anywhere. Use
-**Me > Download backup** now and then, and **Restore a backup** to move recipes
-to a new phone.
+On the phone itself (works offline). If **Sync & backup** is turned on (Me tab), a
+copy also goes to a private Vercel Blob store in Dave's own Vercel account, under your
+own code, so your phone and tablet stay the same and you can get your recipes back on a
+new phone. **Me > Download backup** saves a file you keep yourself.
 
 ## Files
 - `index.html` the app

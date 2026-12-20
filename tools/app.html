@@ -1,4 +1,19 @@
 <title>YumYum</title>
+<script>
+/* Preview isolation (0.5a). Only these addresses are the real YumYum. Anywhere else (a Vercel preview, a local copy)
+   runs as a preview: it can't be installed (no manifest, so no share target or shortcuts), it uses its own address's
+   API, and cloud sync is off. '__test_host__' never matches a real address; the Playwright tests swap it for
+   'localhost' so their copies run like the real app. */
+(function(){
+  var REAL = ['djvas1975.github.io', 'yumyumtumtum.vercel.app', 'yumyumtumtum-yumyumtumtum.vercel.app', 'yumyumtumtum-git-main-yumyumtumtum.vercel.app', '__test_host__'];
+  var pv = REAL.indexOf(location.hostname) < 0;
+  window.YYT_PREVIEW = pv;
+  if (pv) {
+    var l = document.querySelector('link[rel="manifest"]'); if (l) l.parentNode.removeChild(l);
+    document.documentElement.setAttribute('data-preview', '');
+  }
+})();
+</script>
 <meta name="theme-color" content="#E0431F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +64,9 @@
 }
 *{box-sizing:border-box}
 html.locked,html.locked body{overflow:hidden}
+html[data-preview]{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+html[data-preview] .topbar{top:calc(env(safe-area-inset-top,0px) + 22px)}
+html[data-preview] body::before{content:'PREVIEW 0.5a · cloud sync off · not your real YumYum';position:fixed;left:0;right:0;top:0;z-index:95;padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px;background:#3B1D5C;color:#fff;font:700 12px/14px system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
 input,textarea,select{font:inherit;color:inherit}
@@ -1706,7 +1724,9 @@ const blobToDataURL = b => new Promise((res, rej) => { const fr = new FileReader
 function dataURLToBlob(d){ const m = String(d).match(/^data:([^;,]+)(;base64)?,(.*)$/); if (!m) return null; const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:m[1]}); }
 
 /* ---------- recipe reader (installed phone app) ---------- */
-const READER = 'https://yumyumtumtum.vercel.app';
+// A preview (see the check at the top of the page) uses its own address's API, never the real one.
+const PREVIEW = !!window.YYT_PREVIEW;
+const READER = PREVIEW ? location.origin : 'https://yumyumtumtum.vercel.app';
 const READER_V = '18'; // bump when the reader changes, so phones don't get yesterday's saved answers
 const canRead = () => window.top === window && location.protocol === 'https:' && !(window.claude && typeof window.claude.use === 'function');
 const isHead = s => /^##\s/.test(s || '');
@@ -6225,6 +6245,8 @@ const normCode = c => String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '').re
 const fmtCode = c => { const n = normCode(c); return n.length === 16 ? 'YUM-' + n.match(/.{4}/g).join('-') : String(c || '').trim().toUpperCase(); };
 const localDay = () => new Date().toLocaleDateString('en-CA');
 async function cloudFetch(query, init, key){
+  // every backup and sync request goes through here: a preview never sends one (the server refuses previews too)
+  if (PREVIEW) throw new Error('Cloud sync is off in this preview.');
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 45000);
   try {
     return await fetch(READER + '/api/backup?' + query, Object.assign({}, init || {}, {signal:ctrl.signal, cache:'no-store', headers:Object.assign({'x-backup-key':key || CLOUD.key}, (init || {}).headers || {})}));
@@ -6247,10 +6269,11 @@ function whenText(iso){
   return day === localDay() ? 'today at ' + t : day === y ? 'yesterday at ' + t : fmtDate(iso) + ' at ' + t;
 }
 function sharePanel(){
-  if (!onPhone()) return '';
+  if (!onPhone() || PREVIEW) return '';
   return '<section class="panel"><h2>Share YumYum</h2><p>Send the app to family. Each person gets their own recipes, kitchen, and grocery list on their own phone, and the app updates for everyone by itself.</p><div class="acts"><button class="btn ghost" data-act="shareapp">' + icon('ext') + 'Share the app</button></div></section>';
 }
 async function shareApp(){
+  if (PREVIEW) { toast('Sharing the app is off in this preview'); return; }
   const url = 'https://djvas1975.github.io/yumyumtumtum/';
   const text = 'Here\'s YumYum, my recipe app. Open the link, then tap Install (Android) or Share > Add to Home Screen (iPhone). Your recipes stay on your own phone.';
   if (navigator.share) { try { await navigator.share({title:'YumYum', text:text, url:url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -6258,6 +6281,7 @@ async function shareApp(){
 }
 function cloudPanel(){
   if (!onPhone()) return '';
+  if (PREVIEW) return '<section class="panel" id="cloudp"><h2>Sync &amp; backup</h2><p class="cstat warn">This is a preview. Cloud sync is off here, and it can\'t reach your real recipes or your real sync code.</p></section>';
   let st;
   const how = '<p class="hint">To use YumYum on your tablet too (or a new phone): on that one, go to Me > Sync &amp; backup > <b>I have a code</b> and type this same code. Changes show up on the other one within a few minutes, and right away when you open it.</p>';
   if (!CLOUD.on) st = '<p>Keeps your recipes, photos, collections, kitchen, and grocery list the same on your phone and tablet, and backs them up to private cloud storage, all by itself.</p>';
