@@ -229,11 +229,12 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit `tools/app.html` for the app, or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js`
    (since 0.5a the last three check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
-   checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest).
+   checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
+   (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's).
 5. App changes: bump the version text in `V.me` (`version 2.6`).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
@@ -277,6 +278,17 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   tests/legacy-harness.playwright.js (the 2.6 build from commit 7780dc9 as a phone and this build as a tablet,
   tests/fixtures/box-full.json, every field compared), tests/app-preview.playwright.js. tests/fixtures/backup-2.6.js is
   the 2.6 api/backup.js, kept for the comparison.
+- **Service worker off in previews (0.5a, second pass, Dec 20, 2026; asked for by ChatGPT's QA):** in preview mode the app
+  registers no service worker and takes no shares (`vfShared`/`vfSharedPics` skip). `previewCleanup()` unregisters only the
+  worker of the page's own scope and deletes only YumYum's caches (`yyt-`, `share-in`); it never touches IndexedDB (the
+  recipes), localStorage, or other scopes (Artistry's `/crafts/` worker and `bng-` caches stay). sw.js has the same
+  `REAL_HOSTS` list: on any other address it caches nothing, adds no fetch or notification handler (so no share target and
+  no offline copy), and on activate deletes YumYum's caches and unregisters itself, so an old preview worker that updates
+  itself is removed even if its page never reloads. On the real addresses the worker code is byte-for-byte 2.6's
+  (tests/sw-preview.test.js compares them). Tests: tests/sw-preview.test.js, tests/sw-preview.playwright.js.
+- **Old previews:** 48 preview deployments from the `live-check` branch (Nov 21-22, 2026) run 2.6 code without the guard.
+  They need Vercel sign-in and a recovery code, but env var changes only reach new deployments, so the plan is to delete
+  them (list: YumYum_live-check_previews_48.csv in the 0.5a QA delivery), with Dave's OK. Not done yet.
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and

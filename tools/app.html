@@ -5676,7 +5676,7 @@ async function prepPics(files){
 // pictures shared to YumYum (Share > YumYum from a screenshot or the gallery): the service worker kept them
 async function vfSharedPics(n){
   const fs = [];
-  try {
+  if (!PREVIEW) try { // a preview takes no shares (0.5a)
     const c = await caches.open('share-in');
     for (let i = 0; i < n; i++) {
       const key = new URL('./shared-image-' + i, location.href).href;
@@ -5899,7 +5899,7 @@ function vfUse(auto){
 // a video shared to YumYum from the gallery: the service worker kept it for the app (see tools/build.py)
 async function vfShared(){
   let f = null;
-  try {
+  if (!PREVIEW) try { // a preview takes no shares (0.5a)
     const c = await caches.open('share-in'), key = new URL('./shared-video', location.href).href;
     const res = await c.match(key);
     if (res) {
@@ -6668,7 +6668,20 @@ async function boot(){
   else if (share && share.cook && !share.add) go({name:'cook'});
   else if (share && !share.timers && !share.importCarnitas) { if (!resumeDraft(share)) openEditor(null, (share.title || share.text || share.url || share.video || share.image) ? share : null); }
   else if (!share) resumeDraft(null);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && PREVIEW) previewCleanup();
+  else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+// 0.5a: a preview never keeps a YumYum service worker (so no offline copy and no Share > YumYum there). If one was left
+// on this address by an earlier visit or an earlier preview, it's taken off, with YumYum's own saved copies (the yyt-
+// and share-in caches). Other apps on the same address (Artistry, scoped to /crafts/) and the recipes kept here
+// (IndexedDB) are left alone. The real app never runs this.
+async function previewCleanup(){
+  try {
+    const scope = new URL('./', location.href).href;
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.filter(r => r.scope === scope).map(r => r.unregister()));
+    if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('yyt-') || k === 'share-in').map(k => caches.delete(k))); }
+  } catch (e) {}
 }
 $('#tabs').innerHTML = navHTML();
 boot();

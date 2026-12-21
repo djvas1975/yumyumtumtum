@@ -15,7 +15,7 @@ const SRV = path.join(SP, 'srv'); fs.mkdirSync(SRV, { recursive: true });
   const i = s.lastIndexOf('boot();');
   s = s.slice(0, i) + 'boot();\nwindow.__t = {getF: () => F, list, Store, go, refresh};' + s.slice(i + 7);
   fs.writeFileSync(path.join(SRV, 'index.html'), s);
-  fs.writeFileSync(path.join(SRV, 'sw.js'), fs.readFileSync(path.join(R, 'sw.js')));
+  fs.writeFileSync(path.join(SRV, 'sw.js'), fs.readFileSync(path.join(R, 'sw.js'), 'utf8').split("'__test_host__'").join("'localhost'")); // 0.5a: run as the real app's worker
   fs.writeFileSync(path.join(SRV, 'manifest.webmanifest'), fs.readFileSync(path.join(R, 'manifest.webmanifest')));
   fs.mkdirSync(path.join(SRV, 'icons'), { recursive: true });
   ['icon-192.png', 'icon-512.png'].forEach(f => fs.copyFileSync(path.join(R, 'icons', f), path.join(SRV, 'icons', f)));
