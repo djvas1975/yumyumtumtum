@@ -6704,7 +6704,7 @@ function syncNotes(m){
     const k = x.kind + ':' + (x.where || '') + ':' + x.id; seen.add(k);
     if (!rv[k]) {
       rv[k] = {kind:x.kind, where:x.where || '', id:x.id, title:x.title || '', at:Date.now()};
-      syncLog(x.kind === 'only' ? t(x) + ' is only on this device, but it was in the cloud before. It waits in Review.' : x.where === 'there' ? t(x) + ' was deleted on your other device after you changed it here. It waits in Review.' : t(x) + ' was deleted here but changed on your other device later. It\'s back, and waits in Review.');
+      syncLog(x.kind === 'only' ? t(x) + ' is only on this device, but it was in the cloud before. It waits in Review.' : x.where === 'there' ? t(x) + ' was deleted on your other device, but it has changes from this device. It waits in Review.' : t(x) + ' was deleted here but changed on your other device later. It\'s back, and waits in Review.');
     }
   });
   // "only here" and "deleted there" come back on every merge while they wait; ones the merge no longer finds were settled
@@ -7122,7 +7122,7 @@ function rvItemsHTML(){
     if (x.kind === 'mass') out.push(row(plural(x.ids.length, 'recipe') + ' deleted on your other device', 'Deleted there all at once, so nothing was deleted here yet: ' + esc(x.ids.map(id => (Store.recipes.get(id) || {}).title).filter(Boolean).slice(0, 4).join(', ')) + (x.ids.length > 4 ? '…' : ''), b('rvno', 'Keep them', 'mass', '', 'primary') + b('rvyes', 'Delete here too', 'mass', '', 'ghost')));
     else if (x.kind === 'shrink') out.push(row('Not sent: ' + plural(x.ids.length, 'recipe') + ' would be dropped', 'They\'re in the cloud but not on this device, and weren\'t deleted here.', b('rvno', 'Put them back here', 'shrink', '', 'primary') + b('rvyes', 'Send anyway', 'shrink', '', 'ghost')));
     else if (x.kind === 'only') out.push(row(x.title, 'Only on this device, but it was in the cloud before (maybe deleted on another device).', b('rvyes', 'Keep it', 'only', x.id, 'primary') + b('rvno', 'Remove it', 'only', x.id, 'ghost')));
-    else if (x.kind === 'del' && x.where === 'there') out.push(row(x.title, 'Deleted on your other device, but changed here after that.', b('rvyes', 'Keep it', 'delthere', x.id, 'primary') + b('rvno', 'Delete it here too', 'delthere', x.id, 'ghost')));
+    else if (x.kind === 'del' && x.where === 'there') out.push(row(x.title, 'Deleted on your other device, but it has changes from this device that the other one didn\'t have.', b('rvyes', 'Keep it', 'delthere', x.id, 'primary') + b('rvno', 'Delete it here too', 'delthere', x.id, 'ghost')));
     else if (x.kind === 'del' && x.where === 'here') out.push(row(x.title, 'Deleted here, but changed on your other device after that. It\'s back for now.', b('rvyes', 'Keep it', 'delhere', x.id, 'primary') + b('rvno', 'Delete it again', 'delhere', x.id, 'ghost')));
   });
   return out.join('');
