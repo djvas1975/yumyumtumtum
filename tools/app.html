@@ -5447,7 +5447,7 @@ function holQueries(h, course){
     const held = Object.assign({}, st.held || {});
     // Dave answered "Keep it" for these (found only here, deleted on the other device, or a held deletion): they go up
     const keep = st.keep || {};
-    // still waiting for Dave's answer ("deleted on your other device after you changed it here"): kept here on every
+    // still waiting for Dave's answer ("deleted on your other device, but it has changes from this device"): kept here on every
     // sync until he picks Keep it or Delete, whatever the base or the clocks say now (v1.0)
     const pend = st.pend || {};
     const out = new Map(), reviews = [], logs = [], incomingDel = [], ambiguous = [], restored = [];

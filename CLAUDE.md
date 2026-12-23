@@ -391,7 +391,7 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   tests/qa-blockers.playwright.js (19; 14 fail on a6eeff8). The engine tests' one-recipe cases now use 10-recipe boxes.
 - **Corrective patch v1.0 (Dec 23, 2026), after ChatGPT's QA of v0.9 (`2e0160c`, 139 independent checks passed, 2 items):**
   (1) **Open deletion conflicts stay open:** a recipe kept here over a delete from another device ("deleted on your
-  other device after you changed it here") is passed into every merge as `st.pend` (from `SY.rv` `del:there:` items,
+  other device, but it has changes from this device") is passed into every merge as `st.pend` (from `SY.rv` `del:there:` items,
   `syncPend()`), so it stays kept, unsent and asked about over repeated syncs, restarts and the move, whatever the base or
   the clocks say. Before, the second sync lost it: the saved copy no longer had it, so nothing looked unsent, and a 2.6
   delete's time beat the earlier edit. `keepPast` moves such a copy's `updatedAt` (and `_y.at`) just past the delete,

@@ -1,5 +1,5 @@
 // Regression tests for ChatGPT's QA of 0.5b v0.9 (commit 2e0160c), offline part: an open deletion conflict ("deleted on
-// your other device after you changed it here") must stay open, with the recipe kept, over repeated syncs and a
+// your other device, but it has changes from this device") must stay open, with the recipe kept, over repeated syncs and a
 // rollback to 2.6 and back, until Dave answers Keep it or Delete. The app part (restarts, the real 2.6 build, the
 // answers, and the confirmation messages) is tests/qa-v10.playwright.js. The checks marked * failed on 2e0160c.
 // Run: node tests/qa-v10.test.js
