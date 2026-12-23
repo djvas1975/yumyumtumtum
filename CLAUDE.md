@@ -6,7 +6,7 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.6**.
+Current version: **2.6** (live, `main`). Branch `redesign-0.5b` holds **2.7 (0.5b)**, the new sync, NOT merged (see Milestone 0.5b).
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -206,6 +206,7 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 | `api/video.js` | Fill in from a video with Gemini (free tier). `POST ?op=start` {size,type} -> Gemini's one-time upload address (the phone sends the file there itself); `op=state` {name}; `op=make` {name or youtube, dur, title, caption} -> the recipe as JSON (the video is deleted after); `op=drop` {name}; since v2.4 `op=image` {images:[{data (base64), type}], title, caption} (up to 8 pictures, 1.6 MB each, 3.3 MB together) -> the same recipe JSON (since v2.4.1 plus `language`, '' when English; since v2.5 plus `creator` "@name", `app`, and `photo` {pic, box}). `GET /api/video/<anything>?op=selftest[&only=upload|youtube|image][&yt=<id>][&img=<picture on github.io or vercel.app>]` runs it all with the real key on a sample clip, a YouTube Short and `tests/fixtures/caption-shot.jpg` (a made-up caption screenshot). Key: `GEMINI_API_KEY` (Vercel Secret). Models: `GEMINI_MODEL` or gemini-3.6-flash, gemini-3.8-flash, gemini-3-flash-preview (next one on a 429/404 or when one takes too long); pictures use `PIC_MODELS` (lite first) before those. |
 | `api/cook.js` | What can I cook: `GET /api/cook?q=chicken|chicken rice&have=chicken,rice&b=salt,…&x=mexican` (up to 8 searches split on `|`; `have` picks which recipes to read and sorts the answer; `x` adds cuisine sites; `n` default 44, max 48; `debug=1` shows each site, page, and how each recipe matched). Returns `{title,url,image,source,sourceName,ingredients,category,cuisine,totalTime,servings}`. |
 | `lib/pantry.js` | Ingredient reader and kitchen matcher (about 210 foods, longest match wins, families like "beans" or "broth", spices kept apart), `splitFoods` for typed lists, `recipeCats` (recipe categories), `AISLES`/`aisleOf` (grocery store sections), and `foodName` (a list item uses the recipe's words: "Potato starch", not "Cornstarch"). |
+| `lib/sync.js` | (0.5b branch) The sync engine, no network: hybrid clock (`hlcNow`, `hlcSeen`, `clockFix`), stamps (`stampEdit`, `stampOf`, `_y.at`/`_y.b` for 2.6 edits), three-way merge (`mergeRecord`, `mergeBox`, `mergeSettings`, `mergeItems`), Made it log (`madeAdd`, `madeUndo`, `mergeMade`), review answers (`dismissAlt`), lineage (`nextChain`, `hasWid`, `lostWrite`), `shrinkCheck`, `boxSig`, `health`. Copied into app.html by tools/sync_caption.py (as `YSync`). Tests: tests/sync-engine.test.js. |
 | `lib/holidays.js` | Food holidays and seasons (v2.6): `HOLIDAYS` (date rule, days, emoji, colors, food words `kw`, `courses` = [key, label, category, searches]), `HOL_SEASONS`, `holNext`, `holSeason`, `holUpcoming`, `holWhen`, `holMatch`, `holQueries`. Copied into app.html by tools/sync_caption.py. |
 | `lib/kitchen.js` | Ingredient swaps (`SWAPS`, `swapFor(line)`, `swapHave(option, pantry)`), cookware tips (`TOOLS`, `TEMPS`, `toolsFor(recipe)`), and the What you'll need list (`GEAR`, `GEAR_LIKELY`, `gearFor(recipe)`, `gearHeard(text)`). Sources are listed at the top of the file. |
 | `api/similar.js` | Steps from a similar recipe: `GET /api/similar?q=<dish>&ing=<food ids>&skip=<url|url>` (`debug=1` for each site and score). Searches the Discover sites, reads the closest 6 recipe cards (`readRecipe` from api/recipe.js), returns up to 3 with steps. |
@@ -229,13 +230,16 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit `tools/app.html` for the app, or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js`
-   (since 0.5a the last three check the preview guard, the backup server against Vercel Blob's documented rules, and the
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js`
+   (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
-   (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's).
-5. App changes: bump the version text in `V.me` (`version 2.6`).
+   (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
+   `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
+   move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
+   {old, new} (8 cases); they share `tests/lib/devices.js`.
+5. App changes: bump the version text (`APP_VER`, `2.7` on the 0.5b branch; `version 2.6` in `V.me` on main).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -304,6 +308,65 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   the real app still takes a shared screenshot, opens offline and syncs. Tablet tests skipped by Dave (to be checked
   if a problem shows up). Usage on Dec 20 (store page): 12 MB of 1 GB, 148 of 10,000 simple and 10 of 2,000 advanced
   operations, 9.17 MB of 10 GB transfer.
+
+## Milestone 0.5b: the new sync (Dec 23, 2026; branch `redesign-0.5b`, NOT merged)
+Approved by Dave Dec 23, 2026 (9:36 AM PT): build 0.5b on its own branch, previews only on the pretend cloud, nothing merged
+or released, free services only. Design: *Milestone 0.5 Safety Spec v0.4* sections 2-3 and 5.2; tests: its section 6 plus
+Dave's Dec 20 list (migration races, idempotent recovery, safe rollback, photo content by hash, uncertain legacy edits,
+unresolved conflicts). **Release needs Dave's separate OK and follows the release runbook (0.5b QA report).**
+- **Server** (api/backup.js, YumYum only; Artistry's path is byte-for-byte the same, tests/backup.contract.test.js part A):
+  the new app sends `&sv=3` on every request. Saves need `if` (`none` = create-only put, else `ifMatch`, no pre-check);
+  after a failed put the server reads the etag: unreadable -> `{unknown:true}` (never ok), changed -> `{conflict, etag}`
+  (`etag:''` when storage claims the same copy). The first new-app save, or `POST op=migrate`, writes the person's move
+  marker `<folder>/migrated.json` (create-only). From then on an app without `sv=3` (2.6) gets `{needsUpdate:true}` with
+  "This copy of YumYum needs to update. Close it and open it again while online." on every op (fail closed if the marker
+  can't be read). Pulls of a copy 2.6 wrote say `migrated` true/false/null; `&hold=1` adds it to unchanged (304) answers.
+  Photos: create-only, the answer has the SHA-256 (`hash`); an existing photo counts only if its bytes hash the same
+  (`existed`), else `photoMismatch`; `GET op=photocheck&id=` hashes one. Day copies: create-only, server date unless the
+  device's day is within 1 day. People list: `ifMatch` with 3 tries. Answers carry the server time `at`; saves echo `wid`.
+  The 7 weak spots 0.5a recorded as KNOWN (E1-E5, SDK retry) now pass as fixed.
+- **Engine** (lib/sync.js, copied into the app as `YSync`): records carry `_y = {v (version stamp), fs (per-field
+  stamps), alt (losing values waiting for Dave), altd (answered), made (Made it log: base + events with ids), at
+  (updatedAt this app wrote; a different updatedAt means 2.6 changed it since), b (floor stamp for fields 2.6 may have
+  changed), kept (kept on purpose over a delete)}`. Stamps are hybrid-clock strings `<13-digit ms>.<4-digit counter>.<device>`.
+  Three-way per field against the last confirmed cloud copy: one side changed -> that side; both -> newer stamp, and for
+  text and lists (REVIEW fields) the other value goes to `_y.alt` ("Edited on two devices"); sets (tags, collections,
+  meal(s), cats, hols) merge item by item; small values keep the newer and the activity log says so. Merges are
+  symmetric (both devices compute the same record; tested over 300 random cases). No base yet (first run after the
+  update): 2.6's last pull time decides which side changed. Deletes carry the deleted version (`sync.gonev`); a record
+  changed after a delete goes to review; 10+ or 20%+ deletions arriving at once are held. A recipe only on this device that
+  was in the cloud before is asked about ("Found only on this device"). The cloud file stays readable by 2.6
+  (madeCount, lastMade, updatedAt, plain-time `sync.gone`, `sync.keyT`); new: `syncv:3`, `by`, `wid`, `prev`, `chain`
+  (last 8), `mig`, `sync.gonev`, `sync.keyH`.
+- **App** (tools/app.html, "cloud backup and sync (0.5b)" block): `syncRun` (old name `cloudBackup` kept): pull, merge,
+  apply, photos up (each confirmed only when the server's SHA-256 matches this device's), shrink check (a send much smaller
+  than the cloud's copy is blocked and asked about), save with a write id; up to 4 rounds, then backoff 30 s / 2 / 10 /
+  30 min. A save whose answer is lost is kept in IndexedDB meta `syncSent` and confirmed by its write id on the next pull;
+  a confirmed write missing from the cloud's chain counts as lost and is merged again from `syncPrev`. State: meta
+  `syncState`, `syncBase` (last confirmed cloud copy), `syncPrev`; 2.6's `yyt-sync-v1` keeps getting its markers, setting
+  times and etag so a rollback carries on. **Hold:** a cloud copy written by 2.6 (and no move marker) -> "Waiting for
+  your other devices to update": it takes the cloud's changes and sends nothing until Dave taps **All my devices are
+  updated** (`syncMigrate`: `op=migrate`, then a normal sync). Status: Synced <time> only when confirmed and nothing
+  waits; otherwise "Waiting to send · N changes, N photos · next try", "Offline · …", "Couldn't sync: …". Me › Sync &
+  backup › More: Review, Sync health (counts, compare with a downloaded backup file), Sync activity (last 200), Bring
+  back an older copy. Review: recipe page card "Edited on two devices" (Keep what's showing / Use the other one);
+  Me › Review for deleted-elsewhere, only-here, held deletions and blocked sends. **Made it**: each tap is an event with
+  its own id (a second tap within 2 minutes asks "Count it again?"); a 2.6 increase on a logged record counts once, a
+  2.6 decrease is asked about. **Restore** (file or cloud copy) is a review import: "Add what's missing" (default; a
+  recipe here but different keeps this version and offers the backup's text in Review; a recipe deleted here comes back
+  and beats the delete) or "Replace everything" (type REPLACE).
+- **Preview:** banner "PREVIEW 0.5b · pretend cloud". Sync runs against a pretend cloud in that browser (`fakeFetch`,
+  IndexedDB meta `fakeCloud`), never the network, with tools that act like the other device: change a recipe, edit the
+  same recipe on both, delete one you changed, delete 12, an old app's Made it, make the cloud an old app's copy (hold),
+  reset. No "I have a code" there, and a real code saved in that browser is never used.
+- **Known limits:** a 2.6 copy used after the move (refused, "needs to update") that marks Made it on a recipe the other
+  device also marked keeps the higher count when it updates (no base to tell them apart). Photos sent through an older
+  server (API-only rollback) show as sent but not checked, and are checked when the new server is back. During the hold,
+  two 2.6 devices sync with each other as before.
+- **Rollback:** revert the merge on `main` (GitHub Pages and the Vercel API go back together). Never roll back the app
+  without the server after the move. Re-releasing later: the move marker is still there, so no hold the second time;
+  2.6 copies are refused until updated and keep their unsent edits. Tested: tests/legacy-harness.playwright.js part 6,
+  tests/compat-matrix.playwright.js.
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
@@ -519,7 +582,7 @@ tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave 
   8 recipes". Artistry uses the same store (`&app=artistry`); its first real backup is still to come (Steph turns it on
   in Studio > Cloud backup).
 
-## Sync between devices: how it works (built Oct 16, 2026, v2.2)
+## Sync between devices: how it works (built Oct 16, 2026, v2.2; live through 2.6. The 0.5b branch replaces it: see Milestone 0.5b)
 - The shared copy is the person's `latest.json` (the same file the backup always wrote, now `version: 2` with
   `sync: {gone, keyT}`), so old backups, day copies and restores keep working.
 - **Server** (api/backup.js): `op=pull&have=<etag>` uses Blob `get(..., {ifNoneMatch})`: nothing changed = a 304, nothing
