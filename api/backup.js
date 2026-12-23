@@ -161,6 +161,8 @@ module.exports = async (req, res) => {
       if (r.statusCode !== 200 || !r.stream) { res.status(404).json({ ok: false, error: 'That backup wasn’t found.' }); return; }
       let o = null; try { o = JSON.parse(await new Response(r.stream).text()); } catch (e) { o = null; }
       if (!o || !A.check(o)) { res.status(200).json({ ok: false, error: 'The cloud copy couldn’t be read.' }); return; }
+      // a copy the old app wrote: has this person already moved to the new sync? (false = the new app holds; null = can't tell, it holds)
+      if (sv && o.syncv !== 3) { const m = await etagOf(home + MARKER, opts); at.migrated = m === null ? null : !!m; }
       res.status(200).json(Object.assign({ ok: true, etag, backup: o }, at));
       return;
     }

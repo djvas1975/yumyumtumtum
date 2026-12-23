@@ -173,6 +173,8 @@ async function session(src, steps) {
     const o3 = await call(api, { method: 'POST', query: { op: 'save', if: o1.body.etag }, headers: { 'x-backup-key': YUM }, body: yb(3) });
     const o3ops = store.ops.slice(n0);
     ok(o1.body.ok && o2.body.backup && o3.body.ok && o3ops.filter(x => /latest\.json/.test(x))[0].indexOf('put ' + latest(store, YUM) + ' ifMatch') === 0, 'old app before the move: pull and checked saves work (ifMatch, no pre-check)');
+    const nh = await call(api, { query: q3({ op: 'pull' }), headers: { 'x-backup-key': YUM } });
+    ok(nh.body.backup && nh.body.migrated === false, 'the new app pulling a copy the old app wrote is told the person hasn\'t moved yet (it holds)');
     const m = await call(api, { method: 'POST', query: q3({ op: 'migrate', dev: 'phone', ver: '0.5b' }), headers: { 'x-backup-key': YUM } });
     const m2 = await call(api, { method: 'POST', query: q3({ op: 'migrate', dev: 'tablet', ver: '0.5b' }), headers: { 'x-backup-key': YUM } });
     const before = store.etag(latest(store, YUM));
@@ -187,7 +189,7 @@ async function session(src, steps) {
       'after the move: an old app is refused (pull, save, photo, info, restore) with "needs to update", and nothing is written');
     const n3 = await call(api, { query: q3({ op: 'pull' }), headers: { 'x-backup-key': YUM } });
     const i3 = await call(api, { query: q3({ op: 'info' }), headers: { 'x-backup-key': YUM } });
-    ok(n3.body.ok && n3.body.backup && i3.body.migrated === true, 'the new app keeps working, and info says the person has moved');
+    ok(n3.body.ok && n3.body.backup && n3.body.migrated === true && i3.body.migrated === true, 'the new app keeps working, and its pull and info say the person has moved');
     store.fail('head', 'unknown');
     const unread = await call(api, { method: 'POST', query: { op: 'save', if: before }, headers: { 'x-backup-key': YUM2 }, body: yb(1) });
     ok(unread.body.ok === false && unread.body.unknown === true, 'fail closed: when the move marker can\'t be read, an old app gets "try again later", not a save');

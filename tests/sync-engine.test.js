@@ -228,6 +228,56 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
   ok(h.recipes === 2 && h.notes === 1 && h.ratings === 1 && h.made === 4 && h.tags === 2 && h.collections === 1 && h.list === 1 && h.kitchen === 2 && h.photos === 1, 'sync health numbers count what Dave can check');
 }
 
+// ---------- uncertain legacy edits on records 0.5b already stamped (e.g. a 2.6 copy after a rollback) ----------
+{
+  const B = edit(base26(), { notes: 'Fine' }, clk('phone'), T0 - 5e5);   // a 0.5b record, confirmed in the cloud
+  const ph = clk('phone');
+  // the phone (0.5b) changes the title at T0; the tablet runs 2.6 and changes the title later, at T0 + 60 s
+  const L = edit(B, { title: 'Phone Tacos' }, ph, T0);
+  const R = Object.assign(deep(B), { title: 'Tablet Tacos', updatedAt: iso(T0 + 60e3) }); // 2.6 keeps _y but doesn't stamp
+  ok(S.stampOf(R, 'title') === S.legacyStamp(R) && S.stampOf(L, 'title') < S.stampOf(R, 'title'), 'legacy edit: a 2.6 change to a stamped record counts at its updatedAt (newer than the old stamp)');
+  const m = S.mergeRecord(B, L, R, { hlc: ph, now: T0 + 90e3 });
+  ok(m.rec.title === 'Tablet Tacos' && m.reviews.length === 1 && m.rec._y.alt.title.v === 'Phone Tacos', 'legacy edit: the newer 2.6 title is shown, the phone\'s title waits in review (nothing lost)');
+  // a 2.6 copy's "Made it" on a record with a log counts once; its undo (lower) goes to review
+  const L2 = S.madeAdd(deep(B), 'e1', 'phone', T0);                     // 9 here
+  const R2 = Object.assign(deep(B), { madeCount: 9, lastMade: iso(T0 + 5e3), updatedAt: iso(T0 + 5e3) }); // 2.6: 8 -> 9
+  const m2 = S.mergeRecord(B, L2, R2, { hlc: ph, now: T0 + 1e4 });
+  ok(m2.rec.madeCount === 10 && !m2.reviews.length, 'legacy made it: one here plus one from 2.6 on a logged record = 10, counted once');
+  const m2b = S.mergeRecord(m2.rec, m2.rec, deep(m2.rec), { hlc: ph, now: T0 + 2e4 });
+  ok(m2b.rec.madeCount === 10, 'legacy made it: merging again doesn\'t count it twice');
+  const R3 = Object.assign(deep(m2.rec), { madeCount: 9, updatedAt: iso(T0 + 3e4) });          // 2.6 Undo: 10 -> 9
+  const m3 = S.mergeRecord(m2.rec, deep(m2.rec), R3, { hlc: ph, now: T0 + 4e4 });
+  ok(m3.rec.madeCount === 10 && m3.reviews.some(x => x.field === 'madeCount' && x.other === 9), 'legacy made it: a lower count from 2.6 isn\'t applied, it\'s asked about');
+  const kept = S.dismissAlt(m3.rec, 'madeCount', ph, false, T0 + 5e4);
+  const m4 = S.mergeRecord(kept, kept, Object.assign(deep(kept), {}), { hlc: ph, now: T0 + 6e4 });
+  ok(!(m4.rec._y.alt && m4.rec._y.alt.madeCount) && !m4.reviews.length, 'legacy made it: once answered, the same question doesn\'t come back');
+  // stamping a record that 2.6 changed after the last stamp: fields not changed now keep the 2.6 time as their floor
+  const E = edit(R, { rating: 2 }, ph, T0 + 1e5);
+  ok(E._y.b === S.legacyStamp(R) && S.stampOf(E, 'title') === S.legacyStamp(R) && S.stampOf(E, 'rating') > S.legacyStamp(R) && E._y.at === E.updatedAt, 'legacy edit: stamping it later keeps the 2.6 time for the 2.6 change');
+  // a putRecipe with no real change keeps the record looking like a 0.5b one
+  const N = S.stampEdit(B, Object.assign({}, B, { updatedAt: iso(T0 + 2e5) }), ph, T0 + 2e5);
+  ok(N._y.at === N.updatedAt && N._y.v === B._y.v, 'no change: the version stays, the record isn\'t mistaken for a 2.6 edit');
+  const N2 = S.stampEdit(R, Object.assign({}, R, { updatedAt: iso(T0 + 2e5) }), ph, T0 + 2e5);
+  ok(S.stampOf(N2, 'title') >= S.legacyStamp(R), 'no change on a 2.6-edited record: it stays flagged (its 2.6 change keeps its time)');
+}
+
+// ---------- "Keep it": a record found only here, or deleted on the other device, goes back up ----------
+{
+  const ph = clk('phone');
+  const r1 = edit(base26({ id: 'k1' }), { notes: 'x' }, ph, T0);
+  const base = { recipes: { k1: deep(r1) }, cols: {}, settings: {} };
+  const local = { recipes: [edit(r1, { notes: 'kept here' }, ph, T0 + 1e3)], collections: [], settings: {}, gone: { 'r:k1': T0 + 500 }, gonev: {} };
+  const remote = { recipes: [], collections: [], settings: {}, gone: { 'r:k1': T0 + 500 }, gonev: { 'r:k1': S.hlcStr(T0 + 500, 0, 'tablet') } };
+  const a = S.mergeBox(base, local, remote, {}, { hlc: ph, now: T0 + 2e3 });
+  ok(a.reviews.some(x => x.kind === 'del' && x.where === 'there') && !a.send.some(r => r.id === 'k1'), 'keep: deleted on the tablet, changed here later -> review, not sent (also when the marker is already known here)');
+  const b = S.mergeBox(base, local, remote, { keep: { k1: 1 } }, { hlc: ph, now: T0 + 3e3 });
+  ok(b.send.some(r => r.id === 'k1') && !b.gone['r:k1'] && !b.reviews.length && b.changed, 'keep: after "Keep it" it goes up and its delete marker is cleared');
+  // a marker this device already had (from an earlier sync) beside a record still here: never a silent local delete
+  const local2 = { recipes: [deep(r1)], collections: [], settings: {}, gone: { 'r:k1': T0 + 500 }, gonev: {} };
+  const c = S.mergeBox(base, local2, { recipes: [], collections: [], settings: {}, gone: {}, gonev: {} }, {}, { hlc: ph, now: T0 + 4e3 });
+  ok(!c.recipes.some(r => r.id === 'k1') && c.deleted.indexOf('k1') >= 0, 'keep: an unchanged record whose deletion was already seen is deleted as a deletion from elsewhere (reported, can be held)');
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 console.log(fails ? 'sync engine tests FAILED' : 'All sync engine tests passed');
 process.exit(fails ? 1 : 0);
