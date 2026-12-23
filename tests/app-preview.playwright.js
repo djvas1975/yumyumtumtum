@@ -81,6 +81,14 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     await p.click('[data-act="pvadd"]'); await p.waitForTimeout(300);
     await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
     const pv1 = await p.$eval('#cloudp', el => el.textContent);
+    // v0.9: a photo the pretend tablet hasn't sent: never "Synced" until it's here
+    await p.click('[data-act="pvphoto"]'); await p.waitForTimeout(600);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
+    const pvA = await p.$eval('#cloudp', el => el.textContent);
+    await p.click('[data-act="pvphotosend"]'); await p.waitForTimeout(600);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1800);
+    const pvB = await p.$eval('#cloudp', el => el.textContent);
+    ok(/Waiting for 1 photo your other device hasn.t sent yet/.test(pvA) && !/Synced/.test(pvA) && /Synced/.test(pvB), base + ': pretend cloud: a photo the other device hasn\'t sent shows as waiting, never Synced; once sent, Synced');
     await p.click('[data-act="pvconflict"]'); await p.waitForTimeout(600);
     await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
     const pv2 = await p.$eval('#cloudp', el => el.textContent);

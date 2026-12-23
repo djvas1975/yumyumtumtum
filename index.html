@@ -1074,7 +1074,7 @@ function writeErr(e){
   else toast("Couldn't save that change. Check your connection and try again.");
 }
 function putRecipe(r){ const prev = Store.recipes.get(r.id); r = Object.assign({}, r, {updatedAt:now()}); try { r = syncStampRec(prev, r); } catch (e) {} Store.recipes.set(r.id, r); refresh(); persist('recipes', r.id, r); return r; }
-function delRecipe(id){ const r = Store.recipes.get(id); if (r && !r.sample) { try { syncGone('r:' + id); } catch (e) {} } Store.recipes.delete(id); refresh(); persist('recipes', id, null); if (r && r.photoId) maybeDeleteAsset(r.photoId, id); if (r && r.photoKey) maybeDeletePhotoKey(r.photoKey, id); }
+function delRecipe(id){ const r = Store.recipes.get(id); if (r && !r.sample) { try { syncGone('r:' + id, r); } catch (e) {} } Store.recipes.delete(id); refresh(); persist('recipes', id, null); if (r && r.photoId) maybeDeleteAsset(r.photoId, id); if (r && r.photoKey) maybeDeletePhotoKey(r.photoKey, id); }
 function putCol(c){ c = Object.assign({}, c, {updatedAt:now()}); Store.cols.set(c.id, c); refresh(); persist('collections', c.id, c); }
 function delCol(id){
   const c0 = Store.cols.get(id); if (c0 && !c0.sample) { try { syncGone('c:' + id); } catch (e) {} }
@@ -5420,6 +5420,8 @@ function holQueries(h, course){
     if (!useOther) out._y.v = hlcNow(hlc, now);
     return out;
   }
+  // what a delete on this device records as the deleted version (the recipe's own version, not the time of the delete)
+  const goneVersion = r => stampOf(r);
   const lastMadeId = r => { const m = madeOf(r); return Object.keys(m.ev).filter(id => !m.gone[id]).sort((a, b) => tms(m.ev[b].at) - tms(m.ev[a].at))[0] || ''; };
 
   // ---------- the whole box ----------
@@ -5444,8 +5446,10 @@ function holQueries(h, course){
     const keep = st.keep || {};
     const out = new Map(), reviews = [], logs = [], incomingDel = [], ambiguous = [], restored = [];
     let changed = false; // the merged box differs from the cloud's (this device has something to send)
+    // a delete marker: gone = when it was deleted (for keeping markers 2 years), gonev = the version of the recipe that
+    // was deleted (from 0.5b on; a 2.6 marker has only the time). A copy newer than that version was changed after it.
     const delVersion = k => gonev[k] || hlcStr(tms(gone[k]), 0, 'legacy');
-    const editedAfter = (rec, k) => stampOf(rec) > delVersion(k) && (!gonev[k] || stampOf(rec) !== gonev[k]);
+    const editedAfter = (rec, k) => stampOf(rec) > delVersion(k);
     const ids = new Set(Array.from(L.keys()).concat(Array.from(R.keys())));
     for (const id of ids) {
       const l = L.get(id), r = R.get(id), b = B ? B[id] : undefined, k = 'r:' + id;
@@ -5464,8 +5468,10 @@ function holQueries(h, course){
         // another device (now, or on an earlier sync while it waited for Dave's answer)
         if (gone[k]) {
           // deleted on the other device: unless this one changed it after the version that was deleted
-          if (b && !sameRecord(l, b) && editedAfter(l, k)) { out.set(id, l); reviews.push({ id, kind: 'del', where: 'there', title: l.title }); continue; }
-          if (!b && editedAfter(l, k)) { out.set(id, l); reviews.push({ id, kind: 'del', where: 'there', title: l.title }); continue; }
+          // changed here and not sent yet (differs from the last synced copy, so no clock decides it), or newer than the
+          // version that was deleted: kept here and asked about. No base yet: changed since the last pull.
+          const unsent = b ? !sameRecord(l, b) : tms(l.updatedAt) > (st.lastPull || 0);
+          if (unsent || editedAfter(l, k)) { out.set(id, l); reviews.push({ id, kind: 'del', where: 'there', title: l.title }); continue; }
           incomingDel.push(id); continue;
         }
         // only on this device, no delete marker: new here, or something the cloud lost (to review, never re-sent silently)
@@ -5475,7 +5481,9 @@ function holQueries(h, course){
       } else if (r) {
         if (localGone[k]) {
           // deleted here; changed on the other device after the deleted version: bring it back and ask
-          if (editedAfter(r, k) && (!b || !sameRecord(r, b))) {
+          // the cloud's copy changed since the last copy this device synced (someone edited it, whatever their clock
+          // said), or it's newer than the version deleted here: it comes back and is asked about
+          if ((b && !sameRecord(r, b)) || editedAfter(r, k)) {
             out.set(id, r); restored.push(id); delete gone[k]; delete gonev[k]; changed = true;
             // kept on purpose on the other device, after this delete ("Keep it", a restore): back without asking again
             if (!(r._y && r._y.kept && String(r._y.kept) > delVersion(k))) reviews.push({ id, kind: 'del', where: 'here', title: r.title });
@@ -5489,7 +5497,7 @@ function holQueries(h, course){
     // a lot of deletions arriving at once: nothing is deleted, they're held and asked about
     const localCount = L.size;
     let mass = null;
-    if (incomingDel.length > MASS_N || (localCount && incomingDel.length / localCount > MASS_PCT && incomingDel.length > 2)) {
+    if (incomingDel.length > MASS_N || (localCount && incomingDel.length / localCount > MASS_PCT)) {
       mass = { ids: incomingDel.slice(), at: now };
       incomingDel.forEach(id => { held[id] = { at: now }; out.set(id, L.get(id)); });
       reviews.push({ kind: 'mass', ids: incomingDel.slice(), n: incomingDel.length });
@@ -5584,7 +5592,7 @@ function holQueries(h, course){
     const p = new Set(payloadIds.map(String)), removed = cloudIds.map(String).filter(id => !p.has(id));
     const unexplained = removed.filter(id => !localGone['r:' + id]);
     const n = cloudIds.length;
-    const block = unexplained.length > MASS_N || (n && unexplained.length / n > MASS_PCT && unexplained.length > 2);
+    const block = unexplained.length > MASS_N || (n > 0 && unexplained.length / n > MASS_PCT);
     return { removed, unexplained, block };
   }
   // a deterministic fingerprint of what would be sent (two devices with the same box get the same one)
@@ -5617,7 +5625,7 @@ function holQueries(h, course){
   }
 
   const api = { SYNCV, CHAIN, MASS_N, MASS_PCT, REVIEW, SETS, META, canon, same, unset, key, tms, hlcStr, hlcParse, hlcNow, hlcSeen, clockFix, legacyStamp, stampOf,
-    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, dismissAlt, mergeRecord, sameRecord, stampEdit, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
+    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, dismissAlt, mergeRecord, sameRecord, stampEdit, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -6559,9 +6567,11 @@ function syncStampRec(prev, next){
   if (SYNC_APPLY || !SY.ready || !next || next.sample) return next;
   const out = YSync.stampEdit(prev, next, SY.hlc); saveSY(); return out;
 }
-function syncGone(k){
+// a delete made here: when (gone, for keeping markers) and which version of the recipe was deleted (gonev), so an edit
+// made anywhere after that version is never lost to the delete, whatever the clocks say
+function syncGone(k, rec){
   if (SYNC_APPLY) return;
-  SYNC.gone[k] = Date.now(); if (SY.ready) SY.gonev[k] = YSync.hlcNow(SY.hlc);
+  SYNC.gone[k] = Date.now(); if (SY.ready) SY.gonev[k] = rec ? YSync.goneVersion(rec) : YSync.hlcNow(SY.hlc);
   const id = k.slice(2);
   if (k.indexOf('r:') === 0) { SY.known = (SY.known || []).filter(x => x !== id); delete SY.held[id]; delete SY.keep[id]; Object.keys(SY.rv).forEach(x => { if (SY.rv[x].id === id) delete SY.rv[x]; }); if (SY.rv.mass) { SY.rv.mass.ids = SY.rv.mass.ids.filter(x => x !== id); if (!SY.rv.mass.ids.length) delete SY.rv.mass; } }
   saveSync(); saveSY();
@@ -6722,26 +6732,28 @@ async function syncPhotoUp(k){
   syncLog('A photo didn\'t arrive in one piece. It\'ll be sent again.');
   return false;
 }
+function syncPhotoFailed(k, why){ const p = SY.photos[k] || {}; SY.photos[k] = Object.assign({}, p, {s:'p', err:String(why).slice(0, 120), tries:(p.tries || 0) + 1, at:Date.now()}); }
 async function syncPhotosUp(recs){
   const keys = Array.from(new Set(recs.filter(r => r.photoKey).map(r => r.photoKey)));
   let failed = 0;
   for (const k of keys) {
     if (photoState(k) === 'c' && !(SY.photos[k].uv && !SY.oldServer)) continue;
     if (SY.photos[k] && SY.photos[k].uv) { delete SY.photos[k].uv; SY.photos[k].s = 'p'; SY.photos[k].chk = 0; CLOUD.sent[k] = 1; } // check it now that the server can
-    try { if (!await syncPhotoUp(k)) failed++; }
-    catch (e) { failed++; if (SY.photos[k]) SY.photos[k].s = 'p'; if (e.needsSetup || navigator.onLine === false) break; }
+    try { if (!await syncPhotoUp(k)) { failed++; syncPhotoFailed(k, 'It didn\'t arrive in one piece.'); } }
+    catch (e) { failed++; syncPhotoFailed(k, (e && e.message) || 'It didn\'t go through.'); if (e.needsSetup || navigator.onLine === false) break; }
   }
   saveSY();
   return failed;
 }
 // photos the other device added: bring each one down once (one missing from the cloud is tried again in 10 minutes)
-async function syncPhotosDown(){
-  const want = list().filter(r => r.photoRef && !r.photoKey && !r.sample && !(SY.downMiss[cleanRef(r.photoRef)] > Date.now() - 10 * 60e3)).slice(0, 25);
+async function syncPhotosDown(manual){
+  // a photo the cloud didn't have is looked for again after 10 minutes, or right away on Sync now
+  const want = list().filter(r => r.photoRef && !r.photoKey && !r.sample && (manual || !(SY.downMiss[cleanRef(r.photoRef)] > Date.now() - 10 * 60e3))).slice(0, 25);
   for (const r0 of want) {
     const ref = cleanRef(r0.photoRef);
     let b = null;
     try { const res = await cloudFetch('op=photo&id=' + encodeURIComponent(ref)); if (res.ok) b = await res.blob(); } catch (e) { return; }
-    if (!b || !b.size || !/^image\//.test(b.type || 'image/jpeg')) { SY.downMiss[ref] = Date.now(); saveSY(); continue; }
+    if (!b || !b.size || !/^image\//.test(b.type || 'image/jpeg')) { SY.downMiss[ref] = Date.now(); saveSY(); syncLog('A photo from your other device isn\'t in the cloud yet. YumYum will look again.'); continue; }
     let h = ''; try { h = await sha256Hex(b); } catch (e) {}
     try { await IDB.put('photos', b, ref); } catch (e) { continue; }
     delete SY.downMiss[ref]; SY.photos[ref] = {s:'c', h:h}; CLOUD.sent[ref] = 1; saveCloud();
@@ -6841,7 +6853,7 @@ async function syncRounds(manual, bg){
     if (hold) {
       // take the cloud's changes, send nothing
       SY.err = ''; SY.fails = 0; SY.nextAt = 0; CLOUD.err = '';
-      await syncPhotosDown();
+      await syncPhotosDown(manual);
       return false;
     }
     // 4. photos first: a recipe goes up with its photo, and the photo counts only when the cloud has the same bytes
@@ -6854,11 +6866,11 @@ async function syncRounds(manual, bg){
     if (same || minorWaits) {
       SY.lastWid = cloud.wid || SY.lastWid; SY.neverSynced = false;
       syncDone(rev0, j.at, pfail, minorWaits);
-      await syncPhotosDown();
+      await syncPhotosDown(manual);
       return !pfail;
     }
     // at most one automatic send every 30 seconds (Vercel's free writes are counted)
-    if (!manual && !bg && SYNC.lastPush && Date.now() - SYNC.lastPush < SYNC_GAP) { syncSoon(SYNC_GAP - (Date.now() - SYNC.lastPush) + 500); await syncPhotosDown(); return false; }
+    if (!manual && !bg && SYNC.lastPush && Date.now() - SYNC.lastPush < SYNC_GAP) { syncSoon(SYNC_GAP - (Date.now() - SYNC.lastPush) + 500); await syncPhotosDown(manual); return false; }
     // 6. never much smaller than the cloud's copy unless the missing ones were deleted here
     const sc = YSync.shrinkCheck(o.recipes.map(r => String(r.id)), cloudIds(cloud), localGone);
     if (sc.block && !sc.unexplained.every(id => (SY.allowShrink || []).includes(id))) {
@@ -6888,7 +6900,7 @@ async function syncRounds(manual, bg){
     syncConfirmed(sent, {etag:a.etag, at:a.at}, t0);
     SY.sentWid = ''; if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
     syncDone(rev0, a.at, pfail);
-    await syncPhotosDown();
+    await syncPhotosDown(manual);
     return !pfail;
   }
   throw new Error('Your other device kept changing things at the same moment. It\'ll try again soon.');
@@ -6916,13 +6928,14 @@ function minorOnly(o, cloud){
   return YSync.boxSig(x) === YSync.boxSig(cloud);
 }
 function syncDone(rev0, at, pfail, minorWaits){
-  SY.okRev = rev0; SY.okAt = now(); SY.err = pfail ? 'Waiting to send ' + plural(pfail, 'photo') + '.' : ''; SY.fails = pfail ? SY.fails : 0; SY.nextAt = 0;
-  if (pfail) { SY.fails = (SY.fails || 0) + 1; SY.nextAt = Date.now() + 60e3; syncSoon(61e3); }
+  SY.okRev = rev0; SY.okAt = now(); SY.err = ''; SY.fails = 0; SY.nextAt = 0;
+  if (pfail) { SY.nextAt = Date.now() + 60e3; syncSoon(61e3); }
   SYNC.pendMajor = false; if (!minorWaits) SYNC.pendMinorAt = 0; saveSync();
   Object.assign(CLOUD, {last:SY.okAt, lastRev:rev0, lastCount:list().filter(r => !r.sample).length, err:SY.err}); saveCloud();
   if (localRev() > rev0) syncSoon(SYNC_SOON); // changed while it was sending: those go next
   // photo states for photos no recipe uses anymore aren't needed
   const used = new Set(list().map(r => r.photoKey).filter(Boolean)); Object.keys(SY.photos).forEach(k => { if (!used.has(k)) delete SY.photos[k]; });
+  const refs = new Set(list().map(r => r.photoRef && cleanRef(r.photoRef)).filter(Boolean)); Object.keys(SY.downMiss).forEach(k => { if (!refs.has(k)) delete SY.downMiss[k]; });
 }
 
 /* ---------- status (Me › Sync) ---------- */
@@ -6936,12 +6949,20 @@ function syncCounts(){
     Object.keys(b.recipes).forEach(id => { if (!ids.has(id)) changes++; });
   } else if (localRev() > SY.okRev) changes = Math.max(1, localRev() - Math.max(0, SY.okRev));
   if (!changes && localRev() > SY.okRev) changes = 1;
+  // photos here: confirmed (the cloud has the same bytes), sent but not checked (an older server), couldn't be sent
+  // (an attempt failed; tried again), waiting to send; photos from the other device: coming down, or missing from the cloud
   const keys = Array.from(new Set(recs.map(r => r.photoKey).filter(Boolean)));
-  const photosUp = keys.filter(k => photoState(k) !== 'c').length;
-  const photosDown = recs.filter(r => r.photoRef && !r.photoKey).length;
+  const ps = k => SY.photos[k] || {};
+  const photosOk = keys.filter(k => ps(k).s === 'c' && !ps(k).uv).length;
+  const photosUnverified = keys.filter(k => ps(k).s === 'c' && ps(k).uv).length;
+  const photosFailed = keys.filter(k => ps(k).s !== 'c' && ps(k).err).length;
+  const photosWaiting = keys.length - photosOk - photosUnverified - photosFailed;
+  const refs = Array.from(new Set(recs.filter(r => r.photoRef && !r.photoKey).map(r => cleanRef(r.photoRef))));
+  const photosMissing = refs.filter(k => SY.downMiss[k]).length;
+  const photosDown = refs.length - photosMissing;
   const fields = recs.reduce((n, r) => n + (r._y && r._y.alt ? Object.keys(r._y.alt).length : 0), 0);
   const review = fields + Object.keys(SY.rv).length;
-  return {changes:changes, photosUp:photosUp, photosOk:keys.length - photosUp, photosDown:photosDown, review:review, fields:fields};
+  return {changes:changes, photosUp:photosWaiting + photosFailed, photosWaiting:photosWaiting, photosFailed:photosFailed, photosOk:photosOk, photosUnverified:photosUnverified, photosDown:photosDown, photosMissing:photosMissing, review:review, fields:fields};
 }
 function syncStatus(){
   if (!CLOUD.on) return {k:'off'};
@@ -6950,7 +6971,9 @@ function syncStatus(){
   if (SY.hold) return Object.assign({k:'hold'}, c);
   if (SY.err === 'setup') return Object.assign({k:'setup'}, c);
   if (SY.err && !/^Waiting to send/.test(SY.err)) return Object.assign({k:'fail'}, c);
-  if (c.changes || c.photosUp || !SY.okAt) return Object.assign({k:'pend'}, c);
+  // Synced only when nothing waits: no changes, and every photo confirmed both ways (none waiting, failed, unchecked,
+  // coming down or missing)
+  if (c.changes || c.photosUp || c.photosUnverified || c.photosDown || c.photosMissing || !SY.okAt) return Object.assign({k:'pend'}, c);
   return Object.assign({k:'ok'}, c);
 }
 const timeText = ms => new Date(ms).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
@@ -7080,9 +7103,8 @@ function openHealth(fileH, fileName){
   const cell = (k, v) => { if (!fileH) return ''; const fv = fileH[k]; return '<td class="' + (fv === v ? 'same' : 'diff') + '">' + (fv == null ? '—' : fv) + '</td>'; };
   const t = '<table class="hgrid"><tr><th></th><th>Here</th>' + (fileH ? '<th>' + esc(fileName || 'File') + '</th>' : '') + '</tr>'
     + rows.map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td>' + cell(x[2], x[1]) + '</tr>').join('')
-    + '<tr><td>Photos confirmed in the cloud</td><td>' + (CLOUD.on ? c.photosOk : '—') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
-    + '<tr><td>Photos waiting to send</td><td>' + (CLOUD.on ? c.photosUp : '—') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
-    + '<tr><td>Photos coming down</td><td>' + (CLOUD.on ? c.photosDown : '—') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
+    + [['Photos confirmed in the cloud', c.photosOk], ['Photos sent, not checked yet', c.photosUnverified], ['Photos waiting to send', c.photosWaiting], ['Photos that couldn\'t be sent yet', c.photosFailed], ['Photos coming down', c.photosDown], ['Photos missing from the cloud', c.photosMissing]]
+      .map(x => '<tr><td>' + x[0] + '</td><td>' + (CLOUD.on ? x[1] : '—') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>').join('')
     + '<tr><td>To review</td><td>' + c.review + '</td>' + (fileH ? '<td>' + (fileH.review || 0) + '</td>' : '') + '</tr>'
     + '<tr><td>App version</td><td>' + APP_VER + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
     + '<tr><td>Sync version</td><td>' + YSync.SYNCV + (SY.hold ? ' (holding)' : '') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr></table>';
@@ -7159,10 +7181,17 @@ function cloudPanel(){
     + (waits() ? '<p class="cstat warn">Waiting here: ' + esc(waits()) + '</p>' : '') + '<p class="hint">Only use YumYum on this device? Tap the button too.</p><div class="acts"><button class="btn primary" data-act="syncmigrate">All my devices are updated</button></div></div>';
   else if (s.k === 'setup') st = '<p class="cstat warn">Waiting on the storage to be set up in Vercel. Syncing starts as soon as it is.</p>';
   else if (s.k === 'fail') st = '<p class="cstat bad">Couldn\'t sync: ' + esc(SY.err) + '</p>' + (waits() ? '<p class="hint">Waiting to send: ' + esc(waits()) + esc(next) + '</p>' : next ? '<p class="hint">' + esc(next.slice(3)) + '</p>' : '') + how;
-  else if (s.k === 'pend') st = '<p class="cstat warn">' + (navigator.onLine === false ? 'Offline · ' : '') + (SY.okAt || waits() ? 'Waiting to send' + (waits() ? ' · ' + esc(waits()) : '') : 'On. The first sync is coming up.') + esc(next) + '</p>' + (SY.okAt ? '<p class="hint">Last synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
+  else if (s.k === 'pend') {
+    const head = waits() ? 'Waiting to send · ' + waits() : c.photosDown ? 'Getting ' + plural(c.photosDown, 'photo') + ' from your other device'
+      : c.photosMissing ? 'Waiting for ' + plural(c.photosMissing, 'photo') + ' your other device hasn\'t sent yet' : c.photosUnverified ? plural(c.photosUnverified, 'photo') + ' sent, not checked yet' : 'On. The first sync is coming up.';
+    st = '<p class="cstat warn">' + (navigator.onLine === false ? 'Offline · ' : '') + esc(head) + esc(next) + '</p>' + (SY.okAt ? '<p class="hint">Last synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
+  }
   else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'recipe') + '</span></p>' + how;
   if (s.k !== 'off') {
-    if (c.photosDown) st += '<p class="hint">' + plural(c.photosDown, 'photo') + ' from your other device still coming down.</p>';
+    if (c.photosFailed) st += '<p class="hint">' + plural(c.photosFailed, 'photo') + ' couldn\'t be sent yet. YumYum tries again by itself.</p>';
+    if (c.photosUnverified) st += '<p class="hint">' + plural(c.photosUnverified, 'photo') + ' went to the cloud, but the cloud couldn\'t confirm ' + (c.photosUnverified === 1 ? 'it' : 'them') + ' yet. YumYum checks again on the next sync.</p>';
+    if (c.photosDown && waits()) st += '<p class="hint">' + plural(c.photosDown, 'photo') + ' from your other device still coming down.</p>';
+    if (c.photosMissing) st += '<p class="hint">' + plural(c.photosMissing, 'photo') + ' from your other device ' + (c.photosMissing === 1 ? 'isn\'t' : 'aren\'t') + ' in the cloud yet. Open YumYum on that device so it can send ' + (c.photosMissing === 1 ? 'it' : 'them') + '.</p>';
     if (SY.hlc && Math.abs(SY.hlc.off || 0) > 2 * 60e3) st += '<p class="hint">This device\'s clock is off by ' + Math.round(Math.abs(SY.hlc.off) / 60e3) + ' minutes. Syncing uses the cloud\'s time instead.</p>';
     if (c.review) st += '<button class="revcard" data-act="rvlist">' + icon('swap') + '<span><b>' + plural(c.review, 'thing') + ' to review</b><small>Nothing was thrown away. Tap to pick what to keep.</small></span></button>';
   }
@@ -7301,7 +7330,8 @@ async function restoreGo(mode){
   const R = RESTORE; RESTORE = null; closeSheet();
   toast('Restoring…');
   const n = await restoreData(R.o, R.getPhoto, mode);
-  toast(mode === 'replace' ? 'Replaced ' + plural(n.replaced + n.added, 'recipe') + ' from the backup' : 'Added ' + plural(n.added, 'recipe') + (n.reviewed ? '. ' + plural(n.reviewed, 'recipe') + ' to review' : ''));
+  toast((mode === 'replace' ? 'Replaced ' + plural(n.replaced + n.added, 'recipe') + ' from the backup' : 'Added ' + plural(n.added, 'recipe') + (n.reviewed ? '. ' + plural(n.reviewed, 'recipe') + ' to review' : ''))
+    + (n.photosLater ? '. ' + plural(n.photosLater, 'photo') + (n.photosLater === 1 ? ' isn\'t' : ' aren\'t') + ' back yet; ' + (CLOUD.on ? 'sync keeps trying.' : 'turn on sync to get ' + (n.photosLater === 1 ? 'it' : 'them') + ' from the cloud.') : ''));
   if (R.after) await R.after();
 }
 async function restoreBackup(file){
@@ -7311,10 +7341,22 @@ async function restoreBackup(file){
   restoreChoose(o, null, null);
 }
 // puts a backup's recipes, collections, and settings on this phone. getPhoto(ref) brings back photos kept in the cloud.
+// the sync notes a restored recipe keeps: the backup's (or, when it's replacing one here, both: open review items
+// from either, and every Made it completion from either; nothing that happened is dropped)
+function restoreNotes(L, r0){
+  const B = r0 && r0._y ? clone(r0._y) : null, H = L && L._y ? L._y : null;
+  if (!B && !H) return null;
+  if (!H) return B;
+  const y = Object.assign({}, clone(H), B || {});
+  y.alt = Object.assign({}, H.alt || {}, (B && B.alt) || {}); if (!Object.keys(y.alt).length) delete y.alt;
+  y.altd = Object.assign({}, H.altd || {}); Object.keys((B && B.altd) || {}).forEach(f => { if (String(B.altd[f]) > String(y.altd[f] || '')) y.altd[f] = B.altd[f]; }); if (!Object.keys(y.altd).length) delete y.altd;
+  y.made = YSync.mergeMade(null, L, r0).made;
+  return y;
+}
 async function restoreData(o, getPhoto, mode){
   mode = mode || 'add';
   const cols = Array.isArray(o.collections) ? o.collections : [];
-  let added = 0, reviewed = 0, replaced = 0, got = 0;
+  let added = 0, reviewed = 0, replaced = 0, got = 0, photosLater = 0;
   const refs = o.recipes.filter(r => r && r.photoRef && (mode === 'replace' || !Store.recipes.get(String(r.id)))).length;
   cols.forEach(c => { if (c && c.id && c.name && (mode === 'replace' || !Store.cols.get(String(c.id)))) putCol({id:String(c.id), name:String(c.name).slice(0, 60), createdAt:c.createdAt || now(), sample:!!c.sample}); });
   for (const r0 of o.recipes) {
@@ -7329,13 +7371,24 @@ async function restoreData(o, getPhoto, mode){
       continue;
     }
     const r = Object.assign({}, r0); delete r.photoKey;
-    if (L) { r._y = L._y; } else delete r._y; // a recipe brought back is a new edit here; a replaced one keeps its history
+    // its sync notes come along: review items still open and the Made it history are kept. A replaced recipe also keeps
+    // what's open on this device, and no completion recorded here or in the backup is dropped.
+    r._y = restoreNotes(L, r0);
+    if (!r._y) delete r._y; else if (r._y.made) r.madeCount = YSync.madeTotal(r._y.made);
     if (r.photoRef) {
-      const ref = cleanRef(r.photoRef); delete r.photoRef;
+      // the photo reference stays until the photo is really on this phone, so a photo that can't be fetched now is
+      // fetched later by sync (or still waits in the cloud), never dropped
+      const ref = cleanRef(r.photoRef); r.photoRef = ref;
+      let b = null;
       if (getPhoto && onPhone()) {
-        try { const b = await getPhoto(ref); if (b && b.size) { await IDB.put('photos', b, ref); r.photoKey = ref; delete r.photoData; delete r.photoId; CLOUD_SENT_ADD(ref); } } catch (e) {}
+        try { b = await getPhoto(ref); } catch (e) { b = null; }
         got++; if (got % 5 === 0 || got === refs) toast('Getting photos: ' + got + ' of ' + refs + '…');
       }
+      let saved = false;
+      if (b && b.size) { try { await IDB.put('photos', b, ref); saved = true; } catch (e) {} }
+      if (saved) { r.photoKey = ref; delete r.photoRef; delete r.photoData; delete r.photoId; CLOUD_SENT_ADD(ref); try { SY.photos[ref] = {s:'c', h:await sha256Hex(b)}; } catch (e) {} }
+      else if (L && L.photoKey === ref) { r.photoKey = ref; delete r.photoRef; } // already on this phone
+      else { photosLater++; delete SY.downMiss[ref]; }
     }
     if (r.photoData) {
       const b = dataURLToBlob(r.photoData);
@@ -7346,7 +7399,7 @@ async function restoreData(o, getPhoto, mode){
     if (!L) {
       // brought back on purpose: wins over a delete marker here or on the other device
       delete SYNC.gone['r:' + id]; delete SY.gonev['r:' + id]; SY.keep[id] = 1; added++;
-      if (SY.ready) r._y = {kept:YSync.hlcNow(SY.hlc)};
+      if (SY.ready) r._y = Object.assign({}, r._y || {}, {kept:YSync.hlcNow(SY.hlc)});
     } else replaced++;
     putRecipe(r);
   }
@@ -7357,8 +7410,8 @@ async function restoreData(o, getPhoto, mode){
   if (o.settings && o.settings.taste && Array.isArray(o.settings.taste.never)) { const T = tasteStore(); putSettings({taste:Object.assign({}, T, {never:neverList().concat(o.settings.taste.never.filter(x => typeof x === 'string' && !neverList().some(y => y.toLowerCase() === x.toLowerCase())))})}); }
   if (o.settings && o.settings.taste && o.settings.taste.w && !Object.keys(tasteStore().w || {}).length) putSettings({taste:Object.assign({}, o.settings.taste, {never:neverList()})});
   if (o.settings && o.settings.listView && !Store.settings.listView) putSettings({listView:o.settings.listView});
-  syncLog('Restored a backup: ' + plural(added, 'recipe') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + '.');
-  return {added:added, reviewed:reviewed, replaced:replaced};
+  syncLog('Restored a backup: ' + plural(added, 'recipe') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + (photosLater ? '; ' + plural(photosLater, 'photo') + ' not brought back yet (sync keeps trying)' : '') + '.');
+  return {added:added, reviewed:reviewed, replaced:replaced, photosLater:photosLater};
 }
 
 /* ---------- the pretend cloud (previews only) ----------
@@ -7412,6 +7465,7 @@ function fakeToolsHTML(){
   const b = (act, label) => '<button class="btn ghost sm" data-act="' + act + '">' + label + '</button>';
   return '<div class="pvtools"><h3>Preview: pretend to be your other device</h3><p class="hint">These change the pretend cloud the way your tablet would. Then tap Sync now.</p><div class="acts wrapacts">'
     + b('pvadd', 'Add 15 test recipes') + b('pvedit', 'Other device: change a recipe') + b('pvconflict', 'Edit the same recipe on both') + b('pvdelone', 'Other device: delete a recipe you changed') + b('pvmass', 'Other device: delete 12 recipes') + b('pvmade', 'Old app: Made it once')
+    + b('pvphoto', 'Other device: add a photo it hasn\'t sent yet') + b('pvphotosend', 'Other device: send that photo')
     + b('pvold', 'Make the cloud an old app\'s copy') + b('pvreset', 'Reset the pretend cloud') + '</div></div>';
 }
 async function fakeEditCloud(fn, msg){
@@ -7443,6 +7497,23 @@ const PV = {
   pvmass: () => fakeEditCloud(o => { const rs = pvRecs(o).slice(0, 12); if (rs.length < 3) { toast('Add 15 test recipes and sync first'); return false; } o.sync = o.sync || {}; o.sync.gone = Object.assign({}, o.sync.gone); o.sync.gonev = Object.assign({}, o.sync.gonev); rs.forEach(r => { o.sync.gone['r:' + r.id] = Date.now(); o.sync.gonev['r:' + r.id] = YSync.hlcNow(PV_TAB); }); o.recipes = o.recipes.filter(r => rs.indexOf(r) < 0); pvWid(o); }, 'The tablet deleted 12 recipes.'),
   pvmade: () => fakeEditCloud(o => { const r = pvRecs(o)[0]; if (!r) return false; r.madeCount = (+r.madeCount || 0) + 1; r.lastMade = now(); r.updatedAt = now(); delete o.syncv; delete o.wid; delete o.chain; delete o.prev; }, 'An old YumYum marked “' + ((list().find(r => !r.sample) || {}).title || 'a recipe') + '” as made.'),
   pvold: () => fakeEditCloud((o, f) => { ['syncv', 'wid', 'prev', 'chain', 'by', 'mig'].forEach(k => { delete o[k]; }); if (o.sync) { delete o.sync.gonev; delete o.sync.keyH; } f.marker = null; SY.migrated = false; saveSY(true); }, 'The cloud now looks like an old YumYum saved it.'),
+  pvphoto: async () => {
+    // the pretend tablet adds a photo to a recipe and saves the recipe, but the photo itself hasn't gone up yet
+    const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d');
+    g.fillStyle = '#e8a33d'; g.fillRect(0, 0, 240, 240); g.fillStyle = '#7a3e12'; g.beginPath(); g.arc(120, 120, 80, 0, 7); g.fill();
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.8));
+    const id = 'pvph-' + uid();
+    await fakeEditCloud(o => { const r = pvRecs(o).find(x => !x.photoRef && !x.photoKey) || pvRecs(o)[0]; if (!r) { toast('The pretend cloud has no recipes yet'); return false; } const i = o.recipes.indexOf(r); const n = YSync.stampEdit(r, Object.assign({}, r, {photoRef:id, updatedAt:now()}), PV_TAB); delete n.photoKey; o.recipes[i] = n; pvWid(o); }, 'The pretend tablet added a photo to a recipe but hasn\'t sent the photo yet.');
+    try { await IDB.put('meta', {id:id, blob:blob}, 'fakePending'); } catch (e) {}
+  },
+  pvphotosend: async () => {
+    let p = null; try { p = await IDB.get('meta', 'fakePending'); } catch (e) {}
+    if (!p || !p.blob) { toast('Tap “Other device: add a photo it hasn\'t sent yet” first'); return; }
+    const f = await fakeLoad(); const h = await sha256Hex(p.blob);
+    await IDB.put('meta', p.blob, 'fakePhoto:' + p.id); f.photos[p.id] = {h:h, size:p.blob.size}; await fakeSave(f);
+    try { await IDB.del('meta', 'fakePending'); } catch (e) {}
+    toast('The pretend tablet sent the photo. Tap Sync now.');
+  },
   pvreset: async () => { const ok = await confirmBox({title:'Reset the pretend cloud?', msg:'Empties the pretend cloud in this preview. Your preview recipes stay.', ok:'Reset'}); if (!ok) return; await fakeSave({latest:null, etag:'', days:{}, photos:{}, marker:null, n:0}); syncResetFor(); redrawCloud(); toast('The pretend cloud is empty'); }
 };
 
@@ -7559,7 +7630,7 @@ const A = {
   holmore: () => { const r = cur(); r.mshown = (r.mshown || 12) + 12; refresh(); },
   cloudon: () => openCloudOn(),
   cloudstart: () => cloudStart(),
-  cloudnow: async () => { if (navigator.onLine === false) { redrawCloud(); toast('You\'re offline. Changes wait here and go out when you\'re back online.'); return; } await syncRun(true); const s = syncStatus(); toast(s.k === 'ok' ? 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') : s.k === 'hold' ? 'Got the cloud\'s changes. Waiting for your other devices to update.' : s.k === 'setup' ? 'Waiting on the storage in Vercel' : s.k === 'fail' ? 'Couldn\'t sync: ' + SY.err : 'Not synced yet. ' + (s.photosUp ? plural(s.photosUp, 'photo') + ' waiting to send.' : 'It\'ll try again soon.')); },
+  cloudnow: async () => { if (navigator.onLine === false) { redrawCloud(); toast('You\'re offline. Changes wait here and go out when you\'re back online.'); return; } await syncRun(true); const s = syncStatus(); toast(s.k === 'ok' ? 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') : s.k === 'hold' ? 'Got the cloud\'s changes. Waiting for your other devices to update.' : s.k === 'setup' ? 'Waiting on the storage in Vercel' : s.k === 'fail' ? 'Couldn\'t sync: ' + SY.err : 'Not synced yet. ' + (s.photosUp ? plural(s.photosUp, 'photo') + ' waiting to send.' : s.photosDown ? plural(s.photosDown, 'photo') + ' still coming down.' : s.photosMissing ? plural(s.photosMissing, 'photo') + ' not in the cloud yet.' : s.photosUnverified ? plural(s.photosUnverified, 'photo') + ' not checked yet.' : 'It\'ll try again soon.')); },
   syncmigrate: () => syncMigrate(),
   rvlist: () => { closeSheet(); setTimeout(openReview, 60); },
   rvopen: t => { closeSheet(); setTimeout(() => openFieldReview(t.dataset.id), 60); },
@@ -7572,7 +7643,7 @@ const A = {
   rsadd: () => restoreGo('add'),
   rsreplace: () => restoreReplaceAsk(),
   rsreplacego: () => restoreGo('replace'),
-  pvadd: () => PV.pvadd(), pvedit: () => PV.pvedit(), pvconflict: () => PV.pvconflict(), pvdelone: () => PV.pvdelone(), pvmass: () => PV.pvmass(), pvmade: () => PV.pvmade(), pvold: () => PV.pvold(), pvreset: () => PV.pvreset(),
+  pvadd: () => PV.pvadd(), pvedit: () => PV.pvedit(), pvconflict: () => PV.pvconflict(), pvdelone: () => PV.pvdelone(), pvmass: () => PV.pvmass(), pvmade: () => PV.pvmade(), pvold: () => PV.pvold(), pvphoto: () => PV.pvphoto(), pvphotosend: () => PV.pvphotosend(), pvreset: () => PV.pvreset(),
   cloudmenu: () => cloudMenu(),
   cloudcode: () => { closeSheet(); setTimeout(() => codeSheet('Your code', 'Type this code on your tablet or a new phone (Me > Sync &amp; backup > I have a code) to use the same recipes there.', fmtCode(CLOUD.key), '<div class="sh-foot"><button class="btn primary big" data-act="closesheet">Done</button></div>'), 60); },
   cloudcopy: t => copyText(t.dataset.code),

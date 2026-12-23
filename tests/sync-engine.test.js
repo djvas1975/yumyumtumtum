@@ -77,6 +77,9 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
   ok(S.hlcParse(S.stampOf(L, 'title')).w === S.hlcParse(S.stampOf(R, 'title')).w && onA.rec.title === onB.rec.title && onA.rec.title === 'Tacos B', 'T-M4: same instant on two devices: the same winner on both (device id), deterministic');
 }
 
+// nine other recipes on both sides, so one deletion is 10% of the box (the mass-deletion hold is for more than 20%)
+const FILL = Array.from({ length: 9 }, (_, i) => base26({ id: 'f' + i, title: 'Filler ' + i }));
+const FILLB = Object.fromEntries(FILL.map(r => [r.id, r]));
 // ---------- T-M6: edit vs delete, both orders ----------
 {
   const B = base26(), ph = clk('phone'), tb = clk('tablet');
@@ -89,8 +92,8 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
     'T-M6: deleted on one device, changed on the other later: kept there, asked about, not sent back yet');
   const onPhone = S.mergeBox({ recipes: { r1: B } }, box([], { 'r:r1': T0 }, { 'r:r1': delStamp }), box([edited]), { known: ['r1'] }, { hlc: ph, now: T0 + 6000 });
   ok(onPhone.recipes.length === 1 && onPhone.restored.indexOf('r1') >= 0 && onPhone.reviews.some(x => x.kind === 'del' && x.where === 'here'), 'T-M6: the deleting device sees the later edit: the recipe comes back with a question, never a silent delete');
-  const plain = S.mergeBox({ recipes: { r1: B } }, box([B]), box([], { 'r:r1': T0 }, { 'r:r1': delStamp }), { known: ['r1'] }, { hlc: tb, now: T0 + 6000 });
-  ok(!plain.recipes.length && plain.deleted[0] === 'r1' && !plain.reviews.length, 'T-M6: deleted there and untouched here: the delete applies');
+  const plain = S.mergeBox({ recipes: Object.assign({ r1: B }, FILLB) }, box([B].concat(FILL)), box(FILL, { 'r:r1': T0 }, { 'r:r1': delStamp }), { known: ['r1'] }, { hlc: tb, now: T0 + 6000 });
+  ok(!plain.recipes.some(r => r.id === 'r1') && plain.deleted[0] === 'r1' && !plain.reviews.length, 'T-M6: deleted there and untouched here: the delete applies');
   // legacy marker (a plain time from 2.6) and a record edited after it: review instead of 2.6's silent comeback
   const leg = S.mergeBox({ recipes: { r1: B } }, box([edit(B, { notes: 'after' }, tb, T0 + 9000)]), box([], { 'r:r1': T0 }), { known: ['r1'] }, { hlc: tb, now: T0 + 9500 });
   ok(leg.reviews.some(x => x.kind === 'del'), 'T-M6: a 2.6 delete marker and a later edit here: review');
@@ -125,8 +128,8 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
 {
   const B = base26(), ph = clk('phone'), now = T0 + 200 * 864e5, delAt = T0 + 50 * 864e5;
   const box = (rs, gone, gonev) => ({ recipes: rs, collections: [], settings: {}, gone: gone || {}, gonev: gonev || {} });
-  const m = S.mergeBox({ recipes: { r1: B } }, box([B]), box([], { 'r:r1': delAt }, { 'r:r1': S.stampOf(B) }), { known: ['r1'] }, { hlc: ph, now });
-  ok(!m.recipes.length && m.deleted[0] === 'r1', 'T-M9: back after 200 days, deleted elsewhere 150 days ago (0.5b keeps markers 2 years): no comeback');
+  const m = S.mergeBox({ recipes: Object.assign({ r1: B }, FILLB) }, box([B].concat(FILL)), box(FILL, { 'r:r1': delAt }, { 'r:r1': S.stampOf(B) }), { known: ['r1'] }, { hlc: ph, now });
+  ok(!m.recipes.some(r => r.id === 'r1') && m.deleted[0] === 'r1', 'T-M9: back after 200 days, deleted elsewhere 150 days ago (0.5b keeps markers 2 years): no comeback');
   const m2 = S.mergeBox({ recipes: { r1: B } }, box([B]), box([]), { known: ['r1'] }, { hlc: ph, now });
   ok(m2.ambiguous[0] === 'r1' && m2.reviews.some(x => x.kind === 'only') && !m2.send.some(r => r.id === 'r1'), 'T-M9: the marker was pruned by a 2.6 write: "found only on this device", asked about, not sent back');
   const old = S.mergeBox({ recipes: {} }, box([], { 'r:r1': T0 - 800 * 864e5 }), box([]), {}, { hlc: ph, now: T0 });
@@ -273,8 +276,8 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
   const b = S.mergeBox(base, local, remote, { keep: { k1: 1 } }, { hlc: ph, now: T0 + 3e3 });
   ok(b.send.some(r => r.id === 'k1') && !b.gone['r:k1'] && !b.reviews.length && b.changed, 'keep: after "Keep it" it goes up and its delete marker is cleared');
   // a marker this device already had (from an earlier sync) beside a record still here: never a silent local delete
-  const local2 = { recipes: [deep(r1)], collections: [], settings: {}, gone: { 'r:k1': T0 + 500 }, gonev: {} };
-  const c = S.mergeBox(base, local2, { recipes: [], collections: [], settings: {}, gone: {}, gonev: {} }, {}, { hlc: ph, now: T0 + 4e3 });
+  const local2 = { recipes: [deep(r1)].concat(FILL), collections: [], settings: {}, gone: { 'r:k1': T0 + 500 }, gonev: {} };
+  const c = S.mergeBox({ recipes: Object.assign({}, base.recipes, FILLB), cols: {}, settings: {} }, local2, { recipes: FILL, collections: [], settings: {}, gone: {}, gonev: {} }, {}, { hlc: ph, now: T0 + 4e3 });
   ok(!c.recipes.some(r => r.id === 'k1') && c.deleted.indexOf('k1') >= 0, 'keep: an unchanged record whose deletion was already seen is deleted as a deletion from elsewhere (reported, can be held)');
 }
 

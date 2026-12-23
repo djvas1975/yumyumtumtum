@@ -165,6 +165,9 @@ module.exports = async (req, res) => {
       if (!o || !A.check(o)) { res.status(200).json({ ok: false, error: 'The cloud copy couldn’t be read.' }); return; }
       // a copy the old app wrote: has this person already moved to the new sync? (false = the new app holds; null = can't tell, it holds)
       if (sv && o.syncv !== 3) { const m = await etagOf(home + MARKER, opts); at.migrated = m === null ? null : !!m; }
+      // an old app's pull that passed the marker check and then waited while the person moved: never hand it new-format
+      // data (2.6 would merge it over its own unsent edits)
+      if (Y && !sv && o.syncv === 3) { res.status(200).json({ ok: false, needsUpdate: true, error: NEEDS_UPDATE }); return; }
       res.status(200).json(Object.assign({ ok: true, etag, backup: o }, at));
       return;
     }
@@ -194,6 +197,7 @@ module.exports = async (req, res) => {
       const r = await blob().get(path, Object.assign({ useCache: false }, opts));
       if (!r || r.statusCode !== 200) { res.status(404).json({ ok: false, error: 'That backup wasn’t found.' }); return; }
       const text = await new Response(r.stream).text();
+      if (Y && !sv) { let g = null; try { g = JSON.parse(text); } catch (e) {} if (!g || g.syncv === 3) { res.status(200).json({ ok: false, needsUpdate: true, error: NEEDS_UPDATE }); return; } }
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.status(200).send(text);
       return;
@@ -284,9 +288,12 @@ async function ySave(req, res, qp, A, home, opts, sv) {
   }
   const path = home + 'latest.json', at = new Date().toISOString();
   const conflict = etag => res.status(200).json({ ok: false, conflict: true, etag: etag || '', at, error: 'Your other device just changed something. Getting it first.' });
+  if (sv && !(await ensureMarker(home, opts, o, at))) { res.status(200).json(UNKNOWN()); return; }
   let saved;
   try { saved = await blob().put(path, text, want === 'none' ? createOnly(opts, 'application/json') : ifMatchPut(opts, 'application/json', want)); }
   catch (e) {
+    // an old app's save that passed the marker check and then waited while the person moved: told to update
+    if (!sv) { const m = await etagOf(home + MARKER, opts); if (m === null) { res.status(200).json(UNKNOWN()); return; } if (m) { res.status(200).json({ ok: false, needsUpdate: true, error: NEEDS_UPDATE }); return; } }
     const cur = await etagOf(path, opts);
     if (cur === null) { res.status(200).json(UNKNOWN()); return; }
     if (want === 'none') { if (cur) conflict(cur); else res.status(200).json(UNKNOWN()); return; }
@@ -294,8 +301,6 @@ async function ySave(req, res, qp, A, home, opts, sv) {
     res.status(200).json(UNKNOWN()); return;
   }
   const etag = bare(saved && saved.etag) || await etagOf(path, opts) || '';
-  // a person's first copy from the new app: old copies of the app are refused from now on
-  if (sv && want === 'none') { try { await blob().put(home + MARKER, JSON.stringify({ at, by: { dev: cleanId(o.by && o.by.dev), ver: String((o.by && o.by.ver) || '').slice(0, 20) }, first: true }), createOnly(opts, 'application/json')); } catch (e) {} }
   let daily = false;
   if (String(qp.daily || '') === '1') {
     const sday = at.slice(0, 10), dday = /^\d{4}-\d{2}-\d{2}$/.test(String(qp.day || '')) ? String(qp.day) : '';
@@ -311,6 +316,22 @@ async function ySave(req, res, qp, A, home, opts, sv) {
     }
   }
   res.status(200).json(Object.assign({ ok: true, at, size: text.length, etag }, A.counts(o), { daily }, sv ? { wid: o.wid } : {}));
+}
+// the person's move marker must exist before any new-format data is written, so an old app can never pull or
+// overwrite it: confirmed here (written create-only when missing); false = can't confirm, so nothing is written.
+// A confirmed marker is remembered for 10 minutes per warm function (the marker is never deleted by the app).
+const MARKED = new Map();
+async function ensureMarker(home, opts, o, at) {
+  if (MARKED.get(home) > Date.now() - 10 * 60e3) return true;
+  let m = await etagOf(home + MARKER, opts);
+  if (m === null) return false;
+  if (!m) {
+    try { await blob().put(home + MARKER, JSON.stringify({ at, by: { dev: cleanId(o.by && o.by.dev), ver: String((o.by && o.by.ver) || '').slice(0, 20) }, first: true }), createOnly(opts, 'application/json')); m = 'new'; }
+    catch (e) { m = await etagOf(home + MARKER, opts); } // written by another request meanwhile (create-only), or not at all
+  }
+  if (!m) return false;
+  MARKED.set(home, Date.now());
+  return true;
 }
 async function yPhoto(req, res, qp, home, opts) {
   const id = cleanId(qp.id);
@@ -344,7 +365,7 @@ async function yPhotoCheck(res, qp, home, opts) {
 async function yMigrate(res, qp, home, opts) {
   const at = new Date().toISOString();
   const body = JSON.stringify({ at, by: { dev: cleanId(qp.dev), ver: String(qp.ver || '').slice(0, 20) } });
-  try { await blob().put(home + MARKER, body, createOnly(opts, 'application/json')); res.status(200).json({ ok: true, migrated: true, at }); }
+  try { await blob().put(home + MARKER, body, createOnly(opts, 'application/json')); MARKED.set(home, Date.now()); res.status(200).json({ ok: true, migrated: true, at }); }
   catch (e) {
     const m = await etagOf(home + MARKER, opts);
     if (m) { res.status(200).json({ ok: true, migrated: true, already: true, at }); return; }

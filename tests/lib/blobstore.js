@@ -14,25 +14,32 @@
 //                  from the store), 'landed-lost' (put: the write happens but the answer is lost; the SDK then retries
 //                  the same request, which for a conditional write comes back as precondition failed),
 //                  'precondition' (put: storage says the copy changed although it didn't: an inconsistent answer).
+// - fail(op, how, match)  as above, but only for a path containing `match` (e.g. 'migrated.json').
+// - hold(op, match)  the next call of that op on a path containing `match` waits, right before it touches the file,
+//                  until the returned release() is called (a request paused mid-flight).
 // The exact error text Vercel uses for "already exists" is UNCONFIRMED; tests match on the error name only.
 function makeStore(opts) {
   opts = Object.assign({ atomic: true }, opts || {});
-  const files = new Map(), ops = [], failures = [];
+  const files = new Map(), ops = [], failures = [], holds = [];
   let n = 0;
   const tick = () => new Promise(r => setImmediate(r));
   const err = (name, msg) => Object.assign(new Error(msg), { name });
-  const takeFail = op => { const i = failures.findIndex(f => f.op === op); return i < 0 ? null : failures.splice(i, 1)[0].how; };
+  const takeFail = (op, p) => { const i = failures.findIndex(f => f.op === op && (!f.match || String(p).indexOf(f.match) >= 0)); return i < 0 ? null : failures.splice(i, 1)[0].how; };
+  const waitHold = async (op, p) => { const i = holds.findIndex(h => h.op === op && String(p).indexOf(h.match) >= 0); if (i < 0) return; const h = holds.splice(i, 1)[0]; h.reached(); await h.gate; };
   const quoted = e => '"' + e + '"';
   const store = {
     files, ops,
-    fail(op, how) { failures.push({ op, how }); return store; },
+    fail(op, how, match) { failures.push({ op, how, match }); return store; },
+    clearFails() { failures.length = 0; return store; },
+    hold(op, match) { let release, reached; const gate = new Promise(r => { release = r; }); const at = new Promise(r => { reached = r; }); holds.push({ op, match, gate, reached }); return { release, reached: at }; },
     etag(p) { const f = files.get(p); return f ? f.etag : null; },
     text(p) { const f = files.get(p); return f ? f.body.toString() : null; },
     async put(p, body, o) {
       o = o || {};
       ops.push('put ' + p + (o.ifMatch ? ' ifMatch' : '') + (o.allowOverwrite === false ? ' createOnly' : o.allowOverwrite ? ' overwrite' : ''));
       if (o.ifMatch && o.allowOverwrite === false) throw err('BlobError', 'ifMatch and allowOverwrite: false are contradictory.');
-      const how = takeFail('put');
+      await waitHold('put', p);
+      const how = takeFail('put', p);
       if (how === 'network' || how === 'unknown') throw err(how === 'network' ? 'TypeError' : 'BlobUnknownError', how === 'network' ? 'fetch failed' : 'Unknown error');
       if (how === 'precondition') throw err('BlobPreconditionFailedError', 'Precondition failed: ETag mismatch.');
       const check = () => {
@@ -54,14 +61,16 @@ function makeStore(opts) {
     async get(p, o) {
       o = o || {};
       ops.push('get ' + p + (o.ifNoneMatch ? ' ifNoneMatch' : ''));
-      const how = takeFail('get'); if (how) throw err('BlobUnknownError', 'Unknown error');
+      await waitHold('get', p);
+      const how = takeFail('get', p); if (how) throw err('BlobUnknownError', 'Unknown error');
       const f = files.get(p); if (!f) return null;
       if (o.ifNoneMatch && o.ifNoneMatch === quoted(f.etag)) return { statusCode: 304, stream: null, blob: { etag: quoted(f.etag) } };
       return { statusCode: 200, stream: new Response(f.body).body, blob: { contentType: f.contentType, etag: quoted(f.etag), size: f.body.length } };
     },
     async head(p) {
       ops.push('head ' + p);
-      const how = takeFail('head'); if (how) throw err('BlobUnknownError', 'Unknown error');
+      await waitHold('head', p);
+      const how = takeFail('head', p); if (how) throw err('BlobUnknownError', 'Unknown error');
       const f = files.get(p); if (!f) throw err('BlobNotFoundError', 'The requested blob does not exist');
       return { size: f.body.length, uploadedAt: f.uploadedAt, etag: quoted(f.etag) };
     },

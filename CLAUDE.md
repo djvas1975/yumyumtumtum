@@ -334,7 +334,7 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   meal(s), cats, hols) merge item by item; small values keep the newer and the activity log says so. Merges are
   symmetric (both devices compute the same record; tested over 300 random cases). No base yet (first run after the
   update): 2.6's last pull time decides which side changed. Deletes carry the deleted version (`sync.gonev`); a record
-  changed after a delete goes to review; 10+ or 20%+ deletions arriving at once are held. A recipe only on this device that
+  changed after a delete goes to review; more than 10, or more than 20%, of the recipes deleted elsewhere at once are held (no minimum count since v0.9: 1 of 1 or 2 of 5 is held). A recipe only on this device that
   was in the cloud before is asked about ("Found only on this device"). The cloud file stays readable by 2.6
   (madeCount, lastMade, updatedAt, plain-time `sync.gone`, `sync.keyT`); new: `syncv:3`, `by`, `wid`, `prev`, `chain`
   (last 8), `mig`, `sync.gonev`, `sync.keyH`.
@@ -367,6 +367,33 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   without the server after the move. Re-releasing later: the move marker is still there, so no hold the second time;
   2.6 copies are refused until updated and keep their unsent edits. Tested: tests/legacy-harness.playwright.js part 6,
   tests/compat-matrix.playwright.js.
+
+- **Corrective patch v0.9 (Dec 23, 2026), after ChatGPT's adversarial QA of v0.8 (`a6eeff8`) found 5 release blockers:**
+  (1) **Move marker first:** every `sv=3` save confirms `migrated.json` (`ensureMarker`: head, create-only put when
+  missing, re-read on a race; remembered 10 min per warm function) *before* writing any new-format data; can't confirm ->
+  `{unknown:true}`, nothing written. In-flight 2.6 requests are refused too: a 2.6 pull or `op=get` whose body turns out to
+  be new-format (`syncv:3`) gets `needsUpdate`, and a 2.6 save whose put fails re-reads the marker (there -> `needsUpdate`,
+  unreadable -> unknown), so no etag is handed out. (2) **Edit vs delete:** `sync.gonev[k]` holds the deleted recipe's own
+  version (`YSync.goneVersion(r)` = its stamp, from `delRecipe` -> `syncGone(k, r)`), not the time of the delete
+  (`sync.gone` keeps the time, for 2.6 and for marker expiry). A copy changed since the last synced base, or newer than the
+  deleted version, is kept and asked about, on either side, whatever the clocks say. (3) **Mass deletion and shrink
+  check:** the extra "more than 2" condition is gone from `mergeBox` and `shrinkCheck` (2 of 5 = 40% is held / blocked;
+  the threshold is `> 20%` or `> 10`). (4) **Photo status:** `syncCounts` = {changes, photosUp (waiting + failed),
+  photosWaiting, photosFailed, photosOk (confirmed, not `uv`), photosUnverified (`uv`), photosDown, photosMissing
+  (`SY.downMiss`, still referenced), review, fields}; `syncStatus` is never `ok` while any photo is waiting, failed,
+  unverified, coming down or missing. A failed upload is `{s:'p', err, tries}` and retried (60 s), not an error banner. A
+  photo missing from the cloud is looked for again after 10 min, or right away on Sync now (`syncPhotosDown(manual)`).
+  Me shows each state ("Getting N photos…", "Waiting for N photos your other device hasn't sent yet", "N photos sent, not
+  checked yet"), Sync health has 6 photo rows. (5) **Restore:** `restoreData` keeps `photoRef` until the photo is fetched
+  and saved (then `SY.photos[ref]` with its hash), counts `photosLater` and reports it ("sync keeps trying"); restored
+  recipes keep their `_y` (open review items, Made it events; `restoreNotes`), and *Replace everything* merges both sides'
+  Made it logs and keeps both sides' review items. Tests: tests/qa-blockers.test.js (42; 22 fail on a6eeff8) and
+  tests/qa-blockers.playwright.js (19; 14 fail on a6eeff8). The engine tests' one-recipe cases now use 10-recipe boxes.
+- **Release gate R0 (open):** the last unguarded preview `dpl_B7enag7yk…` (live-check, Nov 22, 2.6 server, built while the
+  store was still connected to Preview) still answers past the "store set up" check (Dec 23 probe without a code:
+  "Missing the recovery code"), so it is **not** proven isolated. It sits behind Vercel Authentication (project setting:
+  all deployments except the production domains). It must be deleted (Dave: Vercel > Deployments > that one > ⋯ > Delete)
+  or gone by retention before release. New previews are isolated (store connected to Production only since Dec 20).
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and

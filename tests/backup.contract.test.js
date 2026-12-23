@@ -129,6 +129,7 @@ async function session(src, steps) {
     const b = await call(api, { method: 'POST', query: q3({ op: 'save', if: a.body.etag, day: today, daily: '1' }), headers: { 'x-backup-key': YUM }, body: Y3(2, { who: 'evening' }) });
     const day = yhome(YUM) + 'days/' + today + '.json';
     ok(a.body.daily === true && b.body.ok === true && b.body.daily === false && JSON.parse(store.text(day)).who === 'morning', 'FIXED E5: the day\'s first copy is never overwritten, even when a check can\'t be read');
+    store.clearFails(); // the injected failures were for b's checks only
     const f = await call(api, { method: 'POST', query: q3({ op: 'save', if: b.body.etag, day: '2099-01-01', daily: '1' }), headers: { 'x-backup-key': YUM2 }, body: Y3(3) });
     const g = await call(api, { method: 'POST', query: q3({ op: 'save', if: 'none', day: '2099-01-01', daily: '1' }), headers: { 'x-backup-key': YUM2 }, body: Y3(3) });
     ok(!Array.from(store.files.keys()).some(p => /2099-01-01/.test(p)) && store.files.has(yhome(YUM2) + 'days/' + today + '.json') && g.body.daily === true && f.body.ok === false,
