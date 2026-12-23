@@ -5330,6 +5330,7 @@ function holQueries(h, course){
     if (!rec._y.v) delete rec._y.v;
     if (!rec._y.b) delete rec._y.b;
     const kp = [ly.kept, ry.kept].filter(Boolean).sort().pop(); if (kp) rec._y.kept = kp;
+    const kd = Math.max(+ly.kd || 0, +ry.kd || 0); if (kd) rec._y.kd = kd; // which delete the Keep answered (its time)
     if (!rec._y.at) delete rec._y.at;
     if (!Object.keys(alt).length) delete rec._y.alt;
     if (!Object.keys(altd).length) delete rec._y.altd;
@@ -5421,7 +5422,9 @@ function holQueries(h, course){
     return out;
   }
   // what a delete on this device records as the deleted version (the recipe's own version, not the time of the delete)
-  const goneVersion = r => stampOf(r);
+  // The version a delete deletes: the recipe's own stamp, or its "Keep it" stamp when that's later (v1.1). A recipe kept
+  // over an earlier delete and then deleted again on purpose: this delete counts the Keep, so the old Keep can't bring it back.
+  const goneVersion = r => { const s = stampOf(r), kp = r && r._y && r._y.kept ? String(r._y.kept) : ''; return kp > s ? kp : s; };
   // A recipe kept here over a delete from another device, while Dave hasn't answered yet. 2.6 deletes any copy whose
   // updatedAt isn't newer than the delete's time, so after a rollback to 2.6 this copy would be lost. Its updatedAt moves
   // just past the delete (and _y.at with it, so this app doesn't read the move as a 2.6 edit). Its version and field
@@ -5470,12 +5473,17 @@ function holQueries(h, course){
     const editedAfter = (rec, k) => stampOf(rec) > delVersion(k);
     // "Keep it" over a delete (v1.0): the keep counts as after the delete it answers, whatever this device's clock says,
     // and the copy is newer than the delete for 2.6 too. The device that deleted it takes it back without asking.
-    const keptAfter = (rec, k) => !!(rec && rec._y && rec._y.kept && String(rec._y.kept) > delVersion(k));
+    // v1.1: a Keep answers one delete, and outranks only that one (or an older one). _y.kd is that delete's time. A later
+    // delete made after seeing the Keep counts the Keep (goneVersion), so the Keep doesn't outrank it; a later delete from a
+    // device that hadn't seen the Keep brings the recipe back there and asks (keptStamp, but not keptAfter).
+    const keptStamp = rec => (rec && rec._y && rec._y.kept ? String(rec._y.kept) : '');
+    const keptAfter = (rec, k) => !!(keptStamp(rec) && keptStamp(rec) > delVersion(k) && (!rec._y.kd || tms(gone[k]) <= +rec._y.kd));
     const keptOver = (rec, k) => {
       if (!gone[k]) return rec;
-      let x = rec;
-      if (!keptAfter(rec, k)) { const h = Object.assign({ dev: 'x', w: 0, c: 0, off: 0 }, ctx.hlc || {}); hlcSeen(h, delVersion(k), now); x = Object.assign({}, rec, { _y: Object.assign({}, rec._y || {}, { kept: hlcNow(h, now) }) }); }
-      return keepPast(x, gone[k], now);
+      const y = Object.assign({}, rec._y || {});
+      if (!(y.kept && String(y.kept) > delVersion(k))) { const h = Object.assign({ dev: 'x', w: 0, c: 0, off: 0 }, ctx.hlc || {}); hlcSeen(h, delVersion(k), now); y.kept = hlcNow(h, now); }
+      y.kd = Math.max(+y.kd || 0, tms(gone[k]));
+      return keepPast(Object.assign({}, rec, { _y: y }), gone[k], now);
     };
     const ids = new Set(Array.from(L.keys()).concat(Array.from(R.keys())));
     for (const id of ids) {
@@ -5521,10 +5529,12 @@ function holQueries(h, course){
           // deleted here; changed on the other device after the deleted version: bring it back and ask
           // the cloud's copy changed since the last copy this device synced (someone edited it, whatever their clock
           // said), or it's newer than the version deleted here: it comes back and is asked about
-          if ((b && !sameRecord(r, b)) || editedAfter(r, k) || keptAfter(r, k)) {
+          if ((b && !sameRecord(r, b)) || editedAfter(r, k) || keptStamp(r) > delVersion(k)) {
+            // kept on the other device over this very delete: back without asking; any other case is asked about
+            // (decided before this device's delete marker is dropped)
+            const ask = !keptAfter(r, k);
             out.set(id, r); restored.push(id); delete gone[k]; delete gonev[k]; changed = true;
-            // kept on purpose on the other device, after this delete ("Keep it", a restore): back without asking again
-            if (!(r._y && r._y.kept && String(r._y.kept) > delVersion(k))) reviews.push({ id, kind: 'del', where: 'here', title: r.title });
+            if (ask) reviews.push({ id, kind: 'del', where: 'here', title: r.title });
             continue;
           }
           changed = true; continue; // the delete goes out with this device's next save

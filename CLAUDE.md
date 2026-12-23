@@ -406,6 +406,17 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   the move said "Synced. Your devices use the new sync now." from `syncRun`'s yes/no while a photo was still coming down.
   Preview tool **Old app: delete a recipe you changed** (`pvolddel`). Tests: tests/qa-v10.test.js (47; 22 fail on
   2e0160c) and tests/qa-v10.playwright.js (23, with the real 2.6 build; 14 fail on 2e0160c).
+- **Corrective patch v1.1 (Dec 23, 2026), after ChatGPT's QA of v1.0 (`df11fc6`, 186 independent checks passed, 1 regression):**
+  after Keep it, deleting the (unchanged) recipe again brought it back without a question, because the new delete's version
+  was the recipe's own stamp, older than the old `_y.kept`. Now a Keep answers one delete and outranks only that one:
+  `goneVersion(r)` = the later of the recipe's stamp and its `_y.kept` (a delete of a kept recipe counts the Keep), and
+  `keptOver` records `_y.kd` = the time of the delete it answered (carried by `mergeRecord`); `keptAfter` holds only for that
+  delete (or an older one). A later delete from a device that never saw the Keep brings the recipe back there and asks
+  ("Deleted here, changed on your other device"; `keptStamp` restores, `keptAfter` decides whether to ask, decided before the
+  marker is dropped). Tests: tests/qa-v11.test.js (35; 27 fail on df11fc6), tests/qa-v11.playwright.js (11, real app on two
+  devices; 7 fail on df11fc6). **Rollback with unresolved deletions (ChatGPT, Dec 23):** never resurrect held mass deletions
+  automatically; before any rollback, every device downloads a fresh backup and Dave decides each open deletion item
+  explicitly (release runbook, gate RB). Recovery from that file only on Dave's say-so.
 - **Release gate R0 (open):** the last unguarded preview `dpl_B7enag7yk…` (live-check, Nov 22, 2.6 server, built while the
   store was still connected to Preview) still answers past the "store set up" check (Dec 23 probe without a code:
   "Missing the recovery code"), so it is **not** proven isolated. It sits behind Vercel Authentication (project setting:
