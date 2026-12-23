@@ -12,7 +12,8 @@
 //                  conditional write isn't atomic).
 // - fail(op, how)  the next call of that op fails: 'network' (nothing happens, the SDK would retry), 'unknown' (an error
 //                  from the store), 'landed-lost' (put: the write happens but the answer is lost; the SDK then retries
-//                  the same request, which for a conditional write comes back as precondition failed).
+//                  the same request, which for a conditional write comes back as precondition failed),
+//                  'precondition' (put: storage says the copy changed although it didn't: an inconsistent answer).
 // The exact error text Vercel uses for "already exists" is UNCONFIRMED; tests match on the error name only.
 function makeStore(opts) {
   opts = Object.assign({ atomic: true }, opts || {});
@@ -33,6 +34,7 @@ function makeStore(opts) {
       if (o.ifMatch && o.allowOverwrite === false) throw err('BlobError', 'ifMatch and allowOverwrite: false are contradictory.');
       const how = takeFail('put');
       if (how === 'network' || how === 'unknown') throw err(how === 'network' ? 'TypeError' : 'BlobUnknownError', how === 'network' ? 'fetch failed' : 'Unknown error');
+      if (how === 'precondition') throw err('BlobPreconditionFailedError', 'Precondition failed: ETag mismatch.');
       const check = () => {
         const cur = files.get(p);
         if (o.ifMatch) { if (!cur || quoted(cur.etag) !== o.ifMatch) throw err('BlobPreconditionFailedError', 'Precondition failed: ETag mismatch.'); }

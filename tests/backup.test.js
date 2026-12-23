@@ -48,17 +48,18 @@ const backup = n => ({ app: 'yumyumtumtum', version: 1, recipes: Array.from({ le
   const first = await call('POST', { op: 'photo', id: 'p-first' }, K, Buffer.from([1, 2, 3]));
   ok(first.body.ok && files.has('backup/_people.json'), 'the first thing sent can be a photo (the phone sends photos before the backup)');
   const home = Array.from(files.keys()).find(k => /^backup\/u\/[0-9a-f]{32}\/photos\/p-first$/.test(k)).replace(/photos\/p-first$/, '');
-  const s1 = await call('POST', { op: 'save', day: '2026-09-29', daily: '1' }, K, backup(3));
-  ok(s1.body.ok && s1.body.recipes === 3 && files.has(home + 'latest.json') && files.has(home + 'days/2026-09-29.json'), 'first save: latest and today\'s copy, in this person\'s own folder');
+  const today = new Date().toISOString().slice(0, 10);
+  const s1 = await call('POST', { op: 'save', if: 'none', day: today, daily: '1' }, K, backup(3));
+  ok(s1.body.ok && s1.body.recipes === 3 && files.has(home + 'latest.json') && files.has(home + 'days/' + today + '.json'), 'first save: latest and today\'s copy, in this person\'s own folder');
   ok(!/7KQ2/.test(Array.from(files.keys()).join(' ') + files.get('backup/_people.json').body.toString()), 'the code itself is never stored, only a hash');
   const before = ops.length;
-  const s2 = await call('POST', { op: 'save', day: '2026-09-29' }, { 'x-backup-key': 'yum 7kq2 9ztm 4wxa plm3' }, JSON.stringify(backup(4)));
+  const s2 = await call('POST', { op: 'save', if: s1.body.etag, day: today }, { 'x-backup-key': 'yum 7kq2 9ztm 4wxa plm3' }, JSON.stringify(backup(4)));
   ok(s2.body.ok && ops.slice(before).filter(x => /^put/.test(x)).length === 1, 'later saves write just one file (code typed in lower case with spaces still works)');
   const wrong = await call('GET', { op: 'get' }, { 'x-backup-key': 'YUM-AAAA-BBBB-CCCC-DDDD' });
   ok(wrong.body.ok === false && wrong.body.empty, 'a code with no backup gets nothing back');
   // a family member: their own code, their own folder
   const MOM = { 'x-backup-key': 'YUM-MMMM-2222-3333-4444' };
-  const m1 = await call('POST', { op: 'save', day: '2026-09-29', daily: '1' }, MOM, backup(7));
+  const m1 = await call('POST', { op: 'save', if: 'none', day: today, daily: '1' }, MOM, backup(7));
   const mg = await call('GET', { op: 'get', day: 'latest' }, MOM);
   const dg = await call('GET', { op: 'get', day: 'latest' }, K);
   ok(m1.body.ok && JSON.parse(mg.raw).recipes.length === 7 && JSON.parse(dg.raw).recipes.length === 4, 'family members each get their own backup; nobody sees anyone else\'s');
@@ -69,7 +70,7 @@ const backup = n => ({ app: 'yumyumtumtum', version: 1, recipes: Array.from({ le
 
   const g = await call('GET', { op: 'get', day: 'latest' }, K);
   ok(JSON.parse(g.raw).recipes.length === 4, 'gets the latest backup back');
-  const gd = await call('GET', { op: 'get', day: '2026-09-29' }, K);
+  const gd = await call('GET', { op: 'get', day: today }, K);
   ok(JSON.parse(gd.raw).recipes.length === 3, 'gets a day\'s copy back');
 
   const pic = Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]);
@@ -79,18 +80,25 @@ const backup = n => ({ app: 'yumyumtumtum', version: 1, recipes: Array.from({ le
   const p3 = await call('POST', { op: 'photo', id: '../../etc' }, K, pic);
   ok(p3.body.ok && files.has(home + 'photos/etc'), 'photo ids can\'t climb out of the photos folder');
 
-  for (let d = 1; d <= 33; d++) await call('POST', { op: 'save', day: '2026-10-' + String(d).padStart(2, '0').replace(/^3[2-9]/, '31'), daily: '1' }, K, backup(1));
+  // daily copies: 40 older ones already there (0.5b names the day by the server's date, so seed them instead)
+  files.delete(home + 'days/' + today + '.json');
+  const dayN = n => new Date(Date.parse(today + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  for (let d = 41; d >= 2; d--) files.set(home + 'days/' + dayN(d) + '.json', { body: Buffer.from(JSON.stringify(backup(1))), contentType: 'application/json', uploadedAt: new Date(), etag: '"seed' + d + '"' });
+  let cur = files.get(home + 'latest.json').etag.replace(/"/g, '');
+  const dsave = await call('POST', { op: 'save', if: cur, day: today, daily: '1' }, K, backup(1));
   const days = Array.from(files.keys()).filter(k => k.indexOf(home + 'days/') === 0);
-  ok(days.length === 30 && !days.includes(home + 'days/2026-09-29.json'), 'keeps the newest 30 daily copies -> ' + days.length);
+  ok(dsave.body.daily && days.length === 30 && days.includes(home + 'days/' + today + '.json') && !days.includes(home + 'days/' + dayN(41) + '.json') && !days.includes(home + 'days/' + dayN(31) + '.json') && days.includes(home + 'days/' + dayN(29) + '.json'),
+    'keeps the newest 30 daily copies, and nothing from the last 30 days is pruned -> ' + days.length);
   const info = await call('GET', { op: 'info' }, K);
-  ok(info.body.ok && info.body.latest && info.body.days.length === 30 && info.body.days[0].day === '2026-10-31', 'info lists the latest and the days, newest first');
+  ok(info.body.ok && info.body.latest && info.body.days.length === 30 && info.body.days[0].day === today, 'info lists the latest and the days, newest first');
   ok(info.headers['Cache-Control'] === 'private, no-store', 'answers are never cached');
-  ok(Array.from(files.keys()).some(k => k.indexOf('backup/u/') === 0 && /days\/2026-09-29/.test(k)), 'the other person\'s daily copy was left alone');
+  ok(Array.from(files.keys()).some(k => k.indexOf('backup/u/') === 0 && k.indexOf(home) !== 0 && /days\//.test(k)), 'the other person\'s daily copy was left alone');
   // at most MAX_PEOPLE codes can start a backup
-  for (let i = 3; i <= api.MAX_PEOPLE; i++) await call('POST', { op: 'save' }, { 'x-backup-key': 'YUM-PPPP-' + String(i).padStart(4, '0') + '-QQQQ-RRRR' }, backup(1));
-  const extra = await call('POST', { op: 'save' }, { 'x-backup-key': 'YUM-ZZZZ-ZZZZ-ZZZZ-ZZZZ' }, backup(1));
+  for (let i = 3; i <= api.MAX_PEOPLE; i++) await call('POST', { op: 'save', if: 'none' }, { 'x-backup-key': 'YUM-PPPP-' + String(i).padStart(4, '0') + '-QQQQ-RRRR' }, backup(1));
+  const extra = await call('POST', { op: 'save', if: 'none' }, { 'x-backup-key': 'YUM-ZZZZ-ZZZZ-ZZZZ-ZZZZ' }, backup(1));
   ok(extra.body.full === true, 'a stranger can\'t fill the store: room for ' + api.MAX_PEOPLE + ' people');
-  const still = await call('POST', { op: 'save' }, K, backup(2));
+  cur = files.get(home + 'latest.json').etag.replace(/"/g, '');
+  const still = await call('POST', { op: 'save', if: cur }, K, backup(2));
   ok(still.body.ok, 'people already in keep backing up when it\'s full');
 
   // Artistry (&app=artistry): its own folders, its own list of people (YumYum's family list is full by now), its own codes
@@ -119,14 +127,14 @@ const backup = n => ({ app: 'yumyumtumtum', version: 1, recipes: Array.from({ le
   const syHome = 'backup/u/' + require('crypto').createHash('sha256').update('yyt:SYNC222233334444').digest('hex').slice(0, 32) + '/';
   for (const k of Array.from(files.keys())) if (k === 'backup/_people.json') { const pl = JSON.parse(files.get(k).body); pl.people = pl.people.slice(0, 9); files.get(k).body = Buffer.from(JSON.stringify(pl)); }
   api._setBlob(fake); // forget the cached people list
-  const none = await call('POST', { op: 'save', if: 'none', day: '2026-10-16', daily: '1' }, SY, backup(2));
+  const none = await call('POST', { op: 'save', if: 'none', day: today, daily: '1' }, SY, backup(2));
   ok(none.body.ok && /^e\d+$/.test(none.body.etag) && none.body.daily, 'first save with if=none works when there is no copy yet, and answers its etag');
   const phoneTag = none.body.etag;
   const same = await call('GET', { op: 'pull', have: phoneTag }, SY);
   ok(same.body.ok && same.body.same && !same.body.backup, 'pull with the etag it already has: nothing changed, nothing downloaded');
   const tab = await call('GET', { op: 'pull' }, SY);
   ok(tab.body.ok && tab.body.backup && tab.body.backup.recipes.length === 2 && tab.body.etag === phoneTag, 'a new device pulls the whole copy and its etag');
-  const t1 = await call('POST', { op: 'save', if: tab.body.etag, day: '2026-10-16', daily: '1' }, SY, backup(3));
+  const t1 = await call('POST', { op: 'save', if: tab.body.etag, day: today, daily: '1' }, SY, backup(3));
   ok(t1.body.ok && t1.body.etag !== phoneTag && t1.body.daily === false, 'the tablet saves over the copy it saw; the day\'s copy isn\'t written twice');
   const late = await call('POST', { op: 'save', if: phoneTag }, SY, backup(1));
   ok(late.body.ok === false && late.body.conflict && late.body.etag === t1.body.etag && JSON.parse(files.get(syHome + 'latest.json').body).recipes.length === 3,
@@ -135,8 +143,10 @@ const backup = n => ({ app: 'yumyumtumtum', version: 1, recipes: Array.from({ le
   ok(again.body.conflict, 'if=none is turned away once a copy exists');
   const changed = await call('GET', { op: 'pull', have: phoneTag }, SY);
   ok(changed.body.ok && changed.body.backup.recipes.length === 3 && changed.body.etag === t1.body.etag, 'pull with an old etag gets the new copy');
-  const old = await call('POST', { op: 'save' }, SY, backup(3));
-  ok(old.body.ok, 'saves without if (the older app version) still work');
+  const before3 = files.get(syHome + 'latest.json').etag;
+  const old = await call('POST', { op: 'save' }, SY, backup(1));
+  ok(old.body.ok === false && /update/.test(old.body.error) && !old.body.conflict && files.get(syHome + 'latest.json').etag === before3,
+    'a save without if (the older app\'s unchecked retry) is refused with a readable message, and nothing is written (0.5b)');
   const nope = await call('GET', { op: 'pull' }, { 'x-backup-key': 'YUM-NOPE-NOPE-NOPE-NOPE' });
   ok(nope.body.ok === false && nope.body.empty, 'pull with a code that has no backup says so');
 
