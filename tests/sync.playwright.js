@@ -19,7 +19,7 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   const errs = [];
   const T = (p, fn, arg) => p.evaluate(fn, arg);
   const run = (p, how) => p.evaluate(h => window.__t.syncRun(h), how === undefined ? true : how);
-  const ids = p => p.evaluate(() => window.__t.list().filter(r => !r.sample).map(r => r.id).sort().join(','));
+  const ids = p => p.evaluate(() => window.__t.list().filter(r => !r.sample && !/^fill/.test(r.id)).map(r => r.id).sort().join(','));
   const st = p => p.evaluate(() => { const s = window.__t.syncStatus(); return s.k; });
   const counts = p => p.evaluate(() => window.__t.syncCounts());
   const groc = p => p.evaluate(() => (window.__t.Store.settings.grocery || []).map(x => x.name + (x.done ? '✓' : '')).sort().join(','));
@@ -67,6 +67,10 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   let o0 = env.store.ops.length; await run(Tb, false); let got = env.store.ops.slice(o0);
   ok(!got.some(x => /^put/.test(x)) && got.filter(x => /^get .*latest/.test(x)).length <= 1 && await st(Tb) === 'ok', 'T-W11: unchanged -> confirmed without a write -> ' + got.join(' | ') + ' ' + JSON.stringify(await T(Tb, () => [window.__t.syncStatus(), window.__t.SY.err, window.__t.SY.okRev, window.__t.localRev()])));
 
+  // ---------- a realistic collection from here on (v0.9: deleting 1 of 4 elsewhere is now held, as it should be) ----------
+  await T(P, () => { const t = window.__t; for (let i = 0; i < 8; i++) t.putRecipe({ id: 'fill' + i, title: 'Everyday ' + i, url: '', platform: 'none', source: '', meal: [], tags: [], collections: [], ingredients: [], steps: [], notes: '', rating: 0, fav: false, madeCount: 0, sample: false, createdAt: t.now(), updatedAt: t.now() }); });
+  await run(P); await run(Tb); await run(P);
+  ok(await T(Tb, () => window.__t.list().filter(r => /^fill/.test(r.id)).length === 8), '8 more everyday recipes reach the tablet (12 in all)');
   // ---------- delete and edit ----------
   await T(P, () => { const t = window.__t; t.delRecipe('chili'); t.putRecipe(Object.assign({}, t.Store.recipes.get('friedrice'), { rating: 5, notes: 'Add more soy' })); });
   ok(await st(P) === 'pend' && (await counts(P)).changes === 2, 'right after a change: "Waiting to send · 2 changes", not Synced');
