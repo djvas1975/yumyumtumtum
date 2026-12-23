@@ -278,6 +278,28 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
   ok(!c.recipes.some(r => r.id === 'k1') && c.deleted.indexOf('k1') >= 0, 'keep: an unchanged record whose deletion was already seen is deleted as a deletion from elsewhere (reported, can be held)');
 }
 
+// ---------- both devices compute the same record (no endless re-sending), over many random edits ----------
+{
+  let seed = 7; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  const vals = { title: ['A', 'B', 'C'], notes: ['', 'n1', 'n2'], rating: [0, 3, 5], tags: [['x'], ['x', 'y'], ['y', 'z'], []], servings: [2, 4, undefined] };
+  let bad = 0, loops = 0;
+  for (let i = 0; i < 300; i++) {
+    const ph = clk('phone'), tb = clk('tablet'), t = T0 + i * 1e5;
+    const B = edit(base26({ id: 'q' + i }), { notes: 'start' }, clk('x'), t - 5e4);
+    const change = (rec, h, at) => { const c = {}; Object.keys(vals).forEach(f => { if (rnd(2)) c[f] = vals[f][rnd(vals[f].length)]; }); const n = edit(rec, c, h, at); Object.keys(c).forEach(f => { if (c[f] === undefined) delete n[f]; }); return n; };
+    const L = change(B, ph, t), R = change(B, tb, t + rnd(3) * 1000);
+    const a = S.mergeRecord(B, L, R, { hlc: clk('phone'), now: t + 1e4 }).rec;
+    const b = S.mergeRecord(B, R, L, { hlc: clk('tablet'), now: t + 1e4 }).rec;
+    if (!S.sameRecord(a, b)) bad++;
+    // after one exchange: the phone sends a, the tablet merges it into its b: nothing more to send either way
+    const c = S.mergeRecord(B, deep(b), deep(a), { hlc: clk('tablet'), now: t + 2e4 });
+    const d = S.mergeRecord(B, deep(a), deep(c.rec), { hlc: clk('phone'), now: t + 3e4 });
+    if (d.changed && !S.sameRecord(d.rec, c.rec)) loops++;
+  }
+  ok(!bad, 'symmetry: merging phone-into-tablet and tablet-into-phone gives the same record (300 random cases, ' + bad + ' differ)');
+  ok(!loops, 'convergence: after one exchange neither device has anything left to send (300 random cases, ' + loops + ' keep going)');
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 console.log(fails ? 'sync engine tests FAILED' : 'All sync engine tests passed');
 process.exit(fails ? 1 : 0);
