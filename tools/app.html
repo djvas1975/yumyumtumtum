@@ -5410,6 +5410,21 @@ function holQueries(h, course){
   }
   // what a delete on this device records as the deleted version (the recipe's own version, not the time of the delete)
   const goneVersion = r => stampOf(r);
+  // A recipe kept here over a delete from another device, while Dave hasn't answered yet. 2.6 deletes any copy whose
+  // updatedAt isn't newer than the delete's time, so after a rollback to 2.6 this copy would be lost. Its updatedAt moves
+  // just past the delete (and _y.at with it, so this app doesn't read the move as a 2.6 edit). Its version and field
+  // stamps stay what they were: nothing about the recipe itself counts as changed.
+  function keepPast(l, goneAt, now) {
+    const gt = tms(goneAt);
+    if (!l || !gt || tms(l.updatedAt || l.createdAt) > gt) return l;
+    // the version and the field stamps it had before (for a record 2.6 wrote or changed, its updatedAt) are written in,
+    // so moving updatedAt changes neither
+    const y = Object.assign({}, l._y || {}), le = legacyEdited(l), ls = legacyStamp(l);
+    if (!y.v || le) { y.v = ls; if (!y.b || y.b < ls) y.b = ls; }
+    const t = new Date(Math.max(tms(now) || Date.now(), gt + 1000)).toISOString();
+    y.at = t;
+    return Object.assign({}, l, { updatedAt: t, _y: y });
+  }
   const lastMadeId = r => { const m = madeOf(r); return Object.keys(m.ev).filter(id => !m.gone[id]).sort((a, b) => tms(m.ev[b].at) - tms(m.ev[a].at))[0] || ''; };
 
   // ---------- the whole box ----------
@@ -5432,23 +5447,46 @@ function holQueries(h, course){
     const held = Object.assign({}, st.held || {});
     // Dave answered "Keep it" for these (found only here, deleted on the other device, or a held deletion): they go up
     const keep = st.keep || {};
+    // still waiting for Dave's answer ("deleted on your other device after you changed it here"): kept here on every
+    // sync until he picks Keep it or Delete, whatever the base or the clocks say now (v1.0)
+    const pend = st.pend || {};
     const out = new Map(), reviews = [], logs = [], incomingDel = [], ambiguous = [], restored = [];
     let changed = false; // the merged box differs from the cloud's (this device has something to send)
     // a delete marker: gone = when it was deleted (for keeping markers 2 years), gonev = the version of the recipe that
     // was deleted (from 0.5b on; a 2.6 marker has only the time). A copy newer than that version was changed after it.
     const delVersion = k => gonev[k] || hlcStr(tms(gone[k]), 0, 'legacy');
     const editedAfter = (rec, k) => stampOf(rec) > delVersion(k);
+    // "Keep it" over a delete (v1.0): the keep counts as after the delete it answers, whatever this device's clock says,
+    // and the copy is newer than the delete for 2.6 too. The device that deleted it takes it back without asking.
+    const keptAfter = (rec, k) => !!(rec && rec._y && rec._y.kept && String(rec._y.kept) > delVersion(k));
+    const keptOver = (rec, k) => {
+      if (!gone[k]) return rec;
+      let x = rec;
+      if (!keptAfter(rec, k)) { const h = Object.assign({ dev: 'x', w: 0, c: 0, off: 0 }, ctx.hlc || {}); hlcSeen(h, delVersion(k), now); x = Object.assign({}, rec, { _y: Object.assign({}, rec._y || {}, { kept: hlcNow(h, now) }) }); }
+      return keepPast(x, gone[k], now);
+    };
     const ids = new Set(Array.from(L.keys()).concat(Array.from(R.keys())));
     for (const id of ids) {
       const l = L.get(id), r = R.get(id), b = B ? B[id] : undefined, k = 'r:' + id;
       if (held[id] && !keep[id]) { if (l) out.set(id, l); continue; } // held: kept here, not sent, until Dave decides
-      if (keep[id] && l && !r) { out.set(id, l); delete gone[k]; delete gonev[k]; changed = true; continue; }
+      if (keep[id] && l && !r) { out.set(id, keptOver(l, k)); delete gone[k]; delete gonev[k]; changed = true; continue; }
       if (l && r) {
         // both have it; a delete marker on either side loses to a record edited after the version it deleted
-        if (gone[k] && !editedAfter(l, k) && !editedAfter(r, k)) { incomingDel.push(id); continue; }
+        if (gone[k] && !editedAfter(l, k) && !editedAfter(r, k) && !keep[id]) {
+          if (pend[id]) {
+            // the delete is still waiting for Dave (it came back into the cloud, e.g. from 2.6 after a rollback): kept,
+            // the marker stays, and the question stays
+            const m = mergeRecord(b, l, r, ctx), kr = keepPast(m.rec, gone[k], now);
+            out.set(id, kr); if (m.changed || kr !== m.rec) changed = true;
+            reviews.push({ id, kind: 'del', where: 'there', title: kr.title });
+            continue;
+          }
+          incomingDel.push(id); continue;
+        }
         const m = mergeRecord(b, l, r, ctx);
-        if (gone[k]) { delete gone[k]; delete gonev[k]; changed = true; }
-        out.set(id, m.rec); if (m.changed) changed = true;
+        let mrec = m.rec;
+        if (gone[k]) { if (keep[id]) mrec = keptOver(mrec, k); delete gone[k]; delete gonev[k]; changed = true; }
+        out.set(id, mrec); if (m.changed || mrec !== m.rec) changed = true;
         m.reviews.forEach(x => reviews.push(Object.assign({ id, kind: 'field', title: m.rec.title }, x)));
         m.logs.forEach(x => logs.push(Object.assign({ id, title: m.rec.title }, x)));
       } else if (l) {
@@ -5459,7 +5497,7 @@ function holQueries(h, course){
           // changed here and not sent yet (differs from the last synced copy, so no clock decides it), or newer than the
           // version that was deleted: kept here and asked about. No base yet: changed since the last pull.
           const unsent = b ? !sameRecord(l, b) : tms(l.updatedAt) > (st.lastPull || 0);
-          if (unsent || editedAfter(l, k)) { out.set(id, l); reviews.push({ id, kind: 'del', where: 'there', title: l.title }); continue; }
+          if (unsent || editedAfter(l, k) || pend[id]) { out.set(id, keepPast(l, gone[k], now)); reviews.push({ id, kind: 'del', where: 'there', title: l.title }); continue; }
           incomingDel.push(id); continue;
         }
         // only on this device, no delete marker: new here, or something the cloud lost (to review, never re-sent silently)
@@ -5471,7 +5509,7 @@ function holQueries(h, course){
           // deleted here; changed on the other device after the deleted version: bring it back and ask
           // the cloud's copy changed since the last copy this device synced (someone edited it, whatever their clock
           // said), or it's newer than the version deleted here: it comes back and is asked about
-          if ((b && !sameRecord(r, b)) || editedAfter(r, k)) {
+          if ((b && !sameRecord(r, b)) || editedAfter(r, k) || keptAfter(r, k)) {
             out.set(id, r); restored.push(id); delete gone[k]; delete gonev[k]; changed = true;
             // kept on purpose on the other device, after this delete ("Keep it", a restore): back without asking again
             if (!(r._y && r._y.kept && String(r._y.kept) > delVersion(k))) reviews.push({ id, kind: 'del', where: 'here', title: r.title });
@@ -5492,7 +5530,7 @@ function holQueries(h, course){
     }
     const deleted = mass ? [] : incomingDel;
     // what goes to the cloud: not the held ones, not the ones only on this device, not ones deleted there and changed here
-    const keepOut = new Set(Object.keys(held).filter(id => !keep[id]).concat(ambiguous, reviews.filter(x => x.kind === 'del' && x.where === 'there').map(x => x.id)));
+    const keepOut = new Set(Object.keys(held).filter(id => !keep[id]).concat(ambiguous, reviews.filter(x => x.kind === 'del' && x.where === 'there' && !R.has(String(x.id))).map(x => x.id)));
     // collections: small values, newest wins, the loser logged
     const LC = byId(local.collections), RC = byId(remote.collections), BC = base ? base.cols || {} : null;
     const cols = new Map();
@@ -5613,7 +5651,7 @@ function holQueries(h, course){
   }
 
   const api = { SYNCV, CHAIN, MASS_N, MASS_PCT, REVIEW, SETS, META, canon, same, unset, key, tms, hlcStr, hlcParse, hlcNow, hlcSeen, clockFix, legacyStamp, stampOf,
-    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, dismissAlt, mergeRecord, sameRecord, stampEdit, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
+    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -6830,7 +6868,7 @@ async function syncRounds(manual, bg){
     // 3. merge three ways and put the result in place here
     (cloud ? cloud.recipes || [] : []).forEach(r => { if (r && r._y && r._y.v) YSync.hlcSeen(SY.hlc, r._y.v); });
     const localGone = Object.assign({}, SYNC.gone);
-    const st = {known:SY.known, lastPull:lost && cloud ? 0 : lp0, neverSynced:SY.neverSynced || (lost && !cloud), held:SY.held, keep:SY.keep};
+    const st = {known:SY.known, lastPull:lost && cloud ? 0 : lp0, neverSynced:SY.neverSynced || (lost && !cloud), held:SY.held, keep:SY.keep, pend:syncPend()};
     const m = YSync.mergeBox(base, syncLocalBox(), cloud ? syncRemoteBox(cloud) : syncRemoteBox(null), st, {hlc:SY.hlc});
     await syncApplyBox(m);
     syncNotes(m);
@@ -6965,6 +7003,28 @@ function syncStatus(){
   return Object.assign({k:'ok'}, c);
 }
 const timeText = ms => new Date(ms).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+// recipes kept here over a delete from another device, still waiting for Dave's answer: every merge keeps them (v1.0)
+function syncPend(){ const o = {}; Object.keys(SY.rv || {}).forEach(k => { const x = SY.rv[k]; if (x && x.kind === 'del' && x.where === 'there' && x.id) o[x.id] = 1; }); return o; }
+// every "it worked" message after a sync reads the real status, never syncRun's yes/no: Synced only when nothing waits,
+// photos included (v1.0). A sync already running is waited for first (up to 30 s).
+async function syncSettled(){ for (let i = 0; i < 60 && CLOUD_BUSY; i++) await new Promise(r => setTimeout(r, 500)); return syncStatus(); }
+function syncReport(s){
+  s = s || syncStatus();
+  if (s.k === 'ok') return 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') + '.';
+  if (s.k === 'hold') return 'Got the cloud\'s changes. Waiting for your other devices to update.';
+  if (s.k === 'setup') return 'Waiting on the storage in Vercel.';
+  if (s.k === 'fail') return 'Couldn\'t sync: ' + SY.err;
+  if (s.k === 'busy') return 'Still syncing. Check Me › Sync & backup in a moment.';
+  if (s.k === 'off') return 'Sync is off on this device.';
+  const w = [];
+  if (s.changes) w.push(plural(s.changes, 'change') + ' waiting to send');
+  if (s.photosWaiting) w.push(plural(s.photosWaiting, 'photo') + ' waiting to send');
+  if (s.photosFailed) w.push(plural(s.photosFailed, 'photo') + ' that couldn\'t be sent yet');
+  if (s.photosUnverified) w.push(plural(s.photosUnverified, 'photo') + ' sent, not checked yet');
+  if (s.photosDown) w.push(plural(s.photosDown, 'photo') + ' still coming down');
+  if (s.photosMissing) w.push(plural(s.photosMissing, 'photo') + ' not in the cloud yet');
+  return 'Not synced yet: ' + (w.length ? w.join(', ') + '.' : 'it\'ll try again soon.') + (s.review ? ' ' + s.review + ' to review.' : '');
+}
 
 /* ---------- old devices: "All my devices are updated" ---------- */
 async function syncMigrate(){
@@ -6974,8 +7034,9 @@ async function syncMigrate(){
     await cloudJSON('op=migrate&dev=' + encodeURIComponent(SY.dev) + '&ver=' + encodeURIComponent(APP_VER), {method:'POST', body:'{}', headers:{'content-type':'application/json'}});
     SY.migrated = true; SY.hold = false; saveSY(true); syncLog('All devices updated. From now on an older YumYum is asked to update before it syncs.');
     redrawCloud();
-    const done = await syncRun(true);
-    toast(done ? 'Synced. Your devices use the new sync now.' : 'Moved to the new sync. ' + (SY.err || 'It\'ll finish shortly.'));
+    await syncRun(true);
+    const st = await syncSettled();
+    toast('Moved to the new sync. ' + syncReport(st));
   } catch (e) { toast(e.message || 'That didn\'t go through. Try again in a moment.'); }
 }
 
@@ -7205,8 +7266,8 @@ async function cloudStart(){
   if (normCode(CLOUD.key) !== normCode(CLOUD_PENDING)) syncResetFor();
   Object.assign(CLOUD, {on:true, key:CLOUD_PENDING, err:'', lastRev:-1}); saveCloud();
   closeSheet(); redrawCloud();
-  const ok = await syncRun(true);
-  toast(ok ? 'Sync is on. ' + plural(CLOUD.lastCount, 'recipe') + ' saved in the cloud.' : SY.hold ? 'Sync is on. Waiting for your other devices to update.' : 'Sync is on');
+  await syncRun(true);
+  toast('Sync is on. ' + syncReport(await syncSettled()));
 }
 function cloudMenu(){
   menuSheet((PREVIEW ? [] : [mi('cloudcode', 'edit', 'See my code')]).concat([mi('rvlist', 'swap', 'Review'), mi('synchealth', 'check', 'Sync health'), mi('syncactivity', 'clock', 'Sync activity'), mi('cloudrestore', 'download', 'Bring back an older copy'), mi('cloudoff', 'x', 'Turn off sync on this device', '', 'danger')]), 'Sync & backup');
@@ -7263,7 +7324,8 @@ async function crJoin(){
     Object.assign(CLOUD, {on:true, key:key, err:''}); saveCloud();
     closeSheet(); CR = null; redrawCloud();
     await syncRun(true); // the cloud's recipes come in, this device's own go up, and the photos come down
-    toast('Connected. ' + plural(list().filter(r => !r.sample).length, 'recipe') + ' on this device now.' + (SY.hold ? ' Waiting for your other devices to update.' : ''));
+    const st = await syncSettled();
+    toast('Connected. ' + plural(list().filter(r => !r.sample).length, 'recipe') + ' on this device now. ' + syncReport(st));
   } catch (e) { if (!CR) return; CR.busy = ''; CR.err = e.wrongKey || e.empty ? 'No recipes found for that code. Check it and try again.' : e.needsSetup ? 'Sync isn\'t set up in Vercel yet.' : e.message; crRedraw(); }
 }
 async function crGo(){
@@ -7453,7 +7515,7 @@ function fakeToolsHTML(){
   const b = (act, label) => '<button class="btn ghost sm" data-act="' + act + '">' + label + '</button>';
   return '<div class="pvtools"><h3>Preview: pretend to be your other device</h3><p class="hint">These change the pretend cloud the way your tablet would. Then tap Sync now.</p><div class="acts wrapacts">'
     + b('pvadd', 'Add 15 test recipes') + b('pvedit', 'Other device: change a recipe') + b('pvconflict', 'Edit the same recipe on both') + b('pvdelone', 'Other device: delete a recipe you changed') + b('pvmass', 'Other device: delete 12 recipes') + b('pvmade', 'Old app: Made it once')
-    + b('pvphoto', 'Other device: add a photo it hasn\'t sent yet') + b('pvphotosend', 'Other device: send that photo')
+    + b('pvolddel', 'Old app: delete a recipe you changed') + b('pvphoto', 'Other device: add a photo it hasn\'t sent yet') + b('pvphotosend', 'Other device: send that photo')
     + b('pvold', 'Make the cloud an old app\'s copy') + b('pvreset', 'Reset the pretend cloud') + '</div></div>';
 }
 async function fakeEditCloud(fn, msg){
@@ -7485,6 +7547,13 @@ const PV = {
   pvmass: () => fakeEditCloud(o => { const rs = pvRecs(o).slice(0, 12); if (rs.length < 3) { toast('Add 15 test recipes and sync first'); return false; } o.sync = o.sync || {}; o.sync.gone = Object.assign({}, o.sync.gone); o.sync.gonev = Object.assign({}, o.sync.gonev); rs.forEach(r => { o.sync.gone['r:' + r.id] = Date.now(); o.sync.gonev['r:' + r.id] = YSync.hlcNow(PV_TAB); }); o.recipes = o.recipes.filter(r => rs.indexOf(r) < 0); pvWid(o); }, 'The tablet deleted 12 recipes.'),
   pvmade: () => fakeEditCloud(o => { const r = pvRecs(o)[0]; if (!r) return false; r.madeCount = (+r.madeCount || 0) + 1; r.lastMade = now(); r.updatedAt = now(); delete o.syncv; delete o.wid; delete o.chain; delete o.prev; }, 'An old YumYum marked “' + ((list().find(r => !r.sample) || {}).title || 'a recipe') + '” as made.'),
   pvold: () => fakeEditCloud((o, f) => { ['syncv', 'wid', 'prev', 'chain', 'by', 'mig'].forEach(k => { delete o[k]; }); if (o.sync) { delete o.sync.gonev; delete o.sync.keyH; } f.marker = null; SY.migrated = false; saveSY(true); }, 'The cloud now looks like an old YumYum saved it.'),
+  pvolddel: async () => {
+    // ChatGPT's v0.9 case: changed here first (not sent), then an old YumYum deletes it (a delete with only a time)
+    const L = list().find(r => !r.sample && !SY.rv['del:there:' + r.id] && !SY.held[r.id]); if (!L) { toast('Add a recipe first'); return; }
+    putRecipe(Object.assign({}, Store.recipes.get(L.id), {notes:((L.notes || '') + ' Changed here first.').trim()}));
+    await new Promise(r => setTimeout(r, 1100));
+    await fakeEditCloud(o => { const i = o.recipes.findIndex(r => r.id === L.id); if (i < 0) { toast('Sync once first'); return false; } o.recipes.splice(i, 1); o.sync = o.sync || {}; o.sync.gone = Object.assign({}, o.sync.gone, {['r:' + L.id]:Date.now()}); if (o.sync.gonev) delete o.sync.gonev['r:' + L.id]; pvWid(o); }, 'An old YumYum deleted “' + L.title + '” after you changed it here. Tap Sync now a few times: it stays until you answer.');
+  },
   pvphoto: async () => {
     // the pretend tablet adds a photo to a recipe and saves the recipe, but the photo itself hasn't gone up yet
     const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d');
@@ -7618,7 +7687,7 @@ const A = {
   holmore: () => { const r = cur(); r.mshown = (r.mshown || 12) + 12; refresh(); },
   cloudon: () => openCloudOn(),
   cloudstart: () => cloudStart(),
-  cloudnow: async () => { if (navigator.onLine === false) { redrawCloud(); toast('You\'re offline. Changes wait here and go out when you\'re back online.'); return; } await syncRun(true); const s = syncStatus(); toast(s.k === 'ok' ? 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') : s.k === 'hold' ? 'Got the cloud\'s changes. Waiting for your other devices to update.' : s.k === 'setup' ? 'Waiting on the storage in Vercel' : s.k === 'fail' ? 'Couldn\'t sync: ' + SY.err : 'Not synced yet. ' + (s.photosUp ? plural(s.photosUp, 'photo') + ' waiting to send.' : s.photosDown ? plural(s.photosDown, 'photo') + ' still coming down.' : s.photosMissing ? plural(s.photosMissing, 'photo') + ' not in the cloud yet.' : s.photosUnverified ? plural(s.photosUnverified, 'photo') + ' not checked yet.' : 'It\'ll try again soon.')); },
+  cloudnow: async () => { if (navigator.onLine === false) { redrawCloud(); toast('You\'re offline. Changes wait here and go out when you\'re back online.'); return; } await syncRun(true); toast(syncReport(await syncSettled())); },
   syncmigrate: () => syncMigrate(),
   rvlist: () => { closeSheet(); setTimeout(openReview, 60); },
   rvopen: t => { closeSheet(); setTimeout(() => openFieldReview(t.dataset.id), 60); },
@@ -7631,7 +7700,7 @@ const A = {
   rsadd: () => restoreGo('add'),
   rsreplace: () => restoreReplaceAsk(),
   rsreplacego: () => restoreGo('replace'),
-  pvadd: () => PV.pvadd(), pvedit: () => PV.pvedit(), pvconflict: () => PV.pvconflict(), pvdelone: () => PV.pvdelone(), pvmass: () => PV.pvmass(), pvmade: () => PV.pvmade(), pvold: () => PV.pvold(), pvphoto: () => PV.pvphoto(), pvphotosend: () => PV.pvphotosend(), pvreset: () => PV.pvreset(),
+  pvadd: () => PV.pvadd(), pvedit: () => PV.pvedit(), pvconflict: () => PV.pvconflict(), pvdelone: () => PV.pvdelone(), pvmass: () => PV.pvmass(), pvmade: () => PV.pvmade(), pvold: () => PV.pvold(), pvolddel: () => PV.pvolddel(), pvphoto: () => PV.pvphoto(), pvphotosend: () => PV.pvphotosend(), pvreset: () => PV.pvreset(),
   cloudmenu: () => cloudMenu(),
   cloudcode: () => { closeSheet(); setTimeout(() => codeSheet('Your code', 'Type this code on your tablet or a new phone (Me > Sync &amp; backup > I have a code) to use the same recipes there.', fmtCode(CLOUD.key), '<div class="sh-foot"><button class="btn primary big" data-act="closesheet">Done</button></div>'), 60); },
   cloudcopy: t => copyText(t.dataset.code),

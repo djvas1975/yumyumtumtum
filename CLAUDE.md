@@ -389,11 +389,31 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   recipes keep their `_y` (open review items, Made it events; `restoreNotes`), and *Replace everything* merges both sides'
   Made it logs and keeps both sides' review items. Tests: tests/qa-blockers.test.js (42; 22 fail on a6eeff8) and
   tests/qa-blockers.playwright.js (19; 14 fail on a6eeff8). The engine tests' one-recipe cases now use 10-recipe boxes.
+- **Corrective patch v1.0 (Dec 23, 2026), after ChatGPT's QA of v0.9 (`2e0160c`, 139 independent checks passed, 2 items):**
+  (1) **Open deletion conflicts stay open:** a recipe kept here over a delete from another device ("deleted on your
+  other device after you changed it here") is passed into every merge as `st.pend` (from `SY.rv` `del:there:` items,
+  `syncPend()`), so it stays kept, unsent and asked about over repeated syncs, restarts and the move, whatever the base or
+  the clocks say. Before, the second sync lost it: the saved copy no longer had it, so nothing looked unsent, and a 2.6
+  delete's time beat the earlier edit. `keepPast` moves such a copy's `updatedAt` (and `_y.at`) just past the delete,
+  version and field stamps unchanged, so 2.6's own rule (deletes a copy not newer than the delete) keeps it after a
+  rollback; back on 0.5b the question is still open (the cloud copy 2.6 sent stays, the delete stays undecided).
+  **Keep it** now outranks the delete it answers on every device: `keptOver` stamps `_y.kept` past the delete's version
+  (`hlcSeen`), and a device that deleted it takes back any copy with `keptAfter` (before, a Keep was honored there only
+  when the recipe had been edited after the delete; the same applied to "Keep them" on held mass deletions).
+  **Delete** leaves it gone everywhere. (2) **Truthful confirmations:** moving to the new sync, turning sync on,
+  connecting with a code and Sync now all say `syncReport(await syncSettled())` (the real `syncStatus`, after any sync
+  already running): "Synced" only when nothing waits, otherwise "Not synced yet:" with every waiting part named. Before,
+  the move said "Synced. Your devices use the new sync now." from `syncRun`'s yes/no while a photo was still coming down.
+  Preview tool **Old app: delete a recipe you changed** (`pvolddel`). Tests: tests/qa-v10.test.js (47; 22 fail on
+  2e0160c) and tests/qa-v10.playwright.js (23, with the real 2.6 build; 14 fail on 2e0160c).
 - **Release gate R0 (open):** the last unguarded preview `dpl_B7enag7yk…` (live-check, Nov 22, 2.6 server, built while the
   store was still connected to Preview) still answers past the "store set up" check (Dec 23 probe without a code:
   "Missing the recovery code"), so it is **not** proven isolated. It sits behind Vercel Authentication (project setting:
   all deployments except the production domains). It must be deleted (Dave: Vercel > Deployments > that one > ⋯ > Delete)
   or gone by retention before release. New previews are isolated (store connected to Production only since Dec 20).
+  Rechecked Dec 23, 2026 (v1.0): still READY; Vercel Authentication still on (`all_except_custom_domains`); a plain public
+  fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
+  Vercel team can reach it. Still to be deleted before release.
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and

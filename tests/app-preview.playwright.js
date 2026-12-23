@@ -89,6 +89,18 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1800);
     const pvB = await p.$eval('#cloudp', el => el.textContent);
     ok(/Waiting for 1 photo your other device hasn.t sent yet/.test(pvA) && !/Synced/.test(pvA) && /Synced/.test(pvB), base + ': pretend cloud: a photo the other device hasn\'t sent shows as waiting, never Synced; once sent, Synced');
+    // v1.0: changed here, then an old app deletes it: the question stays over repeated syncs until it's answered
+    await p.click('[data-act="pvolddel"]'); await p.waitForTimeout(2200);
+    for (let i = 0; i < 3; i++) { await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1300); }
+    const pvC = await p.$eval('#cloudp', el => el.textContent);
+    await p.click('[data-act="rvlist"]'); await p.waitForTimeout(600);
+    const rvTxt = await p.evaluate(() => (document.querySelector('.sheet') || document.body).textContent);
+    const yes = await p.$('[data-act="rvyes"][data-kind="delthere"]');
+    if (yes) { await yes.click(); await p.waitForTimeout(400); }
+    await p.evaluate(() => { const c = document.querySelector('[data-act="closesheet"]'); if (c) c.click(); }); await p.waitForTimeout(300);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
+    const pvD = await p.$eval('#cloudp', el => el.textContent);
+    ok(/1 thing to review/.test(pvC) && /deleted on your other device/i.test(rvTxt) && !!yes && /Synced/.test(pvD) && !/to review/.test(pvD), base + ': pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it\'s still asked about; Keep it settles it (Synced)');
     await p.click('[data-act="pvconflict"]'); await p.waitForTimeout(600);
     await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
     const pv2 = await p.$eval('#cloudp', el => el.textContent);
