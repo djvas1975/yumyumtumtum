@@ -267,7 +267,7 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   Share the app is hidden. The browser tests' copies swap the placeholder `'__test_host__'` for `'localhost'` so they run as
   the real app (tests/sync, holidays and video .playwright.js do this).
 - Layers in place for previews: (0) Vercel Authentication on preview URLs (project setting, on); (1) the server guard;
-  (2) the Blob store connection without Preview (Dave's settings change); (3) preview mode in the app; plus the API's CORS
+  (2) the Blob store connection without Preview (done by Dave Dec 20); (3) preview mode in the app; plus the API's CORS
   only allows `https://djvas1975.github.io` or the page's own address, so a preview page can't call the real API anyway.
 - `manifest.webmanifest` `orientation` is now `"any"` (tools/build.py) so the tablet can turn sideways; an installed app
   picks this up when Chrome updates it from the manifest (up to about a day, see "App icon status").
@@ -286,9 +286,24 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   no offline copy), and on activate deletes YumYum's caches and unregisters itself, so an old preview worker that updates
   itself is removed even if its page never reloads. On the real addresses the worker code is byte-for-byte 2.6's
   (tests/sw-preview.test.js compares them). Tests: tests/sw-preview.test.js, tests/sw-preview.playwright.js.
-- **Old previews:** 48 preview deployments from the `live-check` branch (Nov 21-22, 2026) run 2.6 code without the guard.
-  They need Vercel sign-in and a recovery code, but env var changes only reach new deployments, so the plan is to delete
-  them (list: YumYum_live-check_previews_48.csv in the 0.5a QA delivery), with Dave's OK. Not done yet.
+- **Old previews:** 48 preview deployments from the `live-check` branch (Nov 21-22, 2026) ran 2.6 code without the guard.
+  Dave chose not to delete them by hand (Dec 20). Vercel's default retention (Hobby: 30 days for previews and production,
+  except the last 3 deployments created and the last 3 Ready production ones) removed 47 of them and 16 older production
+  deployments by Dec 23 (checked with the connector: a removed one answers not found; deleted ones can be restored for
+  30 days in Settings > Security > Recently Deleted Deployments). Left: the newest `live-check` preview
+  (`dpl_B7enag7yk…`, Nov 22), kept only as one of the last 3 deployments created; it ages out once newer ones exist.
+  Production kept its current deployment and the 2 before it (Hobby rolls back only to the previous one).
+- **Layer 2 done (Dec 20, 2026, 8:32 PM, by Dave):** Vercel > Storage > yumyumtumtum-blob > Connections > yumyumtumtum
+  row ⋮ > Update Project Connection > Environments: Production only (Preview and Development unchecked), Sensitive on,
+  prefix BLOB, no read-write token. Checked with the connector: the store's connection lists only `production`;
+  `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` target Production only; 94 files and 12 MB before and after. Dave's
+  phone synced on Dec 23 ("Synced today at 9:30 AM · 66 recipes"). Don't tap **Revoke Token** or **Remove Project
+  Connection** on that page.
+- **Samsung acceptance (Dec 20 and 23, Dave's phone):** preview shows the bar, isn't offered as an app, keeps no offline
+  copy (dinosaur page in Airplane mode), sync panel explains only, saving a recipe works inside the preview, rotates;
+  the real app still takes a shared screenshot, opens offline and syncs. Tablet tests skipped by Dave (to be checked
+  if a problem shows up). Usage on Dec 20 (store page): 12 MB of 1 GB, 148 of 10,000 simple and 10 of 2,000 advanced
+  operations, 9.17 MB of 10 GB transfer.
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
@@ -498,9 +513,8 @@ tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave 
   "waiting on Vercel" state.
 - **Store created Oct 1, 2026** by Dave from his phone (project > Storage > Create Database > Blob):
   `yumyumtumtum-blob`, **Private**, region SFO1 (San Francisco), default `BLOB` prefix, connected to
-  Production and Preview with OIDC (`BLOB_STORE_ID`; the read-write token box was left unchecked). **0.5a plan
-  (approved by Dave Dec 20, 2026):** untick Preview (and Development) on that connection so previews can't reach the
-  store at all; see "Milestone 0.5a" below.
+  Production and Preview with OIDC (`BLOB_STORE_ID`; the read-write token box was left unchecked). **Since Dec 20,
+  2026 (0.5a layer 2):** connected to Production only, so previews can't reach the store; see "Milestone 0.5a" below.
   **Confirmed working live the same day:** Dave's phone (YumYum, reinstalled) showed "Backed up today at 5:08 PM ·
   8 recipes". Artistry uses the same store (`&app=artistry`); its first real backup is still to come (Steph turns it on
   in Studio > Cloud backup).
