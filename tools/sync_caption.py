@@ -4,6 +4,7 @@
 - the ingredient matcher from lib/pantry.js (the app uses it for "What can I cook?")
 - the swaps and cookware tips from lib/kitchen.js (the app uses them on the recipe page)
 - the food holidays and seasons from lib/holidays.js (the app's Holidays & seasons section)
+- the sync engine from lib/sync.js (0.5b: merging the phone's and the tablet's recipes; the app calls it as YSync)
 
 Run this after changing either one, then rebuild:
 
@@ -23,12 +24,15 @@ kitchen = kitchen_js[kitchen_js.index('/* ---- kitchen help: swaps and cookware 
 hol_js = read('lib', 'holidays.js')
 holidays = hol_js[hol_js.index('/* ---- holidays: food holidays and seasons ---- */'):hol_js.index('/* ---- end holidays ---- */')].rstrip() + '\n/* ---- end holidays ---- */\n'
 
+sync_js = read('lib', 'sync.js')
+syncer = sync_js[sync_js.index('/* ---- sync engine (lib/sync.js) ---- */'):sync_js.index('/* ---- end sync engine ---- */')].rstrip() + '\n/* ---- end sync engine ---- */\n'
+
 app_path = os.path.join(ROOT, 'tools', 'app.html')
 app = read('tools', 'app.html')
 start = '/* the same text reader the recipe reader uses, for pasted recipe text */\n'
 end = '/* ---------- add / edit ---------- */'
 a = app.index(start) + len(start)
 b = app.index(end)
-app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + app[b:]
+app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + app[b:]
 open(app_path, 'w', encoding='utf-8').write(app)
-print('Caption reader, ingredient matcher, kitchen help, and holidays copied into tools/app.html')
+print('Caption reader, ingredient matcher, kitchen help, holidays and the sync engine copied into tools/app.html')
