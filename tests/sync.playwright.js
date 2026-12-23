@@ -92,6 +92,8 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   const alt = await T(P, () => { const r = window.__t.Store.recipes.get('pozole'); return { notes: r.notes, alt: r._y && r._y.alt && r._y.alt.notes && r._y.alt.notes.v }; });
   ok(alt.notes === 'Tablet: use pork shoulder' && alt.alt === 'Phone: use hominy', 'T-M3: the same notes edited on both: the newer shows, the other waits in Review -> ' + JSON.stringify(alt));
   ok((await counts(P)).review === 1 && (await counts(Tb)).review === 1, 'both devices show 1 thing to review');
+  await P.reload(); await P.waitForTimeout(1200); await run(P);
+  ok((await counts(P)).review === 1 && await T(P, () => window.__t.Store.recipes.get('pozole')._y.alt.notes.v === 'Phone: use hominy'), 'an unresolved review survives closing and reopening the app, and another sync');
   await T(P, () => window.__t.go({ name: 'recipe', id: 'pozole' })); await P.waitForTimeout(300);
   ok(await P.$('.revcard') !== null, 'the recipe page says "Edited on two devices"'); await shot(P, 's04_recipe_review', '.revcard');
   await P.click('.revcard'); await P.waitForTimeout(400); await shot(P, 's05_review_sheet');

@@ -72,8 +72,27 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     ok(!reqs.some(r => /\/api\/backup/.test(r)), base + ': no backup or sync request, even with sync "on" in this browser');
     await gotoMe(p);
     const panel = await p.$eval('#cloudp', el => el.textContent).catch(() => '');
-    ok(/This is a preview/.test(panel) && await p.$('[data-act="cloudon"]') === null && await p.$('[data-act="cloudjoin"]') === null && await p.$('[data-act="cloudnow"]') === null, base + ': Sync & backup says preview, with no Turn on, I have a code or Sync now');
+    ok(/This is a preview/.test(panel) && /pretend cloud/.test(panel) && await p.$('[data-act="cloudjoin"]') === null && await p.$('[data-act="cloudcode"]') === null, base + ': Sync & backup says preview and pretend cloud, with no "I have a code" (a real code can\'t be typed in)');
+    ok(await p.evaluate(() => window.__yytKey === undefined) && !/YUM-TEST-TEST-TEST-TEST/.test(await p.content()), base + ': a real-looking code saved in this browser isn\'t used or shown');
     ok(await p.$('[data-act="shareapp"]') === null, base + ': Share the app hidden');
+    // 0.5b: the pretend cloud: Sync now, the other-device tools, hold and review screens, all without a network request
+    const n0 = reqs.length;
+    await p.click('[data-act="cloudon"]'); await p.waitForTimeout(1500);
+    await p.click('[data-act="pvadd"]'); await p.waitForTimeout(300);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
+    const pv1 = await p.$eval('#cloudp', el => el.textContent);
+    await p.click('[data-act="pvconflict"]'); await p.waitForTimeout(600);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
+    const pv2 = await p.$eval('#cloudp', el => el.textContent);
+    await p.click('[data-act="pvmass"]'); await p.waitForTimeout(600);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
+    const pv3 = await p.$eval('#cloudp', el => el.textContent);
+    await p.click('[data-act="pvold"]'); await p.waitForTimeout(600);
+    await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
+    const pv4 = await p.$eval('#cloudp', el => el.textContent);
+    const later = reqs.slice(n0).filter(r => !/^GET http:\/\/localhost|\/api\/(discover|cook|recipe|image|similar)/.test(r) && !/^GET [^ ]*\.(png|jpg|webmanifest)/.test(r));
+    ok(/Synced/.test(pv1) && /1 thing to review/.test(pv2) && /2 things to review/.test(pv3) && /Waiting for your other devices to update/.test(pv4), base + ': pretend cloud: Synced, then a conflict to review, then held deletions, then the hold screen');
+    ok(!reqs.slice(n0).some(r => /\/api\/backup|djvas1975\.github\.io|https:\/\/yumyumtumtum\.vercel\.app\//.test(r)), base + ': none of that made a request to the real API or the real app (' + later.length + ' other requests)');
     ok(errs.length === 0, base + ': no page errors' + (errs.length ? ': ' + errs[0] : ''));
     await c.close();
   }
