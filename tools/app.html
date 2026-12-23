@@ -6747,7 +6747,7 @@ async function syncRun(how){
   if (!CLOUD.on || !CLOUD.key || !onPhone() || !SY.ready) return false;
   if (!PREVIEW && !canRead()) return false;
   if (CLOUD_BUSY) { SY_AGAIN = true; return false; }
-  if (!manual && navigator.onLine === false) return false;
+  if (navigator.onLine === false) { redrawCloud(); return false; } // offline: changes wait here, and go out when it's back online
   if (!manual && SY.nextAt && Date.now() < SY.nextAt) { syncSoon(SY.nextAt - Date.now() + 200); return false; }
   CLOUD_BUSY = true; redrawCloud();
   let ok = false;
@@ -7358,6 +7358,7 @@ const fakeEtag = f => 'pv' + (++f.n) + Math.random().toString(36).slice(2, 6);
 async function fakeFetch(query, init){
   if (!PREVIEW) throw new Error('No pretend cloud here.');
   const q = new URLSearchParams(query), op = q.get('op'), post = init && init.method === 'POST';
+  if (navigator.onLine === false) throw Object.assign(new Error('Couldn\'t reach the backup. Check your connection.'), {network:true});
   const f = await fakeLoad(), at = now();
   const J = (j, status) => new Response(JSON.stringify(j), {status:status || 200, headers:{'content-type':'application/json'}});
   await sleep(120 + Math.random() * 200);
@@ -7546,7 +7547,7 @@ const A = {
   holmore: () => { const r = cur(); r.mshown = (r.mshown || 12) + 12; refresh(); },
   cloudon: () => openCloudOn(),
   cloudstart: () => cloudStart(),
-  cloudnow: async () => { await syncRun(true); const s = syncStatus(); toast(s.k === 'ok' ? 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') : s.k === 'hold' ? 'Got the cloud\'s changes. Waiting for your other devices to update.' : s.k === 'setup' ? 'Waiting on the storage in Vercel' : s.k === 'fail' ? 'Couldn\'t sync: ' + SY.err : 'Not synced yet. ' + (s.photosUp ? plural(s.photosUp, 'photo') + ' waiting to send.' : 'It\'ll try again soon.')); },
+  cloudnow: async () => { if (navigator.onLine === false) { redrawCloud(); toast('You\'re offline. Changes wait here and go out when you\'re back online.'); return; } await syncRun(true); const s = syncStatus(); toast(s.k === 'ok' ? 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') : s.k === 'hold' ? 'Got the cloud\'s changes. Waiting for your other devices to update.' : s.k === 'setup' ? 'Waiting on the storage in Vercel' : s.k === 'fail' ? 'Couldn\'t sync: ' + SY.err : 'Not synced yet. ' + (s.photosUp ? plural(s.photosUp, 'photo') + ' waiting to send.' : 'It\'ll try again soon.')); },
   syncmigrate: () => syncMigrate(),
   rvlist: () => { closeSheet(); setTimeout(openReview, 60); },
   rvopen: t => { closeSheet(); setTimeout(() => openFieldReview(t.dataset.id), 60); },

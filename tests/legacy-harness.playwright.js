@@ -29,7 +29,8 @@ const IGNORE = ['updatedAt', 'photoKey', 'photoRef', '_y', 'lastMade']; // sync 
   const savesSv3 = () => env.reqs.filter(x => /^POST save sv3/.test(x)).length;
   const panel = async p => { await T(p, () => window.__t.go({ name: 'me' })); await p.waitForTimeout(300); return p.$eval('#cloudp', e => e.textContent).catch(() => ''); };
   const shot = async (p, name) => { await T(p, () => { const e = document.getElementById('cloudp'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(150); await p.screenshot({ path: path.join(SP, name + '.png') }); };
-  const swap = async (p, port, kind) => { env.builds[port] = kind; await p.reload(); await p.waitForTimeout(1200); };
+  // both builds start a sync by themselves 2.5 s after opening; wait for it, so a test's sync isn't turned away as "busy"
+  const swap = async (p, port, kind) => { env.builds[port] = kind; await p.reload(); await p.waitForTimeout(4500); };
   const isNew = p => T(p, () => !!window.__t.SY);
 
   // ---------- 1. both on 2.6, syncing through the new server before anyone moved (works as today) ----------
