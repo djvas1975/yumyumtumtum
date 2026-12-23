@@ -155,6 +155,8 @@ module.exports = async (req, res) => {
       const etag = bare(r.blob && r.blob.etag);
       if (r.statusCode === 304 || (have && etag === have)) {
         try { if (r.stream && r.stream.cancel) await r.stream.cancel(); } catch (e) {}
+        // a new app that's holding asks on every check whether the person has moved meanwhile (one head, no download)
+        if (sv && String(qp.hold || '') === '1') { const m = await etagOf(home + MARKER, opts); at.migrated = m === null ? null : !!m; }
         res.status(200).json(Object.assign({ ok: true, same: true, etag: etag || have }, at));
         return;
       }

@@ -5202,14 +5202,17 @@ function holQueries(h, course){
   }
   // three-way: events are a union (each completion has its own id, so retries and reloads count once); the 2.6 count is
   // a baseline. A 2.6 device's increase while this device kept a log is added to the baseline; a decrease goes to review.
-  function mergeMade(b, l, r) {
+  // nb (no base only): { lc, rc } = each side changed since this device's last pull
+  function mergeMade(b, l, r, nb) {
     const B = b ? madeOf(b) : null, L = madeOf(l), R = madeOf(r);
     const out = { base: 0, ev: Object.assign({}, L.ev, R.ev), gone: Object.assign({}, L.gone, R.gone) };
     let review = null;
     const legacyDelta = (logSide, legacySide) => {
       const from = B ? madeTotal(B) : madeTotal(logSide), d = legacySide.base - from;
       if (d > 0) return logSide.base + d;
-      if (d < 0) review = { here: madeTotal(logSide), there: legacySide.base };
+      // lower with no base to compare: only a question when the old app changed it since the last pull (an undo there);
+      // otherwise that copy is just behind
+      if (d < 0 && (B || !nb || (legacySide === L ? nb.lc : nb.rc))) review = { here: madeTotal(logSide), there: legacySide.base };
       return logSide.base;
     };
     if (L.legacy && R.legacy) out.base = Math.max(L.base, R.base);
@@ -5245,7 +5248,7 @@ function holQueries(h, course){
     let nb = null;
     if (!b) {
       const lp = ctx.lastPull || 0, lc = tms(l.updatedAt) > lp, rc = tms(r.updatedAt) > lp;
-      nb = { onlyL: lc && !rc, onlyR: rc && !lc };
+      nb = { onlyL: lc && !rc, onlyR: rc && !lc, lc, rc };
     }
     const win = (f, lv, rv) => {
       const ls = stampOf(l, f), rs = stampOf(r, f);
@@ -5292,7 +5295,7 @@ function holQueries(h, course){
     if (photo) { if (photo === l.photoKey) rec.photoKey = photo; else rec.photoRef = photo; }
     else if (l.photoData && !r.photoRef) rec.photoData = l.photoData;
     // made it
-    const mm = mergeMade(b, l, r);
+    const mm = mergeMade(b, l, r, nb);
     const made = mm.made;
     rec.madeCount = madeTotal(made);
     const last = madeLast(made, l.lastMade && tms(l.lastMade) > tms(r.lastMade) ? l : r);
@@ -5413,7 +5416,7 @@ function holQueries(h, course){
   // st: { known: [ids], lastPull, neverSynced, held: {id: {...}}, decisions }
   // Returns the merged box plus what needs a person: reviews (by recipe), held mass deletions, and a log.
   function mergeBox(base, local, remote, st, ctx) {
-    st = st || {}; ctx = Object.assign({ now: Date.now() }, ctx || {});
+    st = st || {}; ctx = Object.assign({ now: Date.now() }, ctx || {}, { lastPull: st.lastPull || 0 });
     const now = ctx.now;
     const byId = a => { const m = new Map(); (a || []).forEach(x => { if (x && x.id != null && !x.sample) m.set(String(x.id), x); }); return m; };
     const L = byId(local.recipes), R = byId(remote.recipes), B = base ? base.recipes || {} : null;
@@ -6774,7 +6777,7 @@ async function syncRounds(manual, bg){
     // 1. the cloud copy (after a conflict or an unclear answer: a full pull, never the one this device thinks it has)
     const have = !fresh && SY.base && SY.base.etag ? SY.base.etag : '';
     let j;
-    try { j = await cloudJSON('op=pull&have=' + encodeURIComponent(have)); }
+    try { j = await cloudJSON('op=pull&have=' + encodeURIComponent(have) + (SY.hold ? '&hold=1' : '')); }
     catch (e) { if (!e.empty) throw e; j = {ok:true, none:true}; } // a brand-new code: nothing in the cloud yet
     SYNC.lastPull = Date.now();
     let cloud = null, etag = '';
@@ -6807,7 +6810,7 @@ async function syncRounds(manual, bg){
     let hold = false;
     // a fresh copy says whether the person moved (an older server, e.g. after an API-only rollback, doesn't say: hold);
     // an unchanged one ('same') keeps what was decided when it came down
-    if (legacy) hold = j.migrated === true || SY.migrated ? false : j.backup ? true : SY.hold;
+    if (legacy) hold = j.migrated === true || SY.migrated ? false : (j.backup || j.migrated === false || j.migrated === null) ? true : SY.hold;
     SY.oldServer = !j.at; // an older server (2.6) doesn't answer with its time, and can't check photos
     if (!legacy && cloud) SY.migrated = true;
     if (hold && !SY.hold) syncLog('This cloud copy was saved by an older YumYum. This device takes its changes but won\'t send any until all your devices are updated.');
@@ -7361,7 +7364,7 @@ async function fakeFetch(query, init){
   if (op === 'pull') {
     if (!f.latest) return J({ok:true, none:true, etag:'', at:at});
     const have = q.get('have') || '';
-    if (have && have === f.etag) return J({ok:true, same:true, etag:f.etag, at:at});
+    if (have && have === f.etag) return J(Object.assign({ok:true, same:true, etag:f.etag, at:at}, q.get('hold') === '1' ? {migrated:!!f.marker} : {}));
     const o = JSON.parse(f.latest), j = {ok:true, etag:f.etag, backup:o, at:at};
     if (o.syncv !== 3) j.migrated = !!f.marker;
     return J(j);

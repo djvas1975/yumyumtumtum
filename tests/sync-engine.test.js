@@ -300,6 +300,18 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
   ok(!loops, 'convergence: after one exchange neither device has anything left to send (300 random cases, ' + loops + ' keep going)');
 }
 
+// ---------- T-M10 at the box level: the first merge after updating uses 2.6's last pull time ----------
+{
+  const ph = clk('phone'), lastPull = T0 - 1e5;
+  const old = base26({ id: 'u1', updatedAt: iso(T0 - 5e5) });                         // unchanged here since the last pull
+  const mine = base26({ id: 'u2', notes: 'mine', updatedAt: iso(T0 - 1e4) });        // changed here after it
+  const both = base26({ id: 'u3', notes: 'here', updatedAt: iso(T0 - 1e4) });
+  const remote = { recipes: [Object.assign(deep(old), { notes: 'from the cloud', updatedAt: iso(T0 - 5e4) }), base26({ id: 'u2', updatedAt: iso(T0 - 5e5) }), Object.assign(base26({ id: 'u3' }), { notes: 'there', updatedAt: iso(T0 - 2e4) })], collections: [], settings: {}, gone: {}, gonev: {} };
+  const m = S.mergeBox(null, { recipes: [old, mine, both], collections: [], settings: {}, gone: {}, gonev: {} }, remote, { known: [], lastPull }, { hlc: ph, now: T0 });
+  const g = id => m.recipes.find(r => r.id === id);
+  ok(g('u1').notes === 'from the cloud' && g('u2').notes === 'mine' && m.reviews.filter(x => x.kind === 'field').map(x => x.id).join() === 'u3', 'T-M10 (box): no base: changed on one side since the last pull -> that side; on both -> review (only u3)');
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 console.log(fails ? 'sync engine tests FAILED' : 'All sync engine tests passed');
 process.exit(fails ? 1 : 0);

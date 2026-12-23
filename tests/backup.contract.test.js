@@ -175,6 +175,8 @@ async function session(src, steps) {
     ok(o1.body.ok && o2.body.backup && o3.body.ok && o3ops.filter(x => /latest\.json/.test(x))[0].indexOf('put ' + latest(store, YUM) + ' ifMatch') === 0, 'old app before the move: pull and checked saves work (ifMatch, no pre-check)');
     const nh = await call(api, { query: q3({ op: 'pull' }), headers: { 'x-backup-key': YUM } });
     ok(nh.body.backup && nh.body.migrated === false, 'the new app pulling a copy the old app wrote is told the person hasn\'t moved yet (it holds)');
+    const nh2 = await call(api, { query: q3({ op: 'pull', have: nh.body.etag, hold: '1' }), headers: { 'x-backup-key': YUM } });
+    ok(nh2.body.same && nh2.body.migrated === false, 'while holding, an unchanged copy (nothing downloaded) still says whether the person moved');
     const m = await call(api, { method: 'POST', query: q3({ op: 'migrate', dev: 'phone', ver: '0.5b' }), headers: { 'x-backup-key': YUM } });
     const m2 = await call(api, { method: 'POST', query: q3({ op: 'migrate', dev: 'tablet', ver: '0.5b' }), headers: { 'x-backup-key': YUM } });
     const before = store.etag(latest(store, YUM));
@@ -190,6 +192,8 @@ async function session(src, steps) {
     const n3 = await call(api, { query: q3({ op: 'pull' }), headers: { 'x-backup-key': YUM } });
     const i3 = await call(api, { query: q3({ op: 'info' }), headers: { 'x-backup-key': YUM } });
     ok(n3.body.ok && n3.body.backup && n3.body.migrated === true && i3.body.migrated === true, 'the new app keeps working, and its pull and info say the person has moved');
+    const n4 = await call(api, { query: q3({ op: 'pull', have: n3.body.etag, hold: '1' }), headers: { 'x-backup-key': YUM } });
+    ok(n4.body.same && n4.body.migrated === true, 'a holding device\'s next check learns the person moved, with nothing downloaded');
     store.fail('head', 'unknown');
     const unread = await call(api, { method: 'POST', query: { op: 'save', if: before }, headers: { 'x-backup-key': YUM2 }, body: yb(1) });
     ok(unread.body.ok === false && unread.body.unknown === true, 'fail closed: when the move marker can\'t be read, an old app gets "try again later", not a save');
