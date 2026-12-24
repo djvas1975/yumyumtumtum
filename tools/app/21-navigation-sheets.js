@@ -178,7 +178,7 @@ async function copyText(txt){
 }
 function openMore(id){
   const r = Store.recipes.get(id); if (!r) return;
-  menuSheet([mi('print', 'print', 'Print this recipe', id), mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
+  menuSheet([mi('print', 'print', 'Print this recipe', id), mi('holtags', 'cal', 'Holidays<small class="msub">' + esc(holMenuSub(r)) + '</small>', id), mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
 }
 
 /* ---------- print one recipe (Batch 2; the page itself is lib/print.js, copied in as YPrint) ---------- */

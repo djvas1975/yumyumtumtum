@@ -70,3 +70,50 @@ function holFeedHTML(rt){
 // Edamam's free plan asks for "Powered by Edamam" with the results it finds (api/discover.js)
 const edamamNote = items => items.some(it => it.by === 'edamam') ? '<p class="ednote">Some ideas found with <a href="https://developer.edamam.com" target="_blank" rel="noopener noreferrer">Powered by Edamam</a></p>' : '';
 
+
+/* ---------- a recipe's holidays, chosen by hand (Batch 2) ---------- */
+// Each tap is saved right away (r.hols = added, r.holsOff = taken off though its name matches), so closing the sheet
+// any way keeps what was chosen. Both lists sync item by item (lib/sync.js SETS). Seasons aren't listed: they're matched
+// loosely by words and only shown as a season.
+let HS = null; // {id, order} while the Holidays sheet is open
+const holOn = r => HOLIDAYS.filter(h => holMatch(r, h));
+function holMenuSub(r){
+  const on = holOn(r).map(h => h.name);
+  return on.length ? on.slice(0, 3).join(', ') + (on.length > 3 ? ' +' + (on.length - 3) + ' more' : '') : 'None yet · add some';
+}
+function openHolSheet(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  const now = new Date(), when = h => { const n = holNext(h, now); return n ? +n.start : 9e15; };
+  // the ones it's on first, then the rest soonest first; the order stays put while the sheet is open
+  HS = {id: id, order: HOLIDAYS.slice().sort((a, b) => (holMatch(r, b) - holMatch(r, a)) || (when(a) - when(b))).map(h => h.id)};
+  openSheet(holSheetHTML(), {label: 'Holidays'});
+}
+function holSheetHTML(){
+  const r = Store.recipes.get(HS.id) || {};
+  const rows = HS.order.map(k => HOLIDAYS.find(h => h.id === k)).filter(Boolean).map(h => {
+    const why = holWhy(r, h), on = holMatch(r, h);
+    const sub = why === 'added' ? 'You added it' : why === 'auto' ? 'Its name or tags say so' : why === 'off' ? 'Taken off · tap to put it back' : '';
+    return '<button class="htg' + (on ? ' on' : '') + (why === 'off' ? ' off' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="holpick" data-hol="' + h.id + '">'
+      + '<span class="hbx" aria-hidden="true"></span><span class="he" style="--a:' + h.a + ';--b:' + h.b + '" aria-hidden="true">' + h.emoji + '</span>'
+      + '<span class="ht"><b>' + esc(h.name) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>';
+  }).join('');
+  const mine = (r.hols && r.hols.length) || (r.holsOff && r.holsOff.length);
+  return sheetHead('Which holidays is it for?') + '<div class="sh-body"><p class="dhint">YumYum matches some by the name. Add or take off any. <b>' + esc(r.title || 'This recipe')
+    + '</b> shows on those holidays\' pages, on all your devices.</p><div class="htgs">' + rows + '</div></div>'
+    + '<div class="sh-foot">' + (mine ? '<button class="linkbtn sm" data-act="holauto">Let YumYum pick again</button>' : '<span></span>')
+    + '<button class="btn primary" data-act="closesheet">Done</button></div>';
+}
+function holSave(change){
+  const r = HS && Store.recipes.get(HS.id); if (!r) return;
+  const next = Object.assign({}, r, change);
+  ['hols', 'holsOff'].forEach(k => { if (!next[k] || !next[k].length) delete next[k]; });
+  putRecipe(next);
+  const b = $('#sheet .sheet'); if (b) { const y = (b.querySelector('.sh-body') || {}).scrollTop || 0; b.innerHTML = holSheetHTML(); const sb = b.querySelector('.sh-body'); if (sb) sb.scrollTop = y; }
+}
+function holPick(k){
+  const r = HS && Store.recipes.get(HS.id), h = HOLIDAYS.find(x => x.id === k); if (!r || !h) return;
+  // a holiday taken off though its name matches goes back to matching; anything else flips
+  if (holWhy(r, h) === 'off') holSave({holsOff: (r.holsOff || []).filter(x => x !== k)});
+  else holSave(holSet(r, h, !holMatch(r, h)));
+}
+function holAutoAgain(){ holSave({hols: undefined, holsOff: undefined}); toast('YumYum picks its holidays by the name again'); }
