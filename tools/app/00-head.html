@@ -1,0 +1,21 @@
+<title>YumYum</title>
+<script>
+/* Preview isolation (0.5a). Only these addresses are the real YumYum. Anywhere else (a Vercel preview, a local copy)
+   runs as a preview: it can't be installed (no manifest, so no share target or shortcuts), it uses its own address's
+   API, and cloud sync is off. '__test_host__' never matches a real address; the Playwright tests swap it for
+   'localhost' so their copies run like the real app. */
+(function(){
+  var REAL = ['djvas1975.github.io', 'yumyumtumtum.vercel.app', 'yumyumtumtum-yumyumtumtum.vercel.app', 'yumyumtumtum-git-main-yumyumtumtum.vercel.app', '__test_host__'];
+  var pv = REAL.indexOf(location.hostname) < 0;
+  window.YYT_PREVIEW = pv;
+  if (pv) {
+    var l = document.querySelector('link[rel="manifest"]'); if (l) l.parentNode.removeChild(l);
+    document.documentElement.setAttribute('data-preview', '');
+  }
+})();
+</script>
+<meta name="theme-color" content="#E0431F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
