@@ -6,7 +6,8 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.6** (live, `main`). Branch `redesign-0.5b` holds **2.7 (0.5b)**, the new sync, NOT merged (see Milestone 0.5b).
+Current version: **2.7.1** (live, `main`, Dec 23, 2026): the new sync (Milestone 0.5b) was released that night; see
+"Release of 0.5b" below. Branch `batch-2` (not merged) holds the Batch 2 prep on top of 2.7.1.
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -241,7 +242,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.7` on the 0.5b branch; `version 2.6` in `V.me` on main).
+5. App changes: bump the version text (`APP_VER`, `2.7.1` now; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -254,7 +255,7 @@ for live checks. WebFetch drops query params named `src` or `t` and long base64-
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
 
-## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; branch `redesign-0.5a`, NOT merged)
+## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; released with 0.5b on Dec 23, 2026)
 Part of the redesign plan worked out with ChatGPT (planning and independent QA) and approved step by step by Dave:
 *YumYum Optimization Master Handoff v0.1* (ChatGPT), *Consolidated Assessment v0.1* and *Implementation Plan v0.2*
 (Claude), *Review and Release Gates v0.3* (ChatGPT), *Milestone 0.5 Safety Spec v0.4* (Claude). Dave's decisions on
@@ -311,7 +312,32 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   if a problem shows up). Usage on Dec 20 (store page): 12 MB of 1 GB, 148 of 10,000 simple and 10 of 2,000 advanced
   operations, 9.17 MB of 10 GB transfer.
 
-## Milestone 0.5b: the new sync (Dec 23, 2026; branch `redesign-0.5b`, NOT merged)
+## Release of 0.5b (Dec 23, 2026): 2.7, then 2.7.1
+- **9:08 PM, Dave: "Release".** `815db3b` = `--no-ff` merge of `redesign-0.5b` (`e8e5f1d`, v1.1) into `main`; tree identical
+  to `e8e5f1d`. Rollback point `7780dc9` (2.6): `git revert -m 1 815db3b`, only after gate RB (never the app without the
+  server after the move). All 24 offline and 10 browser suites passed on it. Gate R0 closed before release: the last
+  unguarded preview `dpl_B7enag7yk…` answered not found (retention); every remaining preview has the `previewBlocked` guard.
+  Dave's tablet was away: phone backup only, tablet updates itself when next opened online.
+- **9:22-9:30 PM, Dave's phone (Samsung):** first sync "took too long" (45 s, no answer); 9:23 the hold card, Dave tapped
+  All my devices are updated (the move marker was written); then "Syncing…" for about 4 minutes and "Couldn't reach the
+  backup", 25 photos failed, 1 change waiting. Ruled out: CORS (a strict two-address Playwright test of the whole move
+  with 66 recipes and 25 photos synced in 5 s, scratch harness `xorigin/run.js`), the server being down, Vercel blocking
+  the phone (Dave opened `/api/backup?op=info` in Chrome: the JSON answer), the project firewall (no custom rules, no
+  attacks), storage reads (a made-up code in a cloud browser on the real app got "No recipes found" at once). Cause **not
+  confirmed**; most likely a temporary connection problem between the phone and Vercel (the first request failed before
+  the new sync did anything unusual). Vercel's runtime-log tool only shows what the function prints, and the server printed
+  nothing then; request stats (Observability Plus) are paid, not used.
+- **9:58 PM, 2.7.1 (`616b986`, approved by Dave 9:47 PM):** api/backup.js prints one `[backup]` line per request on Vercel
+  (`[backup] start {op}` and `[backup] {op, m, sv, st, ms, inKB, ans, calls:[{fn, f (latest/photo/marker/day/people), ms,
+  st, err}]}`, plus `[backup] slow` for a storage call over 5 s; no codes, folders or recipe text; off in the tests). Read
+  with the Vercel connector: `get_runtime_logs` (project and team ids under "Screenshot recipes like the rest"), within
+  about an hour. App: Sync activity names the failing step ("Couldn't sync (getting the cloud copy|sending photos|sending
+  your changes): …"), logs one line per run when photos fail, and the photo loop stops after 2 connection failures in a row.
+- **10:05 PM: "Synced today at 10:05 PM · 66 recipes"** on Dave's phone. Server side (logs): pull 304, 25 photo checks all
+  matching byte for byte (about 150 ms each; the phone took up to 17 s between some of them), save 197 KB (latest + the
+  day copy, 1.6 s). **Dave's cloud copy in the new format: about 197 KB for 66 recipes** (baseline for Batch 4 storage).
+
+## Milestone 0.5b: the new sync (built Dec 23, 2026 on `redesign-0.5b`; released the same night, see above)
 Approved by Dave Dec 23, 2026 (9:36 AM PT): build 0.5b on its own branch, previews only on the pretend cloud, nothing merged
 or released, free services only. Design: *Milestone 0.5 Safety Spec v0.4* sections 2-3 and 5.2; tests: its section 6 plus
 Dave's Dec 20 list (migration races, idempotent recovery, safe rollback, photo content by hash, uncertain legacy edits,
@@ -419,7 +445,7 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   devices; 7 fail on df11fc6). **Rollback with unresolved deletions (ChatGPT, Dec 23):** never resurrect held mass deletions
   automatically; before any rollback, every device downloads a fresh backup and Dave decides each open deletion item
   explicitly (release runbook, gate RB). Recovery from that file only on Dave's say-so.
-- **Release gate R0 (open):** the last unguarded preview `dpl_B7enag7yk…` (live-check, Nov 22, 2.6 server, built while the
+- **Release gate R0 (closed at release, Dec 23, 2026; the preview was gone by retention):** the last unguarded preview `dpl_B7enag7yk…` (live-check, Nov 22, 2.6 server, built while the
   store was still connected to Preview) still answers past the "store set up" check (Dec 23 probe without a code:
   "Missing the recovery code"), so it is **not** proven isolated. It sits behind Vercel Authentication (project setting:
   all deployments except the production domains). It must be deleted (Dave: Vercel > Deployments > that one > ⋯ > Delete)
@@ -428,27 +454,26 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
   Vercel team can reach it. Still to be deleted before release.
 
-## Batch 2 prep (Dec 23, 2026; branch `batch-2-prep`, NOT merged)
+## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
 Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
 single-recipe printing first; collection cookbook printing only if it doesn't delay release), Batch 3 (recipe and cooking
 tools), Batch 4 (planning, grocery, pantry, bulk import after measuring storage). Independent prep started while 0.5b
-testing finishes; nothing here touches the 0.5b preview (`redesign-0.5b` stays at `e8e5f1d`). The branch starts at
-`e8e5f1d` and gets rebased onto `main` after 0.5b is merged.
-- `9bc30b5` **Byte-identical split** of tools/app.html into tools/app/ (see "How it's built"). Verified from a clean clone:
-  parts join to e8e5f1d's tools/app.html (SHA-256 54d23580…16d7); deleting tools/app.html and index.html and building
-  from the parts gives both back exactly. All 24 offline and 10 browser suites pass with the same counts as on e8e5f1d.
-  After 0.5b merges: rerun `python3 tools/app_parts.py split` on main's tools/app.html (or rebase), then
-  `python3 tools/app_parts.py check <main's commit>`.
-- `078d756` **lib/print.js** (not in the app yet): one recipe on paper. Letter and A4 PDFs of three sample recipes in
+testing finishes. First built on `batch-2-prep` (from `e8e5f1d`); after the release it was redone on top of 2.7.1 as
+`batch-2` (the split regenerated from 2.7.1's tools/app.html: only 71-sync.js changed; the other commits cherry-picked).
+- **Byte-identical split** of tools/app.html into tools/app/ (see "How it's built"): on `batch-2` the parts join to
+  2.7.1's tools/app.html (SHA-256 76ddb841…0734; `python3 tools/app_parts.py check 616b986`). First verified on
+  `batch-2-prep` from a clean clone (e8e5f1d, 54d23580…16d7: deleting tools/app.html and index.html and building from the
+  parts gave both back exactly; all suites the same counts).
+- **lib/print.js** (not in the app yet): one recipe on paper. Letter and A4 PDFs of three sample recipes in
   tests/print.playwright.js: typical ones fit 1 page, a 23-ingredient recipe 2 pages. Batch 2 wires it in (a Print item in
   the recipe page's ⋯ menu; sync_caption.py copies it in like the other lib files). Open: page 2 of a long recipe doesn't
   repeat the title; printing from the installed app on Dave's Samsung isn't confirmed yet.
-- `32d0253` **lib/techniques.js** (not in the app yet): the card format, 3 draft cards (thawing, slow cooker safety,
+- **lib/techniques.js** (not in the app yet): the card format, 3 draft cards (thawing, slow cooker safety,
   Instant Pot Burn) and a plan for 27 more. Drafts list what to confirm against the live official page (the live FSIS
   pages couldn't be opened from a Claude session on Dec 23, 2026; archive copies and extension pages were used).
-- Storage measurement: the store's ID can't be read without decrypting an environment value (not done), so the cloud
-  copy's real size comes from a read-only "cloud copy size" line in Sync health (Batch 2) plus Dave's Vercel Usage
-  screenshot. Baseline from Dec 20: 94 files, 12 MB of 1 GB.
+- Storage measurement: Dave's cloud copy is about 197 KB for 66 recipes in the new format (server log, Dec 23, 10:05 PM);
+  the store had 94 files, 12 MB of 1 GB on Dec 20. A read-only "cloud copy size" line in Sync health (Batch 2) and Dave's
+  Vercel Usage page cover the rest.
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
@@ -664,7 +689,7 @@ tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave 
   8 recipes". Artistry uses the same store (`&app=artistry`); its first real backup is still to come (Steph turns it on
   in Studio > Cloud backup).
 
-## Sync between devices: how it works (built Oct 16, 2026, v2.2; live through 2.6. The 0.5b branch replaces it: see Milestone 0.5b)
+## Sync between devices: how it works (built Oct 16, 2026, v2.2; live through 2.6, replaced by 0.5b on Dec 23, 2026)
 - The shared copy is the person's `latest.json` (the same file the backup always wrote, now `version: 2` with
   `sync: {gone, keyT}`), so old backups, day copies and restores keep working.
 - **Server** (api/backup.js): `op=pull&have=<etag>` uses Blob `get(..., {ifNoneMatch})`: nothing changed = a 304, nothing
