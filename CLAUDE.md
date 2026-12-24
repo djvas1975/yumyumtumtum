@@ -234,7 +234,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js && node tests/qty.test.js && node tests/convert.test.js`
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
@@ -534,6 +534,27 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   protein words of TASTE_TERMS). Any in one group, all across groups; each chip shows the true count with the other
   groups' picks (`YFor.filterIdeas`). Filtered: one grid instead of the lanes, the picks above as removable chips, Clear
   all. Kept while the app is open (`DISC.fsel`), not saved or synced. Not on Home.
+
+## Batch 3 prep (Dec 24, 2026; branch `batch-3-prep`, from the frozen Batch 2 candidate `310ddf6`; lib only, NOT merged)
+Batch 2 was frozen at `310ddf6` on Dec 24 (ChatGPT approved v1.1 for device testing; Dave has no tablet with him, so the
+tablet checks move to after release). The *Batch 3 Implementation Plan v1.0* (Claude, Dec 24) is waiting on Dave's 5
+decisions. As the roadmap allows during a review, the parts that only touch `lib/` started (not in the app yet):
+- **lib/qty.js** (`YQty`): reads the amount at the start of an ingredient line (whole, decimal, `1 1/2`, `1-1/2`, `½`,
+  `1½`, ranges, `500g`, word numbers, "half an onion", "a dozen", `1 (14 oz) can`, `2 14.5 oz cans`, `1 cup (240 ml)`,
+  `1 cup plus 2 tablespoons`, "juice of 1 lime", "Ground beef - 1 lb"). `rewrite(line, {f, system, density, cross})`
+  writes it again: only amounts, unit words (cup/cups, kept abbreviations), containers and counters (cans, cloves,
+  bunches), and a short list of counted foods (`NOUNS`: eggs, onions, limes…, only when the word ends the name: "2 lemon
+  wedges" stays) change. Units: kitchen fractions (spoons and cups to the eighth, tablespoons to the half, lb/oz to the
+  quarter, items to the half with "about"), metric to 5 over 50; a unit changes only when the old one reads badly
+  (1/3 tbsp -> 1 tsp, 8 tbsp -> 1/2 cup, 1/3 lb -> 5 1/4 oz, 1500 g -> 1.5 kg). A line it can't read is left exactly as
+  written and marked `ok:false, note:'as written'`. NIST kitchen values (1 cup 240 ml, 1 tbsp 15 ml, 1 tsp 5 ml);
+  weights exact. Tests: tests/qty.test.js (108).
+- **lib/convert.js** (`YConv`): the Units switch. `line(text, {system, f, scale})`: US <-> metric within volume and
+  weight (teaspoons and tablespoons stay in metric; cans, counts and sizes stay; the bracketed second amount goes),
+  `temps(text, system)`: °F <-> °C with the recipe's own value in brackets, oven heat rounded to 25 °F / 5 °C, cooler
+  temperatures to the degree (165 °F = 74 °C); a bare "350" or "2 C" is never touched. `STAPLES`: cups <-> grams for 11
+  staples, **all `draft` with no value** until each is confirmed against USDA FoodData Central (Decision 2), so nothing
+  crosses yet. Tests: tests/convert.test.js (34; the staples rule is tested with test-only values).
 
 ## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
 Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
