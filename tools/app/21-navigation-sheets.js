@@ -93,6 +93,7 @@ function renderResults(){
   const box = $('#results'); if (!box) return;
   const res = sorted(filterList(), S.sort);
   $('#rescount').textContent = plural(res.length, 'recipe');
+  const sm = $('#smine'); if (sm) sm.textContent = 'My Yums · ' + res.length;
   $('#sortlbl').textContent = SORTS[S.sort];
   const ch = $('#schips'); const sl = ch.scrollLeft; ch.innerHTML = quickChipsHTML(); ch.scrollLeft = sl;
   const findMore = (S.q.trim().length > 1 && canRead()) ? '<button class="addrow findmore" data-dfind="' + esc(S.q.trim()) + '">' + icon('globe') + 'Find new “' + esc(S.q.trim()) + '” recipes on Delish, Tasty, and more</button>' : '';

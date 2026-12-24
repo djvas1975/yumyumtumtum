@@ -108,6 +108,9 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .chip .ic{width:16px;height:16px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.dashed{border-style:dashed;background:transparent}
+.seg2{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--sunk);margin-top:10px}
+.seg2 button{flex:1;min-width:0;min-height:42px;padding:0 10px;text-align:center;justify-content:center;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(42,27,51,.14)}
 .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
 .sec{margin-top:28px}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -1310,6 +1313,7 @@ V.home = () => {
 };
 V.search = () => '<header class="topbar"><div class="wrap"><h1 class="title">Search</h1>'
   + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
+  + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')
   + '<div class="chips scroll-x" id="schips"></div></div></header>'
   + '<div class="wrap"><div class="resbar"><span id="rescount"></span><button class="sortbtn" data-act="sort">' + icon('sort') + '<span id="sortlbl"></span></button></div><div class="grid" id="results"></div></div>';
 V.yums = () => {
@@ -1578,6 +1582,7 @@ function renderResults(){
   const box = $('#results'); if (!box) return;
   const res = sorted(filterList(), S.sort);
   $('#rescount').textContent = plural(res.length, 'recipe');
+  const sm = $('#smine'); if (sm) sm.textContent = 'My Yums · ' + res.length;
   $('#sortlbl').textContent = SORTS[S.sort];
   const ch = $('#schips'); const sl = ch.scrollLeft; ch.innerHTML = quickChipsHTML(); ch.scrollLeft = sl;
   const findMore = (S.q.trim().length > 1 && canRead()) ? '<button class="addrow findmore" data-dfind="' + esc(S.q.trim()) + '">' + icon('globe') + 'Find new “' + esc(S.q.trim()) + '” recipes on Delish, Tasty, and more</button>' : '';
@@ -2908,6 +2913,7 @@ V.discover = (rt) => {
   const head = backBar('<div class="ph-t"><h1 class="title sm">Discover</h1><p class="ph-sub">Free recipes, picked for you</p></div>');
   if (!canRead()) return head + '<div class="wrap"><div class="empty"><h3>Open the app on your phone</h3><p>Discover finds new recipes from Delish, Tasty, and popular recipe blogs. It works in the YumYum app on your home screen.</p></div></div>';
   return head + '<div class="wrap">'
+    + (q ? '<div class="seg2" role="tablist" aria-label="Where to search" style="margin:0 0 10px"><button role="tab" aria-selected="false" data-act="smine" data-q="' + esc(q) + '">My Yums</button><button role="tab" aria-selected="true" class="on">New ideas</button></div>' : '')
     + '<div class="searchbox">' + icon('search') + '<input id="dq" type="search" enterkeyhint="search" placeholder="Search Delish, Tasty, and 30 more" autocomplete="off" aria-label="Search recipe sites" value="' + esc(q) + '"></div>'
     + '<div class="chips scroll-x" data-sx="dtabs">' + (q ? '<button class="chip on" data-dk="foryou" aria-label="Clear search">' + esc(q) + icon('x') + '</button>' : '')
     + DISC_TABS.map(t => '<button class="chip' + (!q && key === t[0] ? ' on' : '') + '" data-dk="' + esc(t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>'
@@ -7942,6 +7948,9 @@ const A = {
   filters: () => openFilters(),
   clearfilters: () => { S = Object.assign(SEARCH_DEFAULT(), {q:S.q}); drawFilters(); renderResults(); },
   clearall: () => { S = SEARCH_DEFAULT(); const q = $('#q'); if (q) q.value = ''; renderResults(); },
+  // Batch 2: Search's My Yums / New ideas switch (New ideas is Discover's search for the same words)
+  snew: () => { const v = (S.q || '').trim(); if (v.length < 2) { toast('Type what you\'re looking for first'); const q = $('#q'); if (q) q.focus(); return; } go({name:'discover', key:'q:' + v.slice(0, 80)}); },
+  smine: t => { S.q = t.dataset.q || S.q; const prev = stack[stack.length - 2]; if (prev && prev.name === 'search') back(); else go({name:'search'}); },
   qclear: () => { S.q = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } renderResults(); },
   sort: () => openSort(),
   newcol: () => openNewCol(),

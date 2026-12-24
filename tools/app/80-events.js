@@ -16,6 +16,9 @@ const A = {
   filters: () => openFilters(),
   clearfilters: () => { S = Object.assign(SEARCH_DEFAULT(), {q:S.q}); drawFilters(); renderResults(); },
   clearall: () => { S = SEARCH_DEFAULT(); const q = $('#q'); if (q) q.value = ''; renderResults(); },
+  // Batch 2: Search's My Yums / New ideas switch (New ideas is Discover's search for the same words)
+  snew: () => { const v = (S.q || '').trim(); if (v.length < 2) { toast('Type what you\'re looking for first'); const q = $('#q'); if (q) q.focus(); return; } go({name:'discover', key:'q:' + v.slice(0, 80)}); },
+  smine: t => { S.q = t.dataset.q || S.q; const prev = stack[stack.length - 2]; if (prev && prev.name === 'search') back(); else go({name:'search'}); },
   qclear: () => { S.q = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } renderResults(); },
   sort: () => openSort(),
   newcol: () => openNewCol(),
