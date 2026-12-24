@@ -50,5 +50,27 @@ ok(H.holQueries(at('thanksgiving'), 'sides').join('|') === 'stuffing|mashed pota
 ok(H.holQueries(at('fall')).length === 4 && H.holQueries(at('fall'), 'all').join() === 'pumpkin,apple dessert,butternut squash,pot roast', 'a season\'s searches');
 ok(H.HOLIDAYS.every(h => h.courses.length && h.kw.length && h.emoji && h.a && h.b) && H.HOL_SEASONS.length === 4, H.HOLIDAYS.length + ' holidays, each with courses, words, colors');
 
+// holidays by hand (Batch 2): add, take off (an automatic match stays off), put back, and what each one shows
+{
+  const xmas = at('christmas'), ny = at('newyear'), tg = at('thanksgiving');
+  const pozole = { id: 'p', title: 'New Year Pozole', tags: ['soup'] };
+  ok(H.holWhy(pozole, ny) === 'auto' && H.holMatch(pozole, ny), 'a name that says New Year matches by itself (auto)');
+  let r = Object.assign({}, pozole, H.holSet(pozole, xmas, true));
+  ok(H.holWhy(r, xmas) === 'added' && H.holMatch(r, xmas) && r.hols.join() === 'christmas' && r.holsOff === undefined, 'added by hand: on Christmas, "You added it"');
+  r = Object.assign({}, r, H.holSet(r, ny, false));
+  ok(!H.holMatch(r, ny) && H.holWhy(r, ny) === 'off' && r.holsOff.join() === 'newyear', 'an automatic match taken off stays off, though the name still says New Year');
+  ok(H.holMatch(r, xmas), '...and Christmas is still on');
+  r = Object.assign({}, r, H.holSet(r, ny, true));
+  ok(H.holMatch(r, ny) && r.holsOff === undefined && r.hols.indexOf('newyear') >= 0, 'put back by hand: on again, nothing left in the taken-off list');
+  r = Object.assign({}, r, H.holSet(r, xmas, false));
+  ok(!H.holMatch(r, xmas) && r.holsOff === undefined, 'taking off one that was only added by hand just removes it (nothing to remember)');
+  const both = Object.assign({}, pozole, { hols: ['thanksgiving'], holsOff: ['thanksgiving'] });
+  ok(H.holMatch(both, tg), 'added on one device while taken off on the other: it counts as added');
+  const reset = Object.assign({}, r, { hols: undefined, holsOff: undefined });
+  ok(H.holWhy(reset, ny) === 'auto' && !H.holMatch(reset, xmas), 'Let YumYum pick again: only the automatic matches are left');
+  const saved = { id: 's', title: 'Roast Turkey', hols: ['thanksgiving'] };
+  ok(H.holWhy(saved, tg) === 'added' && H.HOLIDAYS.length === 17, 'saved from a holiday\'s ideas still counts (r.hols unchanged); still 17 holidays');
+}
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nAll holiday tests passed');
 process.exit(fails ? 1 : 0);

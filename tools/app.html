@@ -5096,11 +5096,32 @@ function holText(r){
     .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ');
 }
 const holKw = k => ' ' + k.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
-// does a saved recipe belong to this holiday or season? (saved from that holiday's ideas (r.hols), or its name or tags say so)
-function holMatch(r, h){
-  if (Array.isArray(r.hols) && r.hols.indexOf(h.id) >= 0) return true;
+// does the recipe's name or tags say this holiday or season?
+function holAuto(r, h){
   const T = holText(r);
   return h.kw.some(k => { const w = holKw(k); return T.indexOf(w) >= 0 || T.indexOf(w.replace(/ $/, 's ')) >= 0; });
+}
+// does a saved recipe belong to this holiday or season? Added by hand or saved from that holiday's ideas (r.hols) wins;
+// then one taken off by hand (r.holsOff, Batch 2) stays off; then its name or tags. A holiday in both (added on one device
+// while taken off on the other) counts as added.
+function holMatch(r, h){
+  if (Array.isArray(r.hols) && r.hols.indexOf(h.id) >= 0) return true;
+  if (Array.isArray(r.holsOff) && r.holsOff.indexOf(h.id) >= 0) return false;
+  return holAuto(r, h);
+}
+// why it's there (or not): 'added' (by hand or saved from its ideas), 'auto' (name or tags), 'off' (taken off by hand), ''
+function holWhy(r, h){
+  if (Array.isArray(r.hols) && r.hols.indexOf(h.id) >= 0) return 'added';
+  if (Array.isArray(r.holsOff) && r.holsOff.indexOf(h.id) >= 0) return 'off';
+  return holAuto(r, h) ? 'auto' : '';
+}
+// put a recipe on a holiday by hand, or take it off: returns the new {hols, holsOff} (an empty list becomes undefined);
+// taking off one its name matches remembers that, so it isn't matched again
+function holSet(r, h, on){
+  const hols = (Array.isArray(r.hols) ? r.hols : []).filter(x => x !== h.id);
+  const off = (Array.isArray(r.holsOff) ? r.holsOff : []).filter(x => x !== h.id);
+  if (on) hols.push(h.id); else if (holAuto(r, h)) off.push(h.id);
+  return {hols: hols.length ? hols : undefined, holsOff: off.length ? off : undefined};
 }
 // searches for a holiday's ideas: one from each course for All, else that course's
 function holQueries(h, course){
@@ -5128,7 +5149,7 @@ function holQueries(h, course){
   // fields people edit as text or ordered lists: a change on both devices goes to review (the other value kept in alt)
   const REVIEW = ['title', 'ingredients', 'steps', 'notes', 'srcNotes', 'description', 'servings', 'time', 'totalTime', 'prepTime', 'cookTime', 'url', 'source', 'equipment', 'yieldText'];
   // lists merged as sets (added on either side stays, taken off on either side stays off): never a conflict
-  const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols'];
+  const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols', 'holsOff']; // holsOff: holidays taken off by hand (Batch 2)
   // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key)
   const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData'];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);

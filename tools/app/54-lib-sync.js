@@ -16,7 +16,7 @@
   // fields people edit as text or ordered lists: a change on both devices goes to review (the other value kept in alt)
   const REVIEW = ['title', 'ingredients', 'steps', 'notes', 'srcNotes', 'description', 'servings', 'time', 'totalTime', 'prepTime', 'cookTime', 'url', 'source', 'equipment', 'yieldText'];
   // lists merged as sets (added on either side stays, taken off on either side stays off): never a conflict
-  const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols'];
+  const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols', 'holsOff']; // holsOff: holidays taken off by hand (Batch 2)
   // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key)
   const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData'];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
