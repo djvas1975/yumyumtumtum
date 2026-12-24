@@ -44,15 +44,17 @@ function discover(q) {
   // a saved pumpkin pie belongs to Thanksgiving by its name
   await p.evaluate(() => { const t = Date.now(); window.__t.putRecipe({ id: 'pie1', title: 'Classic Pumpkin Pie', url: '', platform: 'none', source: '', meal: ['Dessert'], time: 0, servings: 0, cuisine: '', tags: [], collections: [], ingredients: ['1 can pumpkin'], steps: ['Bake.'], srcNotes: [], equipment: [], notes: '', photoId: null, photoKey: null, photoData: null, photoUrl: null, rating: 0, fav: false, madeCount: 0, createdAt: t, updatedAt: t, sample: false }); window.__t.refresh(); });
   await p.waitForTimeout(400);
-  const sec = await p.$eval('[data-sx="hol"]', el => Array.from(el.querySelectorAll('.cuis')).map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  // Batch 2: Home has one Holidays & seasons section with two cards (no tile row)
+  const sec = await p.$$eval('.hsc', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
   ok(/Holidays & seasons/.test(await p.textContent('#view')), 'Home has a Holidays & seasons section');
-  ok(sec.length === 6 && /Thanksgiving Thursday/.test(sec[0]) && /1 saved/.test(sec[0]) && /Hanukkah In 13 days/.test(sec[1]) && /Christmas In 33 days/.test(sec[2]) && /New Year’s In 40 days/.test(sec[3]) && /Fall Now through Dec 20/.test(sec[4]) && /All holidays/.test(sec[5]), 'tiles: Thanksgiving (Thursday, 1 saved), Hanukkah, Christmas, New Year\'s, Fall, All holidays -> ' + JSON.stringify(sec));
-  await p.$eval('[data-sx="hol"]', el => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
+  ok(sec.length === 2 && /^Holidays Thanksgiving in 5 days · 1 saved$/.test(sec[0]) && /^Seasonal Fall · through Dec 20/.test(sec[1]) && !(await p.$('[data-sx="hol"]')), 'two cards: Thanksgiving in 5 days (1 saved), Fall through Dec 20 -> ' + sec.join(' / '));
+  await p.$eval('.hscards', el => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
   await shot(p, '01-home-holidays');
 
   // the Thanksgiving page
   asked.length = 0;
-  await p.click('[data-sx="hol"] [data-holgo="thanksgiving"]'); await p.waitForTimeout(700);
+  await p.click('.hsc-hol'); await p.waitForTimeout(500);
+  await p.click('.holhero[data-holgo="thanksgiving"]'); await p.waitForTimeout(700);
   const top = await p.textContent('.ph-t');
   ok(/🦃 Thanksgiving/.test(top) && /Thursday, Nov 26 · In 5 days/.test(top), 'page title and date -> ' + top.replace(/\s+/g, ' '));
   ok(/Your Thanksgiving recipes/.test(await p.textContent('#view')) && /Classic Pumpkin Pie/.test(await p.textContent('#view')), 'your pumpkin pie is under Your Thanksgiving recipes');
@@ -93,7 +95,8 @@ function discover(q) {
 
   // dark mode
   const d = await page('dark');
-  await d.click('[data-sx="hol"] [data-holgo="thanksgiving"]'); await d.waitForTimeout(700);
+  await d.click('.hsc-hol'); await d.waitForTimeout(500);
+  await d.click('.holhero[data-holgo="thanksgiving"]'); await d.waitForTimeout(700);
   await shot(d, '04-thanksgiving-dark');
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));

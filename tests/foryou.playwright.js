@@ -93,6 +93,20 @@ function answer(q) {
   const uwl = (await L()).find(l => /^Use what you have/.test(l.h));
   ok(cookAsked.length === 1 && uwl && uwl.n >= 1 && await T(() => /Have \d of \d/.test(document.querySelector('.lane [data-sx="ln-uw"]').textContent)), 'opened: What can I cook\'s search once, ideas with "Have X of Y" -> ' + (uwl ? uwl.titles.join(', ') : ''));
 
+  // leaving while Just for You is still searching stops the searches, with no error; coming back loads it again
+  let slow = 0, aborted = 0;
+  await p.unroute(/vercel\.app\/api\/discover/);
+  await p.route(/vercel\.app\/api\/discover/, async r => { slow++; await new Promise(res => setTimeout(res, 2500)); try { await r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: answer('') }) }); } catch (e) { aborted++; } });
+  p.on('requestfailed', rq => { if (/api\/discover/.test(rq.url())) aborted++; });
+  await T(() => { const real = Date.now.bind(Date); Date.now = () => real() + 4 * 3600e3; }); // 4 hours later: the searches' copies are old
+  await T(() => { const t = window.__t; t.putSettings({ taste: Object.assign({}, t.Store.settings.taste, { never: ['salmon'] }) }); }); // and a new taste: the feed is built again
+  await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(400);
+  const loading = await T(() => !!document.querySelector('.readst .spin, .skel'));
+  await T(() => window.__t.go({ name: 'list' })); await p.waitForTimeout(3500);
+  ok(slow > 0 && aborted > 0, 'leaving for the List while it searched stopped the searches (' + aborted + ' of ' + slow + ' stopped)' + (loading ? '' : ' [no spinner seen]'));
+  await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(3500);
+  ok(await T(() => !/Couldn't load recipes/.test(document.getElementById('dfeed').textContent) && document.querySelectorAll('.lane .card').length > 0), 'back on Just for You: no error, the ideas load again');
+
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(env.SP, 'foryou-dark.png') });

@@ -21,10 +21,10 @@
 <style>
 :root{
   --bg:#FAF7FB; --surface:#FFFFFF; --sunk:#F0EAF2; --line:#E4DBE8;
-  --ink:#2A1B33; --ink-2:#5B4D66; --ink-3:#8A7D94;
+  --ink:#2A1B33; --ink-2:#5B4D66; --ink-3:#7D7088;
   --chili:#E0431F; --chili-press:#C73816; --chili-soft:#FDE4DC;
   --saffron:#F2A91E; --saffron-soft:#FFF0CC; --guess:#946000;
-  --basil:#23835A; --basil-soft:#DCF1E5;
+  --basil:#1F7A52; --basil-soft:#DCF1E5; --blue-soft:#E3ECFA; --blue-ink:#28487D; --saffron-ink:#7A4F00;
   --berry:#C2386E; --berry-soft:#FBE1EC;
   --danger:#C22A1A;
   --nav-bg:rgba(255,255,255,.9);
@@ -38,10 +38,10 @@
   :root:not([data-theme="light"]){
     color-scheme:dark;
     --bg:#140D19; --surface:#1F1627; --sunk:#2A1F33; --line:#382B42;
-    --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#978BA1;
+    --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#A99DB3;
     --chili:#E8502C; --chili-press:#F2633F; --chili-soft:#3B1D18;
     --saffron:#FFC24D; --saffron-soft:#35290F; --guess:#FFC24D;
-    --basil:#55C58F; --basil-soft:#15301F;
+    --basil:#55C58F; --basil-soft:#15301F; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
     --berry:#F06C9B; --berry-soft:#3A1727;
     --danger:#FF6B5E;
     --nav-bg:rgba(31,22,39,.9);
@@ -52,10 +52,10 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#140D19; --surface:#1F1627; --sunk:#2A1F33; --line:#382B42;
-  --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#978BA1;
+  --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#A99DB3;
   --chili:#E8502C; --chili-press:#F2633F; --chili-soft:#3B1D18;
   --saffron:#FFC24D; --saffron-soft:#35290F; --guess:#FFC24D;
-  --basil:#55C58F; --basil-soft:#15301F;
+  --basil:#55C58F; --basil-soft:#15301F; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
   --berry:#F06C9B; --berry-soft:#3A1727;
   --danger:#FF6B5E;
   --nav-bg:rgba(31,22,39,.9);
@@ -93,7 +93,7 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .pagehead{display:flex;align-items:center;gap:12px;min-height:44px}
 .ph-t{flex:1;min-width:0}
 .ph-sub{color:var(--ink-3);font-size:13px;font-weight:600}
-.iconbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none}
 
 /* home */
 .greet{font:800 clamp(26px,7.4vw,36px)/1.06 var(--display);letter-spacing:-.03em;margin-top:10px;text-wrap:balance}
@@ -101,7 +101,7 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .searchpill{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink-3);box-shadow:var(--shadow);font-weight:600}
 .searchpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;gap:8px;padding-block:12px 2px}
-.scroll-x{overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.scroll-x{overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .scroll-x::-webkit-scrollbar{display:none}
 .scroll-x::after{content:"";flex:0 0 1px}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--ink-2);white-space:nowrap}
@@ -416,7 +416,7 @@ body[data-route="recipe"] .tabbar{display:none}
 .fromnote span{flex:1}
 .fromnote a{font-weight:800;color:inherit}
 /* timers */
-.brandbar .tbtn{margin-left:auto;width:40px;height:40px;color:var(--ink-2)}
+.brandbar .tbtn{margin-left:auto;width:44px;height:44px;color:var(--ink-2)}
 .stxt{flex:1;min-width:0}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;background:var(--saffron-soft);color:var(--ink);font-weight:800;font-size:14.5px;border:1px solid transparent}
@@ -574,8 +574,9 @@ ul.vf-list .vf-more,ol.vf-list .vf-more{list-style:none;margin-left:-20px;font-s
 .fromnote.ai .ic{width:15px;height:15px;flex:none;margin-top:3px;color:var(--chili)}
 
 /* discover */
-.dcard .dnope{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(20,12,26,.52);color:#fff;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dcard .dnope{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(20,12,26,.52);color:#fff;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dcard .dnope .ic{width:15px;height:15px;stroke-width:2.6}
+.dcard .dnope::before{content:"";position:absolute;inset:-5px}
 .srcbadge{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);height:24px;padding:0 9px;border-radius:999px;background:rgba(20,12,26,.66);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .meta.why{color:var(--basil);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .skel{pointer-events:none}
@@ -759,6 +760,36 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 .holhero .hh-t span{font-size:14px;font-weight:600;opacity:.92}
 .holhero .hh-when{flex:none;align-self:flex-start;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:800;white-space:nowrap}
 .wrap>.seg2{margin:4px 0 6px}
+.bigsearch{display:flex;align-items:center;gap:8px;height:56px;margin-top:6px;padding:0 6px 0 4px;border-radius:16px;border:2px solid var(--line);background:var(--surface)}
+.bigsearch .bs-main{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 6px 0 10px;color:var(--ink-3);font-size:15px;font-weight:600;text-align:left}
+.bigsearch .bs-main span{line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row.mini .card{flex:0 0 140px}
+.row.mini .card h3{font-size:14px}
+.bigsearch .bs-ing{flex:none;height:44px;padding:0 12px;border-radius:12px;background:var(--sunk);color:var(--ink-2);font-weight:700;font-size:13px}
+.qacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.qa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:92px;padding:12px 10px;border-radius:16px;text-align:left}
+.qa .ic{width:26px;height:26px}
+.qa b{font-size:14px;line-height:1.2;font-weight:700;color:var(--ink)}
+.qa-cook{background:var(--basil-soft);color:var(--basil)}
+.qa-add{background:var(--chili-soft);color:var(--chili)}
+.qa-list{background:var(--saffron-soft);color:var(--saffron-ink)}
+.sec-acts{display:flex;align-items:center;gap:8px}
+.iconbtn.sm{width:44px;height:44px;border-radius:13px}
+.fy-chips{margin-bottom:12px}
+/* chips look 36 px tall but take taps 4 px above and below (44 px), like the board */
+.chip{position:relative}
+.chip::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.chips.scroll-x{padding-block:4px;margin-block:-4px}
+.sec-h .link{min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+@media (max-width:719px){.fyp .card:nth-child(n+5){display:none}}
+.hscards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hsc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:100px;padding:14px;border-radius:16px;text-align:left}
+.hsc .ic{width:26px;height:26px}
+.hsc b{font-size:16px;font-weight:700;color:var(--ink)}
+.hsc span{font-size:13px;font-weight:600;line-height:1.35}
+.hsc-hol{background:var(--basil-soft);color:var(--basil)}
+.hsc-sea{background:var(--blue-soft);color:var(--blue-ink)}
+.wrapchips.browse{gap:8px}
 .fy-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
 .fy-count{margin:0;font-size:14px;font-weight:700;color:var(--ink-2)}
 .lane .sec-h h2 .muted{font-size:15px;font-weight:700;margin-left:4px}
@@ -813,6 +844,33 @@ body[data-route="recipe"] #toast{bottom:calc(96px + env(safe-area-inset-bottom,0
   .row .card.big{flex-basis:340px}
   .smartgrid{grid-template-columns:repeat(4,1fr)}
 }
+/* tablets: the side rail (Batch 2, AC-1.16) */
+.rail-only{display:none!important}
+.tabs [hidden]{display:none!important}
+@media (min-width:768px){
+  body{padding-left:88px}
+  .tabbar{top:0;right:auto;width:88px;border-top:0;border-right:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(12px + env(safe-area-inset-bottom,0px))}
+  .tabs{height:100%;max-width:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}
+  .tab{flex:none;height:auto;width:72px;min-height:58px;padding:6px 0;border-radius:14px}
+  .tab.on{background:var(--chili-soft)}
+  .rail-only{display:flex!important}
+  .tabs [hidden]{display:none!important}
+  .rail-logo{order:-2;width:48px;height:48px;align-items:center;justify-content:center;margin:2px 0 6px}
+  .rail-logo .logo{width:44px;height:44px;border-radius:12px}
+  .addbtn{order:-1;transform:none;margin:0 0 10px;width:56px;height:56px;border-radius:18px}
+  .rail-gap{flex:1}
+  #view,body[data-route="recipe"] #view{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  .cta-bar{left:88px}
+  #tpill{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  #toast,body[data-route="recipe"] #toast{bottom:calc(28px + env(safe-area-inset-bottom,0px));left:calc(50% + 44px)}
+  html.haspill #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body[data-route="home"] .brandbar{display:none}
+  .qa{flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:12px 16px}
+  .qa b{font-size:15px}
+  .fyp{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hsc{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;min-height:72px}
+  .hsc span{flex-basis:100%;padding-left:38px;margin-top:-6px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -864,7 +922,7 @@ const I = {
   folder:'<path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
   download:'<path d="M12 4v11M7 10.5l5 4.5 5-4.5M5 20h14"/>',
-  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  tree:'<path d="M12 3 6 11h3l-4 6h14l-4-6h3z"/><path d="M12 17v4"/>', snow:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/>', inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>', cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   upload:'<path d="M12 20V9M7 13.5 12 9l5 4.5M5 4h14"/>',
   sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   swap:'<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
@@ -1320,30 +1378,74 @@ const V = {};
 V.home = () => {
   const all = sorted(list(), 'new');
   const head = '<header class="topbar"><div class="wrap brandbar">' + LOGO + '<span class="wordmark"><span class="y">Yum</span>Yum</span><button class="iconbtn tbtn" data-act="timers" aria-label="Timers">' + icon('timer') + '</button></div></header>';
-  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1><p class="greet-sub">What are we cooking?</p>'
+  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1>'
     + (!(Store.settings.name || '').trim() && !Store.settings.nameSkip ? '<div class="namecard"><b>Welcome to YumYum!</b><span>What should we call you?</span><form id="nameform" class="namerow" autocomplete="off"><input class="inp" id="hname" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name"><button type="submit" class="btn primary sm">Save</button></form><button class="linkbtn sm" data-act="noname">Skip</button></div>' : '');
   if (!all.length) return head + '<div class="wrap">' + greet + kitchenCardHTML() + '<div class="empty">' + LOGO + '<h3>Your recipe box is empty</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-go="discover">' + icon('globe') + 'Find new recipes</button>' : '') + '</div></div>';
-  const vids = all.filter(isVideo).slice(0, 10);
-  const quick = all.filter(r => r.time && r.time <= 30).slice(0, 10);
-  const tryIt = all.filter(r => !r.madeCount).slice(0, 10);
-  const again = all.filter(r => r.madeCount && (r.rating || 0) >= 4).slice(0, 10);
-  const hq = [['meal:Dinner','Dinner'],['meal:Breakfast','Breakfast'],['meal:Dessert','Dessert'],['time:30','Under 30 min'],['kind:video','Videos'],['status:try','Want to try']];
+  // Batch 2 (A+, signed off Dec 23, 2026): search, three quick actions, Just for you, Holidays & seasons, Recently saved,
+  // Browse your Yums. The old rows (cuisine and category tiles, videos, quick fixes, want to try, cook it again) are in
+  // Yums and in Browse your Yums' chips.
+  const mine = all.filter(r => !r.sample), toBuy = groceryList().filter(x => !x.done).length;
   return head + '<div class="wrap">' + greet
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
-    + '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'recipe') + '</span></button>'
-    + '<div class="chips scroll-x" data-sx="hq">' + hq.map(x => '<button class="chip" data-hf="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
-    + kitchenCardHTML()
-    + homeDiscoverSec()
-    + holHomeSec(all)
-    + sec('Recently saved', rowHTML(all.slice(0, 8), true, 'recent'), {col:'_all'})
-    + sec('Browse by category', catRowHTML(all))
-    + sec('Browse by cuisine', cuisineRowHTML(all))
-    + (vids.length ? sec('Saved videos', rowHTML(vids, false, 'vids'), {hf:'kind:video'}) : '')
-    + (quick.length ? sec('Quick fixes', rowHTML(quick, false, 'quick'), {hf:'time:30'}) : '')
-    + (tryIt.length ? sec('Still want to try', rowHTML(tryIt, false, 'try'), {col:'_try'}) : '')
-    + (again.length ? sec('Cook it again', rowHTML(again, false, 'again'), {col:'_made'}) : '')
+    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'Yum') + (canRead() ? ' or find new ones' : '') + '</span></button>'
+    + '<button class="bs-ing" data-go="cook">Ingredients</button></div>'
+    + '<div class="qacts"><button class="qa qa-cook" data-go="cook">' + icon('pot') + '<b>What can I cook?</b></button>'
+    + '<button class="qa qa-add" data-act="add">' + icon('plus') + '<b>Save a recipe</b></button>'
+    + '<button class="qa qa-list" data-go="list">' + icon('cart') + '<b>Shopping list' + (toBuy ? ' · ' + toBuy : '') + '</b></button></div>'
+    + homeForYouSec()
+    + homeHolSec(mine)
+    + sec('Recently saved', rowHTML(all.slice(0, 8), false, 'recent').replace('class="row scroll-x"', 'class="row scroll-x mini"'), {col:'_all'})
+    + homeBrowseSec(all)
     + '</div>';
 };
+// Just for you on Home: the first lanes as chips, 4 ideas (8 on a tablet) from the one picked, Refresh and All
+let HOME_LANE = 'picked';
+function homeForYouSec(){
+  if (!canRead()) return '';
+  const f = DISC.feeds.foryou;
+  if (!f || !f.loading) setTimeout(() => loadFeed('foryou'), 0);
+  const items = feedItems('foryou');
+  if (!items.length && f && f.error) return '';
+  let chips = '', cards;
+  if (items.length) {
+    const L = YFor.buildLanes(items, forYouCtx()), lanes = L.lanes.filter(l => !l.lazy && l.items.length).slice(0, 4);
+    const lane = lanes.find(l => l.key === HOME_LANE) || lanes[0];
+    chips = '<div class="chips scroll-x fy-chips" data-sx="fyc">' + lanes.map(l => '<button class="chip' + (l === lane ? ' on' : '') + '" data-act="homelane" data-k="' + esc(l.key) + '" aria-pressed="' + (l === lane) + '">' + esc(l.label) + '</button>').join('') + '</div>';
+    cards = '<div class="grid fyp">' + (lane ? lane.items.slice(0, 8).map(it => dcard(it)).join('') : '') + '</div>';
+    return '<section class="sec"><div class="sec-h"><h2>Just for you</h2><span class="sec-acts"><button class="iconbtn sm" data-act="fyrefresh" aria-label="Refresh ideas">' + icon('swap') + '</button>'
+      + '<button class="link" data-go="discover">All ' + L.distinct + '</button></span></div>' + chips + cards + edamamNote(lane ? lane.items.slice(0, 8) : []) + '</section>';
+  }
+  return '<section class="sec"><div class="sec-h"><h2>Just for you</h2></div><div class="grid fyp">' + skelCards(4) + '</div></section>';
+}
+// one card for holidays (the next one and its countdown), one for the season; each opens its tab of Holidays & seasons
+function homeHolSec(all){
+  const now = new Date(), next = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => a.n.start - b.n.start)[0], se = holSeason(now);
+  let hl = 'Every holiday, by month';
+  if (next) {
+    const h = next.h, n = next.n, c = holCount(h, all), multi = +n.start !== +n.end;
+    hl = (n.days === 0 ? (holDay(now) > holDay(n.start) ? h.name + ' is going on now' : h.name + ' is today') : n.days === 1 ? h.name + (multi ? ' starts' : ' is') + ' tomorrow' : h.name + ' in ' + n.days + ' days')
+      + holAsk(h, n) + (c ? ' · ' + c + ' saved' : '');
+  }
+  const sc = holCount(se.season, all);
+  return '<section class="sec"><div class="sec-h"><h2>Holidays &amp; seasons</h2></div><div class="hscards">'
+    + '<button class="hsc hsc-hol" data-act="holhub" data-ht="holidays">' + icon('tree') + '<b>Holidays</b><span>' + esc(hl) + '</span></button>'
+    + '<button class="hsc hsc-sea" data-act="holhub" data-ht="seasons">' + icon('snow') + '<b>Seasonal</b><span>' + esc(se.season.name + ' · through ' + fmtMD(se.until) + (sc ? ' · ' + sc + ' saved' : '')) + '</span></button></div></section>';
+}
+// Browse your Yums: the biggest categories and cuisine, then the smart lists, then All categories
+function homeBrowseSec(all){
+  const mine = all.filter(r => !r.sample);
+  if (!mine.length) return '';
+  const cats = CATS.map(c => [c[0], c[1], colItems('cat:' + c[0]).length]).filter(c => c[2]).sort((a, b) => b[2] - a[2]).slice(0, 3);
+  // the cuisine with the most recipes, named the way Yums names it (Mexican, Middle Eastern...)
+  const topCu = CUISINE_TILES.map(t => t[0]).map(n => [n, mine.filter(r => inCuisine(r, n)).length]).sort((a, b) => b[1] - a[1])[0];
+  const chips = cats.map(c => ['cat:' + c[0], c[1], c[2]])
+    .concat(topCu && topCu[1] >= 2 ? [['cui:' + topCu[0], topCu[0], colItems('cui:' + topCu[0]).length]] : [])
+    .concat([['_try', 'Want to try', colItems('_try').length], ['_made', 'Cook it again', colItems('_made').length], ['_quick', 'Under 30 min', colItems('_quick').length]])
+    .filter(c => c[2]);
+  return '<section class="sec"><div class="sec-h"><h2>Browse your Yums</h2></div><div class="wrapchips browse">'
+    + chips.map(c => '<button class="chip" data-col="' + esc(c[0]) + '">' + esc(c[1]) + ' · ' + c[2] + '</button>').join('')
+    + '<button class="chip" data-tab="yums">All categories</button></div></section>';
+}
 V.search = () => '<header class="topbar"><div class="wrap"><h1 class="title">Search</h1>'
   + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
   + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')
@@ -1547,6 +1649,7 @@ window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPE
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
+  try { stopForYou(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -1587,13 +1690,21 @@ function refresh(){
     if (sheetRefresh) sheetRefresh();
   });
 }
+// Phones: the same 7 places at the bottom as always. Tablets (768 px and wider, Batch 2): a side rail with the logo and
+// Save on top, then Home, Search, Yums, (Inbox, Plan: Batch 3 and 4, hidden until built), List, Cook, and Timers and
+// Me at the bottom. The rail-only parts are hidden on phones.
 function navHTML(){
-  return '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
+  return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
+    + '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
     + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
     + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span></button>'
+    + '<button class="tab rail-only" data-tab="inbox" hidden>' + icon('inbox') + '<span>Inbox</span></button>'
+    + '<button class="tab rail-only" data-tab="plan" hidden>' + icon('cal') + '<span>Plan</span></button>'
     + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
     + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
     + '<button class="tab" data-tab="cook">' + icon('pot') + '<span>Cook</span></button>'
+    + '<span class="rail-only rail-gap" aria-hidden="true"></span>'
+    + '<button class="tab rail-only rail-tm" data-act="timers">' + icon('timer') + '<span>Timers</span></button>'
     + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){
@@ -2832,11 +2943,12 @@ function rankItems(items, P, opts){
 const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map(), skip:new Set(), seen:new Set(), uw:false, gen:0};
 const DISC_LS = 'yyt-discover-v1';
 const discId = u => { let h = 0; for (let i = 0; i < u.length; i++) h = (h * 33 + u.charCodeAt(i)) | 0; return 'd' + (h >>> 0).toString(36); };
-async function fetchDiscover(q){
+async function fetchDiscover(q, outer){
   const key = (q || '').toLowerCase();
   const c = DISC.cache.get(key);
   if (c && Date.now() - c.t < 3 * 3600e3) return c.items;
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 25000);
+  if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
     const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
@@ -2845,7 +2957,7 @@ async function fetchDiscover(q){
     DISC.cache.set(key, {t:Date.now(), items:items});
     return items;
   } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('The recipe sites took too long to answer.');
+    if (e && e.name === 'AbortError') { if (outer && outer.aborted) throw Object.assign(new Error('Stopped'), {stopped:true}); throw new Error('The recipe sites took too long to answer.'); }
     if (e instanceof TypeError) throw new Error("Couldn't reach the recipe finder. Check your connection.");
     throw e;
   } finally { clearTimeout(tm); }
@@ -2864,7 +2976,11 @@ async function buildFeed(key){
     queries = holQueries(h, parts[2] || ''); opts.hol = h.id; if (c && c[2]) opts.cat = c[2];
   }
   else { opts.q = key.slice(2); queries = [opts.q]; }
-  const res = await Promise.allSettled(queries.map(fetchDiscover));
+  // Just for You's searches stop when you leave Home and Discover (AC-1.9); they start again next time
+  let outer = null;
+  if (key === 'foryou') { if (DISC.fyCtrl) DISC.fyCtrl.abort(); DISC.fyCtrl = new AbortController(); outer = DISC.fyCtrl.signal; }
+  const res = await Promise.allSettled(queries.map(q => fetchDiscover(q, outer)));
+  if (outer && outer.aborted) throw Object.assign(new Error('Stopped'), {stopped:true});
   const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!ok.length) throw res[0].reason;
   const failed = res.length - ok.length;
@@ -2897,6 +3013,7 @@ function loadFeed(key, force){
     DISC.feeds[key] = {items:remember(items), t:Date.now(), sig:sig, loading:false, error:'', failed:items.failed || 0};
     if (key === 'foryou') writeLS(DISC_LS, {t:Date.now(), sig:sig, items:items.slice(0, 120)});
   }).catch(e => {
+    if (e && e.stopped) { DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false}); return; } // left the screen: no error, tries again next time
     DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false, t:Date.now(), sig:sig, error:(e && e.message) || "Couldn't load recipes."});
   }).then(redrawDiscover);
 }
@@ -3175,6 +3292,8 @@ function skipIdea(id){
   DISC.skip.add(k); closeSheet(); redrawDiscover();
   toast('Skipped for now.', {label:'Undo', fn:() => { DISC.skip.delete(k); redrawDiscover(); }});
 }
+// leaving Home and Discover stops Just for You's searches that are still out
+function stopForYou(r){ if (DISC.fyCtrl && (DISC.feeds.foryou || {}).loading && r.name !== 'home' && r.name !== 'discover') DISC.fyCtrl.abort(); }
 /* ---------- what can I cook: your kitchen, checked against your recipes and the recipe sites ---------- */
 const pantryStore = () => { const p = Store.settings.pantry || {}; return {items:Array.isArray(p.items) ? p.items.filter(x => x && x.id) : [], basics:Array.isArray(p.basics) ? p.basics : DEFAULT_BASICS.slice()}; };
 const pantrySig = () => { const p = pantryStore(); return p.items.map(x => x.id).sort().join(',') + '|' + p.basics.slice().sort().join(','); };
@@ -3698,7 +3817,8 @@ function holSeasonOrder(now){
   return HOL_SEASONS.slice(i).concat(HOL_SEASONS.slice(0, i));
 }
 function holAllHTML(rt){
-  const now = new Date(), all = list(), tab = rt && rt.tab === 'seasons' ? 'seasons' : 'holidays';
+  // (the route's `ht`, not `tab`: go() treats a route with `tab` as a bottom-bar place, with no way back)
+  const now = new Date(), all = list(), tab = rt && rt.ht === 'seasons' ? 'seasons' : 'holidays';
   let body = '';
   if (tab === 'holidays') {
     const dated = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => (a.n.start - b.n.start) || (a.h.id < b.h.id ? -1 : 1));
@@ -6268,7 +6388,8 @@ const YFor = (function () {
     // sides, then New to you), so Picked for you or an earlier lane doesn't take them all
     const reserved = new Map(), ORDER = ['gear:', 'quick', 'seasonal', 'sides', 'newto'];
     DEFS.filter(d => d.key !== 'picked' && !d.lazy).sort((a, b) => ORDER.findIndex(k => a.key.indexOf(k) === 0) - ORDER.findIndex(k => b.key.indexOf(k) === 0))
-      .forEach(d => rank(items.filter(it => !reserved.has(it._u) && d.test(it)), d.key).slice(0, d.size).forEach(it => reserved.set(it._u, d.key)));
+      .forEach(d => rank(items.filter(it => !reserved.has(it._u) && d.test(it)), d.key).slice(0, d.size).forEach(it => { if (reserved.size < items.length / 2) reserved.set(it._u, d.key); }));
+    // (at most half the ideas are kept back this way, so Picked for you always has some)
     // when every idea is the same cuisine (only one search answered), there's nothing to balance with: up to half a lane
     const cus = new Set(items.map(it => it._cu || '?')), mono = cus.size === 1 && !cus.has('?');
     const used = new Set(), siteN = {}, famN = {}, cuN = {};
@@ -8305,7 +8426,7 @@ const A = {
   printpaper: t => printSet('paper', t.dataset.k),
   holtags: t => { const id = t.dataset.id || cur().id; closeSheet(); setTimeout(() => openHolSheet(id), 300); },
   holpick: t => holPick(t.dataset.hol),
-  holtab: t => { const r = cur(); if ((r.tab || 'holidays') === t.dataset.ht) return; r.tab = t.dataset.ht; refresh(); },
+  holtab: t => { const r = cur(); if ((r.ht || 'holidays') === t.dataset.ht) return; r.ht = t.dataset.ht; refresh(); },
   holauto: () => holAutoAgain(),
   printopt: t => printSet(t.dataset.k, !(PRINT && PRINT.p[t.dataset.k])),
   printgo: t => printGo(t.dataset.id),
@@ -8373,6 +8494,8 @@ const A = {
   export: () => exportBackup(),
   rmexamples: () => removeExamples(),
   fyrefresh: () => forYouRefresh(),
+  homelane: t => { HOME_LANE = t.dataset.k; refresh(); },
+  holhub: t => go({name:'hol', key:'_all', ht:t.dataset.ht}),
   uwopen: () => { DISC.uw = true; loadCook(COOK.error ? true : false); redrawDiscover(); },
   dmorel: t => moreLike(t.dataset.id, true),
   dlessl: t => moreLike(t.dataset.id, false),

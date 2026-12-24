@@ -3,30 +3,74 @@ const V = {};
 V.home = () => {
   const all = sorted(list(), 'new');
   const head = '<header class="topbar"><div class="wrap brandbar">' + LOGO + '<span class="wordmark"><span class="y">Yum</span>Yum</span><button class="iconbtn tbtn" data-act="timers" aria-label="Timers">' + icon('timer') + '</button></div></header>';
-  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1><p class="greet-sub">What are we cooking?</p>'
+  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1>'
     + (!(Store.settings.name || '').trim() && !Store.settings.nameSkip ? '<div class="namecard"><b>Welcome to YumYum!</b><span>What should we call you?</span><form id="nameform" class="namerow" autocomplete="off"><input class="inp" id="hname" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name"><button type="submit" class="btn primary sm">Save</button></form><button class="linkbtn sm" data-act="noname">Skip</button></div>' : '');
   if (!all.length) return head + '<div class="wrap">' + greet + kitchenCardHTML() + '<div class="empty">' + LOGO + '<h3>Your recipe box is empty</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-go="discover">' + icon('globe') + 'Find new recipes</button>' : '') + '</div></div>';
-  const vids = all.filter(isVideo).slice(0, 10);
-  const quick = all.filter(r => r.time && r.time <= 30).slice(0, 10);
-  const tryIt = all.filter(r => !r.madeCount).slice(0, 10);
-  const again = all.filter(r => r.madeCount && (r.rating || 0) >= 4).slice(0, 10);
-  const hq = [['meal:Dinner','Dinner'],['meal:Breakfast','Breakfast'],['meal:Dessert','Dessert'],['time:30','Under 30 min'],['kind:video','Videos'],['status:try','Want to try']];
+  // Batch 2 (A+, signed off Dec 23, 2026): search, three quick actions, Just for you, Holidays & seasons, Recently saved,
+  // Browse your Yums. The old rows (cuisine and category tiles, videos, quick fixes, want to try, cook it again) are in
+  // Yums and in Browse your Yums' chips.
+  const mine = all.filter(r => !r.sample), toBuy = groceryList().filter(x => !x.done).length;
   return head + '<div class="wrap">' + greet
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
-    + '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'recipe') + '</span></button>'
-    + '<div class="chips scroll-x" data-sx="hq">' + hq.map(x => '<button class="chip" data-hf="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
-    + kitchenCardHTML()
-    + homeDiscoverSec()
-    + holHomeSec(all)
-    + sec('Recently saved', rowHTML(all.slice(0, 8), true, 'recent'), {col:'_all'})
-    + sec('Browse by category', catRowHTML(all))
-    + sec('Browse by cuisine', cuisineRowHTML(all))
-    + (vids.length ? sec('Saved videos', rowHTML(vids, false, 'vids'), {hf:'kind:video'}) : '')
-    + (quick.length ? sec('Quick fixes', rowHTML(quick, false, 'quick'), {hf:'time:30'}) : '')
-    + (tryIt.length ? sec('Still want to try', rowHTML(tryIt, false, 'try'), {col:'_try'}) : '')
-    + (again.length ? sec('Cook it again', rowHTML(again, false, 'again'), {col:'_made'}) : '')
+    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'Yum') + (canRead() ? ' or find new ones' : '') + '</span></button>'
+    + '<button class="bs-ing" data-go="cook">Ingredients</button></div>'
+    + '<div class="qacts"><button class="qa qa-cook" data-go="cook">' + icon('pot') + '<b>What can I cook?</b></button>'
+    + '<button class="qa qa-add" data-act="add">' + icon('plus') + '<b>Save a recipe</b></button>'
+    + '<button class="qa qa-list" data-go="list">' + icon('cart') + '<b>Shopping list' + (toBuy ? ' · ' + toBuy : '') + '</b></button></div>'
+    + homeForYouSec()
+    + homeHolSec(mine)
+    + sec('Recently saved', rowHTML(all.slice(0, 8), false, 'recent').replace('class="row scroll-x"', 'class="row scroll-x mini"'), {col:'_all'})
+    + homeBrowseSec(all)
     + '</div>';
 };
+// Just for you on Home: the first lanes as chips, 4 ideas (8 on a tablet) from the one picked, Refresh and All
+let HOME_LANE = 'picked';
+function homeForYouSec(){
+  if (!canRead()) return '';
+  const f = DISC.feeds.foryou;
+  if (!f || !f.loading) setTimeout(() => loadFeed('foryou'), 0);
+  const items = feedItems('foryou');
+  if (!items.length && f && f.error) return '';
+  let chips = '', cards;
+  if (items.length) {
+    const L = YFor.buildLanes(items, forYouCtx()), lanes = L.lanes.filter(l => !l.lazy && l.items.length).slice(0, 4);
+    const lane = lanes.find(l => l.key === HOME_LANE) || lanes[0];
+    chips = '<div class="chips scroll-x fy-chips" data-sx="fyc">' + lanes.map(l => '<button class="chip' + (l === lane ? ' on' : '') + '" data-act="homelane" data-k="' + esc(l.key) + '" aria-pressed="' + (l === lane) + '">' + esc(l.label) + '</button>').join('') + '</div>';
+    cards = '<div class="grid fyp">' + (lane ? lane.items.slice(0, 8).map(it => dcard(it)).join('') : '') + '</div>';
+    return '<section class="sec"><div class="sec-h"><h2>Just for you</h2><span class="sec-acts"><button class="iconbtn sm" data-act="fyrefresh" aria-label="Refresh ideas">' + icon('swap') + '</button>'
+      + '<button class="link" data-go="discover">All ' + L.distinct + '</button></span></div>' + chips + cards + edamamNote(lane ? lane.items.slice(0, 8) : []) + '</section>';
+  }
+  return '<section class="sec"><div class="sec-h"><h2>Just for you</h2></div><div class="grid fyp">' + skelCards(4) + '</div></section>';
+}
+// one card for holidays (the next one and its countdown), one for the season; each opens its tab of Holidays & seasons
+function homeHolSec(all){
+  const now = new Date(), next = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => a.n.start - b.n.start)[0], se = holSeason(now);
+  let hl = 'Every holiday, by month';
+  if (next) {
+    const h = next.h, n = next.n, c = holCount(h, all), multi = +n.start !== +n.end;
+    hl = (n.days === 0 ? (holDay(now) > holDay(n.start) ? h.name + ' is going on now' : h.name + ' is today') : n.days === 1 ? h.name + (multi ? ' starts' : ' is') + ' tomorrow' : h.name + ' in ' + n.days + ' days')
+      + holAsk(h, n) + (c ? ' · ' + c + ' saved' : '');
+  }
+  const sc = holCount(se.season, all);
+  return '<section class="sec"><div class="sec-h"><h2>Holidays &amp; seasons</h2></div><div class="hscards">'
+    + '<button class="hsc hsc-hol" data-act="holhub" data-ht="holidays">' + icon('tree') + '<b>Holidays</b><span>' + esc(hl) + '</span></button>'
+    + '<button class="hsc hsc-sea" data-act="holhub" data-ht="seasons">' + icon('snow') + '<b>Seasonal</b><span>' + esc(se.season.name + ' · through ' + fmtMD(se.until) + (sc ? ' · ' + sc + ' saved' : '')) + '</span></button></div></section>';
+}
+// Browse your Yums: the biggest categories and cuisine, then the smart lists, then All categories
+function homeBrowseSec(all){
+  const mine = all.filter(r => !r.sample);
+  if (!mine.length) return '';
+  const cats = CATS.map(c => [c[0], c[1], colItems('cat:' + c[0]).length]).filter(c => c[2]).sort((a, b) => b[2] - a[2]).slice(0, 3);
+  // the cuisine with the most recipes, named the way Yums names it (Mexican, Middle Eastern...)
+  const topCu = CUISINE_TILES.map(t => t[0]).map(n => [n, mine.filter(r => inCuisine(r, n)).length]).sort((a, b) => b[1] - a[1])[0];
+  const chips = cats.map(c => ['cat:' + c[0], c[1], c[2]])
+    .concat(topCu && topCu[1] >= 2 ? [['cui:' + topCu[0], topCu[0], colItems('cui:' + topCu[0]).length]] : [])
+    .concat([['_try', 'Want to try', colItems('_try').length], ['_made', 'Cook it again', colItems('_made').length], ['_quick', 'Under 30 min', colItems('_quick').length]])
+    .filter(c => c[2]);
+  return '<section class="sec"><div class="sec-h"><h2>Browse your Yums</h2></div><div class="wrapchips browse">'
+    + chips.map(c => '<button class="chip" data-col="' + esc(c[0]) + '">' + esc(c[1]) + ' · ' + c[2] + '</button>').join('')
+    + '<button class="chip" data-tab="yums">All categories</button></div></section>';
+}
 V.search = () => '<header class="topbar"><div class="wrap"><h1 class="title">Search</h1>'
   + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
   + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')

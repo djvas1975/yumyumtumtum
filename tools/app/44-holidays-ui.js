@@ -50,7 +50,8 @@ function holSeasonOrder(now){
   return HOL_SEASONS.slice(i).concat(HOL_SEASONS.slice(0, i));
 }
 function holAllHTML(rt){
-  const now = new Date(), all = list(), tab = rt && rt.tab === 'seasons' ? 'seasons' : 'holidays';
+  // (the route's `ht`, not `tab`: go() treats a route with `tab` as a bottom-bar place, with no way back)
+  const now = new Date(), all = list(), tab = rt && rt.ht === 'seasons' ? 'seasons' : 'holidays';
   let body = '';
   if (tab === 'holidays') {
     const dated = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => (a.n.start - b.n.start) || (a.h.id < b.h.id ? -1 : 1));

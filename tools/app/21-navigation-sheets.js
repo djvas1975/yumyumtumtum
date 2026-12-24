@@ -25,6 +25,7 @@ window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPE
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
+  try { stopForYou(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -65,13 +66,21 @@ function refresh(){
     if (sheetRefresh) sheetRefresh();
   });
 }
+// Phones: the same 7 places at the bottom as always. Tablets (768 px and wider, Batch 2): a side rail with the logo and
+// Save on top, then Home, Search, Yums, (Inbox, Plan: Batch 3 and 4, hidden until built), List, Cook, and Timers and
+// Me at the bottom. The rail-only parts are hidden on phones.
 function navHTML(){
-  return '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
+  return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
+    + '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
     + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
     + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span></button>'
+    + '<button class="tab rail-only" data-tab="inbox" hidden>' + icon('inbox') + '<span>Inbox</span></button>'
+    + '<button class="tab rail-only" data-tab="plan" hidden>' + icon('cal') + '<span>Plan</span></button>'
     + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
     + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
     + '<button class="tab" data-tab="cook">' + icon('pot') + '<span>Cook</span></button>'
+    + '<span class="rail-only rail-gap" aria-hidden="true"></span>'
+    + '<button class="tab rail-only rail-tm" data-act="timers">' + icon('timer') + '<span>Timers</span></button>'
     + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){

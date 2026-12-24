@@ -2,11 +2,12 @@
 const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map(), skip:new Set(), seen:new Set(), uw:false, gen:0};
 const DISC_LS = 'yyt-discover-v1';
 const discId = u => { let h = 0; for (let i = 0; i < u.length; i++) h = (h * 33 + u.charCodeAt(i)) | 0; return 'd' + (h >>> 0).toString(36); };
-async function fetchDiscover(q){
+async function fetchDiscover(q, outer){
   const key = (q || '').toLowerCase();
   const c = DISC.cache.get(key);
   if (c && Date.now() - c.t < 3 * 3600e3) return c.items;
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 25000);
+  if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
     const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
@@ -15,7 +16,7 @@ async function fetchDiscover(q){
     DISC.cache.set(key, {t:Date.now(), items:items});
     return items;
   } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('The recipe sites took too long to answer.');
+    if (e && e.name === 'AbortError') { if (outer && outer.aborted) throw Object.assign(new Error('Stopped'), {stopped:true}); throw new Error('The recipe sites took too long to answer.'); }
     if (e instanceof TypeError) throw new Error("Couldn't reach the recipe finder. Check your connection.");
     throw e;
   } finally { clearTimeout(tm); }
@@ -34,7 +35,11 @@ async function buildFeed(key){
     queries = holQueries(h, parts[2] || ''); opts.hol = h.id; if (c && c[2]) opts.cat = c[2];
   }
   else { opts.q = key.slice(2); queries = [opts.q]; }
-  const res = await Promise.allSettled(queries.map(fetchDiscover));
+  // Just for You's searches stop when you leave Home and Discover (AC-1.9); they start again next time
+  let outer = null;
+  if (key === 'foryou') { if (DISC.fyCtrl) DISC.fyCtrl.abort(); DISC.fyCtrl = new AbortController(); outer = DISC.fyCtrl.signal; }
+  const res = await Promise.allSettled(queries.map(q => fetchDiscover(q, outer)));
+  if (outer && outer.aborted) throw Object.assign(new Error('Stopped'), {stopped:true});
   const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!ok.length) throw res[0].reason;
   const failed = res.length - ok.length;
@@ -67,6 +72,7 @@ function loadFeed(key, force){
     DISC.feeds[key] = {items:remember(items), t:Date.now(), sig:sig, loading:false, error:'', failed:items.failed || 0};
     if (key === 'foryou') writeLS(DISC_LS, {t:Date.now(), sig:sig, items:items.slice(0, 120)});
   }).catch(e => {
+    if (e && e.stopped) { DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false}); return; } // left the screen: no error, tries again next time
     DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false, t:Date.now(), sig:sig, error:(e && e.message) || "Couldn't load recipes."});
   }).then(redrawDiscover);
 }
@@ -345,3 +351,5 @@ function skipIdea(id){
   DISC.skip.add(k); closeSheet(); redrawDiscover();
   toast('Skipped for now.', {label:'Undo', fn:() => { DISC.skip.delete(k); redrawDiscover(); }});
 }
+// leaving Home and Discover stops Just for You's searches that are still out
+function stopForYou(r){ if (DISC.fyCtrl && (DISC.feeds.foryou || {}).loading && r.name !== 'home' && r.name !== 'discover') DISC.fyCtrl.abort(); }

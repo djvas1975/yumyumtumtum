@@ -7,7 +7,7 @@ name on purpose, so nothing on other accounts had to change and old backups stil
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
 Current version: **2.7.1** (live, `main`, Dec 23, 2026): the new sync (Milestone 0.5b) was released that night; see
-"Release of 0.5b" below. Branch `batch-2` (not merged) holds the Batch 2 prep on top of 2.7.1.
+"Release of 0.5b" below. Branch `batch-2` (not merged) holds Batch 2 (Design A+, signed off Dec 23) on top of 2.7.1.
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -233,10 +233,11 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js`
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
-   `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
+   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
    (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
@@ -454,6 +455,44 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
   Vercel team can reach it. Still to be deleted before release.
 
+## Batch 2: Design A+ (built Dec 23, 2026 on `batch-2`, on top of 2.7.1, NOT merged or released)
+Boards: claude.ai design artifact "YumYum redesign previews v0.2" (slug 990b7774-7448-483f-8e8e-fbe460089f58), page
+"Batch 2 · final for sign-off". **Dave signed off Dec 23, 2026, 10:43 PM ("Approved")**, including no new phone tabs:
+the Inbox (Batch 3) goes at the top of Yums with a number on the Yums tab, the Meal plan (Batch 4) shares the List tab
+with a switch, and on tablets both get their own places in the side rail. Release needs Dave's separate OK.
+What's in it (acceptance criteria from the Implementation Plan v0.2, AC-1.x):
+- **Home** (AC-1.1, 1.2; `V.home`, `homeForYouSec`, `homeHolSec`, `homeBrowseSec` in 20-views.js): greeting; a big search
+  bar ("Search N Yums or find new ones", with Ingredients -> What can I cook); three quick actions (What can I cook?, Save
+  a recipe, Shopping list · N); Just for you (lane chips, 4 ideas on a phone, 8 on a tablet, Refresh, All N); Holidays &
+  seasons as two cards (the next holiday with its countdown; the season) opening the two tabs; Recently saved (smaller
+  cards); Browse your Yums chips (top 3 categories, top cuisine, Want to try, Cook it again = Made it, Under 30 min, All
+  categories). Gone from Home (still in Yums, Search and Discover): the holiday tile row, cuisine and category tiles,
+  saved videos, quick fixes, still want to try, cook it again rows, the What can I cook card, "What are we cooking?".
+- **Tablet side rail** (AC-1.16; `navHTML`, CSS `@media (min-width:768px)`): logo, Save, Home, Search, Yums, (Inbox and
+  Plan: `hidden` until built), List, Cook, then Timers and Me at the bottom; body `padding-left:88px`; the recipe page's
+  bottom bar, toasts and the timer pill moved to fit. Phones keep the same 7-place bottom bar.
+- **Colors**: the A+ tokens: light `--ink-3` #7D7088 and `--basil` #1F7A52 (more contrast), dark `--ink-3` #A99DB3, new
+  `--blue-soft`/`--blue-ink` and `--saffron-ink`. Tap targets 44 px: icon buttons 44, chips 36 tall that take taps 4 px
+  above and below (`.chip::before`), card Not for me 34 with a 44 px tap area. Rows: `scroll-padding-inline:16px`.
+- **Just for You lanes** (AC-1.3 to 1.11; lib/foryou.js = `YFor`, part 56): see "Just for You lanes: how they work".
+- **Holidays & seasons page** (AC-1.12, 1.13): two tabs (route `{name:'hol', key:'_all', ht:'holidays'|'seasons'}`; the
+  key is `ht`, because go() treats any route with `tab` as a bottom-bar place with no way back). Holidays: Next up (big,
+  countdown), Also coming up, all 17 by month from this month (one that went by this month is last, "December 2027").
+  Seasons: now first, then the next three. Super Bowl "date to confirm" unless the year is in `HOL_CHECKED` (2027: Feb 14,
+  NFL.com, checked Dec 23, 2026).
+- **Holidays by hand** (AC-1.14): recipe ⋯ menu > Holidays (shows which) > "Which holidays is it for?": each tap saved at
+  once as `r.hols` (added) / `r.holsOff` (taken off though the name matches), both synced item by item (lib/sync.js SETS),
+  "Let YumYum pick again" clears both. `holAuto`, `holMatch`, `holWhy`, `holSet` in lib/holidays.js.
+- **Search's My Yums / New ideas switch** (AC-1.15): My Yums is the old Search, New ideas is Discover's search for the
+  same words.
+- **Print** (one recipe, 1x): ⋯ > Print this recipe > a sheet (paper Letter/A4, photo, boxes, my notes; kept on this
+  device only, localStorage `yyt-print-v1`) > Print or save as PDF (Android's own print screen). Page 2 and on start with
+  "<name> (continued)" (CSS page margin boxes, Chrome 131+). Not checked on Dave's Samsung yet.
+- **Cloud copy size** line in Me > Sync & backup > More > Sync health (read only).
+- **Still open for Batch 2:** the restyle of the other screens beyond the colors and rail (they work on tablets, checked
+  at 800x1280), a
+  "My equipment" setting (today: `settings.gear` or 3+ saved names), checks on Dave's phone and tablet.
+
 ## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
 Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
 single-recipe printing first; collection cookbook printing only if it doesn't delay release), Batch 3 (recipe and cooking
@@ -465,9 +504,7 @@ testing finishes. First built on `batch-2-prep` (from `e8e5f1d`); after the rele
   `batch-2-prep` from a clean clone (e8e5f1d, 54d23580…16d7: deleting tools/app.html and index.html and building from the
   parts gave both back exactly; all suites the same counts).
 - **lib/print.js** (not in the app yet): one recipe on paper. Letter and A4 PDFs of three sample recipes in
-  tests/print.playwright.js: typical ones fit 1 page, a 23-ingredient recipe 2 pages. Batch 2 wires it in (a Print item in
-  the recipe page's ⋯ menu; sync_caption.py copies it in like the other lib files). Open: page 2 of a long recipe doesn't
-  repeat the title; printing from the installed app on Dave's Samsung isn't confirmed yet.
+  tests/print.playwright.js: typical ones fit 1 page, a 23-ingredient recipe 2 pages. Now in the app (see Batch 2 above).
 - **lib/techniques.js** (not in the app yet): the card format, 3 draft cards (thawing, slow cooker safety,
   Instant Pot Burn) and a plan for 27 more. Drafts list what to confirm against the live official page (the live FSIS
   pages couldn't be opened from a Claude session on Dec 23, 2026; archive copies and extension pages were used).
@@ -643,6 +680,30 @@ tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave 
   for 6 hours, and on Vercel for 6 hours.
 - Live check Sept 27, 2026 (v0.9 endpoint): 5 searches, 880 candidates, 40 recipes read, no
   errors, 8.6 seconds.
+
+## Just for You lanes: how they work (built Dec 23, 2026, Batch 2)
+- lib/foryou.js (`YFor`, copied into the app as tools/app/56-lib-foryou.js by tools/sync_caption.py; tests
+  tests/discover-lanes.test.js and tests/foryou.playwright.js). The app builds the lanes from `feedItems('foryou')` (taste
+  ranked, saved/hidden/skipped/never-eaten already out) with `forYouCtx()` in 41-discover.js.
+- Searches: `YFor.plan` = newest (''), the taste searches, the seasonal pick, "30 minute <top protein>", "side dish" when
+  there's room: at most 6. `fetchDiscover` caches each 3 hours; Home makes no search while the feed is under 6 hours old
+  and the taste hasn't changed (`tasteSig`).
+- Lanes in order: Picked for you (12), Quick (8; stated time <= 30), Use what you have (only with a kitchen list; loads
+  only when "See what you can make" is tapped: What can I cook's `loadCook`, its 6-hour cache, `webMatches('')`),
+  New to you (8; not a cuisine in `topCuisines`, not a dish family with 2+ saved), Your <equipment> (8; `settings.gear` or
+  equipment in 3+ saved names, up to 2), Sides, desserts & drinks (8), Good for <season> (8; season words, no holiday
+  words). Empty lanes aren't shown.
+- Specialty lanes keep their best ideas first (scarcest first: equipment, Quick, season, sides, New to you), at most half
+  the pool, so Picked for you always has some. Allocation in display order: first 24 cards at most 2 per site, 2 per dish
+  family (`YFor.family`: "Carnitas Tacos" are tacos, "Slow Cooker Carnitas" carnitas), 9 of one cuisine; any lane at most
+  half one cuisine (topped up with ideas New to you was keeping, else trimmed), except when the whole pool is one cuisine.
+- Names compare with `YFor.titleKey` (filler words and plurals out). Times: card `totalTime` or the name ("30-Minute");
+  methods from the name or the card's keywords; every one says where it came from ("20 min · from the name").
+- Leaving Home and Discover while Just for You is still searching stops its searches (`DISC.fyCtrl`, `stopForYou` from
+  `show()`); no error is kept, and the finished ones stay cached. AC-1.9.
+- Refresh (`forYouRefresh`): what was just shown goes last (`DISC.seen`), no new searches unless the feed is over 3 hours
+  old. Idea sheet: More like this / Less like this (`learn` +-0.8, Undo), Skip for now (`DISC.skip`, this session, Undo),
+  Not for me (as before). A partial load says "Some sites didn't answer"; an old copy "Saved from <time>".
 
 ## Holidays & seasons: how it works (built Nov 21, 2026, v2.6)
 - Data in `lib/holidays.js` (synced into app.html; `HOL_SEASONS` because app.html already has a `SEASONS` for For you's
