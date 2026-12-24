@@ -243,7 +243,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.7.1` now; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.7.1` live, `2.8` on `batch-2`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -489,6 +489,9 @@ What's in it (acceptance criteria from the Implementation Plan v0.2, AC-1.x):
   device only, localStorage `yyt-print-v1`) > Print or save as PDF (Android's own print screen). Page 2 and on start with
   "<name> (continued)" (CSS page margin boxes, Chrome 131+). Not checked on Dave's Samsung yet.
 - **Cloud copy size** line in Me > Sync & backup > More > Sync health (read only).
+- **Release candidate:** `APP_VER` 2.8 with a fresh sw.js VERSION (phones pick up the update), so what's tested is what
+  ships. tests/batch2-compat.playwright.js runs this build and the live 2.7.1 build (`setup({prev:true})`, commit 616b986)
+  on one sync: mixed versions keep each other's edits and the holiday choices, a rollback to 2.7.1 keeps everything.
 - **Still open for Batch 2:** the restyle of the other screens beyond the colors and rail (they work on tablets, checked
   at 800x1280), a
   "My equipment" setting (today: `settings.gear` or 3+ saved names), checks on Dave's phone and tablet.
