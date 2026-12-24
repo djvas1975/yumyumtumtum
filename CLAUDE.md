@@ -232,7 +232,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js`
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
@@ -427,6 +427,28 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   Rechecked Dec 23, 2026 (v1.0): still READY; Vercel Authentication still on (`all_except_custom_domains`); a plain public
   fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
   Vercel team can reach it. Still to be deleted before release.
+
+## Batch 2 prep (Dec 23, 2026; branch `batch-2-prep`, NOT merged)
+Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
+single-recipe printing first; collection cookbook printing only if it doesn't delay release), Batch 3 (recipe and cooking
+tools), Batch 4 (planning, grocery, pantry, bulk import after measuring storage). Independent prep started while 0.5b
+testing finishes; nothing here touches the 0.5b preview (`redesign-0.5b` stays at `e8e5f1d`). The branch starts at
+`e8e5f1d` and gets rebased onto `main` after 0.5b is merged.
+- `9bc30b5` **Byte-identical split** of tools/app.html into tools/app/ (see "How it's built"). Verified from a clean clone:
+  parts join to e8e5f1d's tools/app.html (SHA-256 54d23580…16d7); deleting tools/app.html and index.html and building
+  from the parts gives both back exactly. All 24 offline and 10 browser suites pass with the same counts as on e8e5f1d.
+  After 0.5b merges: rerun `python3 tools/app_parts.py split` on main's tools/app.html (or rebase), then
+  `python3 tools/app_parts.py check <main's commit>`.
+- `078d756` **lib/print.js** (not in the app yet): one recipe on paper. Letter and A4 PDFs of three sample recipes in
+  tests/print.playwright.js: typical ones fit 1 page, a 23-ingredient recipe 2 pages. Batch 2 wires it in (a Print item in
+  the recipe page's ⋯ menu; sync_caption.py copies it in like the other lib files). Open: page 2 of a long recipe doesn't
+  repeat the title; printing from the installed app on Dave's Samsung isn't confirmed yet.
+- `32d0253` **lib/techniques.js** (not in the app yet): the card format, 3 draft cards (thawing, slow cooker safety,
+  Instant Pot Burn) and a plan for 27 more. Drafts list what to confirm against the live official page (the live FSIS
+  pages couldn't be opened from a Claude session on Dec 23, 2026; archive copies and extension pages were used).
+- Storage measurement: the store's ID can't be read without decrypting an environment value (not done), so the cloud
+  copy's real size comes from a read-only "cloud copy size" line in Sync health (Batch 2) plus Dave's Vercel Usage
+  screenshot. Baseline from Dec 20: 94 files, 12 MB of 1 GB.
 
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
