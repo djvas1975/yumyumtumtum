@@ -62,12 +62,14 @@ def swap_logo(art):
     buf = io.BytesIO()
     art.resize((256, 256), Image.LANCZOS).save(buf, "JPEG", quality=86, optimize=True)
     data = base64.b64encode(buf.getvalue()).decode()
-    html = open(APP, encoding="utf-8").read()
+    sys.path.insert(0, HERE)
+    import app_parts
+    html = app_parts.load()
     new = "const LOGO = '<img class=\"logo\" src=\"data:image/jpeg;base64," + data + "\" alt=\"\" width=\"128\" height=\"128\">';"
     html, n = re.subn(r"^const LOGO = '.*';$", lambda m: new, html, count=1, flags=re.M)
     if n != 1:
         sys.exit("couldn't find the LOGO line in app.html")
-    open(APP, "w", encoding="utf-8").write(html)
+    app_parts.save(html)  # the LOGO line lives in a part; tools/app.html is rewritten from the parts
     return len(data)
 
 

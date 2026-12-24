@@ -196,7 +196,9 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 ## How it's built
 | File | Purpose |
 |---|---|
-| `tools/app.html` | **The whole app, the one file to edit** (vanilla JS, CSS, views, storage, Discover, taste profile). |
+| `tools/app/` | **The app's source: edit these parts** (since Batch 2 prep, Dec 23, 2026). 34 files split along the old single file's section comments: `00-head.html`, `01-styles.css`, `02-body.html`, `10-base.js` … `90-install-boot.js`, `99-end.html`. Parts 50-54 are copies of `lib/` made by tools/sync_caption.py (edit the lib file). Joined end to end, byte for byte, they are `tools/app.html`. |
+| `tools/app.html` | The parts joined (vanilla JS, CSS, views, storage, Discover, taste profile). Kept in the repo as the built copy, like index.html; **don't edit it by hand**: build.py joins the parts first and stops if this file was changed directly (it compares with `tools/app/JOINED.sha256`). |
+| `tools/app_parts.py` | The split and join: `python3 tools/app_parts.py check [commit]` proves the parts join to tools/app.html (and to that commit's tools/app.html); `split` cuts an edited tools/app.html back into parts. A part starts at a marker line (`PARTS`); a marker that's missing or appears twice stops it. build.py, sync_caption.py and make_photo_icons.py use its `load()`/`save()`. |
 | `tools/build.py` | Wraps app.html into `index.html` and writes `manifest.webmanifest`, `sw.js` (new cache version each build), `README.md`, `.nojekyll`. |
 | `index.html`, `manifest.webmanifest`, `sw.js` | Built output. Don't edit by hand. |
 | `api/recipe.js` | Recipe reader: `GET /api/recipe?url=...` (add `&debug=1` for a trace). `POST /api/recipe` with `{url, html, ld, title, image, site}` sorts a WordPress post the phone read itself (`parseSent` -> `parsePage`, the same parser as websites, plus `cardLists` for cards with no structured data). |
@@ -227,7 +229,7 @@ so other websites can't use it as a free proxy. Direct requests with no browser 
 Claude's WebFetch checks) still work. It refuses private or internal addresses.
 
 ## Making a change (the routine)
-1. Edit `tools/app.html` for the app, or `api/` and `lib/` for the reader or Discover.
+1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
 4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js`

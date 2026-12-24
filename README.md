@@ -36,4 +36,4 @@ new phone. **Me > Download backup** saves a file you keep yourself.
 - `manifest.webmanifest` name, icon, share menu, and shortcut settings
 - `sw.js` offline support
 - `icons/` app icons
-- `tools/` the app source (`app.html`) and the scripts that build this folder from it
+- `tools/` the app source (the parts in `tools/app/`, joined into `app.html`) and the scripts that build this folder from it

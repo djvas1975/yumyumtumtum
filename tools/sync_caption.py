@@ -1,4 +1,4 @@
-"""Copy the shared readers into the app (tools/app.html):
+"""Copy the shared readers into the app (the parts in tools/app/, joined into tools/app.html):
 
 - the caption reader from lib/parse.js (the app uses it for "Paste recipe text")
 - the ingredient matcher from lib/pantry.js (the app uses it for "What can I cook?")
@@ -12,6 +12,7 @@ Run this after changing either one, then rebuild:
     python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/
 """
 import os
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 read = lambda *p: open(os.path.join(ROOT, *p), encoding='utf-8').read()
@@ -27,12 +28,13 @@ holidays = hol_js[hol_js.index('/* ---- holidays: food holidays and seasons ----
 sync_js = read('lib', 'sync.js')
 syncer = sync_js[sync_js.index('/* ---- sync engine (lib/sync.js) ---- */'):sync_js.index('/* ---- end sync engine ---- */')].rstrip() + '\n/* ---- end sync engine ---- */\n'
 
-app_path = os.path.join(ROOT, 'tools', 'app.html')
-app = read('tools', 'app.html')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import app_parts
+app = app_parts.load()
 start = '/* the same text reader the recipe reader uses, for pasted recipe text */\n'
 end = '/* ---------- add / edit ---------- */'
 a = app.index(start) + len(start)
 b = app.index(end)
 app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + app[b:]
-open(app_path, 'w', encoding='utf-8').write(app)
-print('Caption reader, ingredient matcher, kitchen help, holidays and the sync engine copied into tools/app.html')
+app_parts.save(app)  # back into the parts (50-54 are these copies), and tools/app.html
+print('Caption reader, ingredient matcher, kitchen help, holidays and the sync engine copied into tools/app/ (and tools/app.html)')

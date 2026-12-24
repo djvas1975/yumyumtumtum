@@ -1,0 +1,276 @@
+/* ---------- navigation ---------- */
+const TABS = ['home', 'search', 'yums', 'list', 'me'];
+let stack = [{name:'home'}];
+let pushed = 0;
+const cur = () => stack[stack.length - 1];
+function go(route){
+  const c = cur(); c.scroll = window.scrollY;
+  if (!$('#sheet').hidden) closeSheet();
+  if (TABS.indexOf(route.name) >= 0 || route.tab) stack = [route];
+  else {
+    if (c.name === route.name && c.id === route.id && c.key === route.key) return;
+    stack.push(route);
+    try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {}
+  }
+  show(true);
+}
+function back(){
+  if (stack.length <= 1) { go({name:'home'}); return; }
+  if (pushed > 0) { try { history.back(); return; } catch (e) {} }
+  popRoute();
+}
+function popRoute(){ if (stack.length > 1) { stack.pop(); show(false); } }
+window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
+
+function show(forward){
+  const r = cur();
+  document.body.setAttribute('data-route', r.name);
+  const v = $('#view');
+  v.innerHTML = (V[r.name] || V.home)(r);
+  mountView(r);
+  updateNav();
+  v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+  window.scrollTo(0, forward ? 0 : (r.scroll || 0));
+}
+function mountView(r){
+  if (r.name === 'discover') { mountDiscover(r); return; }
+  if (r.name === 'cook') { mountCook(r); return; }
+  if (r.name === 'list') { mountList(r); return; }
+  if (r.name === 'cat') { loadFeed('k:' + r.key); return; }
+  if (r.name === 'hol') { if (r.key !== '_all' && holById(r.key)) loadFeed(holKey(r)); return; }
+  if (r.name !== 'search') return;
+  const q = $('#q');
+  q.value = S.q;
+  q.addEventListener('input', () => { S.q = q.value; renderResults(); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
+  renderResults();
+  if (r.focus) { r.focus = false; setTimeout(() => q.focus(), 80); }
+}
+let rq = 0;
+function refresh(){
+  if (rq) return;
+  rq = requestAnimationFrame(() => {
+    rq = 0;
+    const r = cur();
+    if (r.name === 'search' && $('#results')) renderResults();
+    else if (!(document.activeElement && ['myname', 'dq', 'pq', 'neverin', 'gq', 'hname', 'simq'].indexOf(document.activeElement.id) >= 0)) {
+      const y = window.scrollY; const sx = {};
+      $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
+      $('#view').innerHTML = (V[r.name] || V.home)(r);
+      mountView(r);
+      $$('[data-sx]').forEach(el => { if (sx[el.dataset.sx]) el.scrollLeft = sx[el.dataset.sx]; });
+      window.scrollTo(0, y);
+    }
+    updateNav();
+    if (sheetRefresh) sheetRefresh();
+  });
+}
+function navHTML(){
+  return '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
+    + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
+    + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span></button>'
+    + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
+    + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
+    + '<button class="tab" data-tab="cook">' + icon('pot') + '<span>Cook</span></button>'
+    + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
+}
+function updateNav(){
+  const n = cur().name; const active = n === 'col' ? 'yums' : n;
+  $$('.tab').forEach(b => { const on = b.dataset.tab === active; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const lb = $('#lbadge'); if (lb) { const n = groceryList().filter(x => !x.done).length; lb.hidden = !n; lb.textContent = n > 99 ? '99+' : n; }
+}
+
+/* ---------- search rendering ---------- */
+function quickChipsHTML(){
+  const n = activeCount();
+  const q = [['kind','video','Videos'],['kind','web','Websites'],['time','30','Under 30 min'],['status','try','Want to try'],['status','made','Made it'],['status','fav','Favorites']];
+  return '<button class="chip' + (n ? ' on' : '') + '" data-act="filters">' + icon('sliders') + 'Filters' + (n ? ' · ' + n : '') + '</button>'
+    + (S.cuisine ? '<button class="chip on" data-f="cuisine:' + esc(S.cuisine) + '" aria-label="Remove ' + esc(S.cuisine) + ' filter">' + esc(S.cuisine) + icon('x') + '</button>' : '')
+    + q.map(x => '<button class="chip' + (fOn(x[0], x[1]) ? ' on' : '') + '" data-f="' + x[0] + ':' + x[1] + '">' + x[2] + '</button>').join('')
+    + MEALS.map(m => '<button class="chip' + (fOn('meal', m) ? ' on' : '') + '" data-f="meal:' + m + '">' + m + '</button>').join('');
+}
+function renderResults(){
+  const box = $('#results'); if (!box) return;
+  const res = sorted(filterList(), S.sort);
+  $('#rescount').textContent = plural(res.length, 'recipe');
+  $('#sortlbl').textContent = SORTS[S.sort];
+  const ch = $('#schips'); const sl = ch.scrollLeft; ch.innerHTML = quickChipsHTML(); ch.scrollLeft = sl;
+  const findMore = (S.q.trim().length > 1 && canRead()) ? '<button class="addrow findmore" data-dfind="' + esc(S.q.trim()) + '">' + icon('globe') + 'Find new “' + esc(S.q.trim()) + '” recipes on Delish, Tasty, and more</button>' : '';
+  box.innerHTML = res.length ? res.map(r => card(r)).join('') + findMore
+    : '<div class="empty small" style="grid-column:1/-1"><h3>Nothing matches</h3><p>' + (list().length ? 'Try a different word or clear some filters.' : 'Save a recipe with the + button and it will show up here.') + '</p>'
+      + ((activeCount() || S.q) ? '<button class="btn ghost" data-act="clearall">Clear search and filters</button>' : '') + '</div>' + findMore;
+  const clr = $('[data-act="qclear"]'); if (clr) clr.hidden = !S.q;
+}
+
+/* ---------- sheets, dialogs, toast ---------- */
+let sheetClose = null, sheetRefresh = null;
+function openSheet(html, opts){
+  opts = opts || {};
+  const root = $('#sheet');
+  if (sheetClose) { const f = sheetClose; sheetClose = null; f(); }
+  root.innerHTML = '<div class="scrim" data-act="closesheet"></div><div class="sheet' + (opts.full ? ' full' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || '') + '">' + html + '</div>';
+  root.hidden = false;
+  document.documentElement.classList.add('locked');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
+  sheetClose = opts.onClose || null; sheetRefresh = opts.onRefresh || null;
+}
+function closeSheet(){
+  const root = $('#sheet'); if (root.hidden) return;
+  const f = sheetClose; sheetClose = null; sheetRefresh = null;
+  if (f) f();
+  root.classList.remove('open');
+  document.documentElement.classList.remove('locked');
+  setTimeout(() => { if (!root.classList.contains('open')) { root.hidden = true; root.innerHTML = ''; } }, 280);
+}
+const sheetHead = t => '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>' + esc(t) + '</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>';
+const mi = (act, ic, label, id, cls) => '<button class="mi' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + icon(ic) + '<span>' + label + '</span></button>';
+function menuSheet(items, label){ openSheet('<div class="grab" aria-hidden="true"></div><div class="menu">' + items.join('') + '</div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Cancel</button></div>', {label:label}); }
+
+let modalResolve = null;
+function closeModal(v){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; if (modalResolve) { const r = modalResolve; modalResolve = null; r(v); } }
+function confirmBox(o){
+  return new Promise(res => {
+    if (modalResolve) closeModal(false);
+    modalResolve = res;
+    const m = $('#modal');
+    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">Cancel</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
+    m.hidden = false;
+    $('#dlg-no').onclick = () => closeModal(false);
+    $('#dlg-yes').onclick = () => closeModal(true);
+    m.onclick = ev => { if (ev.target === m) closeModal(false); };
+    $('#dlg-yes').focus();
+  });
+}
+let toastT = 0;
+function hideToast(){ $('#toast').classList.remove('show'); }
+function toast(msg, action){
+  const t = $('#toast');
+  t.innerHTML = '<span>' + esc(msg) + '</span>' + (action ? '<button id="toast-act">' + esc(action.label) + '</button>' : '');
+  if (action) $('#toast-act').onclick = () => { action.fn(); hideToast(); };
+  t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(hideToast, action ? 5000 : 2600);
+}
+
+/* ---------- recipe actions ---------- */
+function toggleFav(id){ const r = Store.recipes.get(id); if (!r) return; const nf = !r.fav; putRecipe(Object.assign({}, r, {fav:nf})); toast(nf ? 'Added to Favorites' : 'Removed from Favorites'); }
+function rate(id, n){ const r = Store.recipes.get(id); if (!r) return; putRecipe(Object.assign({}, r, {rating:(r.rating === n ? 0 : n)})); }
+async function markMade(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  // each "Made it" is one completion with its own id (saved here before anything is sent), so a retry, a reload or the
+  // other device can't count it twice; a second tap within 2 minutes asks first
+  const m = YSync.madeOf(r), last = YSync.lastMadeId(r);
+  if (last && m.ev[last] && m.ev[last].dev === SY.dev && Date.now() - tms(m.ev[last].at) < 120e3) {
+    const ok = await confirmBox({title:'Count it again?', msg:'You marked this as made a moment ago. Count another time?', ok:'Count it again', danger:false});
+    if (!ok) return;
+  }
+  const eid = 'm' + uid();
+  const n = putRecipe(YSync.madeAdd(r, eid, SY.dev || 'here')).madeCount;
+  toast(n === 1 ? 'Nice. Marked as made.' : 'Made it ' + n + ' times', {label:'Undo', fn:() => { const x = Store.recipes.get(id); if (x) putRecipe(YSync.madeUndo(x, eid)); }});
+}
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); toast('Link copied'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); toast(ok ? 'Link copied' : txt);
+  }
+}
+function openMore(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  menuSheet([mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
+}
+async function deleteRecipe(id){
+  closeSheet();
+  const r = Store.recipes.get(id); if (!r) return;
+  const ok = await confirmBox({title:'Delete this recipe?', msg:'“' + (r.title || 'Untitled') + '” will be removed from your Yums and all collections.', ok:'Delete'});
+  if (!ok) return;
+  const here = cur().name === 'recipe' && cur().id === id;
+  delRecipe(id);
+  if (here) back();
+  toast('Recipe deleted');
+}
+function openAddTo(rid){
+  const draw = () => {
+    const r = Store.recipes.get(rid); const box = $('#addto-list');
+    if (!r || !box) return;
+    const cols = customCols();
+    box.innerHTML = cols.length ? cols.map(c => {
+      const on = (r.collections || []).indexOf(c.id) >= 0; const n = colItems(c.id).length;
+      return '<button class="colpick' + (on ? ' on' : '') + '" data-tc="' + esc(c.id) + '" aria-pressed="' + on + '">' + mosaic(sorted(colItems(c.id), 'new'), 'mini') + '<span class="cp-name">' + esc(c.name) + '<small>' + plural(n, 'recipe') + '</small></span><span class="cp-check">' + icon('check') + '</span></button>';
+    }).join('') : '<p class="hint" style="margin-bottom:12px">No collections yet. Make your first one below.</p>';
+  };
+  openSheet(sheetHead('Collections') + '<div class="sh-body"><div id="addto-list" class="colpicks"></div><form class="ncform" id="ncform"><input class="inp" id="ncname" maxlength="60" placeholder="New collection name" aria-label="New collection name" autocomplete="off"><button class="btn primary" type="submit">Create</button></form></div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Done</button></div>', {label:'Collections', onRefresh:draw});
+  addToRid = rid; draw();
+  $('#ncform').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#ncname').value.trim(); if (!name) { $('#ncname').focus(); return; }
+    const c = newCol(name); const r = Store.recipes.get(rid);
+    if (r && (r.collections || []).indexOf(c.id) < 0) putRecipe(Object.assign({}, r, {collections:(r.collections || []).concat(c.id)}));
+    $('#ncname').value = ''; toast('Added to ' + c.name);
+  });
+}
+let addToRid = null;
+function toggleRecipeCol(rid, cid){
+  const r = Store.recipes.get(rid); if (!r) return;
+  const has = (r.collections || []).indexOf(cid) >= 0;
+  putRecipe(Object.assign({}, r, {collections: has ? r.collections.filter(x => x !== cid) : (r.collections || []).concat(cid)}));
+  const c = Store.cols.get(cid); toast((has ? 'Removed from ' : 'Added to ') + (c ? c.name : 'collection'));
+}
+
+/* ---------- collection actions ---------- */
+function nameSheet(title, value, btn, onSave){
+  openSheet(sheetHead(title) + '<form class="sh-body" id="nameform"><div class="field"><label class="lbl" for="nameinp">Name</label><input class="inp" id="nameinp" maxlength="60" placeholder="e.g. Crockpot, Holidays, Kid approved" autocomplete="off"></div><button class="btn primary big wide" type="submit">' + esc(btn) + '</button></form>', {label:title});
+  $('#nameinp').value = value || '';
+  setTimeout(() => { const i = $('#nameinp'); if (i) i.focus(); }, 300);
+  $('#nameform').addEventListener('submit', e => { e.preventDefault(); const v = $('#nameinp').value.trim(); if (!v) { $('#nameinp').focus(); return; } onSave(v); });
+}
+function openNewCol(){ nameSheet('New collection', '', 'Create collection', v => { const c = newCol(v); closeSheet(); go({name:'col', id:c.id}); toast('Collection created'); }); }
+function openColMore(id){ menuSheet([mi('renamecol', 'edit', 'Rename collection', id), mi('deletecol', 'trash', 'Delete collection', id, 'danger')], 'Collection options'); }
+function openRename(id){ const c = Store.cols.get(id); if (!c) return; nameSheet('Rename collection', c.name, 'Save', v => { putCol(Object.assign({}, c, {name:v.slice(0, 60)})); closeSheet(); toast('Renamed'); }); }
+async function deleteCol(id){
+  closeSheet();
+  const c = Store.cols.get(id); if (!c) return;
+  const ok = await confirmBox({title:'Delete “' + c.name + '”?', msg:'The recipes in it stay in your Yums.', ok:'Delete'});
+  if (!ok) return;
+  delCol(id);
+  if (cur().name === 'col' && cur().id === id) back();
+  toast('Collection deleted');
+}
+
+/* ---------- search sheets ---------- */
+function openFilters(){
+  openSheet(sheetHead('Filters') + '<div class="sh-body" id="fbody"></div><div class="sh-foot"><button class="btn ghost big" data-act="clearfilters">Clear all</button><button class="btn primary big" data-act="closesheet" id="fshow"></button></div>', {label:'Filters', onRefresh:drawFilters});
+  drawFilters();
+}
+function drawFilters(){
+  const b = $('#fbody'); if (!b) return;
+  const g = (title, key, opts) => '<div class="fgroup"><h3>' + title + '</h3><div class="wrapchips">' + opts.map(o => '<button class="chip' + (fOn(key, o[0]) ? ' on' : '') + '" data-ff="' + key + ':' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>';
+  b.innerHTML = g('Type', 'kind', [['video','Videos'],['web','Websites']])
+    + g('Source', 'plat', [['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube'],['facebook','Facebook'],['pinterest','Pinterest'],['web','Websites'],['none','My own']])
+    + g('Meal', 'meal', MEALS.map(m => [m, m]))
+    + g('Cuisine', 'cuisine', CUISINE_TILES.map(t => [t[0], t[0]]))
+    + g('Total time', 'time', [['15','15 min or less'],['30','30 min or less'],['60','1 hr or less']])
+    + g('Status', 'status', [['try','Want to try'],['made','Made it'],['fav','Favorites']])
+    + g('Sort by', 'sort', Object.keys(SORTS).map(k => [k, SORTS[k]]));
+  $('#fshow').textContent = 'Show ' + plural(filterList().length, 'recipe');
+}
+function openSort(){ menuSheet(Object.keys(SORTS).map(k => '<button class="mi' + (S.sort === k ? ' on' : '') + '" data-sort="' + k + '">' + icon('check', S.sort === k ? '' : 'hideic') + '<span>' + SORTS[k] + '</span></button>'), 'Sort'); }
+
+/* ---------- photos ---------- */
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function compress(file, max, q){
+  const u = URL.createObjectURL(file);
+  try {
+    const img = await loadImg(u);
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    if (!b) throw new Error('encode');
+    return b;
+  } finally { URL.revokeObjectURL(u); }
+}
+const blobToDataURL = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+function dataURLToBlob(d){ const m = String(d).match(/^data:([^;,]+)(;base64)?,(.*)$/); if (!m) return null; const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:m[1]}); }
+
