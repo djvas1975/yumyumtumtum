@@ -63,6 +63,11 @@ const pages = buf => { const m = buf.toString('latin1').match(/\/Type\s*\/Page[^
       const n = pages(pdf);
       fs.writeFileSync(path.join(OUT, s.file + '-' + fmt + '.pdf'), pdf);
       ok(n >= 1 && n <= s.maxPages, s.file + ' on ' + fmt + ': ' + n + ' page(s), at most ' + s.maxPages);
+      if (n > 1) {
+        // a second page says what it belongs to; the first page doesn't repeat it above the title
+        const f = path.join(OUT, s.file + '-' + fmt + '.pdf'), txt = p => require('child_process').execFileSync('pdftotext', ['-f', p, '-l', p, f, '-']).toString();
+        ok(/\(continued\)/.test(txt(2)) && /Holiday Roast Turkey/.test(txt(2).split('(continued)')[0]) && !/\(continued\)/.test(txt(1)), s.file + ' on ' + fmt + ': page 2 starts with the recipe name (continued), page 1 doesn\'t');
+      }
     }
     // nothing cut between pages: every step and ingredient stays whole (checked on Letter with the print layout)
     await page.emulateMedia({ media: 'print' });

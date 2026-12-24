@@ -238,7 +238,7 @@ async function printGo(id){
   const o = printOpts(r, p); o.photo = p.photo ? await printPhoto(r) : '';
   let st = document.getElementById('yprint-css');
   if (!st) { st = document.createElement('style'); st.id = 'yprint-css'; document.head.appendChild(st); }
-  st.textContent = YPrint.css({paper: p.paper});
+  st.textContent = YPrint.css({paper: p.paper, title: r.title});
   const old = document.getElementById('yprint'); if (old) old.remove();
   document.body.insertAdjacentHTML('beforeend', YPrint.markup(r, o));
   const img = document.querySelector('#yprint img');

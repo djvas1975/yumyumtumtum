@@ -1741,7 +1741,7 @@ async function printGo(id){
   const o = printOpts(r, p); o.photo = p.photo ? await printPhoto(r) : '';
   let st = document.getElementById('yprint-css');
   if (!st) { st = document.createElement('style'); st.id = 'yprint-css'; document.head.appendChild(st); }
-  st.textContent = YPrint.css({paper: p.paper});
+  st.textContent = YPrint.css({paper: p.paper, title: r.title});
   const old = document.getElementById('yprint'); if (old) old.remove();
   document.body.insertAdjacentHTML('beforeend', YPrint.markup(r, o));
   const img = document.querySelector('#yprint img');
@@ -5842,11 +5842,15 @@ function holQueries(h, course){
 //       myNotes      true (default): Dave's own notes are printed; false leaves them out
 //       boxes        true (default): a box to check off beside each ingredient; false: none
 //       paper        css() only: 'letter' or 'a4' sets the page size the print screen starts with (none: the phone's)
+//       title        css() only: the recipe's name, printed small at the top of page 2 and on ("… (continued)"), so a
+//                    loose second page still says what it belongs to (CSS page margin boxes, Chrome 131+; older ones skip it)
 //       printedAt    a Date for the footer (tests pass a fixed one)
 //       screen       true: also show it on screen (sample pages, tests)
 (function (root) {
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // text inside a CSS string: quotes and backslashes escaped, < written as \3c so it can't end a <style>, one line, kept short
+  const cssStr = s => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); if (s.length > 70) s = s.slice(0, 68).replace(/\s+\S*$/, '') + '…'; return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/</g, '\\3c '); };
   const isHead = s => /^##\s/.test(s || '');
   const headText = s => String(s).replace(/^##\s+/, '');
   const list = v => (Array.isArray(v) ? v : (typeof v === 'string' && v.trim() ? v.split('\n') : [])).map(x => String(x == null ? '' : x).trim()).filter(Boolean);
@@ -5967,6 +5971,7 @@ function holQueries(h, course){
     const show = o.screen ? '#yprint{display:block}' : '#yprint{display:none}';
     return show + `
 @page{${o.paper === 'a4' ? 'size:A4;' : o.paper === 'letter' ? 'size:letter;' : ''}margin:12mm 12mm 13mm}
+${o.title ? '@page{@top-left{content:"' + cssStr(o.title) + ' (continued)";font:600 8.5pt/1.2 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#555;vertical-align:bottom;padding-bottom:2.5mm}}@page:first{@top-left{content:none}}' : ''}
 @media print{
   html,body{background:#fff!important}
   body>*:not(#yprint){display:none!important}
@@ -6017,7 +6022,7 @@ function holQueries(h, course){
 
   function doc(r, o) {
     o = Object.assign({ screen: true }, o || {});
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc((r && r.title) || 'Recipe') + '</title><style>' + css(o) + '</style></head><body>' + markup(r, o) + '</body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc((r && r.title) || 'Recipe') + '</title><style>' + css(Object.assign({ title: r && r.title }, o)) + '</style></head><body>' + markup(r, o) + '</body></html>';
   }
 
   const YPrint = { markup, css, doc, layout, shortUrl, minutes };

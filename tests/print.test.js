@@ -83,6 +83,13 @@ ok(has(c, 'print-color-adjust:economy'), 'economy color: no background ink');
 ok(has(c, '.yp-steps li{display:flex;gap:7pt;margin:0 0 6pt;break-inside:avoid}') && has(c, '.yp-ing li{position:relative;padding:1.5pt 0 1.5pt 13pt;break-inside:avoid'), 'a step or an ingredient is never cut between pages');
 ok(has(P.css({ screen: true }), '#yprint{display:block}'), 'screen option shows it (samples and tests)');
 ok(/^<!doctype html>/.test(P.doc(base, { printedAt: at })), 'doc() makes a whole page');
+// page 2 and on say what they belong to; page 1 doesn't (its title is right there)
+const ct = P.css({ title: 'Mom\'s "Best" </style> Tacos' });
+ok(has(ct, '@top-left{content:"Mom\'s \\"Best\\" \\3c /style> Tacos (continued)"') && has(ct, '@page:first{@top-left{content:none}}'), 'title on page 2 and on, quotes escaped, no </style>');
+ok(!/@top-left/.test(P.css({})), 'no title given: no page header');
+ok(/\(continued\)/.test(P.doc(base, { printedAt: at })), 'doc() passes the recipe name for the page header');
+const longT = P.css({ title: 'A '.repeat(60) + 'very long name' });
+ok(/content:"[^"]{1,72}… \(continued\)"/.test(longT), 'a very long name is shortened in the header');
 
 console.log(fails ? '\n' + fails + ' failed' : '\nall passed');
 process.exit(fails ? 1 : 0);
