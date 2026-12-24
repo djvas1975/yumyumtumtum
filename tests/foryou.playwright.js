@@ -107,6 +107,30 @@ function answer(q) {
   await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(3500);
   ok(await T(() => !/Couldn't load recipes/.test(document.getElementById('dfeed').textContent) && document.querySelectorAll('.lane .card').length > 0), 'back on Just for You: no error, the ideas load again');
 
+  // the recipe sites can't be reached (offline): the last ideas come back from the phone, saying when they're from
+  await p.unroute(/vercel\.app\/api\/discover/);
+  await p.route(/vercel\.app\/api\/discover/, r => r.abort('internetdisconnected'));
+  await p.reload(); await p.waitForTimeout(1200);
+  await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(1500);
+  const off = await T(() => ({ txt: document.getElementById('dfeed').textContent, n: document.querySelectorAll('.lane .card').length }));
+  ok(/Saved from/.test(off.txt) && off.n > 0, 'can\'t reach the recipe sites: the last ideas, "Saved from <time>" -> ' + (off.txt.match(/Saved from[^.]*\./) || [''])[0] + ' ' + off.n + ' ideas');
+  // some searches answer, some don't: what arrived, plus "Some sites didn't answer"
+  await p.unroute(/vercel\.app\/api\/discover/);
+  let k = 0;
+  await p.route(/vercel\.app\/api\/discover/, r => { if (k++ % 2) return r.abort('failed'); r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: answer('') }) }); });
+  await T(() => { const real = Date.now.bind(Date); Date.now = () => real() + 8 * 3600e3; }); // old copies
+  await T(() => window.__t.go({ name: 'home' })); await p.waitForTimeout(300);
+  await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(400);
+  await p.click('[data-act="fyrefresh"]'); await p.waitForTimeout(2500);
+  ok(/Some sites didn't answer/.test(await T(() => document.getElementById('dfeed').textContent)), 'some searches failed: "Some sites didn\'t answer", with the ideas that came');
+  // nothing answers and nothing saved: a clear message with Try again
+  await T(() => { try { localStorage.removeItem('yyt-discover-v1'); } catch (e) {} });
+  await p.unroute(/vercel\.app\/api\/discover/);
+  await p.route(/vercel\.app\/api\/discover/, r => r.abort('internetdisconnected'));
+  await p.reload(); await p.waitForTimeout(1200);
+  await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(1500);
+  ok(await T(() => /Couldn't load recipes/.test(document.getElementById('dfeed').textContent) && !!document.querySelector('[data-act="dretry"]')), 'nothing answers and nothing saved: "Couldn\'t load recipes" with Try again');
+
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(env.SP, 'foryou-dark.png') });
