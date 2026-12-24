@@ -730,6 +730,14 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 .mi small{color:var(--ink-3);font-weight:600}
 .mi .msub{display:block;font-size:13px;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi>span:last-child{min-width:0}
+.holhero{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:112px;padding:16px;border-radius:20px;text-align:left;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));overflow:hidden}
+.holhero .hh-emo{font-size:46px;line-height:1;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.holhero .hh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.holhero .hh-t small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.holhero .hh-t b{font-size:22px;font-weight:800;line-height:1.15}
+.holhero .hh-t span{font-size:14px;font-weight:600;opacity:.92}
+.holhero .hh-when{flex:none;align-self:flex-start;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:800;white-space:nowrap}
+.wrap>.seg2{margin:4px 0 6px}
 .htgs{display:flex;flex-direction:column;margin-top:6px}
 .htg{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;background:none}
 .htg:last-child{border-bottom:0}

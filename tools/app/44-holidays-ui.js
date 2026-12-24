@@ -10,8 +10,10 @@ const seasonStart = (h, now) => { const t = new Date(now.getFullYear(), now.getM
 // what a tile or row says under the name
 function holSub(h, now){
   if (h.start) { const se = holSeason(now); return se.season.id === h.id ? 'Now through ' + fmtMD(se.until) : 'Starts ' + fmtMD(seasonStart(h, now)); }
-  const n = holNext(h, now); return n ? holWhen(n, now) : 'No date yet';
+  const n = holNext(h, now); return n ? holWhen(n, now) + holAsk(h, n) : 'No date yet';
 }
+// the Super Bowl until its year is checked with the NFL (lib/holidays.js HOL_CHECKED)
+const holAsk = (h, n) => holToConfirm(h, n) ? ' · date to confirm' : '';
 const holCount = (h, all) => all.filter(r => holMatch(r, h)).length;
 // next to a full date: "Today", "Tomorrow", "In 5 days" (not the weekday again)
 const holSoon = (n, now) => n.days <= 1 ? holWhen(n, now) : 'In ' + n.days + ' days';
@@ -30,22 +32,55 @@ function holHomeSec(all){
 }
 function holRowsHTML(hs, now, all){
   return '<div class="holrows">' + hs.map(h => '<button class="holrow" data-holgo="' + h.id + '"><span class="he" style="--a:' + h.a + ';--b:' + h.b + '" aria-hidden="true">' + h.emoji + '</span>'
-    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'recipe') + ' saved' : '') + '</small></span>'
+    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) + holAsk(h, n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'recipe') + ' saved' : '') + '</small></span>'
     + (h.start ? '' : (() => { const n = holNext(h, now); return n ? '<span class="hw">' + esc(holSoon(n, now)) + '</span>' : ''; })()) + icon('back', 'flip') + '</button>').join('') + '</div>';
 }
-// every holiday, soonest first, then the seasons
-function holAllHTML(){
-  const now = new Date(), all = list();
-  const hs = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).sort((a, b) => (a.n ? +a.n.start : 9e15) - (b.n ? +b.n.start : 9e15)).map(x => x.h);
+// Holidays & seasons (Batch 2, AC-1.12/1.13): two tabs. Holidays: the next one big with its countdown, "Also coming up",
+// then all 17 by month starting with this month. Seasons: the one it is now first, then the rest in order.
+const HOL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function holHeroHTML(h, n, now, all){
+  const c = holCount(h, all), soon = n.days === 0 ? holWhen(n, now) : n.days === 1 ? 'Tomorrow' : 'In ' + n.days + ' days';
+  return '<button class="holhero" data-holgo="' + h.id + '" style="--a:' + h.a + ';--b:' + h.b + '" aria-label="' + esc(h.name + ', ' + soon + ', ' + holDateText(n)) + '">'
+    + '<span class="hh-emo" aria-hidden="true">' + h.emoji + '</span><span class="hh-t"><small>Next up</small><b>' + esc(h.name) + '</b>'
+    + '<span>' + esc(holDateText(n) + holAsk(h, n)) + (c ? ' · ' + plural(c, 'recipe') + ' saved' : '') + '</span></span>'
+    + '<span class="hh-when">' + esc(soon) + '</span></button>';
+}
+function holSeasonOrder(now){
+  const se = holSeason(now), i = HOL_SEASONS.indexOf(se.season);
+  return HOL_SEASONS.slice(i).concat(HOL_SEASONS.slice(0, i));
+}
+function holAllHTML(rt){
+  const now = new Date(), all = list(), tab = rt && rt.tab === 'seasons' ? 'seasons' : 'holidays';
+  let body = '';
+  if (tab === 'holidays') {
+    const dated = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => (a.n.start - b.n.start) || (a.h.id < b.h.id ? -1 : 1));
+    const first = dated[0], also = dated.slice(1).filter(x => x.n.days <= 60).slice(0, 3);
+    if (first) body += '<section class="sec">' + holHeroHTML(first.h, first.n, now, all) + '</section>';
+    if (also.length) body += '<section class="sec"><div class="sec-h"><h2>Also coming up</h2></div>' + holRowsHTML(also.map(x => x.h), now, all) + '</section>';
+    // by month, this month first (December, then January, ...), soonest first inside a month; one that already went by
+    // this month (Christmas on Dec 26) comes at the end, under next year's December
+    const ahead = x => (x.n.start.getFullYear() - now.getFullYear()) * 12 + x.n.start.getMonth() - now.getMonth();
+    for (let k = 0; k <= 12; k++) {
+      const hs = dated.filter(x => ahead(x) === k).map(x => x.h);
+      if (hs.length) body += '<section class="sec"><div class="sec-h"><h2>' + HOL_MONTHS[(now.getMonth() + k) % 12] + (k === 12 ? ' ' + (now.getFullYear() + 1) : '') + '</h2></div>' + holRowsHTML(hs, now, all) + '</section>';
+    }
+    const none = HOLIDAYS.filter(h => !holNext(h, now));
+    if (none.length) body += '<section class="sec"><div class="sec-h"><h2>No date yet</h2></div>' + holRowsHTML(none, now, all) + '</section>';
+  } else {
+    const se = holSeason(now);
+    body += '<section class="sec">' + '<button class="holhero" data-holgo="' + se.season.id + '" style="--a:' + se.season.a + ';--b:' + se.season.b + '"><span class="hh-emo" aria-hidden="true">' + se.season.emoji + '</span><span class="hh-t"><small>Now</small><b>' + esc(se.season.name) + '</b><span>' + esc('Now through ' + fmtMD(se.until)) + (holCount(se.season, all) ? ' · ' + plural(holCount(se.season, all), 'recipe') + ' saved' : '') + '</span></span></button></section>'
+      + '<section class="sec"><div class="sec-h"><h2>Coming seasons</h2></div>' + holRowsHTML(holSeasonOrder(now).slice(1), now, all)
+      + '<p class="dhint" style="margin-top:14px">Seasonal ideas use what\'s in season (soups and stews in winter, grilling in summer), not holiday words.</p></section>';
+  }
   return backBar('<div class="ph-t"><h1 class="title sm">Holidays &amp; seasons</h1><p class="ph-sub">Ideas for every one, and your recipes for it</p></div>') + '<div class="wrap">'
-    + '<section class="sec"><div class="sec-h"><h2>Holidays</h2></div>' + holRowsHTML(hs, now, all) + '</section>'
-    + '<section class="sec"><div class="sec-h"><h2>Seasons</h2></div>' + holRowsHTML(HOL_SEASONS, now, all) + '</section></div>';
+    + '<div class="seg2" role="tablist" aria-label="Holidays or seasons">' + [['holidays', 'Holidays'], ['seasons', 'Seasons']].map(t => '<button role="tab" aria-selected="' + (t[0] === tab) + '"' + (t[0] === tab ? ' class="on"' : '') + ' data-act="holtab" data-ht="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'
+    + body + '</div>';
 }
 V.hol = (rt) => {
-  if (rt.key === '_all') return holAllHTML();
+  if (rt.key === '_all') return holAllHTML(rt);
   const h = holById(rt.key); if (!h) return missingHTML('That holiday wasn\'t found.');
   const now = new Date(), all = list(), n = h.start ? null : holNext(h, now);
-  const sub = h.start ? holSub(h, now) : n ? holDateText(n) + ' · ' + holSoon(n, now) : 'No date for this one yet';
+  const sub = h.start ? holSub(h, now) : n ? holDateText(n) + ' · ' + holSoon(n, now) + holAsk(h, n) : 'No date for this one yet';
   const mine = sorted(all.filter(r => holMatch(r, h)), 'new'), ms = rt.mshown || 12, course = rt.course || '';
   let html = backBar('<div class="ph-t"><h1 class="title sm">' + h.emoji + ' ' + esc(h.name) + '</h1><p class="ph-sub">' + esc(sub) + '</p></div>') + '<div class="wrap">'
     + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(h.name) + ' recipes</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'

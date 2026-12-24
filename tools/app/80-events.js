@@ -12,6 +12,7 @@ const A = {
   printpaper: t => printSet('paper', t.dataset.k),
   holtags: t => { const id = t.dataset.id || cur().id; closeSheet(); setTimeout(() => openHolSheet(id), 300); },
   holpick: t => holPick(t.dataset.hol),
+  holtab: t => { const r = cur(); if ((r.tab || 'holidays') === t.dataset.ht) return; r.tab = t.dataset.ht; refresh(); },
   holauto: () => holAutoAgain(),
   printopt: t => printSet(t.dataset.k, !(PRINT && PRINT.p[t.dataset.k])),
   printgo: t => printGo(t.dataset.id),

@@ -14,7 +14,7 @@ const HOLIDAYS = [
   {id:'newyear', name:'New Year’s', emoji:'🎆', a:'#4E5BD6', b:'#1C1E5A', date:y => new Date(y, 11, 31), days:2,
     kw:['new year', 'new years', 'nye', 'black eyed peas', 'hoppin john', 'champagne'],
     courses:[['apps', 'Party food', 'apps', ['party appetizers', 'dip', 'sliders']], ['main', 'Traditions', '', ['pozole', 'black eyed peas', 'menudo']], ['drinks', 'Drinks', 'drinks', ['champagne cocktail', 'party punch']]]},
-  {id:'gameday', name:'Super Bowl', emoji:'🏈', a:'#3E8E4E', b:'#163A20', date:y => HOL_NTH(y, 1, 0, 2), days:1,
+  {id:'gameday', name:'Super Bowl', emoji:'🏈', a:'#3E8E4E', b:'#163A20', date:y => HOL_NTH(y, 1, 0, 2), days:1, ask:true,
     kw:['super bowl', 'game day', 'gameday', 'tailgate', 'tailgating'],
     courses:[['apps', 'Snacks', 'apps', ['game day wings', 'game day dip', 'nachos', 'sliders']], ['main', 'Mains', 'main', ['chili', 'pulled pork']], ['desserts', 'Desserts', 'desserts', ['brownies', 'cookie bars']]]},
   {id:'valentines', name:'Valentine’s Day', emoji:'💘', a:'#E8507A', b:'#7A1438', date:y => new Date(y, 1, 14), days:1,
@@ -74,6 +74,12 @@ const HOL_SEASONS = [
   {id:'winter', name:'Winter', emoji:'❄️', a:'#6FA8DC', b:'#1E3A6A', start:[11, 21], kw:['winter', 'soup', 'stew', 'chili', 'pozole', 'menudo', 'pot pie', 'hot chocolate', 'hot cocoa', 'casserole', 'slow cooker', 'crock pot', 'champurrado', 'caldo'],
     courses:[['all', 'Winter', '', ['soup', 'chili', 'stew', 'pot pie']]]}
 ];
+// years whose date was checked with the one who sets it (a holiday with `ask` shows "date to confirm" for other years)
+// gameday 2027: NFL.com "Super Bowl LXI - Event Info Overview": Sunday, February 14, 2027, SoFi Stadium (read Dec 23, 2026)
+const HOL_CHECKED = {gameday:[2027]};
+const holToConfirm = (h, n) => !!(h && h.ask && n && (HOL_CHECKED[h.id] || []).indexOf(n.start.getFullYear()) < 0);
+// the month a holiday comes around next, for "by month" lists: 0-11, or -1 when it has no date
+const holMonth = (h, now) => { const n = holNext(h, now); return n ? n.start.getMonth() : -1; };
 const holById = id => HOLIDAYS.find(h => h.id === id) || HOL_SEASONS.find(s => s.id === id) || null;
 const holDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 // the next time it comes around: {start, end, days} (days = 0 while it's on), or null when there's no date for it

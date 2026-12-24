@@ -74,9 +74,20 @@ function discover(q) {
 
   // All holidays
   await p.click('.sec-h [data-holgo="_all"]'); await p.waitForTimeout(400);
-  const rows = await p.$$eval('.holrow', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-  ok(rows.length === 21 && /^🦃 Thanksgiving Thursday, Nov 26 · 2 recipes saved In 5 days/.test(rows[0]) && /Christmas Dec 24–25/.test(rows.join('|')) && /Mexican Independence Day Sep 15–16/.test(rows.join('|')), 'All holidays: 17 holidays soonest first, then 4 seasons -> ' + rows[0]);
+  // Batch 2: two tabs. Holidays: the next one big, Also coming up, then all 17 by month from this month
+  const hub = await p.evaluate(() => ({ hero: document.querySelector('.holhero').innerText.replace(/\s+/g, ' ').trim(), heroId: document.querySelector('.holhero').dataset.holgo,
+    months: Array.from(document.querySelectorAll('.wrap .sec-h h2')).map(h => h.textContent), rows: Array.from(document.querySelectorAll('.holrow')).map(x => x.dataset.holgo),
+    tabs: Array.from(document.querySelectorAll('.seg2 button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|') }));
+  ok(hub.heroId === 'thanksgiving' && /Next up Thanksgiving Thursday, Nov 26 · 2 recipes saved In 5 days/i.test(hub.hero) && hub.tabs === 'Holidays*|Seasons', 'All holidays: Holidays tab, Thanksgiving next up with its countdown -> ' + hub.hero);
+  ok(hub.months[0] === 'Also coming up' && hub.months.slice(1, 4).join() === 'November,December,February', 'then Also coming up, then by month from November -> ' + hub.months.join(', '));
+  const listed = hub.rows.slice(3);
+  ok(listed.length === 17 && new Set(listed).size === 17 && listed[0] === 'thanksgiving' && listed.indexOf('mexindependence') > listed.indexOf('laborday'), 'all 17 holidays once in the by-month list, in order');
+  ok(/Super Bowl Sunday, Feb 14(?! · date)/.test(await p.$eval('.holrow[data-holgo="gameday"]', e => e.innerText.replace(/\s+/g, ' '))), 'the Super Bowl\'s 2027 date is checked: no "date to confirm"');
   await shot(p, '03-all-holidays');
+  await p.click('.seg2 [data-ht="seasons"]'); await p.waitForTimeout(400);
+  const sea = await p.evaluate(() => ({ hero: document.querySelector('.holhero').dataset.holgo + ' ' + document.querySelector('.holhero').innerText.replace(/\s+/g, ' '), rows: Array.from(document.querySelectorAll('.holrow')).map(x => x.dataset.holgo).join() }));
+  ok(/^fall .*Fall Now through Dec 20/.test(sea.hero) && sea.rows === 'winter,spring,summer', 'Seasons tab: Fall now first, then winter, spring, summer -> ' + JSON.stringify(sea));
+  await shot(p, '03b-seasons');
   await p.click('.holrow[data-holgo="winter"]'); await p.waitForTimeout(500);
   ok(/Starts Dec 21/.test(await p.textContent('.ph-t')) && !(await p.$('[data-holc]')), 'a season: "Starts Dec 21", one list of ideas (no course chips)');
 
