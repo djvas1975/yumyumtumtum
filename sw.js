@@ -1,6 +1,22 @@
 // yumyumtumtum offline support. VERSION changes on every build so phones pick up updates.
-const VERSION = 'yyt-20261121-193943';
+const VERSION = 'yyt-20261223-153154';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+// 0.5a: only the real YumYum gets a working service worker. Anywhere else (a Vercel preview, a local copy) this worker
+// takes nothing over and answers no share: it only removes itself and YumYum's own saved copies (yyt- and share-in) from
+// that address. It never touches saved recipes (they're in IndexedDB) or another app's worker or caches (Artistry's are
+// bng-, under /crafts/). The browser tests swap '__test_host__' for 'localhost', like the check at the top of index.html.
+const REAL_HOSTS = ['djvas1975.github.io', 'yumyumtumtum.vercel.app', 'yumyumtumtum-yumyumtumtum.vercel.app', 'yumyumtumtum-git-main-yumyumtumtum.vercel.app', '__test_host__'];
+const PREVIEW = REAL_HOSTS.indexOf(self.location.hostname) < 0;
+if (PREVIEW) {
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', e => {
+    e.waitUntil(caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('yyt-') || k === 'share-in').map(k => caches.delete(k))))
+      .then(() => self.registration.unregister()));
+  });
+}
+// everything below is the real app's service worker, unchanged; a preview never adds these handlers
+if (!PREVIEW) {
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -73,3 +89,4 @@ self.addEventListener('fetch', e => {
     }));
   }
 });
+}

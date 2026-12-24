@@ -6,7 +6,7 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.6**.
+Current version: **2.6** (live, `main`). Branch `redesign-0.5b` holds **2.7 (0.5b)**, the new sync, NOT merged (see Milestone 0.5b).
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -206,6 +206,7 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 | `api/video.js` | Fill in from a video with Gemini (free tier). `POST ?op=start` {size,type} -> Gemini's one-time upload address (the phone sends the file there itself); `op=state` {name}; `op=make` {name or youtube, dur, title, caption} -> the recipe as JSON (the video is deleted after); `op=drop` {name}; since v2.4 `op=image` {images:[{data (base64), type}], title, caption} (up to 8 pictures, 1.6 MB each, 3.3 MB together) -> the same recipe JSON (since v2.4.1 plus `language`, '' when English; since v2.5 plus `creator` "@name", `app`, and `photo` {pic, box}). `GET /api/video/<anything>?op=selftest[&only=upload|youtube|image][&yt=<id>][&img=<picture on github.io or vercel.app>]` runs it all with the real key on a sample clip, a YouTube Short and `tests/fixtures/caption-shot.jpg` (a made-up caption screenshot). Key: `GEMINI_API_KEY` (Vercel Secret). Models: `GEMINI_MODEL` or gemini-3.6-flash, gemini-3.8-flash, gemini-3-flash-preview (next one on a 429/404 or when one takes too long); pictures use `PIC_MODELS` (lite first) before those. |
 | `api/cook.js` | What can I cook: `GET /api/cook?q=chicken|chicken rice&have=chicken,rice&b=salt,…&x=mexican` (up to 8 searches split on `|`; `have` picks which recipes to read and sorts the answer; `x` adds cuisine sites; `n` default 44, max 48; `debug=1` shows each site, page, and how each recipe matched). Returns `{title,url,image,source,sourceName,ingredients,category,cuisine,totalTime,servings}`. |
 | `lib/pantry.js` | Ingredient reader and kitchen matcher (about 210 foods, longest match wins, families like "beans" or "broth", spices kept apart), `splitFoods` for typed lists, `recipeCats` (recipe categories), `AISLES`/`aisleOf` (grocery store sections), and `foodName` (a list item uses the recipe's words: "Potato starch", not "Cornstarch"). |
+| `lib/sync.js` | (0.5b branch) The sync engine, no network: hybrid clock (`hlcNow`, `hlcSeen`, `clockFix`), stamps (`stampEdit`, `stampOf`, `_y.at`/`_y.b` for 2.6 edits), three-way merge (`mergeRecord`, `mergeBox`, `mergeSettings`, `mergeItems`), Made it log (`madeAdd`, `madeUndo`, `mergeMade`), review answers (`dismissAlt`), lineage (`nextChain`, `hasWid`, `lostWrite`), `shrinkCheck`, `boxSig`, `health`. Copied into app.html by tools/sync_caption.py (as `YSync`). Tests: tests/sync-engine.test.js. |
 | `lib/holidays.js` | Food holidays and seasons (v2.6): `HOLIDAYS` (date rule, days, emoji, colors, food words `kw`, `courses` = [key, label, category, searches]), `HOL_SEASONS`, `holNext`, `holSeason`, `holUpcoming`, `holWhen`, `holMatch`, `holQueries`. Copied into app.html by tools/sync_caption.py. |
 | `lib/kitchen.js` | Ingredient swaps (`SWAPS`, `swapFor(line)`, `swapHave(option, pantry)`), cookware tips (`TOOLS`, `TEMPS`, `toolsFor(recipe)`), and the What you'll need list (`GEAR`, `GEAR_LIKELY`, `gearFor(recipe)`, `gearHeard(text)`). Sources are listed at the top of the file. |
 | `api/similar.js` | Steps from a similar recipe: `GET /api/similar?q=<dish>&ing=<food ids>&skip=<url|url>` (`debug=1` for each site and score). Searches the Discover sites, reads the closest 6 recipe cards (`readRecipe` from api/recipe.js), returns up to 3 with steps. |
@@ -217,7 +218,7 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 | `tests/video.test.js` | Fill in from a video: the real api/video.js with a pretend Gemini (start, model fallback on a used-up free limit, tidying Gemini's answer, quote-blocked retry, YouTube, delete after, health check). |
 | `tests/video.playwright.js` | The button, sending, preview, Use it, the recipe-page note, YouTube, errors, Cancel, a dropped upload, dark mode, and Share > YumYum (a video, a screenshot, and a plain link) through the real service worker; since v2.4 also Fill in from a screenshot (sizes sent, a long screenshot cut in pieces, a camera photo made smaller, no recipe, not a picture, dark mode); since v2.4.1 the screenshot rescue (fills by itself, Undo, the Instagram card on an Android phone, the kept form); since v2.5 the copied link, the dish photo cut out, @creator, the Instagram app links and similar steps (Playwright + ffmpeg, about two minutes; not in the quick list). Run after building when this feature changes. |
 | `tests/sync.playwright.js` | A phone and a tablet syncing through the real api/backup.js on a pretend Blob store (Playwright, about a minute; not in the quick list). Run after building when sync changes. |
-| `package.json` | Only for Vercel: the `@vercel/blob` SDK used by api/backup.js. (npm's registry refused `@vercel/blob` inside Claude sessions on Sept 29, 2026, so tests fake it; Vercel installs it on deploy.) |
+| `package.json`, `package-lock.json` | Only for Vercel: the `@vercel/blob` SDK used by api/backup.js. Since 0.5a pinned to exactly **2.9.0** with a lockfile, so every build uses the same SDK (before, `^2.8.0` with no lockfile took the newest 2.x on each build; 2.9.0 came out Nov 9, 2026, so the Nov 21 build most likely had it). Tests fake the store either way. (npm's registry refused `@vercel/blob` inside Claude sessions on Sept 29, 2026; it worked Dec 20.) |
 | `vercel.json` | Function time limits (reader 60 s, Discover 30 s, cook 45 s, backup 30 s, similar 30 s, video 180 s; Hobby with Fluid compute allows up to 300 s), and `/api/video/:tag` -> `/api/video` for live checks. |
 | `icons/` | App icons. `tools/make_photo_icons.py` makes the current ones from `tools/icon-art.jpg`. |
 
@@ -229,8 +230,16 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit `tools/app.html` for the app, or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js`
-5. App changes: bump the version text in `V.me` (`version 2.6`).
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js`
+   (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
+   field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
+   `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
+   (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
+   `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
+   move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
+   {old, new} (8 cases); they share `tests/lib/devices.js`.
+5. App changes: bump the version text (`APP_VER`, `2.7` on the 0.5b branch; `version 2.6` in `V.me` on main).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -242,6 +251,187 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 for live checks. WebFetch drops query params named `src` or `t` and long base64-looking
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
+
+## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; branch `redesign-0.5a`, NOT merged)
+Part of the redesign plan worked out with ChatGPT (planning and independent QA) and approved step by step by Dave:
+*YumYum Optimization Master Handoff v0.1* (ChatGPT), *Consolidated Assessment v0.1* and *Implementation Plan v0.2*
+(Claude), *Review and Release Gates v0.3* (ChatGPT), *Milestone 0.5 Safety Spec v0.4* (Claude). Dave's decisions on
+Dec 20: build 0.5a on its own branch; storage isolation as proposed; old-device upgrade path A (hold, confirm, then gate);
+0.5b only after 0.5a passes independent QA; rely on Vercel's documented conditional writes plus simulated tests (no
+second store). **Nothing merges to `main` or deploys to production without Dave's separate OK.** Free services only.
+- **Server guard** (api/backup.js, top of the handler): every request is refused (`403 {previewBlocked:true, env}`) unless
+  `VERCEL_ENV` is `production`, before the code, the family list or the store is read. Missing `VERCEL_ENV` fails closed.
+  The offline tests swap in a fake store with `_setBlob` and run with no `VERCEL_ENV`, which is the only other way in.
+  Everything below the guard is unchanged (tests/backup.contract.test.js compares every store call with the 2.6 file).
+- **Preview mode** (tools/app.html, a small script at the top of the page): only `djvas1975.github.io`,
+  `yumyumtumtum.vercel.app`, `yumyumtumtum-yumyumtumtum.vercel.app` and `yumyumtumtum-git-main-yumyumtumtum.vercel.app` are
+  the real app. Anywhere else (Vercel previews, localhost, the claude.ai copy) `window.YYT_PREVIEW` is true: the manifest
+  link is removed (not installable, no share target or shortcuts), a "PREVIEW 0.5a · cloud sync off" banner shows, `READER`
+  is the page's own address, `cloudFetch` refuses every backup/sync request, Me > Sync & backup only explains it, and
+  Share the app is hidden. The browser tests' copies swap the placeholder `'__test_host__'` for `'localhost'` so they run as
+  the real app (tests/sync, holidays and video .playwright.js do this).
+- Layers in place for previews: (0) Vercel Authentication on preview URLs (project setting, on); (1) the server guard;
+  (2) the Blob store connection without Preview (done by Dave Dec 20); (3) preview mode in the app; plus the API's CORS
+  only allows `https://djvas1975.github.io` or the page's own address, so a preview page can't call the real API anyway.
+- `manifest.webmanifest` `orientation` is now `"any"` (tools/build.py) so the tablet can turn sideways; an installed app
+  picks this up when Chrome updates it from the manifest (up to about a day, see "App icon status").
+- README's "Nothing is uploaded anywhere" fixed in tools/build.py.
+- New tests: tests/preview-isolation.test.js, tests/backup.contract.test.js (with tests/lib/blobstore.js, a pretend store
+  following Vercel Blob's documented rules, with switches for a non-atomic store, lost answers and SDK retries; part B
+  records today's known weak spots E1-E5 as `KNOWN` for 0.5b to change), tests/preserve.test.js (tests/lib/preserve.js),
+  tests/legacy-harness.playwright.js (the 2.6 build from commit 7780dc9 as a phone and this build as a tablet,
+  tests/fixtures/box-full.json, every field compared), tests/app-preview.playwright.js. tests/fixtures/backup-2.6.js is
+  the 2.6 api/backup.js, kept for the comparison.
+- **Service worker off in previews (0.5a, second pass, Dec 20, 2026; asked for by ChatGPT's QA):** in preview mode the app
+  registers no service worker and takes no shares (`vfShared`/`vfSharedPics` skip). `previewCleanup()` unregisters only the
+  worker of the page's own scope and deletes only YumYum's caches (`yyt-`, `share-in`); it never touches IndexedDB (the
+  recipes), localStorage, or other scopes (Artistry's `/crafts/` worker and `bng-` caches stay). sw.js has the same
+  `REAL_HOSTS` list: on any other address it caches nothing, adds no fetch or notification handler (so no share target and
+  no offline copy), and on activate deletes YumYum's caches and unregisters itself, so an old preview worker that updates
+  itself is removed even if its page never reloads. On the real addresses the worker code is byte-for-byte 2.6's
+  (tests/sw-preview.test.js compares them). Tests: tests/sw-preview.test.js, tests/sw-preview.playwright.js.
+- **Old previews:** 48 preview deployments from the `live-check` branch (Nov 21-22, 2026) ran 2.6 code without the guard.
+  Dave chose not to delete them by hand (Dec 20). Vercel's default retention (Hobby: 30 days for previews and production,
+  except the last 3 deployments created and the last 3 Ready production ones) removed 47 of them and 16 older production
+  deployments by Dec 23 (checked with the connector: a removed one answers not found; deleted ones can be restored for
+  30 days in Settings > Security > Recently Deleted Deployments). Left: the newest `live-check` preview
+  (`dpl_B7enag7yk…`, Nov 22), kept only as one of the last 3 deployments created; it ages out once newer ones exist.
+  Production kept its current deployment and the 2 before it (Hobby rolls back only to the previous one).
+- **Layer 2 done (Dec 20, 2026, 8:32 PM, by Dave):** Vercel > Storage > yumyumtumtum-blob > Connections > yumyumtumtum
+  row ⋮ > Update Project Connection > Environments: Production only (Preview and Development unchecked), Sensitive on,
+  prefix BLOB, no read-write token. Checked with the connector: the store's connection lists only `production`;
+  `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` target Production only; 94 files and 12 MB before and after. Dave's
+  phone synced on Dec 23 ("Synced today at 9:30 AM · 66 recipes"). Don't tap **Revoke Token** or **Remove Project
+  Connection** on that page.
+- **Samsung acceptance (Dec 20 and 23, Dave's phone):** preview shows the bar, isn't offered as an app, keeps no offline
+  copy (dinosaur page in Airplane mode), sync panel explains only, saving a recipe works inside the preview, rotates;
+  the real app still takes a shared screenshot, opens offline and syncs. Tablet tests skipped by Dave (to be checked
+  if a problem shows up). Usage on Dec 20 (store page): 12 MB of 1 GB, 148 of 10,000 simple and 10 of 2,000 advanced
+  operations, 9.17 MB of 10 GB transfer.
+
+## Milestone 0.5b: the new sync (Dec 23, 2026; branch `redesign-0.5b`, NOT merged)
+Approved by Dave Dec 23, 2026 (9:36 AM PT): build 0.5b on its own branch, previews only on the pretend cloud, nothing merged
+or released, free services only. Design: *Milestone 0.5 Safety Spec v0.4* sections 2-3 and 5.2; tests: its section 6 plus
+Dave's Dec 20 list (migration races, idempotent recovery, safe rollback, photo content by hash, uncertain legacy edits,
+unresolved conflicts). **Release needs Dave's separate OK and follows the release runbook (0.5b QA report).**
+- **Server** (api/backup.js, YumYum only; Artistry's path is byte-for-byte the same, tests/backup.contract.test.js part A):
+  the new app sends `&sv=3` on every request. Saves need `if` (`none` = create-only put, else `ifMatch`, no pre-check);
+  after a failed put the server reads the etag: unreadable -> `{unknown:true}` (never ok), changed -> `{conflict, etag}`
+  (`etag:''` when storage claims the same copy). The first new-app save, or `POST op=migrate`, writes the person's move
+  marker `<folder>/migrated.json` (create-only). From then on an app without `sv=3` (2.6) gets `{needsUpdate:true}` with
+  "This copy of YumYum needs to update. Close it and open it again while online." on every op (fail closed if the marker
+  can't be read). Pulls of a copy 2.6 wrote say `migrated` true/false/null; `&hold=1` adds it to unchanged (304) answers.
+  Photos: create-only, the answer has the SHA-256 (`hash`); an existing photo counts only if its bytes hash the same
+  (`existed`), else `photoMismatch`; `GET op=photocheck&id=` hashes one. Day copies: create-only, server date unless the
+  device's day is within 1 day. People list: `ifMatch` with 3 tries. Answers carry the server time `at`; saves echo `wid`.
+  The 7 weak spots 0.5a recorded as KNOWN (E1-E5, SDK retry) now pass as fixed.
+- **Engine** (lib/sync.js, copied into the app as `YSync`): records carry `_y = {v (version stamp), fs (per-field
+  stamps), alt (losing values waiting for Dave), altd (answered), made (Made it log: base + events with ids), at
+  (updatedAt this app wrote; a different updatedAt means 2.6 changed it since), b (floor stamp for fields 2.6 may have
+  changed), kept (kept on purpose over a delete)}`. Stamps are hybrid-clock strings `<13-digit ms>.<4-digit counter>.<device>`.
+  Three-way per field against the last confirmed cloud copy: one side changed -> that side; both -> newer stamp, and for
+  text and lists (REVIEW fields) the other value goes to `_y.alt` ("Edited on two devices"); sets (tags, collections,
+  meal(s), cats, hols) merge item by item; small values keep the newer and the activity log says so. Merges are
+  symmetric (both devices compute the same record; tested over 300 random cases). No base yet (first run after the
+  update): 2.6's last pull time decides which side changed. Deletes carry the deleted version (`sync.gonev`); a record
+  changed after a delete goes to review; more than 10, or more than 20%, of the recipes deleted elsewhere at once are held (no minimum count since v0.9: 1 of 1 or 2 of 5 is held). A recipe only on this device that
+  was in the cloud before is asked about ("Found only on this device"). The cloud file stays readable by 2.6
+  (madeCount, lastMade, updatedAt, plain-time `sync.gone`, `sync.keyT`); new: `syncv:3`, `by`, `wid`, `prev`, `chain`
+  (last 8), `mig`, `sync.gonev`, `sync.keyH`.
+- **App** (tools/app.html, "cloud backup and sync (0.5b)" block): `syncRun` (old name `cloudBackup` kept): pull, merge,
+  apply, photos up (each confirmed only when the server's SHA-256 matches this device's), shrink check (a send much smaller
+  than the cloud's copy is blocked and asked about), save with a write id; up to 4 rounds, then backoff 30 s / 2 / 10 /
+  30 min. A save whose answer is lost is kept in IndexedDB meta `syncSent` and confirmed by its write id on the next pull;
+  a confirmed write missing from the cloud's chain counts as lost and is merged again from `syncPrev`. State: meta
+  `syncState`, `syncBase` (last confirmed cloud copy), `syncPrev`; 2.6's `yyt-sync-v1` keeps getting its markers, setting
+  times and etag so a rollback carries on. **Hold:** a cloud copy written by 2.6 (and no move marker) -> "Waiting for
+  your other devices to update": it takes the cloud's changes and sends nothing until Dave taps **All my devices are
+  updated** (`syncMigrate`: `op=migrate`, then a normal sync). Status: Synced <time> only when confirmed and nothing
+  waits; otherwise "Waiting to send · N changes, N photos · next try", "Offline · …", "Couldn't sync: …". Me › Sync &
+  backup › More: Review, Sync health (counts, compare with a downloaded backup file), Sync activity (last 200), Bring
+  back an older copy. Review: recipe page card "Edited on two devices" (Keep what's showing / Use the other one);
+  Me › Review for deleted-elsewhere, only-here, held deletions and blocked sends. **Made it**: each tap is an event with
+  its own id (a second tap within 2 minutes asks "Count it again?"); a 2.6 increase on a logged record counts once, a
+  2.6 decrease is asked about. **Restore** (file or cloud copy) is a review import: "Add what's missing" (default; a
+  recipe here but different keeps this version and offers the backup's text in Review; a recipe deleted here comes back
+  and beats the delete) or "Replace everything" (type REPLACE).
+- **Preview:** banner "PREVIEW 0.5b · pretend cloud". Sync runs against a pretend cloud in that browser (`fakeFetch`,
+  IndexedDB meta `fakeCloud`), never the network, with tools that act like the other device: change a recipe, edit the
+  same recipe on both, delete one you changed, delete 12, an old app's Made it, make the cloud an old app's copy (hold),
+  reset. No "I have a code" there, and a real code saved in that browser is never used.
+- **Known limits:** a 2.6 copy used after the move (refused, "needs to update") that marks Made it on a recipe the other
+  device also marked keeps the higher count when it updates (no base to tell them apart). Photos sent through an older
+  server (API-only rollback) show as sent but not checked, and are checked when the new server is back. During the hold,
+  two 2.6 devices sync with each other as before.
+- **Rollback:** revert the merge on `main` (GitHub Pages and the Vercel API go back together). Never roll back the app
+  without the server after the move. Re-releasing later: the move marker is still there, so no hold the second time;
+  2.6 copies are refused until updated and keep their unsent edits. Tested: tests/legacy-harness.playwright.js part 6,
+  tests/compat-matrix.playwright.js.
+
+- **Corrective patch v0.9 (Dec 23, 2026), after ChatGPT's adversarial QA of v0.8 (`a6eeff8`) found 5 release blockers:**
+  (1) **Move marker first:** every `sv=3` save confirms `migrated.json` (`ensureMarker`: head, create-only put when
+  missing, re-read on a race; remembered 10 min per warm function) *before* writing any new-format data; can't confirm ->
+  `{unknown:true}`, nothing written. In-flight 2.6 requests are refused too: a 2.6 pull or `op=get` whose body turns out to
+  be new-format (`syncv:3`) gets `needsUpdate`, and a 2.6 save whose put fails re-reads the marker (there -> `needsUpdate`,
+  unreadable -> unknown), so no etag is handed out. (2) **Edit vs delete:** `sync.gonev[k]` holds the deleted recipe's own
+  version (`YSync.goneVersion(r)` = its stamp, from `delRecipe` -> `syncGone(k, r)`), not the time of the delete
+  (`sync.gone` keeps the time, for 2.6 and for marker expiry). A copy changed since the last synced base, or newer than the
+  deleted version, is kept and asked about, on either side, whatever the clocks say. (3) **Mass deletion and shrink
+  check:** the extra "more than 2" condition is gone from `mergeBox` and `shrinkCheck` (2 of 5 = 40% is held / blocked;
+  the threshold is `> 20%` or `> 10`). (4) **Photo status:** `syncCounts` = {changes, photosUp (waiting + failed),
+  photosWaiting, photosFailed, photosOk (confirmed, not `uv`), photosUnverified (`uv`), photosDown, photosMissing
+  (`SY.downMiss`, still referenced), review, fields}; `syncStatus` is never `ok` while any photo is waiting, failed,
+  unverified, coming down or missing. A failed upload is `{s:'p', err, tries}` and retried (60 s), not an error banner. A
+  photo missing from the cloud is looked for again after 10 min, or right away on Sync now (`syncPhotosDown(manual)`).
+  Me shows each state ("Getting N photos…", "Waiting for N photos your other device hasn't sent yet", "N photos sent, not
+  checked yet"), Sync health has 6 photo rows. (5) **Restore:** `restoreData` keeps `photoRef` until the photo is fetched
+  and saved (then `SY.photos[ref]` with its hash), counts `photosLater` and reports it ("sync keeps trying"); restored
+  recipes keep their `_y` (open review items, Made it events; `restoreNotes`), and *Replace everything* merges both sides'
+  Made it logs and keeps both sides' review items. Tests: tests/qa-blockers.test.js (42; 22 fail on a6eeff8) and
+  tests/qa-blockers.playwright.js (19; 14 fail on a6eeff8). The engine tests' one-recipe cases now use 10-recipe boxes.
+- **Corrective patch v1.0 (Dec 23, 2026), after ChatGPT's QA of v0.9 (`2e0160c`, 139 independent checks passed, 2 items):**
+  (1) **Open deletion conflicts stay open:** a recipe kept here over a delete from another device ("deleted on your
+  other device, but it has changes from this device") is passed into every merge as `st.pend` (from `SY.rv` `del:there:` items,
+  `syncPend()`), so it stays kept, unsent and asked about over repeated syncs, restarts and the move, whatever the base or
+  the clocks say. Before, the second sync lost it: the saved copy no longer had it, so nothing looked unsent, and a 2.6
+  delete's time beat the earlier edit. `keepPast` moves such a copy's `updatedAt` (and `_y.at`) just past the delete,
+  version and field stamps unchanged, so 2.6's own rule (deletes a copy not newer than the delete) keeps it after a
+  rollback; back on 0.5b the question is still open (the cloud copy 2.6 sent stays, the delete stays undecided).
+  **Keep it** now outranks the delete it answers on every device: `keptOver` stamps `_y.kept` past the delete's version
+  (`hlcSeen`), and a device that deleted it takes back any copy with `keptAfter` (before, a Keep was honored there only
+  when the recipe had been edited after the delete; the same applied to "Keep them" on held mass deletions).
+  **Delete** leaves it gone everywhere. (2) **Truthful confirmations:** moving to the new sync, turning sync on,
+  connecting with a code and Sync now all say `syncReport(await syncSettled())` (the real `syncStatus`, after any sync
+  already running): "Synced" only when nothing waits, otherwise "Not synced yet:" with every waiting part named. Before,
+  the move said "Synced. Your devices use the new sync now." from `syncRun`'s yes/no while a photo was still coming down.
+  Preview tool **Old app: delete a recipe you changed** (`pvolddel`). Tests: tests/qa-v10.test.js (47; 22 fail on
+  2e0160c) and tests/qa-v10.playwright.js (23, with the real 2.6 build; 14 fail on 2e0160c).
+- **Corrective patch v1.1 (Dec 23, 2026), after ChatGPT's QA of v1.0 (`df11fc6`, 186 independent checks passed, 1 regression):**
+  after Keep it, deleting the (unchanged) recipe again brought it back without a question, because the new delete's version
+  was the recipe's own stamp, older than the old `_y.kept`. Now a Keep answers one delete and outranks only that one:
+  `goneVersion(r)` = the later of the recipe's stamp and its `_y.kept` (a delete of a kept recipe counts the Keep), and
+  `keptOver` records `_y.kd` = the time of the delete it answered (carried by `mergeRecord`); `keptAfter` holds only for that
+  delete (or an older one). A later delete from a device that never saw the Keep brings the recipe back there and asks
+  ("Deleted here, changed on your other device"; `keptStamp` restores, `keptAfter` decides whether to ask, decided before the
+  marker is dropped). Tests: tests/qa-v11.test.js (35; 27 fail on df11fc6), tests/qa-v11.playwright.js (11, real app on two
+  devices; 7 fail on df11fc6). **Rollback with unresolved deletions (ChatGPT, Dec 23):** never resurrect held mass deletions
+  automatically; before any rollback, every device downloads a fresh backup and Dave decides each open deletion item
+  explicitly (release runbook, gate RB). Recovery from that file only on Dave's say-so.
+- **Release gate R0 (open):** the last unguarded preview `dpl_B7enag7yk…` (live-check, Nov 22, 2.6 server, built while the
+  store was still connected to Preview) still answers past the "store set up" check (Dec 23 probe without a code:
+  "Missing the recovery code"), so it is **not** proven isolated. It sits behind Vercel Authentication (project setting:
+  all deployments except the production domains). It must be deleted (Dave: Vercel > Deployments > that one > ⋯ > Delete)
+  or gone by retention before release. New previews are isolated (store connected to Production only since Dec 20).
+  Rechecked Dec 23, 2026 (v1.0): still READY; Vercel Authentication still on (`all_except_custom_domains`); a plain public
+  fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
+  Vercel team can reach it. Still to be deleted before release.
+
+## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
+Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
+they also edited the built index.html and sw.js by hand) added a one-tap import of a photographed magazine recipe:
+opening `?import=magazine-carnitas` saves "Instant Pot Carnitas" as recipe id `r-magazine-instant-pot-carnitas-2026`
+(`importMagazineCarnitas` in tools/app.html). Still in the app; opening the link twice keeps one copy (checked in
+tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave asked ChatGPT for on Dec 20.
 
 ## Recipe reader: what works (confirmed live Sept 26, 2026)
 - **Websites:** schema.org Recipe data plus WP Recipe Maker, Tasty Recipes, and Mediavine card
@@ -429,26 +619,28 @@ values. Playwright's Chromium works for screenshots of the app. Make a test copy
   replaced by `photoRef`), `days/<YYYY-MM-DD>.json` (the first backup of each day, newest 30 kept),
   `photos/<photoKey>` (each photo once). `backup/_people.json` lists the hashes (max 10).
   Since v1.6 (family); before that it was single-owner, but no store existed yet, so nothing moved.
-- The whole family shares Dave's free Hobby limits (1 GB, 2,000 advanced ops a month). Phones back
-  up at most every 10 minutes to stay well under that.
+- The whole family shares Dave's free Hobby limits (1 GB, 2,000 advanced ops a month). (Before 2.2, phones backed up at
+  most every 10 minutes; since 2.2 sync sends a real change after 15 s, at most every 30 s. See "Sync between devices".)
 - Phone (`tools/app.html`, "cloud backup" block): state in localStorage `yyt-cloud-v1`
   `{on, key, last, lastDay, lastRev, lastCount, err, sent}`; `yyt-rev` counts saved changes
   (bumped in `persist`). Backs up 90 s after the last change, at most every 10 minutes, 20 s after
   opening if something changed, and when the app goes to the background. Settings `kroger`, `stores`,
-  `mydeals` are left out. Safety: an automatic backup is skipped if the phone has less than half the
-  recipes of the last backup (Back up now still works). Restore uses `restoreData(o, getPhoto)`,
-  shared with the file restore.
+  `mydeals` are left out. Restore uses `restoreData(o, getPhoto)`, shared with the file restore.
+  **Correction (Dec 20, 2026):** the old "skip an automatic backup if the phone has less than half the recipes" guard
+  is **not in 2.6**; it went away when sync (2.2) replaced plain backup. Milestone 0.5b adds a real shrink guard.
+  (Artistry still has its own "under half the ideas" guard.)
 - Tested offline end to end (Playwright + the real api/backup.js with a fake store): turn on, photo
   sent once, second backup, wrong code refused, restore on a fresh phone with the photo, and the
   "waiting on Vercel" state.
 - **Store created Oct 1, 2026** by Dave from his phone (project > Storage > Create Database > Blob):
   `yumyumtumtum-blob`, **Private**, region SFO1 (San Francisco), default `BLOB` prefix, connected to
-  Production and Preview with OIDC (`BLOB_STORE_ID`; the read-write token box was left unchecked).
+  Production and Preview with OIDC (`BLOB_STORE_ID`; the read-write token box was left unchecked). **Since Dec 20,
+  2026 (0.5a layer 2):** connected to Production only, so previews can't reach the store; see "Milestone 0.5a" below.
   **Confirmed working live the same day:** Dave's phone (YumYum, reinstalled) showed "Backed up today at 5:08 PM ·
   8 recipes". Artistry uses the same store (`&app=artistry`); its first real backup is still to come (Steph turns it on
   in Studio > Cloud backup).
 
-## Sync between devices: how it works (built Oct 16, 2026, v2.2)
+## Sync between devices: how it works (built Oct 16, 2026, v2.2; live through 2.6. The 0.5b branch replaces it: see Milestone 0.5b)
 - The shared copy is the person's `latest.json` (the same file the backup always wrote, now `version: 2` with
   `sync: {gone, keyT}`), so old backups, day copies and restores keep working.
 - **Server** (api/backup.js): `op=pull&have=<etag>` uses Blob `get(..., {ifNoneMatch})`: nothing changed = a 304, nothing

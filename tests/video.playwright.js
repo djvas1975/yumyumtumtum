@@ -10,11 +10,12 @@ const R = path.join(__dirname, '..');
 const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-video-'));
 const SRV = path.join(SP, 'srv'); fs.mkdirSync(SRV, { recursive: true });
 {
-  let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true');
+  let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true')
+    .split("'__test_host__'").join("'localhost'"); // 0.5a: run the copy like the real app, not as a preview
   const i = s.lastIndexOf('boot();');
   s = s.slice(0, i) + 'boot();\nwindow.__t = {getF: () => F, list, Store, go, refresh};' + s.slice(i + 7);
   fs.writeFileSync(path.join(SRV, 'index.html'), s);
-  fs.writeFileSync(path.join(SRV, 'sw.js'), fs.readFileSync(path.join(R, 'sw.js')));
+  fs.writeFileSync(path.join(SRV, 'sw.js'), fs.readFileSync(path.join(R, 'sw.js'), 'utf8').split("'__test_host__'").join("'localhost'")); // 0.5a: run as the real app's worker
   fs.writeFileSync(path.join(SRV, 'manifest.webmanifest'), fs.readFileSync(path.join(R, 'manifest.webmanifest')));
   fs.mkdirSync(path.join(SRV, 'icons'), { recursive: true });
   ['icon-192.png', 'icon-512.png'].forEach(f => fs.copyFileSync(path.join(R, 'icons', f), path.join(SRV, 'icons', f)));
