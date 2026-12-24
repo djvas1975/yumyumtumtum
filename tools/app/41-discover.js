@@ -1,5 +1,5 @@
 /* ---------- discover: free recipes from Delish, Tasty, and popular recipe blogs ---------- */
-const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map()};
+const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map(), skip:new Set(), seen:new Set(), uw:false, gen:0};
 const DISC_LS = 'yyt-discover-v1';
 const discId = u => { let h = 0; for (let i = 0; i < u.length; i++) h = (h * 33 + u.charCodeAt(i)) | 0; return 'd' + (h >>> 0).toString(36); };
 async function fetchDiscover(q){
@@ -24,7 +24,7 @@ const CUISINE_Q = {'Asian':'asian', 'Middle Eastern':'middle eastern', 'BBQ':'bb
 async function buildFeed(key){
   const P = tasteProfile();
   let queries, opts = {};
-  if (key === 'foryou') { const f = forYouQueries(P); queries = [''].concat(f.queries); opts.seasonal = f.seasonal; opts.season = f.season; }
+  if (key === 'foryou') { const f = forYouQueries(P); queries = YFor.plan({taste:f.queries.filter(x => x !== f.seasonal), seasonal:f.seasonal, protein:f.protein}); opts.seasonal = f.seasonal; opts.season = f.season; }
   else if (key === 'new') queries = [''];
   else if (key.indexOf('c:') === 0) { const c = key.slice(2); queries = [CUISINE_Q[c] || c.toLowerCase()]; }
   else if (key.indexOf('k:') === 0) { opts.cat = key.slice(2); queries = catFeedQueries(opts.cat, P); }
@@ -37,6 +37,7 @@ async function buildFeed(key){
   const res = await Promise.allSettled(queries.map(fetchDiscover));
   const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!ok.length) throw res[0].reason;
+  const failed = res.length - ok.length;
   const byUrl = new Map();
   ok.forEach(l => l.forEach(it => {
     const k = normUrl(it.url); const x = byUrl.get(k);
@@ -47,6 +48,7 @@ async function buildFeed(key){
   // a category's ideas: drop the ones whose name says they're something else
   const out = opts.cat ? ranked.filter(it => { const c = catsOf({title:it.title}); return !c.length || c.indexOf(opts.cat) >= 0; }) : ranked;
   if (opts.hol) out.forEach(it => { it.hol = opts.hol; }); // saving one files it under that holiday
+  out.failed = failed; // searches that didn't answer ("Some sites didn't answer")
   return out;
 }
 function remember(items){ items.forEach(it => { it.id = it.id || discId(it.url); DISC.byId.set(it.id, it); }); return items; }
@@ -59,9 +61,11 @@ function loadFeed(key, force){
   if (!force && f.error && f.sig === sig && Date.now() - (f.t || 0) < 60e3) return;
   DISC.feeds[key] = Object.assign({}, f, {loading:true, error:''});
   redrawDiscover();
+  const gen = key === 'foryou' ? ++DISC.gen : 0;
   buildFeed(key).then(items => {
-    DISC.feeds[key] = {items:remember(items), t:Date.now(), sig:sig, loading:false, error:''};
-    if (key === 'foryou') writeLS(DISC_LS, {t:Date.now(), sig:sig, items:items.slice(0, 60)});
+    if (key === 'foryou' && gen !== DISC.gen) return; // a newer refresh took over
+    DISC.feeds[key] = {items:remember(items), t:Date.now(), sig:sig, loading:false, error:'', failed:items.failed || 0};
+    if (key === 'foryou') writeLS(DISC_LS, {t:Date.now(), sig:sig, items:items.slice(0, 120)});
   }).catch(e => {
     DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false, t:Date.now(), sig:sig, error:(e && e.message) || "Couldn't load recipes."});
   }).then(redrawDiscover);
@@ -75,7 +79,7 @@ function feedItems(key){
   const f = DISC.feeds[key]; if (!f || !f.items) return [];
   const saved = new Set(list().map(r => r.url ? normUrl(r.url) : '').filter(Boolean));
   const hide = new Set(tasteStore().hide);
-  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title); });
+  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && !DISC.skip.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title); });
 }
 function redrawDiscover(){
   const r = cur();
@@ -93,7 +97,8 @@ function dcard(it, inRow){
     + '<div class="media">' + artHTML(ART._) + img + '<span class="srcbadge">' + esc(it.sourceName || hostOf(it.url)) + '</span></div>'
     + '<button class="heart' + (sid ? ' on' : '') + '" data-dsave="' + esc(it.id) + '" aria-label="' + (sid ? 'Saved. Open it' : 'Save to your Yums') + '">' + icon(sid ? 'heartf' : 'heart') + '</button>'
     + (sid ? '' : '<button class="dnope" data-dnope="' + esc(it.id) + '" aria-label="Not for me">' + icon('x') + '</button>')
-    + '<div class="card-body"><h3>' + esc(it.title) + '</h3><p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p></div></article>';
+    + '<div class="card-body"><h3>' + esc(it.title) + '</h3><p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p>'
+    + (it.timeText ? '<p class="meta tm">' + esc(it.method ? it.method : it.timeText) + '</p>' : '') + '</div></article>';
 }
 const skelCards = (n) => Array.from({length:n}, () => '<div class="card skel" aria-hidden="true"><div class="media"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
 function homeDiscoverSec(){
@@ -130,6 +135,7 @@ function discFeedHTML(rt){
   const shown = rt.shown || 24;
   let h = '';
   if (key === 'foryou') h += '<p class="dhint">' + (list().some(r => !r.sample) ? 'Picked from what you save, cook, and rate. Tap ' + icon('x') + ' on anything that\'s not your thing and it learns. Foods you never eat go in Me.' : 'Save a few recipes you like and these picks get more personal.') + '</p>';
+  if (key === 'foryou' && items.length) return h + forYouHTML(f, items) + alsoTryHTML(q);
   if (f.loading && !items.length) h += '<div class="grid">' + skelCards(6) + '</div>';
   else if (f.error && !items.length) h += '<div class="empty small"><h3>Couldn\'t load recipes</h3><p>' + esc(f.error) + '</p><button class="btn ghost" data-act="dretry">Try again</button></div>';
   else if (!items.length) h += '<div class="empty small"><h3>Nothing found</h3><p>' + (q ? 'Try a shorter search, like one main ingredient or dish.' : 'Check back in a bit.') + '</p></div>';
@@ -139,9 +145,11 @@ function discFeedHTML(rt){
       + (items.length > shown ? '<div class="morebar"><button class="btn ghost" data-act="dmore">Show more</button></div>' : '')
       + edamamNote(items.slice(0, shown));
   }
-  h += '<div class="dnote"><b>Also try</b><span>These sites don\'t let outside apps search them, but you can search there and tap Share, then YumYum, to save a recipe.</span><div class="morelinks">'
+  return h + alsoTryHTML(q);
+}
+function alsoTryHTML(q){
+  return '<div class="dnote"><b>Also try</b><span>These sites don\'t let outside apps search them, but you can search there and tap Share, then YumYum, to save a recipe.</span><div class="morelinks">'
     + MORE_SITES.map(s => '<a class="chip" href="' + esc(q ? s[1](q) : s[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + icon('ext') + '</a>').join('') + '</div></div>';
-  return h;
 }
 function mountDiscover(r){
   const input = $('#dq'); if (!input) return;
@@ -198,7 +206,8 @@ function previewHTML(it){
     }
     if (!nI && !nS) body += '<p class="readst">No recipe card on that page. Open it on ' + esc(site) + ' to read it.</p>';
   }
-  if (!sid) body += '<button class="linkbtn sm pv-nope" data-dnope="' + esc(it.id) + '">Not for me</button>';
+  if (!sid) body += '<div class="pv-fb"><button class="chip" data-act="dmorel" data-id="' + esc(it.id) + '">More like this</button><button class="chip" data-act="dlessl" data-id="' + esc(it.id) + '">Less like this</button><button class="chip" data-act="dskip" data-id="' + esc(it.id) + '">Skip for now</button><button class="chip" data-dnope="' + esc(it.id) + '">Not for me</button></div>'
+    + (it.timeText ? '<p class="hint">' + esc(it.timeText + (it.method ? ' · ' + it.method : '')) + '</p>' : '');
   return '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>Recipe</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>'
     + '<div class="sh-body">' + body + '</div>'
     + '<div class="sh-foot"><a class="btn ghost" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + icon('ext') + '<span>' + esc(site.length > 14 ? 'Open the site' : 'Open on ' + site) + '</span></a>'
@@ -274,3 +283,65 @@ async function resetTaste(){
 
 restoreFeed();
 
+
+/* ---------- Just for You lanes (Batch 2; the rules are in lib/foryou.js, copied in as YFor) ---------- */
+// Built from the For you searches already loaded (at most 6 a refresh, cached 3 hours, no polling). Refresh shuffles
+// what's shown first from the same ideas (no new searches unless the cache is old); ideas shown last time go last.
+function forYouCtx(){
+  const P = tasteProfile(), mine = list().filter(r => !r.sample), fam = {};
+  mine.forEach(r => { const k = YFor.family(r.title || ''); if (k) fam[k] = (fam[k] || 0) + 1; });
+  const se = holSeason(new Date()).season;
+  return {
+    rank: items => items.slice().sort((a, b) => (DISC.seen.has(normUrl(a.url)) ? 1 : 0) - (DISC.seen.has(normUrl(b.url)) ? 1 : 0)),
+    url: normUrl, cuisineOf: it => guessCuisine({title:it.title}), catsOf: it => catsOf({title:it.title}),
+    liked: {cuisines:new Set(topCuisines(P).map(k => k.slice(8))), families:new Set(Object.keys(fam).filter(k => fam[k] >= 2))},
+    gear: YFor.gearFromSaved(mine.map(r => r.title || ''), (Store.settings && Store.settings.gear) || []),
+    season: {name:se.name.toLowerCase(), kw:se.kw}, holidayWords: new Set([].concat.apply([], HOLIDAYS.map(h => h.kw))),
+    kitchen: hasKitchen()
+  };
+}
+function forYouHTML(f, items){
+  const L = YFor.buildLanes(items, forYouCtx());
+  const shownNow = [];
+  let h = '<div class="fy-top"><p class="fy-count">' + plural(L.distinct, 'idea') + ' in ' + plural(L.lanes.filter(l => !l.lazy).length, 'lane') + '</p>'
+    + '<button class="btn ghost sm" data-act="fyrefresh">' + icon('swap') + 'Refresh</button></div>';
+  if (f.stale && !f.loading) h += '<p class="readst">Saved from ' + esc(fmtAgo(f.t)) + '. ' + (navigator.onLine === false ? 'You\'re offline.' : '') + '</p>';
+  if (f.loading) h += '<p class="readst"><span class="spin sm"></span>Finding more…</p>';
+  if (f.failed) h += '<p class="readst">Some sites didn\'t answer. These are the ones that did.</p>';
+  L.lanes.forEach(l => {
+    if (l.lazy) { h += useWhatLaneHTML(); return; }
+    l.items.forEach(it => shownNow.push(normUrl(it.url)));
+    h += '<section class="sec lane"><div class="sec-h"><h2>' + esc(l.label) + ' <span class="muted">' + l.items.length + '</span></h2></div>' + (l.note ? '<p class="lnote">' + esc(l.note) + '</p>' : '')
+      + '<div class="row scroll-x" data-sx="ln-' + esc(l.key) + '">' + l.items.map(it => dcard(it, true)).join('') + '</div></section>';
+  });
+  DISC.shownNow = shownNow;
+  return h + edamamNote(items.slice(0, 60));
+}
+const fmtAgo = t => { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 60 ? plural(Math.max(1, m), 'minute') + ' ago' : m < 1440 ? plural(Math.round(m / 60), 'hour') + ' ago' : new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
+// "Use what you have": nothing is searched until it's opened; then it's What can I cook's own search and 6-hour cache
+function useWhatLaneHTML(){
+  let b;
+  if (!DISC.uw) b = '<button class="uwopen" data-act="uwopen">' + icon('pot') + '<span><b>See what you can make</b><small>From what\'s in your kitchen, using What can I cook</small></span>' + icon('back', 'flip') + '</button>';
+  else if (COOK.loading && !COOK.items) b = '<div class="row scroll-x">' + skelCards(3) + '</div>';
+  else if (COOK.error && !COOK.items) b = '<p class="readst bad">' + esc(COOK.error) + ' <button class="linkbtn sm" data-act="uwopen">Try again</button></p>';
+  else { const m = webMatches('').slice(0, 8); b = m.length ? '<div class="row scroll-x" data-sx="ln-uw">' + m.map(kcardWeb).join('') + '</div>' : '<p class="dhint">Nothing yet that uses what you have. Add a few more foods in What can I cook.</p>'; }
+  return '<section class="sec lane"><div class="sec-h"><h2>Use what you have</h2><button class="link" data-go="cook">Your kitchen</button></div>' + b + '</section>';
+}
+function forYouRefresh(){
+  (DISC.shownNow || []).forEach(k => DISC.seen.add(k));
+  const f = DISC.feeds.foryou || {};
+  if (Date.now() - (f.t || 0) > 3 * 3600e3) loadFeed('foryou', true); // old: search again (still at most 6)
+  redrawDiscover(); window.scrollTo(0, 0);
+  toast('Fresh picks, the ones you just saw last.');
+}
+function moreLike(id, more){
+  const it = DISC.byId.get(id); if (!it) return;
+  learn(it, more ? 0.8 : -0.8);
+  closeSheet(); redrawDiscover();
+  toast(more ? 'You\'ll see more like that.' : 'You\'ll see less like that.', {label:'Undo', fn:() => { learn(it, more ? -0.8 : 0.8); redrawDiscover(); }});
+}
+function skipIdea(id){
+  const it = DISC.byId.get(id); if (!it) return; const k = normUrl(it.url);
+  DISC.skip.add(k); closeSheet(); redrawDiscover();
+  toast('Skipped for now.', {label:'Undo', fn:() => { DISC.skip.delete(k); redrawDiscover(); }});
+}

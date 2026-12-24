@@ -738,6 +738,17 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 .holhero .hh-t span{font-size:14px;font-weight:600;opacity:.92}
 .holhero .hh-when{flex:none;align-self:flex-start;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:800;white-space:nowrap}
 .wrap>.seg2{margin:4px 0 6px}
+.fy-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
+.fy-count{margin:0;font-size:14px;font-weight:700;color:var(--ink-2)}
+.lane .sec-h h2 .muted{font-size:15px;font-weight:700;margin-left:4px}
+.lnote{margin:-4px 0 8px;font-size:13px;color:var(--ink-3);font-weight:600}
+.card .meta.tm{margin-top:1px;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uwopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:16px;border:1px dashed var(--line);background:var(--surface);text-align:left}
+.uwopen>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.uwopen b{font-size:16px;font-weight:700;color:var(--ink)}
+.uwopen small{font-size:13px;font-weight:600;color:var(--ink-3)}
+.uwopen .ic:first-child{color:var(--basil)}
+.pv-fb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .htgs{display:flex;flex-direction:column;margin-top:6px}
 .htg{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;background:none}
 .htg:last-child{border-bottom:0}

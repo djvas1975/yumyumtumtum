@@ -32,6 +32,9 @@ syncer = sync_js[sync_js.index('/* ---- sync engine (lib/sync.js) ---- */'):sync
 print_js = read('lib', 'print.js')
 printer = print_js[print_js.index('/* ---- print: one recipe on paper ---- */'):print_js.index('/* ---- end print ---- */')].rstrip() + '\n/* ---- end print ---- */\n'
 
+fy_js = read('lib', 'foryou.js')
+foryou = fy_js[fy_js.index('/* ---- for you: Just for You lanes ---- */'):fy_js.index('/* ---- end for you ---- */')].rstrip() + '\n/* ---- end for you ---- */\n'
+
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import app_parts
 app = app_parts.load()
@@ -39,6 +42,6 @@ start = '/* the same text reader the recipe reader uses, for pasted recipe text 
 end = '/* ---------- add / edit ---------- */'
 a = app.index(start) + len(start)
 b = app.index(end)
-app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + app[b:]
-app_parts.save(app)  # back into the parts (50-55 are these copies), and tools/app.html
-print('Caption reader, ingredient matcher, kitchen help, holidays, the sync engine and print copied into tools/app/ (and tools/app.html)')
+app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + foryou + '\n' + app[b:]
+app_parts.save(app)  # back into the parts (50-56 are these copies), and tools/app.html
+print('Caption reader, ingredient matcher, kitchen help, holidays, the sync engine, print and Just for You lanes copied into tools/app/ (and tools/app.html)')

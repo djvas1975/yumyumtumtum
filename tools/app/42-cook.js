@@ -245,6 +245,7 @@ function redrawCook(){
   const r = cur();
   if (r.name === 'cook') { const k = $('#pkit'), c = $('#cookres'), cc = $('#ccats'); if (k) k.innerHTML = kitchenHTML(r); if (cc) cc.innerHTML = cookCatsHTML(r); if (c) c.innerHTML = cookResultsHTML(r); return; }
   if (r.name === 'home') refresh();
+  if (r.name === 'discover' && DISC.uw) redrawDiscover();
 }
 
 /* what you can make */

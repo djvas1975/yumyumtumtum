@@ -83,7 +83,7 @@ function forYouQueries(P){
   const pick = picks.length ? picks[new Date().getDate() % picks.length] : season[1][0];
   const out = q.filter((x, i) => q.indexOf(x) === i).slice(0, 3);
   if (!out.some(x => x.indexOf(pick) >= 0)) out.push(pick);
-  return {queries:out, seasonal:pick, season:season[0]};
+  return {queries:out, seasonal:pick, season:season[0], protein:prots[0] || ''};
 }
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const shortT = s => { s = String(s || ''); return s.length > 34 ? s.slice(0, 32).replace(/\s+\S*$/, '') + '…' : s; };
