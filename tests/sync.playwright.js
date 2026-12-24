@@ -267,6 +267,11 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   // ---------- Sync health, compared with a downloaded backup; the activity log ----------
   await me(P); await P.click('[data-act="cloudmenu"]'); await P.waitForTimeout(300); await P.click('[data-act="synchealth"]'); await P.waitForTimeout(400);
   await shot(P, 's12_health');
+  { // Batch 2: the size of the cloud copy this device last confirmed (read only)
+    const row = await P.$$eval('#sheet .hgrid tr', rs => (rs.map(r => r.textContent).find(t => /^Cloud copy size/.test(t)) || ''));
+    const want = await T(P, () => { const n = new Blob([JSON.stringify(window.__t.SY.base.o)]).size; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; });
+    ok(row === 'Cloud copy size' + want + ' of 3.9 MB', 'Sync health shows the cloud copy\'s size -> ' + row);
+  }
   const file = path.join(SP, 'backup.json');
   fs.writeFileSync(file, await T(P, () => JSON.stringify({ app: 'yumyumtumtum', version: 1, exportedAt: window.__t.now(), settings: window.__t.Store.settings, collections: Array.from(window.__t.Store.cols.values()), recipes: window.__t.list() })));
   await P.setInputFiles('#hfile', file); await P.waitForTimeout(500);

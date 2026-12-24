@@ -177,7 +177,72 @@ async function copyText(txt){
 }
 function openMore(id){
   const r = Store.recipes.get(id); if (!r) return;
-  menuSheet([mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
+  menuSheet([mi('print', 'print', 'Print this recipe', id), mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
+}
+
+/* ---------- print one recipe (Batch 2; the page itself is lib/print.js, copied in as YPrint) ---------- */
+// The choices are kept on this device only (localStorage), so printing never touches sync.
+const PRINT_KEY = 'yyt-print-v1';
+let PRINT = null; // {id, p} while the Print sheet is open
+function printPrefs(){
+  let p = {}; try { p = JSON.parse(localStorage.getItem(PRINT_KEY) || '{}') || {}; } catch (e) {}
+  const us = /^(en-(US|CA|PH)|es-(US|MX)|fr-CA)$/i.test(navigator.language || 'en-US');
+  return {paper: p.paper === 'a4' || p.paper === 'letter' ? p.paper : (us ? 'letter' : 'a4'), photo: p.photo !== false, boxes: p.boxes !== false, notes: p.notes !== false};
+}
+function savePrintPrefs(p){ try { localStorage.setItem(PRINT_KEY, JSON.stringify(p)); } catch (e) {} }
+const printHasPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
+function printSheetHTML(r, p){
+  const chip = (act, k, on, label) => '<button class="chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? icon('check') : '') + label + '</button>';
+  const serv = r.servings ? 'It prints the amounts for ' + esc(String(r.servings)) + ', as the recipe makes. Changing servings comes later.' : 'It prints the amounts as written.';
+  return sheetHead('Print') + '<div class="sh-body">'
+    + '<p class="gsub">Paper</p><div class="chips" style="padding-top:4px">' + chip('printpaper', 'letter', p.paper === 'letter', 'Letter') + chip('printpaper', 'a4', p.paper === 'a4', 'A4') + '</div>'
+    + '<p class="gsub" style="margin-top:14px">On the page</p><div class="chips" style="flex-wrap:wrap;padding-top:4px">'
+    + (printHasPhoto(r) ? chip('printopt', 'photo', p.photo, 'Photo') : '') + chip('printopt', 'boxes', p.boxes, 'Boxes to check off') + (String(r.notes || '').trim() ? chip('printopt', 'notes', p.notes, 'My notes') : '') + '</div>'
+    + '<p class="hint" style="margin-top:14px">' + serv + ' Android\'s print screen opens next: pick a printer, or Save as PDF.</p></div>'
+    + '<div class="sh-foot"><button class="btn primary" data-act="printgo" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print or save as PDF</span></button></div>';
+}
+function openPrint(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  PRINT = {id: id, p: printPrefs()};
+  openSheet(printSheetHTML(r, PRINT.p), {label: 'Print', onClose: () => { PRINT = null; }});
+}
+function printSet(k, v){
+  if (!PRINT) return;
+  PRINT.p[k] = v; savePrintPrefs(PRINT.p);
+  const r = Store.recipes.get(PRINT.id), sh = $('#sheet .sheet'); if (r && sh) sh.innerHTML = printSheetHTML(r, PRINT.p);
+}
+async function printPhoto(r){
+  if (r.photoKey) {
+    const u = PHOTO_URLS.get(r.photoKey); if (u) return u;
+    try { const b = await IDB.get('photos', r.photoKey); if (b) { const nu = URL.createObjectURL(b); PHOTO_URLS.set(r.photoKey, nu); return nu; } } catch (e) {}
+  }
+  return printHasPhoto(r) ? (photoSrc(r) || '') : '';
+}
+function printOpts(r, p){
+  const KH = toolsFor(r), GE = gearFor(r), src = srcLabel(r);
+  return {
+    source: src.charAt(0) === '@' && r.platform !== 'none' ? src + ' on ' + plat(r).name : src,
+    photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes,
+    temps: (KH.temps || []).map(t => { const i = t.indexOf(': '); return i > 0 ? {name: t.slice(0, i), temp: t.slice(i + 2)} : null; }).filter(Boolean),
+    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date()
+  };
+}
+// The printout is a hidden page at the end of <body> (lib/print.js's stylesheet shows it alone when printing). It's
+// left in place after printing, since Android may still be reading it; the next print replaces it.
+async function printGo(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  if (!window.YPrint) { toast('Printing isn\'t ready yet. Close YumYum and open it again.'); return; }
+  const p = (PRINT && PRINT.id === id && PRINT.p) || printPrefs(); savePrintPrefs(p);
+  closeSheet();
+  const o = printOpts(r, p); o.photo = p.photo ? await printPhoto(r) : '';
+  let st = document.getElementById('yprint-css');
+  if (!st) { st = document.createElement('style'); st.id = 'yprint-css'; document.head.appendChild(st); }
+  st.textContent = YPrint.css({paper: p.paper});
+  const old = document.getElementById('yprint'); if (old) old.remove();
+  document.body.insertAdjacentHTML('beforeend', YPrint.markup(r, o));
+  const img = document.querySelector('#yprint img');
+  if (img && !img.complete) await new Promise(res => { img.onload = img.onerror = res; setTimeout(res, 3000); });
+  setTimeout(() => { try { window.print(); } catch (e) { toast('This browser can\'t print from here.'); } }, 60);
 }
 async function deleteRecipe(id){
   closeSheet();

@@ -49,6 +49,7 @@ PARTS = [
     ('52-lib-kitchen.js', ('line', '/* ---- kitchen help: swaps and cookware tips ---- */', 1)),
     ('53-lib-holidays.js', ('line', '/* ---- holidays: food holidays and seasons ---- */', 1)),
     ('54-lib-sync.js', ('line', '/* ---- sync engine (lib/sync.js) ---- */', 1)),
+    ('55-lib-print.js', ('line', '/* ---- print: one recipe on paper ---- */', 1)),
     ('60-editor.js', ('line', '/* ---------- add / edit ---------- */', 1)),
     ('61-kept-form.js', ('prefix', '/* ---------- v2.4.1: keep an unsaved Save/Edit form', 1)),
     ('62-fill-video-screenshot.js', ('prefix', '/* ---------- fill in from a video (Gemini', 1)),

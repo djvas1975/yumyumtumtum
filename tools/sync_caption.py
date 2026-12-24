@@ -5,6 +5,7 @@
 - the swaps and cookware tips from lib/kitchen.js (the app uses them on the recipe page)
 - the food holidays and seasons from lib/holidays.js (the app's Holidays & seasons section)
 - the sync engine from lib/sync.js (0.5b: merging the phone's and the tablet's recipes; the app calls it as YSync)
+- one recipe on paper from lib/print.js (Batch 2: the recipe menu's Print; the app calls it as YPrint)
 
 Run this after changing either one, then rebuild:
 
@@ -28,6 +29,9 @@ holidays = hol_js[hol_js.index('/* ---- holidays: food holidays and seasons ----
 sync_js = read('lib', 'sync.js')
 syncer = sync_js[sync_js.index('/* ---- sync engine (lib/sync.js) ---- */'):sync_js.index('/* ---- end sync engine ---- */')].rstrip() + '\n/* ---- end sync engine ---- */\n'
 
+print_js = read('lib', 'print.js')
+printer = print_js[print_js.index('/* ---- print: one recipe on paper ---- */'):print_js.index('/* ---- end print ---- */')].rstrip() + '\n/* ---- end print ---- */\n'
+
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import app_parts
 app = app_parts.load()
@@ -35,6 +39,6 @@ start = '/* the same text reader the recipe reader uses, for pasted recipe text 
 end = '/* ---------- add / edit ---------- */'
 a = app.index(start) + len(start)
 b = app.index(end)
-app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + app[b:]
-app_parts.save(app)  # back into the parts (50-54 are these copies), and tools/app.html
-print('Caption reader, ingredient matcher, kitchen help, holidays and the sync engine copied into tools/app/ (and tools/app.html)')
+app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + app[b:]
+app_parts.save(app)  # back into the parts (50-55 are these copies), and tools/app.html
+print('Caption reader, ingredient matcher, kitchen help, holidays, the sync engine and print copied into tools/app/ (and tools/app.html)')

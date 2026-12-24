@@ -1,5 +1,13 @@
 /* ---------- Sync health: the numbers Dave can compare with a downloaded backup file ---------- */
 function healthOf(o){ return YSync.health(o); }
+// Batch 2: how big the last cloud copy this device confirmed is (read only; one send can be at most 3.9 MB). Photos are
+// separate files and aren't counted.
+function cloudSizeText(){
+  if (!CLOUD.on || !SY.base || !SY.base.o) return '—';
+  let n = 0; try { n = new Blob([JSON.stringify(SY.base.o)]).size; } catch (e) { return '—'; }
+  const t = n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  return t + ' of 3.9 MB';
+}
 function openHealth(fileH, fileName){
   const c = syncCounts(), h = healthOf({recipes:list(), collections:Array.from(Store.cols.values()), settings:Store.settings});
   const rows = [['Recipes', h.recipes, 'recipes'], ['With notes', h.notes, 'notes'], ['Rated', h.ratings, 'ratings'], ['Times made (all recipes)', h.made, 'made'], ['Tags', h.tags, 'tags'], ['Collections', h.collections, 'collections'], ['Grocery list items', h.list, 'list'], ['Kitchen items', h.kitchen, 'kitchen'], ['With a photo', h.photos, 'photos']];
@@ -8,6 +16,7 @@ function openHealth(fileH, fileName){
     + rows.map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td>' + cell(x[2], x[1]) + '</tr>').join('')
     + [['Photos confirmed in the cloud', c.photosOk], ['Photos sent, not checked yet', c.photosUnverified], ['Photos waiting to send', c.photosWaiting], ['Photos that couldn\'t be sent yet', c.photosFailed], ['Photos coming down', c.photosDown], ['Photos missing from the cloud', c.photosMissing]]
       .map(x => '<tr><td>' + x[0] + '</td><td>' + (CLOUD.on ? x[1] : '—') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>').join('')
+    + '<tr><td>Cloud copy size</td><td>' + cloudSizeText() + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
     + '<tr><td>To review</td><td>' + c.review + '</td>' + (fileH ? '<td>' + (fileH.review || 0) + '</td>' : '') + '</tr>'
     + '<tr><td>App version</td><td>' + APP_VER + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
     + '<tr><td>Sync version</td><td>' + YSync.SYNCV + (SY.hold ? ' (holding)' : '') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr></table>';
