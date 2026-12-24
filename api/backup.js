@@ -57,10 +57,45 @@ const MAX_BACKUP = 4 * 1024 * 1024;
 const MAX_PHOTO = 4 * 1024 * 1024;
 let BLOB = null; // the @vercel/blob SDK (tests swap in a fake)
 let FAKE = false; // true once a test has swapped in a fake store
-const blob = () => BLOB || (BLOB = require('@vercel/blob'));
+const blob = () => BLOB || (BLOB = timed(require('@vercel/blob')));
+
+// One log line per request on Vercel (read with the Vercel connector, runtime logs; Hobby keeps about an hour):
+// the op, the answer, how long it took and each storage call (which kind of file, how long, any error's name).
+// No recovery codes, folder names or recipe text. Off in the tests (no VERCEL there).
+const { AsyncLocalStorage } = require('async_hooks');
+const REQ = new AsyncLocalStorage();
+const LOGS = () => !!process.env.VERCEL && !FAKE;
+const fileKind = p => { p = String(p || ''); return /latest\.json$/.test(p) ? 'latest' : /migrated\.json$/.test(p) ? 'marker' : /\/photos\//.test(p) ? 'photo' : /\/days\//.test(p) ? 'day' : /_people|_artistry/.test(p) ? 'people' : 'other'; };
+function timed(sdk) {
+  const out = Object.assign({}, sdk);
+  ['put', 'get', 'head', 'list', 'del'].forEach(fn => {
+    if (typeof sdk[fn] !== 'function') return;
+    out[fn] = async (...a) => {
+      const L = REQ.getStore(), t = Date.now(), c = { fn, f: fn === 'list' ? 'list' : fileKind(Array.isArray(a[0]) ? a[0][0] : a[0]) };
+      if (L) L.calls.push(c);
+      try { const r = await sdk[fn](...a); c.ms = Date.now() - t; if (r && r.statusCode) c.st = r.statusCode; if (fn === 'get' && !r) c.st = 404; return r; }
+      catch (e) { c.ms = Date.now() - t; c.err = String((e && e.name) || 'Error').slice(0, 40) + (e && e.message ? ': ' + String(e.message).replace(/[0-9a-f]{32,}/g, '…').slice(0, 80) : ''); throw e; }
+      finally { if (L && c.ms > 5000) console.log('[backup] slow ' + JSON.stringify({ op: L.op, c })); }
+    };
+  });
+  return out;
+}
+function logEnd(L, res) {
+  try { console.log('[backup] ' + JSON.stringify({ op: L.op, m: L.m, sv: L.sv, st: res.statusCode, ms: Date.now() - L.t0, inKB: L.inKB, ans: L.ans, calls: L.calls })); } catch (e) {}
+}
 let PEOPLE = {}; // cached lists of code hashes that have a backup folder, per app
 
 module.exports = async (req, res) => {
+  if (!LOGS() || req.method === 'OPTIONS') return handle(req, res);
+  const q = req.query || {};
+  const L = { op: String(q.op || ''), m: req.method, sv: String(q.sv || ''), t0: Date.now(), calls: [], inKB: Math.round((+((req.headers || {})['content-length']) || 0) / 1024) };
+  console.log('[backup] start ' + JSON.stringify({ op: L.op, m: L.m, sv: L.sv, inKB: L.inKB }));
+  const json = res.json && res.json.bind(res);
+  if (json) res.json = o => { try { L.ans = Object.keys(o || {}).filter(k => o[k] === true || k === 'error').map(k => k === 'error' ? 'error=' + String(o.error).slice(0, 80) : k).join(' '); } catch (e) {} return json(o); };
+  try { await REQ.run(L, () => handle(req, res)); }
+  finally { logEnd(L, res); }
+};
+async function handle(req, res) {
   if (!cors(req, res)) return;
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'content-type, x-backup-key, x-photo-type');

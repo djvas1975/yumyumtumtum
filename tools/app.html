@@ -6545,7 +6545,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '2.7', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '2.7.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -6771,13 +6771,20 @@ async function syncPhotoUp(k){
 function syncPhotoFailed(k, why){ const p = SY.photos[k] || {}; SY.photos[k] = Object.assign({}, p, {s:'p', err:String(why).slice(0, 120), tries:(p.tries || 0) + 1, at:Date.now()}); }
 async function syncPhotosUp(recs){
   const keys = Array.from(new Set(recs.filter(r => r.photoKey).map(r => r.photoKey)));
-  let failed = 0;
-  for (const k of keys) {
+  let failed = 0, first = '', left = 0, netFails = 0;
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
     if (photoState(k) === 'c' && !(SY.photos[k].uv && !SY.oldServer)) continue;
     if (SY.photos[k] && SY.photos[k].uv) { delete SY.photos[k].uv; SY.photos[k].s = 'p'; SY.photos[k].chk = 0; CLOUD.sent[k] = 1; } // check it now that the server can
-    try { if (!await syncPhotoUp(k)) { failed++; syncPhotoFailed(k, 'It didn\'t arrive in one piece.'); } }
-    catch (e) { failed++; syncPhotoFailed(k, (e && e.message) || 'It didn\'t go through.'); if (e.needsSetup || navigator.onLine === false) break; }
+    try { if (!await syncPhotoUp(k)) { failed++; syncPhotoFailed(k, 'It didn\'t arrive in one piece.'); first = first || 'It didn\'t arrive in one piece.'; } netFails = 0; }
+    catch (e) {
+      failed++; syncPhotoFailed(k, (e && e.message) || 'It didn\'t go through.'); first = first || (e && e.message) || 'It didn\'t go through.';
+      netFails = e.network ? netFails + 1 : 0;
+      // the server can't be reached (twice in a row): the other photos wait for the next try (no point asking 25 times)
+      if (e.needsSetup || netFails >= 2 || navigator.onLine === false) { left = keys.slice(i + 1).filter(x => photoState(x) !== 'c').length; break; }
+    }
   }
+  if (failed) syncLog(plural(failed, 'photo') + ' couldn\'t be sent' + (left ? ' (' + left + ' more waiting)' : '') + ': ' + first);
   saveSY();
   return failed;
 }
@@ -6810,7 +6817,7 @@ async function syncRun(how){
   if (navigator.onLine === false) { redrawCloud(); return false; } // offline: changes wait here, and go out when it's back online
   if (!manual && SY.nextAt && Date.now() < SY.nextAt) { syncSoon(SY.nextAt - Date.now() + 200); return false; }
   CLOUD_BUSY = true; redrawCloud();
-  let ok = false;
+  let ok = false; SY_STEP = '';
   try { ok = await syncRounds(manual, how === 'bg'); }
   catch (e) { syncFail(e); ok = false; }
   finally { CLOUD_BUSY = false; saveSY(); saveCloud(); redrawCloud(); refreshRev(); if (SY_AGAIN) { SY_AGAIN = false; syncSoon(1500); } }
@@ -6818,6 +6825,7 @@ async function syncRun(how){
 }
 const cloudBackup = syncRun; // the old name, for the buttons
 function refreshRev(){ const v = cur(); if (v && (v.name === "recipe" || v.name === "me")) refresh(); }
+let SY_STEP = ''; // what the sync was doing, for Sync activity
 function syncFail(e){
   SY.fails = (SY.fails || 0) + 1;
   const steps = [30e3, 120e3, 600e3, 1800e3];
@@ -6826,7 +6834,7 @@ function syncFail(e){
   SY.nextAt = Date.now() + wait;
   SY.err = e && e.needsSetup ? 'setup' : ((e && e.message) || 'The sync didn\'t go through.');
   CLOUD.err = SY.err;
-  syncLog('Couldn\'t sync: ' + (SY.err === 'setup' ? 'the storage isn\'t set up in Vercel yet' : SY.err));
+  syncLog('Couldn\'t sync' + (SY_STEP ? ' (' + SY_STEP + ')' : '') + ': ' + (SY.err === 'setup' ? 'the storage isn\'t set up in Vercel yet' : SY.err));
   syncSoon(wait + 200);
 }
 async function syncRounds(manual, bg){
@@ -6836,7 +6844,7 @@ async function syncRounds(manual, bg){
     const rev0 = localRev();
     // 1. the cloud copy (after a conflict or an unclear answer: a full pull, never the one this device thinks it has)
     const have = !fresh && SY.base && SY.base.etag ? SY.base.etag : '';
-    let j;
+    let j; SY_STEP = 'getting the cloud copy';
     try { j = await cloudJSON('op=pull&have=' + encodeURIComponent(have) + (SY.hold ? '&hold=1' : '')); }
     catch (e) { if (!e.empty) throw e; j = {ok:true, none:true}; } // a brand-new code: nothing in the cloud yet
     SYNC.lastPull = Date.now();
@@ -6893,7 +6901,9 @@ async function syncRounds(manual, bg){
       return false;
     }
     // 4. photos first: a recipe goes up with its photo, and the photo counts only when the cloud has the same bytes
+    SY_STEP = 'sending photos';
     const pfail = await syncPhotosUp(m.send);
+    SY_STEP = 'sending your changes';
     const o = syncPayload(syncMergedAgain(m));
     // 5. nothing different from the cloud (or only small things that can wait): confirmed without a write
     const same = cloud && !legacy && !lost && YSync.boxSig(o) === YSync.boxSig(cloud);
