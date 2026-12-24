@@ -780,6 +780,12 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 .uwopen small{font-size:13px;font-weight:600;color:var(--ink-3)}
 .uwopen .ic:first-child{color:var(--basil)}
 .pv-fb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.printrow{width:100%;margin-top:14px;min-height:48px}
+.fyn{font-weight:600;color:var(--ink-3);font-size:12.5px}
+.chip.on .fyn{color:inherit;opacity:.8}
+.fy-top .fy-count{flex:1;min-width:0}
+.fy-top .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fy-on{margin-bottom:8px}
 .htgs{display:flex;flex-direction:column;margin-top:6px}
 .htg{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;background:none}
 .htg:last-child{border-bottom:0}

@@ -82,6 +82,14 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
   await p.click('.bigsearch .bs-main'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => window.__t.cur().name === 'search' && document.activeElement && document.activeElement.id === 'q'), 'the search bar opens Search, ready to type');
   await p.evaluate(() => window.__t.go({ name: 'home' })); await p.waitForTimeout(600); // Search is a bottom-bar place: no back step
+  // Refresh on Home, 5 times: the 4 ideas shown change every time, with no new searches (Batch 2 QA item 1)
+  const asked = []; p.on('request', rq => { if (/api\/discover/.test(rq.url())) asked.push(rq.url()); });
+  const four = () => p.evaluate(() => Array.from(document.querySelectorAll('.fyp .card')).filter(c => c.getBoundingClientRect().width > 0).map(c => c.querySelector('h3').textContent));
+  const sets = [await four()];
+  for (let i = 0; i < 5; i++) { await p.click('[data-act="fyrefresh"][data-s="home"]'); await p.waitForTimeout(400); sets.push(await four()); }
+  const overlaps = sets.slice(1).map((x, i) => x.filter(t => sets[i].indexOf(t) >= 0).length);
+  const homeDistinct = new Set([].concat.apply([], sets)).size;
+  ok(sets.every(x => x.length === 4) && overlaps.every(o => o === 0) && homeDistinct >= 12 && !asked.length, 'Refresh 5 times on Home: 4 new ideas each time, cycling through all ' + homeDistinct + ' Picked for you ideas in this test pool, no new searches -> overlaps ' + overlaps.join(','));
   await p.click('.fy-chips [data-act="homelane"]:nth-child(2)'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.querySelector('.fy-chips .on') === document.querySelectorAll('.fy-chips .chip')[1]), 'a lane chip switches the ideas shown');
   await p.ctx.close();

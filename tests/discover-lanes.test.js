@@ -101,5 +101,25 @@ const r6 = Y.buildLanes(carnitasPool().slice(0, 60), Object.assign({}, CTX, { ki
 const all6 = [].concat.apply([], r6.lanes.map(l => l.items));
 ok(r6.distinct > 0 && r6.distinct <= 6 && max(count(all6, i => Y.family(i.title))) <= 2, 'only the carnitas search answered (all Mexican, nothing to balance with): a few varied ones, never more than half a lane\'s room (' + r6.distinct + ': ' + all6.map(i => i.title).join(', ') + ')');
 
+// ---- filters (Batch 2 corrective patch): only what the idea says; true counts; any in a group, all across groups ----
+const FCTX = { cuisineOf, catsOf: it => /soup|stew/i.test(it.title) ? ['soups'] : /cookie|cobbler/i.test(it.title) ? ['desserts'] : ['main'],
+  mainOf: it => ['chicken', 'beef', 'pork'].filter(w => new RegExp('\\b' + w + '\\b', 'i').test(it.title)) };
+const FP = [{ title: 'Chicken Tacos', totalTime: 25 }, { title: 'Slow Cooker Beef Stew' }, { title: '30-Minute Chicken Fajitas' }, { title: 'Beef Enchiladas', totalTime: 55 },
+  { title: 'Chicken Noodle Soup' }, { title: 'Pork Carnitas', totalTime: 240 }, { title: 'Chocolate Chip Cookies' }, { title: 'Lemon Cod', cuisine: 'Mediterranean' }, { title: 'Grilled Chicken and Pork Skewers' }];
+const f0 = Y.filterIdeas(FP, {}, FCTX);
+ok(f0.items.length === FP.length && f0.active === 0, 'no filters: every idea');
+ok(f0.counts.main.chicken === 4 && f0.counts.main.beef === 2 && f0.counts.main.pork === 2, 'main ingredient counts are the true counts (an idea with two counts in both) -> ' + JSON.stringify(f0.counts.main));
+ok(f0.counts.time['30'] === 2 && f0.counts.time['60'] === 3 && !Object.keys(f0.counts.time).some(k => !/^(30|60)$/.test(k)), 'time only from the card or the name: 2 in 30 min, 3 in an hour (Pork Carnitas 240 min in neither) -> ' + JSON.stringify(f0.counts.time));
+ok(f0.counts.method['slow cooker'] === 1 && f0.counts.method.grill === 1, 'method from the name -> ' + JSON.stringify(f0.counts.method));
+ok(f0.counts.cuisine.Mexican === 4 && f0.counts.cuisine.Mediterranean === 1, 'cuisine from the name, or the card when the name says nothing -> ' + JSON.stringify(f0.counts.cuisine));
+const f1 = Y.filterIdeas(FP, { main: ['chicken'] }, FCTX);
+ok(f1.items.length === 4 && f1.counts.time['30'] === 2 && f1.counts.main.beef === 2, 'Chicken picked: 4 ideas; other groups count within them, its own group still shows the others (Beef 2)');
+const f2 = Y.filterIdeas(FP, { main: ['chicken', 'beef'] }, FCTX);
+ok(f2.items.length === 6, 'two picks in one group: either one (6 ideas)');
+const f3 = Y.filterIdeas(FP, { main: ['chicken'], time: ['30'] }, FCTX);
+ok(f3.items.map(i => i.title).join('|') === 'Chicken Tacos|30-Minute Chicken Fajitas' && f3.active === 2, 'across groups: all of them (Chicken and 30 min or less)');
+ok(Y.filterIdeas(FP, { method: ['air fryer'] }, FCTX).items.length === 0, 'a pick nothing has: no ideas (nothing made up)');
+ok(Y.facetsOf({ title: 'Easy Dinner' }, FCTX).time.length === 0 && Y.facetsOf({ title: 'Easy Dinner' }, FCTX).method.length === 0, 'an idea that says nothing has no time and no method');
+
 console.log(fails ? '\n' + fails + ' of ' + n + ' FAILED' : '\nAll ' + n + ' lane tests passed');
 process.exit(fails ? 1 : 0);

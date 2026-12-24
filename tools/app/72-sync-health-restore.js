@@ -98,6 +98,7 @@ function cloudPanel(){
       : c.photosMissing ? 'Waiting for ' + plural(c.photosMissing, 'photo') + ' your other device hasn\'t sent yet' : c.photosUnverified ? plural(c.photosUnverified, 'photo') + ' sent, not checked yet' : 'On. The first sync is coming up.';
     st = '<p class="cstat warn">' + (navigator.onLine === false ? 'Offline · ' : '') + esc(head) + esc(next) + '</p>' + (SY.okAt ? '<p class="hint">Last synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
   }
+  else if (s.k === 'ask') st = '<p class="cstat warn">' + esc(plural(c.onlyHere, 'recipe') + (c.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review') + '</p>' + (SY.okAt ? '<p class="hint">Everything else synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
   else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'recipe') + '</span></p>' + how;
   if (s.k !== 'off') {
     if (c.photosFailed) st += '<p class="hint">' + plural(c.photosFailed, 'photo') + ' couldn\'t be sent yet. YumYum tries again by itself.</p>';

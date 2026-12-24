@@ -19,6 +19,10 @@
 //       myNotes      true (default): Dave's own notes are printed; false leaves them out
 //       boxes        true (default): a box to check off beside each ingredient; false: none
 //       paper        css() only: 'letter' or 'a4' sets the page size the print screen starts with (none: the phone's)
+//       size         'standard' (default), 'compact' (smaller type and spacing, narrower margins: fewer pages) or
+//                    'large' (large print: 14 pt text, one column of steps, bigger boxes). The app's "Automatic" picks
+//                    standard or compact by measuring (fewer pages); this file never guesses. Pass it to css() too.
+//       nutrition    true: the recipe's nutrition per serving (as listed by the recipe); default false
 //       title        css() only: the recipe's name, printed small at the top of page 2 and on ("… (continued)"), so a
 //                    loose second page still says what it belongs to (CSS page margin boxes, Chrome 131+; older ones skip it)
 //       printedAt    a Date for the footer (tests pass a fixed one)
@@ -56,11 +60,15 @@
 
   // ingredients beside the steps fit a typical recipe on one page; a long list goes across the page in two
   // columns with the steps under it, so it doesn't run down a narrow column onto a second page
-  function layout(r) {
+  function layout(r, size) {
     const ing = list(r && r.ingredients);
     const lines = ing.length, longest = ing.reduce((m, x) => Math.max(m, x.length), 0);
+    if (size === 'large') return 'stack';
+    if (size === 'compact') return lines > 24 || (lines > 16 && longest > 70) ? 'stack' : 'side';
     return lines > 18 || (lines > 12 && longest > 70) ? 'stack' : 'side';
   }
+  const SIZES = ['standard', 'compact', 'large'];
+  const sizeOf = o => SIZES.indexOf(o && o.size) >= 0 ? o.size : 'standard';
 
   function meta(r, o) {
     const out = [];
@@ -107,14 +115,16 @@
     r = r || {}; o = o || {};
     const ing = list(r.ingredients), steps = list(r.steps), tips = list(r.srcNotes), gear = list(o.gear || r.equipment);
     const notes = o.myNotes === false ? '' : String(r.notes || '').trim();
-    const nut = Array.isArray(r.nutrition) ? r.nutrition.filter(x => x && x.label && x.value) : [];
+    const nut = o.nutrition && Array.isArray(r.nutrition) ? r.nutrition.filter(x => x && x.label && x.value) : [];
     const temps = (o.temps || []).filter(t => t && t.name && t.temp);
     const photo = o.photoSize === 'none' ? '' : String(o.photo || '');
-    const lay = layout(r);
+    const size = sizeOf(o), lay = layout(r, size);
+    // large print: one column of ingredients when the lines are long
+    const oneCol = size === 'large' && ing.some(x => x.length > 42);
     const url = shortUrl(r.url);
     const source = String(o.source || r.source || r.siteName || '').trim();
     const scaled = o.scale && o.scale !== 1;
-    let h = '<article id="yprint" class="yp yp-' + lay + (photo ? ' yp-hasphoto' : '') + (o.boxes === false ? ' yp-nobox' : '') + '" lang="en">';
+    let h = '<article id="yprint" class="yp yp-' + lay + ' yp-' + size + (oneCol ? ' yp-onecol' : '') + (photo ? ' yp-hasphoto' : '') + (o.boxes === false ? ' yp-nobox' : '') + '" lang="en">';
     h += '<header class="yp-head">';
     if (photo) h += '<img class="yp-photo" src="' + esc(photo) + '" alt="">';
     h += '<div class="yp-titles"><h1>' + esc(r.title || 'Untitled recipe') + '</h1>';
@@ -147,7 +157,7 @@
     o = o || {};
     const show = o.screen ? '#yprint{display:block}' : '#yprint{display:none}';
     return show + `
-@page{${o.paper === 'a4' ? 'size:A4;' : o.paper === 'letter' ? 'size:letter;' : ''}margin:12mm 12mm 13mm}
+@page{${o.paper === 'a4' ? 'size:A4;' : o.paper === 'letter' ? 'size:letter;' : ''}margin:${sizeOf(o) === 'compact' ? '9mm 10mm 10mm' : '12mm 12mm 13mm'}}
 ${o.title ? '@page{@top-left{content:"' + cssStr(o.title) + ' (continued)";font:600 8.5pt/1.2 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#555;vertical-align:bottom;padding-bottom:2.5mm}}@page:first{@top-left{content:none}}' : ''}
 @media print{
   html,body{background:#fff!important}
@@ -194,6 +204,50 @@ ${o.title ? '@page{@top-left{content:"' + cssStr(o.title) + ' (continued)";font:
 .yp-mine{grid-column:1/-1}
 .yp-fine{color:#555;font-size:7.5pt!important;margin-top:1pt!important}
 .yp-foot{display:flex;justify-content:space-between;gap:12pt;margin-top:10pt;padding-top:4pt;border-top:.5pt solid #bbb;color:#555;font-size:7.5pt;overflow-wrap:anywhere}
+/* compact: smaller type and spacing, the photo smaller, the extras in three columns. Safe temperatures keep their size. */
+#yprint.yp-compact{font-size:9.5pt;line-height:1.3;max-width:7.8in}
+.yp-compact h1{font-size:16pt}
+.yp-compact .yp-head{padding-bottom:5pt;gap:10pt}
+.yp-compact .yp-photo{width:.85in;height:.85in}
+.yp-compact .yp-desc{display:none}
+.yp-compact .yp-meta{margin-top:4pt;padding-bottom:4pt}
+.yp-compact .yp-body{margin-top:6pt}
+.yp-compact.yp-side .yp-body{grid-template-columns:33% 1fr;gap:0 14pt}
+.yp-compact h2{font-size:11pt;margin-bottom:3pt}
+.yp-compact .yp-ing li{font-size:9.25pt;padding-top:1pt;padding-bottom:1pt;line-height:1.25}
+.yp-compact .yp-ing li::before{top:3.5pt}
+.yp-compact .yp-steps li{margin-bottom:3.5pt;gap:6pt}
+.yp-compact .yp-steps p{font-size:9.5pt;line-height:1.3}
+.yp-compact .yp-n{width:13pt;height:13pt;font-size:8pt;line-height:11pt}
+.yp-compact.yp-stack .yp-col-ing ul{columns:3;column-gap:14pt}
+.yp-compact.yp-stack .yp-col-steps{margin-top:7pt}
+.yp-compact .yp-extra{grid-template-columns:1fr 1fr 1fr;margin-top:7pt;padding-top:5pt;gap:5pt 12pt}
+.yp-compact .yp-box p,.yp-compact .yp-box ul{font-size:8.5pt}
+.yp-compact .yp-safe p{font-size:9pt}
+.yp-compact .yp-foot{margin-top:6pt}
+/* large print: 14 pt text, steps across the page, bigger boxes and numbers, no description */
+#yprint.yp-large{font-size:14pt;line-height:1.45}
+.yp-large h1{font-size:24pt}
+.yp-large .yp-src{font-size:12pt}
+.yp-large .yp-desc{display:none}
+.yp-large .yp-meta dt{font-size:10pt}
+.yp-large .yp-meta dd{font-size:14pt}
+.yp-large h2{font-size:17pt;margin-bottom:7pt}
+.yp-large h2 span{font-size:12pt}
+.yp-large .yp-sub{font-size:12pt}
+.yp-large .yp-ing li{font-size:14pt;line-height:1.4;padding:3pt 0 3pt 20pt}
+.yp-large .yp-ing li::before{width:11pt;height:11pt;top:6pt;border-width:1.2pt}
+.yp-large.yp-onecol .yp-col-ing ul{columns:auto}
+.yp-large .yp-col-steps{margin-top:14pt}
+.yp-large .yp-steps li{gap:10pt;margin-bottom:10pt}
+.yp-large .yp-steps p{font-size:14pt;line-height:1.45}
+.yp-large .yp-n{width:22pt;height:22pt;font-size:12pt;line-height:20pt;border-width:1.5pt}
+.yp-large .yp-extra{grid-template-columns:1fr;gap:8pt}
+.yp-large .yp-box h3{font-size:13pt}
+.yp-large .yp-box p,.yp-large .yp-box ul{font-size:12.5pt;line-height:1.4}
+.yp-large .yp-safe p{font-size:14pt}
+.yp-large .yp-fine{font-size:10pt!important}
+.yp-large .yp-foot{font-size:10pt}
 `;
   }
 
@@ -202,7 +256,7 @@ ${o.title ? '@page{@top-left{content:"' + cssStr(o.title) + ' (continued)";font:
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc((r && r.title) || 'Recipe') + '</title><style>' + css(Object.assign({ title: r && r.title }, o)) + '</style></head><body>' + markup(r, o) + '</body></html>';
   }
 
-  const YPrint = { markup, css, doc, layout, shortUrl, minutes };
+  const YPrint = { markup, css, doc, layout, shortUrl, minutes, SIZES };
   if (typeof module !== 'undefined' && module.exports) module.exports = YPrint;
   else root.YPrint = YPrint;
 })(typeof window !== 'undefined' ? window : this);

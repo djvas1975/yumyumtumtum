@@ -7,7 +7,8 @@ name on purpose, so nothing on other accounts had to change and old backups stil
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
 Current version: **2.7.1** (live, `main`, Dec 23, 2026): the new sync (Milestone 0.5b) was released that night; see
-"Release of 0.5b" below. Branch `batch-2` (not merged) holds Batch 2 (Design A+, signed off Dec 23) on top of 2.7.1.
+"Release of 0.5b" below. Branch `batch-2` (not merged) holds Batch 2 (Design A+, signed off Dec 23) on top of 2.7.1, plus the corrective patch
+from ChatGPT's QA (Dec 24, 2.8.1; see "Batch 2 corrective patch" below).
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -237,13 +238,13 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
-   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
    (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.7.1` live, `2.8` on `batch-2`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.7.1` live, `2.8.1` on `batch-2`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -485,16 +486,54 @@ What's in it (acceptance criteria from the Implementation Plan v0.2, AC-1.x):
   "Let YumYum pick again" clears both. `holAuto`, `holMatch`, `holWhy`, `holSet` in lib/holidays.js.
 - **Search's My Yums / New ideas switch** (AC-1.15): My Yums is the old Search, New ideas is Discover's search for the
   same words.
-- **Print** (one recipe, 1x): ⋯ > Print this recipe > a sheet (paper Letter/A4, photo, boxes, my notes; kept on this
-  device only, localStorage `yyt-print-v1`) > Print or save as PDF (Android's own print screen). Page 2 and on start with
-  "<name> (continued)" (CSS page margin boxes, Chrome 131+). Not checked on Dave's Samsung yet.
+- **Print** (one recipe, 1x): ⋯ > Print this recipe, or the **Print recipe** button under the directions > a sheet (paper
+  Letter/A4; layout Automatic/Standard/Compact/Large print; photo, boxes, my notes, nutrition; kept on this device only,
+  localStorage `yyt-print-v1`) > Print or save as PDF (Android's own print screen). Page 2 and on start with
+  "<name> (continued)" (CSS page margin boxes, Chrome 131+). Not checked on Dave's Samsung yet. See the corrective patch.
 - **Cloud copy size** line in Me > Sync & backup > More > Sync health (read only).
-- **Release candidate:** `APP_VER` 2.8 with a fresh sw.js VERSION (phones pick up the update), so what's tested is what
+- **Release candidate:** `APP_VER` 2.8 (2.8.1 after the corrective patch) with a fresh sw.js VERSION (phones pick up the update), so what's tested is what
   ships. tests/batch2-compat.playwright.js runs this build and the live 2.7.1 build (`setup({prev:true})`, commit 616b986)
   on one sync: mixed versions keep each other's edits and the holiday choices, a rollback to 2.7.1 keeps everything.
 - **Still open for Batch 2:** the restyle of the other screens beyond the colors and rail (they work on tablets, checked
   at 800x1280), a
   "My equipment" setting (today: `settings.gear` or 3+ saved names), checks on Dave's phone and tablet.
+  Deferred on purpose: printing a whole collection as a cookbook (the roadmap said only if it didn't delay release), and
+  scaling servings on the printout.
+
+## Batch 2 corrective patch (Dec 24, 2026, 2.8.1; after ChatGPT's QA of v1.0, 1,824 offline checks passed)
+One patch for the four items ChatGPT asked for. Nothing else changed; not merged or released.
+- **Refresh rotates** on Home and Discover: each screen records what it showed (`DISC.shownBy.home` / `.discover`);
+  Refresh counts those as seen once more (`DISC.views`, a count per idea), and `forYouCtx().rank` puts ideas seen fewer
+  times first, so every Refresh brings different ideas until the pool cycles round. No new searches unless the feed is
+  over 3 hours old. (Before, Home never recorded what it showed, so its Refresh changed nothing.)
+- **Print layouts** (lib/print.js `size`): `standard`; `compact` (9.5 pt text, narrower margins 9/10/10 mm, smaller photo,
+  three ingredient columns when stacked, extras in three columns; safe temperatures keep 9 pt); `large` (14 pt text and
+  safe temperatures, 22 pt step numbers, bigger boxes, steps across the page; a one-column ingredient list is plain, not a
+  one-column multicol box, which Chromium left mostly empty pages around). The app's **Automatic** (`printAuto`) lays the
+  recipe out off screen inside the app's own page at the paper's printable width (`PRINT_AREA`, +3% for page breaks) and
+  uses Compact only when that saves a page. `nutrition: true` prints the recipe's own nutrition (off by default; offered
+  only when the recipe has some). The long turkey sample: Standard 2 pages (95% + 25% on Letter), Automatic = Compact,
+  one page (94%); Large print 3 pages (92%, 90%, 44%). Checked from the app's real printed output (page.pdf of the app
+  page after Print) in tests/print-app.playwright.js, and per layout in tests/print.playwright.js
+  (`tests/lib/pagefill.js` measures how full each page is; samples in `tests/fixtures/print-samples.js`).
+- **T-W2 (sync)**: cause found with tests/tw2-soak.playwright.js (70 runs each: 2.7.1 failed 5, Batch 2 failed 1; same
+  sync code, so chance). Two devices make the first cloud copy at once on a store whose create-only check isn't atomic:
+  both are told "saved", one copy lands over the other. The device whose save was lost noticed it (lost-write path), but
+  its recipe was already in `SY.known` from its own save, so the merge filed it as "only on this device, but it was in the
+  cloud before" (Review) instead of sending it, and the status said Synced. Fix (71-sync.js): `SY.knownBy` = {recipe id:
+  write id of the save that first put it in `known`}; settled when the cloud has the recipe or the save
+  (`knownSettle`); after a lost save, those recipes are forgotten (`knownForget`) and go up again as new. A first save of
+  a code, or one right after a conflict, is read back once (`op=pull`) before Synced; if another save landed over it,
+  it goes again at once. New status `ask` (`syncCounts().onlyHere`): while a recipe is only here waiting for an answer in
+  Review (only here, kept over a delete, a held big delete), this device says "Not synced yet: N recipes are only on this
+  device until you answer in Review", not Synced. Production uses Vercel Blob's documented atomic conditional writes, so
+  the double first save is refused and retried there; 2.7.1 has the same weak spot only if a confirmed save is later lost.
+- **Just for You filters** (AC from the Implementation Plan v0.2 #7): Discover > For you > Filter: Cuisine, Meal &
+  course, Time (30 min or less, 1 hour or less), Method, Main ingredient. Only what the idea's name or recipe card says
+  (`YFor.facetsOf`; cuisine `guessCuisine` or the card's, course `catsOf`, time `timeOf`, method `methodOf`, main the
+  protein words of TASTE_TERMS). Any in one group, all across groups; each chip shows the true count with the other
+  groups' picks (`YFor.filterIdeas`). Filtered: one grid instead of the lanes, the picks above as removable chips, Clear
+  all. Kept while the app is open (`DISC.fsel`), not saved or synced. Not on Home.
 
 ## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
 Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
@@ -704,8 +743,8 @@ tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave 
   methods from the name or the card's keywords; every one says where it came from ("20 min · from the name").
 - Leaving Home and Discover while Just for You is still searching stops its searches (`DISC.fyCtrl`, `stopForYou` from
   `show()`); no error is kept, and the finished ones stay cached. AC-1.9.
-- Refresh (`forYouRefresh`): what was just shown goes last (`DISC.seen`), no new searches unless the feed is over 3 hours
-  old. Idea sheet: More like this / Less like this (`learn` +-0.8, Undo), Skip for now (`DISC.skip`, this session, Undo),
+- Refresh (`forYouRefresh(where)`): what that screen just showed counts as seen once more (`DISC.views`), so ideas seen
+  fewer times come first; no new searches unless the feed is over 3 hours old. Idea sheet: More like this / Less like this (`learn` +-0.8, Undo), Skip for now (`DISC.skip`, this session, Undo),
   Not for me (as before). A partial load says "Some sites didn't answer"; an old copy "Saved from <time>".
 
 ## Holidays & seasons: how it works (built Nov 21, 2026, v2.6)

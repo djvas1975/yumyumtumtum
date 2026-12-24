@@ -59,10 +59,18 @@ function answer(q) {
   await T(() => window.__t.go({ name: 'home' })); await p.waitForTimeout(800);
   ok(asked.length === 0, 'Home right after: no new searches (cache under 3 hours) -> ' + asked.length);
   await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(600);
-  const before = (await L())[0].titles.slice(0, 3).join('|');
-  await p.click('[data-act="fyrefresh"]'); await p.waitForTimeout(600);
-  const after = (await L())[0].titles.slice(0, 3).join('|');
-  ok(asked.length === 0 && before !== after, 'Refresh: different picks first, no new searches -> ' + before + ' => ' + after);
+  // Refresh on Discover, 4 times: each time the first lane starts with ideas not on the screen before, no new searches
+  const firsts = [(await L())[0].titles.slice(0, 4)], seenTitles = new Set([].concat.apply([], (await L()).map(l => l.titles)));
+  let newEach = true;
+  for (let i = 0; i < 4; i++) {
+    await p.click('[data-act="fyrefresh"][data-s="discover"]'); await p.waitForTimeout(500);
+    const ls = await L(); const top = ls[0].titles.slice(0, 4);
+    if (i === 0 && !top.some(t => !seenTitles.has(t))) newEach = false; // the first Refresh brings ideas that weren't shown
+    if (top.join('|') === firsts[firsts.length - 1].join('|')) newEach = false;
+    firsts.push(top);
+  }
+  const distinct = new Set([].concat.apply([], firsts)).size;
+  ok(asked.length === 0 && newEach && distinct >= 6, 'Refresh 4 times on Discover: the first lane changes every time and the first Refresh brings ideas that weren\'t on screen (' + distinct + ' different at its top from this small test pool), no new searches -> ' + firsts.map(x => x[0]).join(' | '));
 
   // Skip for now + Undo; More like this + Undo (taste changes)
   const firstCard = await T(() => document.querySelector('.lane .card').dataset.dopen);

@@ -29,7 +29,15 @@ ok(has(h, '<span class="yp-n">1</span><p>Heat the oven to 375°F.</p>') && has(h
 ok(has(h, '&lt;b&gt;mild&lt;/b&gt; &amp; &quot;cheesy&quot;.<br>Use corn'), 'my notes: escaped, line breaks kept');
 ok(has(h, 'Make ahead: up to a day.') && has(h, '9x13 pan'), 'notes and tips, and cookware');
 ok(has(h, 'Chicken 165°F') && has(h, 'USDA / FoodSafety.gov'), 'safe temperatures shown as given, with their source');
-ok(has(h, 'Calories 410 · Protein 28 g') && has(h, 'As listed by the recipe.'), 'nutrition per serving, credited to the recipe');
+ok(!has(h, 'Calories 410'), 'nutrition is left off unless asked for');
+const hn = P.markup(base, { printedAt: at, nutrition: true });
+ok(has(hn, 'Calories 410 · Protein 28 g') && has(hn, 'As listed by the recipe.'), 'nutrition: true prints it per serving, credited to the recipe');
+// layouts: compact and large print are classes on the page; the safe temperatures are kept in every one
+const hc = P.markup(base, { printedAt: at, size: 'compact', temps: [{ name: 'Chicken', temp: '165°F' }] }), hl = P.markup(base, { printedAt: at, size: 'large', temps: [{ name: 'Chicken', temp: '165°F' }] });
+ok(/class="yp yp-side yp-compact/.test(hc) && /class="yp yp-stack yp-large/.test(hl) && has(hc, 'Chicken 165°F') && has(hl, 'Chicken 165°F'), 'compact and large print layouts, safe temperatures kept in both');
+ok(/class="yp yp-\w+ yp-standard/.test(P.markup(base, { printedAt: at, size: 'nonsense' })), 'an unknown size prints standard');
+ok(has(P.css({ size: 'compact' }), 'margin:9mm 10mm 10mm') && has(P.css({}), 'margin:12mm 12mm 13mm') && has(P.css({}), '#yprint.yp-large{font-size:14pt'), 'compact has narrower margins; large print is 14 pt');
+ok(P.layout({ ingredients: Array(20).fill('1 cup flour') }) === 'stack' && P.layout({ ingredients: Array(20).fill('1 cup flour') }, 'compact') === 'side' && P.layout({ ingredients: ['a'] }, 'large') === 'stack', 'compact keeps ingredients beside the steps longer; large print always puts the steps across the page');
 ok(has(h, 'YumYum · printed Dec 23, 2026'), 'footer with the print date');
 ok(!has(h, 'yp-photo'), 'no photo when none is given');
 ok(!has(h, 'yp-scaled'), 'no scaling note at the original amounts');

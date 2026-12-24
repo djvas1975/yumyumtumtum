@@ -197,17 +197,24 @@ let PRINT = null; // {id, p} while the Print sheet is open
 function printPrefs(){
   let p = {}; try { p = JSON.parse(localStorage.getItem(PRINT_KEY) || '{}') || {}; } catch (e) {}
   const us = /^(en-(US|CA|PH)|es-(US|MX)|fr-CA)$/i.test(navigator.language || 'en-US');
-  return {paper: p.paper === 'a4' || p.paper === 'letter' ? p.paper : (us ? 'letter' : 'a4'), photo: p.photo !== false, boxes: p.boxes !== false, notes: p.notes !== false};
+  return {paper: p.paper === 'a4' || p.paper === 'letter' ? p.paper : (us ? 'letter' : 'a4'), size: ['auto', 'standard', 'compact', 'large'].indexOf(p.size) >= 0 ? p.size : 'auto',
+    photo: p.photo !== false, boxes: p.boxes !== false, notes: p.notes !== false, nutrition: p.nutrition === true};
 }
 function savePrintPrefs(p){ try { localStorage.setItem(PRINT_KEY, JSON.stringify(p)); } catch (e) {} }
 const printHasPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
+const hasNutrition = r => Array.isArray(r.nutrition) && r.nutrition.some(x => x && x.label && x.value);
+const PRINT_SIZES = [['auto', 'Automatic'], ['standard', 'Standard'], ['compact', 'Compact'], ['large', 'Large print']];
 function printSheetHTML(r, p){
   const chip = (act, k, on, label) => '<button class="chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? icon('check') : '') + label + '</button>';
+  const sizeHint = {auto:'Automatic uses Compact when that saves a page, else Standard.', standard:'Standard: easy to read, the recipe\'s photo small.', compact:'Compact: smaller type and margins, so long recipes take fewer pages.', large:'Large print: big type and step numbers, easy to read at arm\'s length. It takes more pages.'}[p.size];
   const serv = r.servings ? 'It prints the amounts for ' + esc(String(r.servings)) + ', as the recipe makes. Changing servings comes later.' : 'It prints the amounts as written.';
   return sheetHead('Print') + '<div class="sh-body">'
     + '<p class="gsub">Paper</p><div class="chips" style="padding-top:4px">' + chip('printpaper', 'letter', p.paper === 'letter', 'Letter') + chip('printpaper', 'a4', p.paper === 'a4', 'A4') + '</div>'
+    + '<p class="gsub" style="margin-top:14px">Layout</p><div class="chips" style="flex-wrap:wrap;padding-top:4px" role="group" aria-label="Layout">'
+    + PRINT_SIZES.map(z => chip('printsize', z[0], p.size === z[0], z[1])).join('') + '</div><p class="hint" id="printsizehint" style="margin-top:6px">' + sizeHint + '</p>'
     + '<p class="gsub" style="margin-top:14px">On the page</p><div class="chips" style="flex-wrap:wrap;padding-top:4px">'
-    + (printHasPhoto(r) ? chip('printopt', 'photo', p.photo, 'Photo') : '') + chip('printopt', 'boxes', p.boxes, 'Boxes to check off') + (String(r.notes || '').trim() ? chip('printopt', 'notes', p.notes, 'My notes') : '') + '</div>'
+    + (printHasPhoto(r) ? chip('printopt', 'photo', p.photo, 'Photo') : '') + chip('printopt', 'boxes', p.boxes, 'Boxes to check off') + (String(r.notes || '').trim() ? chip('printopt', 'notes', p.notes, 'My notes') : '')
+    + (hasNutrition(r) ? chip('printopt', 'nutrition', p.nutrition, 'Nutrition') : '') + '</div>'
     + '<p class="hint" style="margin-top:14px">' + serv + ' Android\'s print screen opens next: pick a printer, or Save as PDF.</p></div>'
     + '<div class="sh-foot"><button class="btn primary" data-act="printgo" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print or save as PDF</span></button></div>';
 }
@@ -232,10 +239,36 @@ function printOpts(r, p){
   const KH = toolsFor(r), GE = gearFor(r), src = srcLabel(r);
   return {
     source: src.charAt(0) === '@' && r.platform !== 'none' ? src + ' on ' + plat(r).name : src,
-    photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes,
+    photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes, nutrition: !!p.nutrition && hasNutrition(r),
     temps: (KH.temps || []).map(t => { const i = t.indexOf(': '); return i > 0 ? {name: t.slice(0, i), temp: t.slice(i + 2)} : null; }).filter(Boolean),
     gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date()
   };
+}
+// Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and
+// Compact takes fewer pages, use Compact. (An estimate: page breaks that keep a step or a box whole can add a little,
+// so 3% is allowed for that.) Large print is only used when picked. PRINT_LAST says what was used (for the tests).
+let PRINT_LAST = null;
+// the printable area in CSS px (96 a inch): the paper less lib/print.js's page margins (12/12/13 mm; compact 9/10/10 mm)
+const PRINT_AREA = {letter:{standard:[725, 961], compact:[740, 984]}, a4:{standard:[703, 1028], compact:[718, 1051]}};
+function printMeasure(r, o, paper, size){
+  // laid out in this page (so the app's own styles count, as they do when printing), off screen, then taken out again
+  const a = (PRINT_AREA[paper] || PRINT_AREA.letter)[size] || PRINT_AREA.letter.standard;
+  const st = document.createElement('style'), w = document.createElement('div');
+  st.textContent = YPrint.css({screen: true});
+  w.setAttribute('aria-hidden', 'true');
+  w.style.cssText = 'position:absolute;left:-10000px;top:0;width:' + a[0] + 'px;visibility:hidden;pointer-events:none';
+  w.innerHTML = YPrint.markup(r, Object.assign({}, o, {size: size}));
+  let h = 0;
+  try { document.head.appendChild(st); document.body.appendChild(w); const el = w.querySelector('#yprint'); h = el ? el.getBoundingClientRect().height : 0; }
+  catch (e) {}
+  w.remove(); st.remove();
+  return h * 1.03 / a[1];
+}
+function printAuto(r, o, paper){
+  const std = printMeasure(r, o, paper, 'standard');
+  if (!std || std <= 1) return 'standard';
+  const cmp = printMeasure(r, o, paper, 'compact');
+  return cmp && Math.ceil(cmp) < Math.ceil(std) ? 'compact' : 'standard';
 }
 // The printout is a hidden page at the end of <body> (lib/print.js's stylesheet shows it alone when printing). It's
 // left in place after printing, since Android may still be reading it; the next print replaces it.
@@ -245,10 +278,12 @@ async function printGo(id){
   const p = (PRINT && PRINT.id === id && PRINT.p) || printPrefs(); savePrintPrefs(p);
   closeSheet();
   const o = printOpts(r, p); o.photo = p.photo ? await printPhoto(r) : '';
+  const old = document.getElementById('yprint'); if (old) old.remove();
+  o.size = p.size === 'auto' ? printAuto(r, o, p.paper) : p.size;
+  PRINT_LAST = {id: id, size: o.size};
   let st = document.getElementById('yprint-css');
   if (!st) { st = document.createElement('style'); st.id = 'yprint-css'; document.head.appendChild(st); }
-  st.textContent = YPrint.css({paper: p.paper, title: r.title});
-  const old = document.getElementById('yprint'); if (old) old.remove();
+  st.textContent = YPrint.css({paper: p.paper, title: r.title, size: o.size});
   document.body.insertAdjacentHTML('beforeend', YPrint.markup(r, o));
   const img = document.querySelector('#yprint img');
   if (img && !img.complete) await new Promise(res => { img.onload = img.onerror = res; setTimeout(res, 3000); });

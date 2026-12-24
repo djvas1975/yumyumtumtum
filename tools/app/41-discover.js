@@ -1,5 +1,5 @@
 /* ---------- discover: free recipes from Delish, Tasty, and popular recipe blogs ---------- */
-const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map(), skip:new Set(), seen:new Set(), uw:false, gen:0};
+const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map(), skip:new Set(), views:new Map(), shownBy:{}, uw:false, gen:0, fsel:{}, fshown:24};
 const DISC_LS = 'yyt-discover-v1';
 const discId = u => { let h = 0; for (let i = 0; i < u.length; i++) h = (h * 33 + u.charCodeAt(i)) | 0; return 'd' + (h >>> 0).toString(36); };
 async function fetchDiscover(q, outer){
@@ -298,7 +298,8 @@ function forYouCtx(){
   mine.forEach(r => { const k = YFor.family(r.title || ''); if (k) fam[k] = (fam[k] || 0) + 1; });
   const se = holSeason(new Date()).season;
   return {
-    rank: items => items.slice().sort((a, b) => (DISC.seen.has(normUrl(a.url)) ? 1 : 0) - (DISC.seen.has(normUrl(b.url)) ? 1 : 0)),
+    // Refresh: ideas shown fewer times come first (taste order otherwise), so each Refresh brings the next ones round
+    rank: items => items.slice().sort((a, b) => (DISC.views.get(normUrl(a.url)) || 0) - (DISC.views.get(normUrl(b.url)) || 0)),
     url: normUrl, cuisineOf: it => guessCuisine({title:it.title}), catsOf: it => catsOf({title:it.title}),
     liked: {cuisines:new Set(topCuisines(P).map(k => k.slice(8))), families:new Set(Object.keys(fam).filter(k => fam[k] >= 2))},
     gear: YFor.gearFromSaved(mine.map(r => r.title || ''), (Store.settings && Store.settings.gear) || []),
@@ -307,22 +308,70 @@ function forYouCtx(){
   };
 }
 function forYouHTML(f, items){
-  const L = YFor.buildLanes(items, forYouCtx());
+  const F = YFor.filterIdeas(items, DISC.fsel, fyCtx());
+  const L = F.active ? null : YFor.buildLanes(items, forYouCtx());
   const shownNow = [];
-  let h = '<div class="fy-top"><p class="fy-count">' + plural(L.distinct, 'idea') + ' in ' + plural(L.lanes.filter(l => !l.lazy).length, 'lane') + '</p>'
-    + '<button class="btn ghost sm" data-act="fyrefresh">' + icon('swap') + 'Refresh</button></div>';
+  let h = '<div class="fy-top"><p class="fy-count">' + (L ? plural(L.distinct, 'idea') + ' in ' + plural(L.lanes.filter(l => !l.lazy).length, 'lane') : plural(F.items.length, 'idea') + ' match') + '</p>'
+    + '<button class="btn ghost sm' + (F.active ? ' on' : '') + '" data-act="fyfilter" aria-label="Filter ideas' + (F.active ? ', ' + F.active + ' on' : '') + '">' + icon('sliders') + 'Filter' + (F.active ? ' · ' + F.active : '') + '</button>'
+    + '<button class="btn ghost sm" data-act="fyrefresh" data-s="discover">' + icon('swap') + 'Refresh</button></div>';
   if (f.stale && !f.loading) h += '<p class="readst">Saved from ' + esc(fmtAgo(f.t)) + '. ' + (navigator.onLine === false ? 'You\'re offline.' : '') + '</p>';
   if (f.loading) h += '<p class="readst"><span class="spin sm"></span>Finding more…</p>';
   if (f.failed) h += '<p class="readst">Some sites didn\'t answer. These are the ones that did.</p>';
+  if (!L) {
+    // filtered: one grid of the ideas that match, newest picks first in taste order
+    h += '<div class="chips scroll-x fy-on" data-sx="fyon">' + YFor.FGROUPS.map(x => (DISC.fsel[x[0]] || []).map(v => '<button class="chip on" data-act="fyfx" data-g="' + x[0] + '" data-v="' + esc(v) + '" aria-label="Remove ' + esc(fyLabel(x[0], v)) + '">' + esc(fyLabel(x[0], v)) + icon('x') + '</button>').join('')).join('')
+      + '<button class="chip" data-act="fyfclear">Clear all</button></div>';
+    const show = F.items.slice(0, DISC.fshown);
+    show.forEach(it => shownNow.push(normUrl(it.url)));
+    h += show.length ? '<div class="grid">' + show.map(it => dcard(it)).join('') + '</div>' + (F.items.length > show.length ? '<button class="btn ghost big" data-act="fymore" style="margin-top:12px">Show ' + Math.min(24, F.items.length - show.length) + ' more</button>' : '')
+      : '<div class="empty small"><h3>No ideas match all of these</h3><p>Take one off, or tap Refresh later for new ideas.</p></div>';
+    DISC.shownBy.discover = shownNow;
+    return h + edamamNote(items.slice(0, 60));
+  }
   L.lanes.forEach(l => {
     if (l.lazy) { h += useWhatLaneHTML(); return; }
     l.items.forEach(it => shownNow.push(normUrl(it.url)));
     h += '<section class="sec lane"><div class="sec-h"><h2>' + esc(l.label) + ' <span class="muted">' + l.items.length + '</span></h2></div>' + (l.note ? '<p class="lnote">' + esc(l.note) + '</p>' : '')
       + '<div class="row scroll-x" data-sx="ln-' + esc(l.key) + '">' + l.items.map(it => dcard(it, true)).join('') + '</div></section>';
   });
-  DISC.shownNow = shownNow;
+  DISC.shownBy.discover = shownNow;
   return h + edamamNote(items.slice(0, 60));
 }
+// filters (Batch 2 corrective patch): what each idea's name or card says (lib/foryou.js filterIdeas). Kept while YumYum is
+// open; not saved or synced.
+function fyCtx(){
+  const c = forYouCtx();
+  c.mainOf = it => { const n = String(it.title || '').toLowerCase(); return TASTE_TERMS.filter(t => t[2] === 'p' && t[1].test(n)).map(t => t[0]); };
+  return c;
+}
+const FY_MAIN = {beans:'Beans & lentils', eggs:'Eggs', steak:'Steak'};
+function fyLabel(g, v){
+  if (g === 'course') { const c = CATS.find(x => x[0] === v); return c ? c[1] : v; }
+  if (g === 'time') return YFor.timeLabel(v);
+  const w = g === 'method' ? YFor.methodLabel(v) : g === 'main' ? (FY_MAIN[v] || v) : v;
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+function fyFilterSheetHTML(){
+  const sel = DISC.fsel, F = YFor.filterIdeas(feedItems('foryou'), sel, fyCtx());
+  const groups = YFor.FGROUPS.map(x => {
+    const g = x[0], on = sel[g] || [], c = F.counts[g];
+    let vals = Array.from(new Set(Object.keys(c).concat(on)));
+    vals = g === 'time' ? vals.sort() : vals.sort((a, b) => (c[b] || 0) - (c[a] || 0) || fyLabel(g, a).localeCompare(fyLabel(g, b)));
+    const chips = vals.map(v => { const p = on.indexOf(v) >= 0; return '<button class="chip' + (p ? ' on' : '') + '" data-act="fyfpick" data-g="' + g + '" data-v="' + esc(v) + '" aria-pressed="' + p + '">' + (p ? icon('check') : '') + esc(fyLabel(g, v)) + ' <span class="fyn">' + (c[v] || 0) + '</span></button>'; }).join('');
+    return '<p class="gsub" style="margin-top:14px">' + esc(x[1]) + '</p>' + (chips ? '<div class="chips" style="flex-wrap:wrap;padding-top:4px">' + chips + '</div>' : '<p class="hint">None of these ideas say.</p>');
+  }).join('');
+  return sheetHead('Filter ideas') + '<div class="sh-body"><p class="hint">Only what each idea\'s name or recipe card says. An idea that doesn\'t say isn\'t counted.</p>' + groups + '</div>'
+    + '<div class="sh-foot"><button class="btn ghost" data-act="fyfclear"' + (F.active ? '' : ' disabled') + '>Clear</button><button class="btn primary" data-act="closesheet">Show ' + plural(F.items.length, 'idea') + '</button></div>';
+}
+function openFyFilter(){ openSheet(fyFilterSheetHTML(), {label:'Filter ideas'}); }
+function fySet(g, v, on){
+  const a = (DISC.fsel[g] || []).filter(x => x !== v); if (on) a.push(v);
+  if (a.length) DISC.fsel[g] = a; else delete DISC.fsel[g];
+  DISC.fshown = 24;
+  const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML();
+  redrawDiscover();
+}
+function fyClear(){ DISC.fsel = {}; DISC.fshown = 24; const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML(); redrawDiscover(); }
 const fmtAgo = t => { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 60 ? plural(Math.max(1, m), 'minute') + ' ago' : m < 1440 ? plural(Math.round(m / 60), 'hour') + ' ago' : new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
 // "Use what you have": nothing is searched until it's opened; then it's What can I cook's own search and 6-hour cache
 function useWhatLaneHTML(){
@@ -333,12 +382,16 @@ function useWhatLaneHTML(){
   else { const m = webMatches('').slice(0, 8); b = m.length ? '<div class="row scroll-x" data-sx="ln-uw">' + m.map(kcardWeb).join('') + '</div>' : '<p class="dhint">Nothing yet that uses what you have. Add a few more foods in What can I cook.</p>'; }
   return '<section class="sec lane"><div class="sec-h"><h2>Use what you have</h2><button class="link" data-go="cook">Your kitchen</button></div>' + b + '</section>';
 }
-function forYouRefresh(){
-  (DISC.shownNow || []).forEach(k => DISC.seen.add(k));
+// Refresh on Home or Discover: what that screen shows now counts as seen once more, so the next ideas come up. No new
+// searches unless the copy is over 3 hours old (then at most 6, as always).
+function forYouRefresh(where){
+  const shown = DISC.shownBy[where === 'home' ? 'home' : 'discover'] || [];
+  shown.forEach(k => DISC.views.set(k, (DISC.views.get(k) || 0) + 1));
   const f = DISC.feeds.foryou || {};
-  if (Date.now() - (f.t || 0) > 3 * 3600e3) loadFeed('foryou', true); // old: search again (still at most 6)
-  redrawDiscover(); window.scrollTo(0, 0);
-  toast('Fresh picks, the ones you just saw last.');
+  if (Date.now() - (f.t || 0) > 3 * 3600e3) loadFeed('foryou', true);
+  redrawDiscover();
+  if (where !== 'home') window.scrollTo(0, 0);
+  toast(shown.length ? 'New picks. The ones you just saw go to the back.' : 'These are all the ideas for now.');
 }
 function moreLike(id, more){
   const it = DISC.byId.get(id); if (!it) return;

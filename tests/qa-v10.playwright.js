@@ -75,7 +75,9 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
   const tm = (await toasts(P)).filter(t => /new sync/i.test(t));
   ok(env.marker() && tm.length && !tm.some(t => /\bSynced\b/.test(t)) && tm.some(t => /photo/.test(t) && /still coming down/.test(t)) && (await st(P)) !== 'ok', '2a*: "All my devices are updated" with a photo still coming down: the message says so, not "Synced" (' + JSON.stringify(tm) + ')');
   block.down.delete(8872); await run(P);
-  ok((await st(P)) === 'ok' && (await one(P, 'qc')).photoKey === 'p-qc', '2a: once the photo is down: Synced');
+  // Batch 2 corrective patch (T-W2): the two recipes kept here over the other device's delete aren't in the cloud until
+  // Dave answers, so the status is "only on this device until you answer in Review" (ask), not Synced
+  ok((await st(P)) === 'ask' && (await T(P, () => window.__t.syncStatus().onlyHere)) === 2 && (await one(P, 'qc')).photoKey === 'p-qc', '2a: once the photo is down: nothing waits but the 2 kept recipes, so it says they\'re only here until answered (not Synced)');
   for (let i = 0; i < 2; i++) await run(P);
   ok((await one(P, 'qa')) && (await one(P, 'qb')) && await asked(P, 'qa') && await asked(P, 'qb') && !env.latest().recipes.some(r => r.id === 'qa'), '1*: after the move, over 2 more syncs: still kept here, still asked about, not sent back yet');
 

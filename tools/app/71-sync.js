@@ -13,7 +13,7 @@
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '2.8', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '2.8.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -36,9 +36,9 @@ function saveSync(){
   writeLS(SYNC_LS, {etag:SYNC.etag, sig:'', gone:SYNC.gone, keyT:SYNC.keyT, miss:SYNC.miss, pendMajor:SYNC.pendMajor, pendMinorAt:SYNC.pendMinorAt, lastPull:SYNC.lastPull, lastPush:SYNC.lastPush});
 }
 // 0.5b's own state (IndexedDB meta 'syncState'; the confirmed cloud copies in 'syncBase' and 'syncPrev')
-const SY = {ready:false, dev:'', hlc:{dev:'', w:0, c:0, off:0}, base:null, prev:null, lastWid:'', sentWid:'', known:[], held:{}, keep:{}, rv:{}, log:[], photos:{},
+const SY = {ready:false, dev:'', hlc:{dev:'', w:0, c:0, off:0}, base:null, prev:null, lastWid:'', sentWid:'', known:[], knownBy:{}, held:{}, keep:{}, rv:{}, log:[], photos:{},
   gonev:{}, keyH:{}, hold:false, migrated:false, okAt:'', okRev:-1, err:'', fails:0, nextAt:0, neverSynced:true, allowShrink:[], downMiss:{}};
-const SY_SAVE = ['oldServer', 'dev', 'hlc', 'lastWid', 'sentWid', 'known', 'held', 'keep', 'rv', 'log', 'photos', 'gonev', 'keyH', 'hold', 'migrated', 'okAt', 'okRev', 'err', 'fails', 'nextAt', 'neverSynced', 'allowShrink', 'downMiss'];
+const SY_SAVE = ['oldServer', 'dev', 'hlc', 'lastWid', 'sentWid', 'known', 'knownBy', 'held', 'keep', 'rv', 'log', 'photos', 'gonev', 'keyH', 'hold', 'migrated', 'okAt', 'okRev', 'err', 'fails', 'nextAt', 'neverSynced', 'allowShrink', 'downMiss'];
 let syT = 0;
 function saveSY(now){
   clearTimeout(syT);
@@ -61,7 +61,7 @@ async function syncLoad(){
 function syncLog(t){ SY.log = (SY.log || []).concat([{at:Date.now(), t:String(t).slice(0, 300)}]).slice(-200); saveSY(); }
 function syncResetFor(){
   // a different code: nothing from the old one counts for the new one (this device's own recipes stay)
-  Object.assign(SY, {base:null, prev:null, lastWid:'', sentWid:'', known:[], held:{}, keep:{}, rv:{}, photos:{}, hold:false, migrated:false, okAt:'', okRev:-1, err:'', fails:0, nextAt:0, neverSynced:true, allowShrink:[], downMiss:{}});
+  Object.assign(SY, {base:null, prev:null, lastWid:'', sentWid:'', known:[], knownBy:{}, held:{}, keep:{}, rv:{}, photos:{}, hold:false, migrated:false, okAt:'', okRev:-1, err:'', fails:0, nextAt:0, neverSynced:true, allowShrink:[], downMiss:{}});
   SYNC.etag = ''; CLOUD.sent = {}; saveCloud(); saveSync(); saveSY(true); saveBase();
   if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
 }
@@ -307,7 +307,7 @@ function syncFail(e){
 }
 async function syncRounds(manual, bg){
   const lp0 = SYNC.lastPull || 0; // the last pull before this run (the no-base rule needs it)
-  let fresh = false;
+  let fresh = false, contended = false;
   for (let round = 0; round < 4; round++) {
     const rev0 = localRev();
     // 1. the cloud copy (after a conflict or an unclear answer: a full pull, never the one this device thinks it has)
@@ -331,11 +331,17 @@ async function syncRounds(manual, bg){
       }
       SY.sentWid = ''; if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
     }
+    // recipes this device counted as "in the cloud" only because of its own saves: settled once the cloud has the recipe
+    // or the save's write id (Batch 2 fix, T-W2)
+    knownSettle(cloud);
     // a confirmed write that isn't in the cloud's history anymore was lost: merge again from the copy before it
     if (cloud && SY.lastWid && !YSync.hasWid(cloud, SY.lastWid)) {
       lost = true; base = SY.prev && SY.prev.wid && YSync.hasWid(cloud, SY.prev.wid) ? syncBaseBox(SY.prev) : null;
       syncLog('The cloud copy doesn\'t have this device\'s last save. Its changes are being sent again.');
       SY.lastWid = '';
+      // a recipe that was only "in the cloud" through that lost save never really got there: it's new from this device
+      // and goes up again, not into Review as "only on this device" (that was T-W2's false Synced)
+      knownForget(cloud);
     } else if (!cloud && (SY.lastWid || SY.base)) {
       lost = true; base = null;
       syncLog('The cloud copy was missing. This device\'s recipes are being sent up again.');
@@ -407,12 +413,20 @@ async function syncRounds(manual, bg){
     try {
       a = await cloudJSON('op=save&if=' + encodeURIComponent(cloud ? etag : 'none') + '&day=' + day + (CLOUD.lastDay !== day ? '&daily=1' : ''), {method:'POST', body:body, headers:{'content-type':'application/json'}});
     } catch (e) {
-      if (e.conflict) { syncLog('Your other device saved at the same moment. Getting its copy and trying again.'); fresh = true; continue; }
+      if (e.conflict) { syncLog('Your other device saved at the same moment. Getting its copy and trying again.'); fresh = true; contended = true; continue; }
       if (e.unknown || e.network) { fresh = true; if (round < 3) { await sleep(800); continue; } throw Object.assign(new Error('The cloud didn\'t confirm the save. Nothing is marked synced; it\'ll try again.'), {unknown:true}); }
       throw e;
     }
     syncConfirmed(sent, {etag:a.etag, at:a.at}, t0);
     SY.sentWid = ''; if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
+    // the first save of a code, or one right after a conflict: read it back once before saying Synced. (Vercel Blob's
+    // conditional writes are atomic, so the other device's save at the same moment is refused and retried; this covers a
+    // store that doesn't keep that promise: the lost save goes again now, not on the next sync. T-W2.) One extra read,
+    // only in those two cases; if it can't be read, the save stands as confirmed.
+    if ((!cloud || contended) && round < 3) {
+      let v = null; try { v = await cloudJSON('op=pull&have=' + encodeURIComponent(a.etag || '')); } catch (e) {}
+      if (v && v.backup && !YSync.hasWid(v.backup, wid)) { syncLog('Another device\'s save landed over this one. Sending again.'); fresh = true; contended = true; continue; }
+    }
     syncDone(rev0, a.at, pfail);
     await syncPhotosDown(manual);
     return !pfail;
@@ -427,13 +441,28 @@ function syncMergedAgain(m){
 function syncConfirmed(s, ans, t0){
   SY.prev = SY.base; SY.base = {etag:ans.etag || '', wid:s.wid, at:ans.at || '', o:s.o}; saveBase();
   SY.lastWid = s.wid; SY.migrated = true; SY.neverSynced = false;
-  const sentIds = cloudIds(s.o);
+  const sentIds = cloudIds(s.o), before = new Set(SY.known || []);
+  SY.knownBy = SY.knownBy || {};
+  sentIds.forEach(id => { if (!before.has(id)) SY.knownBy[id] = s.wid; });
   SY.known = Array.from(new Set((SY.known || []).concat(sentIds)));
   sentIds.forEach(id => { delete SY.keep[id]; });
   SY.allowShrink = [];
   SYNC.etag = ans.etag || ''; SYNC.lastPush = Date.now(); saveSync();
   CLOUD.lastDay = s.day || CLOUD.lastDay;
   if (t0 && YSync.clockFix(SY.hlc, ans.at, t0, Date.now())) syncLog('This device\'s clock is off by ' + Math.round(Math.abs(SY.hlc.off) / 60e3) + ' minutes. Syncing uses the cloud\'s time instead.');
+}
+// SY.knownBy = {recipe id: write id of this device's save that first put it in SY.known}. Settled (dropped) when the cloud
+// has the recipe or the save, or the recipe isn't here anymore. After a lost save, the recipes it brought in are forgotten.
+function knownSettle(cloud){
+  const by = SY.knownBy || (SY.knownBy = {}); if (!cloud) return;
+  const ids = new Set(cloudIds(cloud)), here = new Set(list().map(r => String(r.id)));
+  Object.keys(by).forEach(id => { if (ids.has(id) || YSync.hasWid(cloud, by[id]) || !here.has(id)) delete by[id]; });
+}
+function knownForget(cloud){
+  const by = SY.knownBy || {}, ids = new Set(cloudIds(cloud));
+  const drop = Object.keys(by).filter(id => !ids.has(id));
+  if (drop.length) SY.known = (SY.known || []).filter(id => !drop.includes(String(id)));
+  SY.knownBy = {};
 }
 // the box differs from the cloud's only in small settings (taste learning, list view)
 function minorOnly(o, cloud){
@@ -476,7 +505,12 @@ function syncCounts(){
   const photosDown = refs.length - photosMissing;
   const fields = recs.reduce((n, r) => n + (r._y && r._y.alt ? Object.keys(r._y.alt).length : 0), 0);
   const review = fields + Object.keys(SY.rv).length;
-  return {changes:changes, photosUp:photosWaiting + photosFailed, photosWaiting:photosWaiting, photosFailed:photosFailed, photosOk:photosOk, photosUnverified:photosUnverified, photosDown:photosDown, photosMissing:photosMissing, review:review, fields:fields};
+  // recipes here that the cloud doesn't have until Dave answers in Review: only on this device, kept here over a delete
+  // from the other device, or held from a big delete. While any wait, this device doesn't say Synced (T-W2).
+  const here = new Set(recs.map(r => String(r.id)));
+  const onlyHere = new Set(Object.keys(SY.rv).map(k => { const x = SY.rv[k] || {}; return (x.kind === 'only' || (x.kind === 'del' && x.where === 'there')) && x.id ? String(x.id) : ''; })
+    .concat(Object.keys(SY.held || {}).map(String)).filter(id => id && here.has(id))).size;
+  return {onlyHere:onlyHere, changes:changes, photosUp:photosWaiting + photosFailed, photosWaiting:photosWaiting, photosFailed:photosFailed, photosOk:photosOk, photosUnverified:photosUnverified, photosDown:photosDown, photosMissing:photosMissing, review:review, fields:fields};
 }
 function syncStatus(){
   if (!CLOUD.on) return {k:'off'};
@@ -488,6 +522,7 @@ function syncStatus(){
   // Synced only when nothing waits: no changes, and every photo confirmed both ways (none waiting, failed, unchecked,
   // coming down or missing)
   if (c.changes || c.photosUp || c.photosUnverified || c.photosDown || c.photosMissing || !SY.okAt) return Object.assign({k:'pend'}, c);
+  if (c.onlyHere) return Object.assign({k:'ask'}, c);
   return Object.assign({k:'ok'}, c);
 }
 const timeText = ms => new Date(ms).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
@@ -504,6 +539,7 @@ function syncReport(s){
   if (s.k === 'fail') return 'Couldn\'t sync: ' + SY.err;
   if (s.k === 'busy') return 'Still syncing. Check Me › Sync & backup in a moment.';
   if (s.k === 'off') return 'Sync is off on this device.';
+  if (s.k === 'ask') return 'Not synced yet: ' + plural(s.onlyHere, 'recipe') + (s.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review.';
   const w = [];
   if (s.changes) w.push(plural(s.changes, 'change') + ' waiting to send');
   if (s.photosWaiting) w.push(plural(s.photosWaiting, 'photo') + ' waiting to send');
