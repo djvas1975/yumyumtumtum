@@ -1,0 +1,44 @@
+PASS "The BEST Easy Carnitas!" and "Carnitas Recipe" are the same name
+PASS families: slow cooker and pork carnitas are carnitas; carnitas tacos are tacos
+PASS two-word families: chicken and dumplings, mac and cheese
+PASS times only from the name or the recipe card
+PASS "Quick" in a name is not a time: "Time not listed"
+PASS a time says where it came from
+PASS methods from the name: Instant Pot yes, pot roast and grilled cheese no
+PASS ...or the recipe card's keywords
+PASS equipment: set by Dave, or in 3+ saved names
+PASS a whole refresh is at most 6 searches, no repeats -> ["","carnitas","mexican pork","pork tacos","soup","30 minute pork"]
+PASS fewer taste searches leave room for the side search
+     lanes: picked 12, quick 4, usewhat 0, newto 8, gear:instant pot 4, sides 8, seasonal 8 | 44 distinct of 296 cards (71 after removing repeats)
+PASS healthy pool: 30 or more distinct ideas across at least 4 lanes -> 44 in 6
+PASS no repeated address or name anywhere
+PASS first 24: at most 2 from one site
+PASS first 24: at most 2 of one dish family -> {"carnita":2,"enchilada":1,"taco":2,"bowl":2,"burrito":1,"shepherd pie":1,"meatball":1,"pasta":1,"alfredo":1,"gravy":1,"cornbread":1,"fajita":1,"chicken":1,"noo
+PASS first 24: Mexican (the favorite) at most 9 (under 40%) -> 8
+PASS every lane: one cuisine at most half -> picked:{"mexican":6,"italian":3,"southern":2} quick:{"mexican":2,"asian":1} newto:{"indian":1,"italian":1,"asian":2,"southern":1} gear:instant pot:{"mexican":1,"indian":1} sides:{} seasonal:{"mexican":1}
+PASS Quick: only stated times of 30 minutes or less, each saying where it came from -> 30-Minute Chicken Fajitas (30 min · from the name); 20 Minute Shrimp Tacos (20 min · from the name); Teriyaki Chicken (25 min · recipe card); 15-Minute Garlic Noodles (15 min · from the name)
+PASS everything else: "Time not listed"
+PASS Your Instant Pot: only names that say Instant Pot, saying so
+PASS Good for winter: no holiday words (Christmas Cookies and Thanksgiving Turkey Soup left out)
+PASS New to you: nothing Mexican, no carnitas or tacos
+PASS Sides, desserts & drinks: only those
+PASS Use what you have: a place, loaded only when opened (no ideas taken for it here)
+PASS Picked for you comes first
+PASS saved, hidden and "Foods you don't eat" ideas never show
+PASS sparse 9 cards: the true count (6), only lanes that have something
+PASS everything failed: no lanes, nothing made up
+PASS partial (carnitas and a few others answered): fewer ideas, still varied (15); no kitchen, no Use what you have
+PASS partial: still no lane more than half one cuisine -> picked:{"mexican":5,"italian":2} sides:{} seasonal:{"mexican":1}
+PASS only the carnitas search answered (all Mexican, nothing to balance with): a few varied ones, never more than half a lane's room (6: Carnitas, Mexican Pulled Pork (Carnitas) Recipe, Carnitas Enchiladas, Carnitas Tacos, Carnitas Burrito Bowls, Carnitas Burritos Recipe)
+PASS no filters: every idea
+PASS main ingredient counts are the true counts (an idea with two counts in both) -> {"chicken":4,"beef":2,"pork":2}
+PASS time only from the card or the name: 2 in 30 min, 3 in an hour (Pork Carnitas 240 min in neither) -> {"30":2,"60":3}
+PASS method from the name -> {"slow cooker":1,"grill":1}
+PASS cuisine from the name, or the card when the name says nothing -> {"Mexican":4,"Mediterranean":1}
+PASS Chicken picked: 4 ideas; other groups count within them, its own group still shows the others (Beef 2)
+PASS two picks in one group: either one (6 ideas)
+PASS across groups: all of them (Chicken and 30 min or less)
+PASS a pick nothing has: no ideas (nothing made up)
+PASS an idea that says nothing has no time and no method
+
+All 41 lane tests passed

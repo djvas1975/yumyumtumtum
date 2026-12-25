@@ -1,0 +1,81 @@
+PASS CORS lets the app post JSON
+PASS other websites are turned away
+PASS calls without a browser origin are turned away
+PASS says when the Gemini key isn’t in Vercel
+PASS start: gives Gemini’s upload address, without the key
+PASS the upload is started for the app’s own site, with the size and type
+PASS a video over 400 MB is refused with a plain message
+PASS a file type that isn’t video is sent as video/mp4
+PASS (pretend Gemini) the whole file in one request comes back as files/vid1, readable by the app
+PASS state: PROCESSING, then ACTIVE
+PASS a made-up file name is refused
+PASS free limit on the first model: the next free model writes it (gemini-3.8-flash)
+PASS tries gemini-3.6-flash first (3.8 Flash was the slow one on Nov 21, 2026)
+PASS title without hashtags
+PASS ingredients: bullets dropped, "Sauce:" becomes a ## heading
+PASS steps: "1." and "Step 2:" taken off (the app numbers them)
+PASS cuisine and meals match the app’s own lists (Brunch dropped)
+PASS time, servings, notes, cookware and guesses come through
+PASS the video is deleted from Gemini once the recipe is written
+PASS the uploaded video is sent by its Gemini address
+PASS the prompt has the saved name and caption, and asks for steps in its own words
+PASS asks for JSON in the recipe’s shape, full detail for a short clip
+PASS videos keep the old list of required answers (no creator or photo)
+PASS the key never shows up in an answer
+PASS blocked for quoting: asks once more, in its own words, and gets it
+PASS YouTube link goes straight to Gemini at low detail
+PASS a bad YouTube id gets a plain message
+PASS a video with no recipe comes back as isRecipe:false
+PASS JSON wrapped in ``` still reads
+PASS an answer that isn’t JSON gets a plain message
+PASS a bad key says so in plain words
+PASS tries every free model before giving up
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":2,"kb":68,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS pictures: the fast lite model is asked first -> gemini-3.5-flash-lite
+PASS pictures: the recipe comes back tidied like a video’s -> ["1 lb penne","## Sauce","8 oz cream cheese","1 packet ranch seasoning","1 cup shredded cheddar"]
+PASS pictures: Gemini must answer language, creator, app and photo (pic and box)
+PASS pictures: the prompt says a reel frame behind the caption counts, and what to answer with no food
+PASS pictures: both go to Gemini in order with the screenshot prompt and the caption so far
+PASS pictures: none sent -> plain message
+PASS pictures: more than 8 -> plain message
+PASS pictures: one too big -> plain message
+PASS pictures: too big together -> plain message
+PASS pictures: broken data -> plain message
+[pictures] {"model":"gemini-3.5-flash-lite","ms":0,"pics":1,"kb":5,"isRecipe":false,"ing":0,"steps":0,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS pictures: no recipe in them -> isRecipe false
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS pictures: a quoting block gets one more try in its own words
+[pictures] {"model":"gemini-3.1-flash-lite","ms":0,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS pictures: a used-up free limit moves on to the next model (HEIC photos go as they are)
+[pictures] {"model":"gemini-3.6-flash","ms":1,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS pictures: when the lite models are used up, the regular models still answer -> gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash
+[pictures] {"model":"gemini-3.1-flash-lite","ms":202,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS pictures: a model that hangs is dropped for the next one -> gemini-3.5-flash-lite,gemini-3.1-flash-lite
+PASS video: every model too slow -> "Gemini is slow right now", one try each
+PASS pictures: other websites are turned away
+PASS Cancel deletes the uploaded video
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":88,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS selftest: sample video | start upload | phone may send it (preflight) | send it like the phone | Gemini got it ready | write recipe (uploaded video) | sample picture | write recipe (picture) | write recipe (YouTube)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":0,"pics":1,"kb":88,"isRecipe":true,"ing":5,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS selftest only fetches a sample picture from the app’s own sites -> https://djvas1975.github.io/yumyumtumtum/tests/fixtures/caption-shot.jpg
+PASS selftest reports whether Google lets the app’s site send and read the upload
+PASS selftest says the key is set without showing it
+PASS tidy handles text lists, "For the topping:" headings, 1) steps, plural meals
+PASS the screenshot prompt: translate into English, never convert amounts, units or temperatures
+PASS the screenshot prompt: no made-up steps or amounts; missing things go in the guesses
+PASS the screenshot prompt asks which language it was in
+PASS the screenshot prompt: the name in English too, no total worked out from step times, and a last reminder to write in English
+PASS still-in-Spanish check: catches Spanish lines, not English ones (even "chili con carne" or "pico de gallo")
+[pictures] {"model":"gemini-3.6-flash","retried":"gemini-3.5-flash-lite","ms":0,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":2,"lang":"Spanish","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS a Spanish screenshot answered in Spanish is asked again, firmly, of gemini-3.6-flash, and the English answer is used -> gemini-3.5-flash-lite, gemini-3.6-flash
+[pictures] {"model":"gemini-3.5-flash-lite","ms":0,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":2,"lang":"Spanish","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS if the second answer is still Spanish, the first one comes back (only one extra try)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":5,"isRecipe":true,"ing":5,"steps":2,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null,"tokens":4321}
+PASS an English screenshot is asked only once
+PASS the screenshot prompt asks for the creator, the app and a box around the food
+PASS tidy: "@name", the app, and the food box -> ["@cocina_de_tia_lupe","instagram",{"pic":1,"box":[40,60,520,940]}]
+PASS tidy: odd usernames and unknown apps come back empty
+PASS tidy: no food (pic 0), a sliver under 15%, or a broken box gives no photo; out-of-range edges are clamped
+PASS tidy keeps the language ("Spanish"), and English or nothing comes back empty
+
+All video tests passed

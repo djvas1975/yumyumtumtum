@@ -1,0 +1,20 @@
+PASS 2A (same clocks): deleted on the phone after the tablet's unsent edit: the tablet keeps the edit and asks
+PASS 2B (same clocks): the phone deleted an older copy than the cloud's: the tablet's edit comes back on the phone and stays on the tablet
+PASS 2A (phone clock 2 h fast): deleted on the phone after the tablet's unsent edit: the tablet keeps the edit and asks
+PASS 2B (phone clock 2 h fast): the phone deleted an older copy than the cloud's: the tablet's edit comes back on the phone and stays on the tablet
+PASS 3: 2 of 5 recipes (40%) deleted on the tablet at once are held on the phone and asked about
+PASS 4a: a photo still coming down: not "Synced" (pend)
+PASS 4a: once it's down: Synced
+PASS 4b: the phone whose photo didn't go up isn't "Synced"
+PASS 4b: the tablet, whose recipe points at a photo that isn't in the cloud, isn't "Synced" (pend)
+PASS 4b: after the phone sends it, both Synced
+PASS 4c: a photo sent through a server that can't confirm it isn't counted as synced (pend)
+PASS 4c: checked once the new server is back: Synced
+PASS 5a: a photo that couldn't be fetched keeps its reference (not dropped)
+PASS 5a: and the restore reports it ({"added":1,"reviewed":0,"replaced":0,"photosLater":1})
+PASS 5b: the restored recipe keeps its open review item
+PASS 5b: and its Made it history (3: a baseline of 1 plus 2 completions)
+PASS 5c: the next sync fetches the photo, then Synced
+PASS 5d: "Replace everything" keeps every completion (here and in the backup: 2) and the backup's open review item
+PASS no page errors
+All QA blocker browser checks passed
