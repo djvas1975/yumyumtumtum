@@ -1,0 +1,205 @@
+{
+  "app": "yumyum",
+  "layer": "simulated",
+  "startedAt": "2026-12-25T20:36:13.226Z",
+  "meta": {
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "version": "2.9.3",
+    "browser": "desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung",
+    "chromium": "153.0.8010.12"
+  },
+  "tests": [
+    {
+      "device": "phone-light",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 792
+    },
+    {
+      "device": "phone-light",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 873
+    },
+    {
+      "device": "phone-light",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1397
+    },
+    {
+      "device": "phone-light",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 412
+    },
+    {
+      "device": "phone-light",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2614
+    },
+    {
+      "device": "phone-light",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3434
+    },
+    {
+      "device": "phone-light",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1520
+    },
+    {
+      "device": "phone-light",
+      "name": "Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself",
+      "status": "PASS",
+      "ms": 42291
+    },
+    {
+      "device": "phone-light",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 828
+    },
+    {
+      "device": "phone-light",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "phone-dark",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 712
+    },
+    {
+      "device": "phone-dark",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 867
+    },
+    {
+      "device": "phone-dark",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1408
+    },
+    {
+      "device": "phone-dark",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 409
+    },
+    {
+      "device": "phone-dark",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2500
+    },
+    {
+      "device": "phone-dark",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3415
+    },
+    {
+      "device": "phone-dark",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1521
+    },
+    {
+      "device": "phone-dark",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 974
+    },
+    {
+      "device": "phone-dark",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "tablet",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 713
+    },
+    {
+      "device": "tablet",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3252
+    },
+    {
+      "device": "tablet",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1736
+    },
+    {
+      "device": "tablet",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 411
+    },
+    {
+      "device": "tablet",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2583
+    },
+    {
+      "device": "tablet",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3051
+    },
+    {
+      "device": "tablet",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1471
+    },
+    {
+      "device": "tablet",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 823
+    },
+    {
+      "device": "tablet",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 812
+    },
+    {
+      "device": "tablet",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "notes": [
+    "phone-light: Me page: only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-light: tab \"yums\": a normal tap was refused 3 times (- <button data-nv=\"Cilantro\" class=\"chip dashed\">…</button> from <div id=\"app\">…</div> subtree intercepts pointer events), tapped directly; screen in NOTE-phone-light-1.png; page 407 px wide on a 390 px screen, panned 17 px, sticking out: button.btn[data-act] \"Other device: delete a recipe you changed\" right 396 | button.btn[data-act] \"Other device: add a photo it hasn't sent yet\" right 407",
+    "phone-light: Gemini switch: a normal tap was refused 3 times (- <section class=\"panel gempanel\">…</section> intercepts pointer events), tapped directly; screen in NOTE-phone-light-2.png; page 407 px wide on a 390 px screen, panned 17 px, sticking out: button.btn[data-act] \"Other device: delete a recipe you changed\" right 396 | button.btn[data-act] \"Other device: add a photo it hasn't sent yet\" right 407",
+    "phone-light: tab \"yums\": a normal tap was refused 3 times (- <div class=\"acts wrapacts\">…</div> from <div id=\"app\">…</div> subtree intercepts pointer events), tapped directly; screen in NOTE-phone-light-3.png; page 407 px wide on a 390 px screen, panned 17 px, sticking out: button.btn[data-act] \"Other device: delete a recipe you changed\" right 396 | button.btn[data-act] \"Other device: add a photo it hasn't sent yet\" right 407",
+    "phone-light: Me page (after the Inbox was used): only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-dark: Me page: only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-dark: Me page (after the Inbox was used): only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)"
+  ],
+  "geminiCalls": 3,
+  "summary": {
+    "passed": 29,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 0
+  },
+  "finishedAt": "2026-12-25T20:37:34.583Z"
+}

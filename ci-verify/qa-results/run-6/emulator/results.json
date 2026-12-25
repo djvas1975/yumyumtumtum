@@ -1,0 +1,261 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2026-12-25T20:37:49.585Z",
+  "meta": {
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "version": "2.9.3",
+    "android": "16 (API 36), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "133.0.6943.137",
+    "network": "wifi and mobile data off; only adb reverse to the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 14215
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3506
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 5223
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 786
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 27013
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 9099
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7313
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1355
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 10513
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3804
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 4794
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 807
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 20100
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 7378
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7253
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1330
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-tablet",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 8887
+    },
+    {
+      "device": "emu-tablet",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 6072
+    },
+    {
+      "device": "emu-tablet",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2966
+    },
+    {
+      "device": "emu-tablet",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 646
+    },
+    {
+      "device": "emu-tablet",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 19201
+    },
+    {
+      "device": "emu-tablet",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 7061
+    },
+    {
+      "device": "emu-tablet",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7509
+    },
+    {
+      "device": "emu-tablet",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 2307
+    },
+    {
+      "device": "emu-tablet",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1183
+    },
+    {
+      "device": "emu-tablet",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 6760
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 2938
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2934
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 658
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 17509
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 6767
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7049
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1167
+    },
+    {
+      "device": "emu-phone-big-text",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emulator",
+      "name": "Gemini consent checks",
+      "status": "NOT RUN",
+      "error": "need https on the page; covered in the simulated layer and by tests/inbox-safety.playwright.js"
+    }
+  ],
+  "notes": [
+    "emu-phone-light: Android print preview, standard: 1 page",
+    "emu-phone-light: Android print preview, large: 1 page",
+    "emu-phone-dark: Android print preview, standard: 1 page",
+    "emu-phone-dark: Android print preview, large: 1 page",
+    "emu-tablet: Android print preview, standard: 1 page",
+    "emu-tablet: Android print preview, large: 1 page",
+    "emu-phone-big-text: Android print preview, standard: 1 page",
+    "emu-phone-big-text: Android print preview, large: 1 page"
+  ],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 37,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 1
+  },
+  "finishedAt": "2026-12-25T20:42:20.792Z"
+}
