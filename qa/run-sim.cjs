@@ -27,6 +27,8 @@ const STATES = [['phone-light', 390, 844, 'light'], ['phone-dark', 390, 844, 'da
       // anything not on the loopback server is refused, so nothing can reach Vercel or Gemini even if preview isolation broke
       await c.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
       await c.addInitScript(() => { window.print = () => {}; });
+      // QA_WIDE_FONT=1 forces a wide font (DejaVu Sans), like GitHub's machines and Android's bigger text settings
+      if (process.env.QA_WIDE_FONT) await c.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{font-family:"DejaVu Sans",sans-serif !important}'; document.head.appendChild(s); }); });
       const p = await c.newPage();
       // QA_CPU_THROTTLE=4 slows the CPU like a slower machine or phone (used to shake out timing problems in the bot)
       if (+process.env.QA_CPU_THROTTLE > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.QA_CPU_THROTTLE }); }

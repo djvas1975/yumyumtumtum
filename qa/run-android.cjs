@@ -23,6 +23,8 @@ const DEVICES = [
   { dev: 'emu-phone-light', size: null, dark: false },
   { dev: 'emu-phone-dark', size: null, dark: true },
   { dev: 'emu-tablet', size: ['1600x2560', 320], dark: false },
+  // Android's own bigger text (Settings > Display > Font size), which Chrome follows: 130%
+  { dev: 'emu-phone-big-text', size: null, dark: false, font: 1.3 },
 ];
 
 async function focus() { try { return (sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -2') || ''); } catch (e) { return ''; } }
@@ -49,6 +51,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
       sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
       sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(D.size ? 'wm density ' + D.size[1] : 'wm density reset');
       sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));
+      sh('settings put system font_scale ' + (D.font || 1.0));
       sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0');
       await sleep(1500);
       await device.shell('am force-stop com.android.chrome');
@@ -83,7 +86,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
     rec.result.tests.push({ device: 'emulator', name: 'setup', status: 'FAIL', error: String(e && e.stack || e).slice(0, 1500) });
     console.error('emulator setup failed:', String(e));
   } finally {
-    try { sh('wm size reset'); sh('wm density reset'); sh('cmd uimode night no'); } catch (e) {}
+    try { sh('wm size reset'); sh('wm density reset'); sh('cmd uimode night no'); sh('settings put system font_scale 1.0'); } catch (e) {}
     srv.close();
     rec.skip('emulator', 'Gemini consent checks', 'need https on the page; covered in the simulated layer and by tests/inbox-safety.playwright.js');
     const r = rec.finish({ geminiCalls: st.gemCalls });

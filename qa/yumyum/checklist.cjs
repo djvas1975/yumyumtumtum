@@ -46,9 +46,23 @@ async function tapStable(p, loc, what, out, dev) {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   let last = null;
   for (let i = 0; i < 20; i++) { const b = await loc.boundingBox().catch(() => null); if (b && last && Math.abs(b.y - last.y) < 0.5 && Math.abs(b.x - last.x) < 0.5) break; last = b; await p.waitForTimeout(150); }
-  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); const ov = await p.evaluate(OVERFLOW).catch(() => null); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), tapped directly; screen in ' + n + (ov ? '; page ' + ov.scrollWidth + ' px wide on a ' + ov.innerWidth + ' px screen, panned ' + ov.panX + ' px' + (ov.wider.length ? ', sticking out: ' + ov.wider.join(' | ') : '') : '')); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
+  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); const ov = await p.evaluate(OVERFLOW).catch(() => null); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).replace(/\x1b\[[0-9;]*m/g, '').split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), tapped directly; screen in ' + n + (ov ? '; page ' + ov.scrollWidth + ' px wide on a ' + ov.innerWidth + ' px screen, panned ' + ov.panX + ' px' + (ov.wider.length ? ', sticking out: ' + ov.wider.join(' | ') : '') : '')); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
 }
 let OUT = null, DEV = null;
+// the page fits the screen, measured without the preview-only tools (".pvtools", the pretend-cloud buttons that exist only
+// on previews); if those tools alone make the page wider, that is reported as a preview-only note, not hidden
+async function fitsReal(p, where) {
+  const m = await p.evaluate(() => {
+    const scr = Math.min(screen.width || innerWidth, Math.round((window.visualViewport && visualViewport.width * visualViewport.scale) || innerWidth));
+    const full = document.documentElement.scrollWidth, pv = [...document.querySelectorAll('.pvtools')];
+    pv.forEach(e => { e.dataset.qaHide = e.style.display; e.style.display = 'none'; });
+    const real = document.documentElement.scrollWidth;
+    pv.forEach(e => { e.style.display = e.dataset.qaHide; delete e.dataset.qaHide; });
+    return { full, real, screen: scr, pv: pv.length };
+  });
+  if (m.full > m.screen + 1 && m.real <= m.screen + 1) NOTES.push(where + ': only the preview-only pretend-cloud buttons (.pvtools) make the page ' + m.full + ' px wide on a ' + m.screen + ' px screen; they don\'t exist in the real app (long labels don\'t wrap with wide fonts or bigger text)');
+  assert.ok(m.real <= m.screen + 1, where + ' is wider than the screen: ' + JSON.stringify(m));
+}
 async function tab(p, name) {
   for (let i = 0; i < 4 && !(await p.locator('#tabs [data-tab="' + name + '"]').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
   const t = p.locator('#tabs [data-tab="' + name + '"]');
@@ -88,7 +102,7 @@ async function checklist(ctx) {
     assert.ok(await p.locator('html[data-preview]').count() === 1, 'not in preview mode');
     await H.match(p, '.ver', new RegExp(ctx.version.replace(/\./g, '\\.')));
     assert.ok(await p.locator('link[rel="manifest"]').count() === 0, 'manifest active in preview');
-    await H.noOverflow(p);
+    await fitsReal(p, 'Me page');
   });
   await R('paste and save test recipe via UI', () => paste(p, COOKIES, 'Test Spice Cookies'), ['isolated preview and version']);
   await R('2x and half scale; ambiguous lines retained', async () => {
@@ -157,8 +171,7 @@ async function checklist(ctx) {
   }, ['isolated preview and version']);
   await R('Me page fits the screen width', async () => {
     await tab(p, 'me'); await p.waitForTimeout(300);
-    const ov = await p.evaluate(OVERFLOW);
-    assert.ok(ov.scrollWidth <= ov.innerWidth + 1 && !ov.wider.length, 'the Me page is wider than the screen: ' + JSON.stringify(ov));
+    await fitsReal(p, 'Me page (after the Inbox was used)');
   }, ['isolated preview and version']);
   await R('no uncaught app errors', async () => assert.deepEqual(errors, []));
   if (NOTES.length) ctx.notes = (ctx.notes || []).concat(NOTES.splice(0).map(n => ctx.dev + ': ' + n));
