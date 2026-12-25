@@ -42,6 +42,7 @@ jobs:
       - name: Integrity, then every offline suite
         working-directory: app
         run: |
+          set +e  # a failing suite is recorded, not a reason to stop
           mkdir -p ../out/offline
           {
             echo "commit $(git rev-parse HEAD)"
@@ -96,6 +97,7 @@ jobs:
       - name: Run ${{ matrix.suite }}
         working-directory: app
         run: |
+          set +e  # a failing suite is recorded, not a reason to stop
           export NODE_PATH="$(npm root -g)"
           mkdir -p ../out/r
           s='${{ matrix.suite }}'; sp=$(mktemp -d)
