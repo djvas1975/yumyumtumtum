@@ -132,7 +132,7 @@ eq(MS('1/128 tsp saffron'), '1/128 tsp saffron', '1/128 tsp stays exact in metri
 eq(US('1/3 tsp salt'), '1/3 tsp salt', '1/3 tsp at 1x is never shown as 3/8 (an increase)');
 eq(MS('1 cup butter or margarine'), '240 ml butter or margarine', 'butter OR margarine: no butter density, just the volume');
 eq(MS('1 cup flour or almond flour'), '240 ml flour or almond flour', 'flour OR almond flour: no density');
-eq(MS('1/2 cup flour plus 2 tbsp cornstarch'), '120 ml flour plus 2 tbsp cornstarch', 'flour PLUS cornstarch: no density');
+eq(MS('1/2 cup flour plus 2 tbsp cornstarch'), '1/2 cup flour plus 2 tbsp cornstarch', 'flour PLUS cornstarch: no density, and (2.9.3) two ingredients\' amounts: kept as written');
 eq(MS('1 cup sugar and butter mixed'), '240 ml sugar and butter mixed', 'a mixture: no density');
 eq(MS('1 cup butter, melted, or oil'), '240 ml butter, melted, or oil', 'an alternative after a comma: no density');
 eq(MS('1 cup gluten-free flour blend'), '240 ml gluten-free flour blend', 'a blend: no density');
@@ -176,5 +176,42 @@ eq(T('Add 2 C flour.', 'metric'), 'Add 2 C flour.', '"2 C" is cups, never a temp
 const tp = C.step('Sous vide the steak at 135°F.', ['1 steak'], { system: 'metric' });
 ok(tp.parts.some(p => p.k === 'a' && p.t === '135°F') && tp.marks === 1 && /135°F \(as written\)/.test(tp.text), 'a step\'s unclear temperature is marked "as written"');
 
+// ---- 2.9.3 (after ChatGPT's QA of 2.9.2) ----
+// a line with more than one ingredient's amount (or a share, or a weight for a count) is kept as written and marked
+// whenever one factor would change it, unless every amount is this ingredient's own
+const LN = (t, o) => C.line(t, o);
+for (const t of ['½ cup flour plus 2 tbsp cornstarch', '1/2 cup flour plus 2 tablespoons cornstarch', '1 tsp salt and 1/2 tsp pepper',
+  '1 tbsp butter or 2 tbsp oil', '2 cups water, plus 2 tbsp for later', '3 eggs plus 1 yolk', '1/2 cup sugar, divided (1/4 cup for the sauce)',
+  '2 chicken breasts (about 1 1/2 lb)', '1 package (0.25 oz) active dry yeast (2 1/4 tsp)', '1 cup flour (125 g) plus 2 tbsp cornstarch', 'Juice of 2 limes (about 1/4 cup)']) {
+  for (const f of [2, 0.5]) { const r = LN(t, { f: f }); ok(r.ok === false && r.why === 'multi' && r.text === t, 'more than one amount, ' + f + '×: kept and marked: ' + t + ' -> ' + r.text); }
+}
+for (const [t, w] of [['½ cup flour plus 2 tbsp cornstarch', 'metric'], ['2 cups water, plus 2 tbsp for later', 'metric'], ['2 chicken breasts (about 1 1/2 lb)', 'metric'], ['1/2 cup sugar, divided (1/4 cup for the sauce)', 'metric'], ['250 g flour plus 2 tbsp cornstarch', 'us']]) {
+  const r = LN(t, { system: w }); ok(r.ok === false && r.why === 'multi' && r.text === t, 'more than one amount, ' + w + ': kept and marked: ' + t + ' -> ' + r.text);
+}
+eq(LN('1 tsp salt and 1/2 tsp pepper', { system: 'metric' }).text, '1 tsp salt and 1/2 tsp pepper', 'spoons stay in metric, so nothing changes and nothing is marked');
+ok(LN('1 tsp salt and 1/2 tsp pepper', { system: 'metric' }).ok !== false, '... not marked');
+// still scaled: one ingredient's own amounts, sizes, cuts, temperatures, percents, ratios and shrimp grades
+for (const [t, f, want] of [['1 cup plus 2 tablespoons flour', 2, '2 cups plus 4 tablespoons flour'], ['1 (14 oz) can tomatoes', 2, '2 (14 oz) cans tomatoes'],
+  ['1 package (8 oz) cream cheese', 2, '2 packages (8 oz) cream cheese'], ['2 14.5 oz cans tomatoes', 2, '4 14.5 oz cans tomatoes'], ['1 cup flour (125 g)', 2, '2 cups flour (250 g)'],
+  ['1 lb chicken, cut into 1 inch pieces', 2, '2 lb chicken, cut into 1 inch pieces'], ['1 onion, cut into 8 wedges', 2, '2 onions, cut into 8 wedges'],
+  ['1 lb 80/20 ground beef', 2, '2 lb 80/20 ground beef'], ['1 lb shrimp (31-40 count)', 2, '2 lb shrimp (31-40 count)'], ['1 cup warm water (110°F)', 2, '2 cups warm water (110°F)'],
+  ['1 cup milk, 2% or whole', 2, '2 cups milk, 2% or whole'], ['Salt and pepper, 1 tsp each', 2, 'Salt and pepper, 2 tsp each'], ['juice of 1 lime', 2, 'juice of 2 limes'],
+  ['2 eggs, one at a time', 2, '4 eggs, one at a time'], ['1 cup flour, plus more for dusting', 2, '2 cups flour, plus more for dusting'], ['Ground beef - 1 lb', 2, 'Ground beef - 2 lb']]) {
+  const r = LN(t, { f: f }); ok(r.ok !== false && r.text === want, 'one ingredient\'s own amount still scales: ' + t + ' -> ' + r.text + ' (want ' + want + ')');
+}
+// a name followed by a word that may be more of a food's name is another food: kept as written (butter beans aren't butter)
+for (const [ing, st, want] of [[['1/2 cup butter'], 'Add 2 cups butter beans and stir.', 'Add 2 cups butter beans (as written) and stir.'],
+  [['1 lb chicken'], 'Add 2 cups chicken broth.', 'Add 2 cups chicken broth (as written).'], [['2 cups sugar'], 'Stir in 1 cup sugar snap peas.', 'Stir in 1 cup sugar snap peas (as written).'],
+  [['1 cup milk'], 'Whisk in 1 cup milk chocolate chips.', 'Whisk in 1 cup milk chocolate chips (as written).'], [['2 cups flour'], 'Add 1 cup flour tortilla strips.', 'Add 1 cup flour tortilla strips (as written).'],
+  [['2 cups flour'], 'Add 1 cup flour mixture.', 'Add 1 cup flour mixture (as written).'], [['1 cup cream'], 'Add 1 cup cream cheese.', 'Add 1 cup cream cheese (as written).'],
+  [['1 cup rice'], 'Add 2 cups rice vinegar.', 'Add 2 cups rice vinegar (as written).'],
+  // still tied: the whole name, then a stop, punctuation, how it's prepared, or an adverb
+  [['1/2 cup butter', '1 can butter beans'], 'Add 2 cups butter beans and stir.', 'Add 4 cups butter beans and stir.'], [['1/2 cup butter'], 'Melt 2 tbsp butter in a pan.', 'Melt 4 tbsp butter in a pan.'],
+  [['1/2 cup butter'], 'Add 2 tbsp butter, melted.', 'Add 4 tbsp butter, melted.'], [['1 cup milk'], 'Add 1 cup milk slowly.', 'Add 2 cups milk slowly.'],
+  [['2 cups flour'], 'Stir in 1 cup flour until smooth.', 'Stir in 2 cups flour until smooth.'], [['2 cans black beans'], 'Add 1 can black beans drained.', 'Add 2 cans black beans drained.'],
+  [['2 tbsp olive oil'], 'Heat 1 tbsp olive oil over medium heat.', 'Heat 2 tbsp olive oil over medium heat.']]) {
+  eq(S2(st, ing, { f: 2 }), want, 'step name match (' + ing.join('; ') + ')');
+}
+eq(S2('Add 2 cups butter beans and stir.', ['1/2 cup butter'], { system: 'metric' }), 'Add 2 cups butter beans (as written) and stir.', 'not tied, and metric would change it: marked');
 console.log(fails ? '\n' + fails + ' of ' + n + ' FAILED' : '\nAll ' + n + ' conversion tests passed');
 process.exit(fails ? 1 : 0);

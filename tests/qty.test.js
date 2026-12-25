@@ -141,7 +141,7 @@ eq(sc('1/64 tsp salt', 0.5), '1/128 tsp salt', '1/64 tsp halved is exactly 1/128
 eq(sc('1/32 tsp cayenne', 0.5), '1/64 tsp cayenne', '1/32 tsp halved is exactly 1/64 tsp (it became 1/32)');
 eq(sc('1/32 tsp cayenne', 2), '1/16 tsp cayenne', '1/32 tsp doubled is 1/16 tsp');
 eq(sc('1/16 tsp salt', 0.25), '1/64 tsp salt', '1/16 tsp at 1/4x is 1/64 tsp');
-ok(/^about 1\/128 tsp/.test(sc('1/128 tsp saffron', 0.5)), 'below 1/128 tsp: the smallest spoon, marked about, never 0 -> ' + sc('1/128 tsp saffron', 0.5));
+eq(sc('1/128 tsp saffron', 0.5), '1/256 tsp saffron', 'below 1/128 tsp: exact 1/256 (2.9.3; 2.9.2 said "about 1/128", twice the amount)');
 eq(cv('1/3 tsp salt', 'us'), '1/3 tsp salt', '1/3 tsp at 1x in US stays 1/3 tsp (it became 3/8, an increase)');
 eq(cv('1/3 tsp salt', 'metric'), '1/3 tsp salt', '1/3 tsp at 1x in metric stays 1/3 tsp');
 eq(cv('5/6 cup milk', 'us'), '5/6 cup milk', '5/6 cup at 1x in US stays as written (it became 7/8)');
@@ -154,5 +154,20 @@ eq(sc('1 pinch salt', 2), '2 pinches salt', 'pinches');
 eq(sc('2 cups (250 g) flour', 2), '4 cups (500 g) flour', 'a bracketed gram amount is scaled too');
 eq(cv('2 cups (250 g) flour', 'metric'), '480 ml flour', 'and dropped when converting');
 eq(sc('2 Tomatoes', 2), '4 Tomatoes', 'a capital T before a word is still not a tablespoon');
+// ---- 2.9.3 (after ChatGPT's QA of 2.9.2): a tiny amount is exact, or the line is kept with a warning, never doubled ----
+const RW = (l, f) => Q.rewrite(l, { f: f });
+eq(sc('1/128 tsp saffron', 0.5), '1/256 tsp saffron', '1/128 tsp × ½ = exactly 1/256 tsp');
+eq(sc('1/64 tsp salt', 0.25), '1/256 tsp salt', '1/64 tsp × ¼ = exactly 1/256 tsp');
+eq(sc('1/256 tsp saffron', 2), '1/128 tsp saffron', '1/256 tsp × 2 = 1/128 tsp');
+for (const [l, f] of [['1/256 tsp saffron', 0.5], ['1/64 tsp salt', 0.3], ['1/128 tsp saffron', 0.75], ['0.1 g saffron', 0.25]]) {
+  const r = RW(l, f);
+  ok(r.ok === false && r.why === 'tiny' && r.text === l, 'too small to show truly (' + l + ' × ' + f + '): kept as written, marked tiny -> ' + JSON.stringify(r));
+}
+ok(RW('1/128 tsp saffron', 0.5).ok !== false, 'an exact 1/256 is shown, not kept');
+for (const [l, f] of [['1/128 tsp saffron', 0.5], ['1/64 tsp salt', 0.5], ['1/32 tsp cayenne', 0.5], ['1/16 tsp salt', 0.5], ['1/8 tsp salt', 0.5], ['1/3 tsp salt', 0.5], ['1/64 tsp salt', 0.3]]) {
+  const r = RW(l, f), v = Q.parse(l).parts[0].lo * f;
+  const shownV = r.ok === false ? null : Q.num(r.text.replace(/^about\s+/, '').split(/\s/)[0]);
+  ok(r.ok === false || shownV <= v * 1.01 + 1e-12 || /^about /.test(r.text), 'never shown bigger without a warning: ' + l + ' × ' + f + ' -> ' + r.text);
+}
 console.log(fails ? '\n' + fails + ' of ' + n + ' FAILED' : '\nAll ' + n + ' amount tests passed');
 process.exit(fails ? 1 : 0);

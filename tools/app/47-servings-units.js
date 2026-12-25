@@ -13,14 +13,21 @@ function baseServings(r){ const m = String((r && r.servings) || '').match(/\d+(?
 function scaleOf(id){ const f = SCALE[id]; return f > 0 ? f : 1; }
 function hasKitchenScale(){ const g = Store.settings && Store.settings.gear; return Array.isArray(g) && g.indexOf('scale') >= 0; }
 const FUZZY_OK = /\b(?:to taste|as needed|as desired|if desired|for garnish|optional)\b/i;
-// one ingredient line as shown: {text, orig (the recipe's words when changed), mark ('as written' | '')}
+// one ingredient line as shown: {text, orig (the recipe's words when changed), mark ('as written' | ''), why (2.9.3: 'tiny',
+// too small to show at this size; 'multi', more than one amount in the line)}
 function viewLine(x, f, sys){
   if (isHead(x) || (f === 1 && !sys)) return {text: x, orig: '', mark: ''};
   let r = null;
   try { r = YConv.line(x, {system: sys, f: f, scale: hasKitchenScale()}); } catch (e) { r = null; }
   if (!r) return {text: x, orig: '', mark: f !== 1 ? 'as written' : ''};
   const mark = !r.ok ? 'as written' : (f !== 1 && r.kind === 'fuzzy' && !FUZZY_OK.test(x)) ? 'as written' : '';
-  return {text: r.text, orig: r.text !== x ? x : '', mark: mark};
+  return {text: r.text, orig: r.text !== x ? x : '', mark: mark, why: mark ? r.why || '' : ''};
+}
+// why a line is kept as written, in words (2.9.3)
+function keptWhy(v, f){
+  if (v.why === 'tiny') return ' Too small to measure at this size. Use a tiny pinch, less than this';
+  if (v.why === 'multi') return f !== 1 ? ' It has more than one amount, so it isn\'t changed. Use ' + (f === 0.5 ? '½' : f === 1.5 ? '1½' : svFmt(f)) + '× each' : ' It has more than one amount, so its units aren\'t changed';
+  return f !== 1 ? ' YumYum can\'t tell how much, so it isn\'t changed' : '';
 }
 // a step as shown (corrective patch, Dec 24, 2026): amounts of the recipe's own ingredients follow the servings and
 // units chosen (YConv.step); an amount YumYum can't tie to an ingredient stays as written and is marked; temperatures
@@ -71,7 +78,7 @@ function ingRowsHTML(r, checked, SW){
   return (r.ingredients || []).map((x, i) => {
     if (isHead(x)) return '<li class="ihead">' + esc(x.slice(3)) + '</li>';
     const v = viewLine(x, f, sys);
-    const sub = v.mark ? '<small class="orig"><span class="aswr">As written</span>' + (f !== 1 && v.mark ? ' YumYum can\'t tell how much, so it isn\'t changed' : '') + '</small>' : v.orig ? '<small class="orig">Original: ' + esc(v.orig) + '</small>' : '';
+    const sub = v.mark ? '<small class="orig"><span class="aswr">As written</span>' + esc(keptWhy(v, f)) + '</small>' : v.orig ? '<small class="orig">Original: ' + esc(v.orig) + '</small>' : '';
     return '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(v.text) + sub + '</span></label>'
       + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + 'Swap</button>' : '') + '</li>';
   }).join('');

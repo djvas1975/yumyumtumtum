@@ -64,5 +64,13 @@ ok(/Use natural release, not quick release, for high-starch, thick or fatty food
 ok(/float valve that stays up, or a lid that's hard to open, means it's still under pressure/.test(burn), 'Instant Pot: a raised float valve or a stuck lid means pressure (FAQ)');
 ok(C('pressure-cooker-burn').sources.some(s => /instantpot\.com\/pages\/frequently-asked-questions/.test(s.url)) && C('pressure-cooker-burn').sources.every(s => s.org === 'Instant Brands'), 'Instant Pot: cites the official FAQ; only the maker\'s sources');
 
+// ---- 2.9.3: the thawing card's "cook from frozen" line has the slow cooker exception ----
+{
+  const tc = T.CARDS.find(c => c.id === 'thaw-safely'), first = tc.steps[0];
+  ok(/safe to cook food from frozen; it takes about 50% longer/.test(first) && /exception is a slow cooker: thaw all the ingredients before they go in, and never put frozen meat or poultry in one/.test(first), 'thawing: cooking from frozen names the slow cooker exception in the same step');
+  ok(tc.mistakes.some(x => /frozen meat or poultry in a slow cooker/.test(x)), 'thawing: the mistake is listed');
+  ok(tc.sources.some(x => /What-ingredients-can-you-cook-in-a-slow-cooker/.test(x.url)), 'thawing: the FSIS slow cooker page is a source');
+  ok(!/stove|oven/.test(first), 'thawing: no cooking methods the Big Thaw page doesn\'t name');
+}
 console.log(fails ? '\n' + fails + ' failed' : '\nall passed');
 process.exit(fails ? 1 : 0);

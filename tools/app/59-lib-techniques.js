@@ -29,7 +29,7 @@
       id: 'thaw-safely', kind: 'technique', title: 'Thawing meat and poultry safely',
       match: { words: ['thaw', 'thawed', 'thawing', 'defrost', 'defrosted', 'defrosting'] }, // not 'frozen' alone: "add the frozen peas" isn't thawing
       steps: [
-        'Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave. It\'s also safe to cook food from frozen; it takes about 50% longer.',
+        'Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave. It\'s also safe to cook food from frozen; it takes about 50% longer. The one exception is a slow cooker: thaw all the ingredients before they go in, and never put frozen meat or poultry in one.',
         'Refrigerator: plan ahead, and keep the refrigerator at 40°F (4°C) or below. Even a pound of ground meat needs a full day. A whole turkey needs about a day (24 hours) for every 4 to 5 pounds.',
         'Cold water: put the food in a leak-proof bag and cover it with cold tap water. Change the water every 30 minutes. About 1 pound can thaw in an hour or less, 3 to 4 pounds in 2 to 3 hours, and a whole turkey takes about 30 minutes a pound. Cook it as soon as it\'s thawed.',
         'Microwave: cook the food right after it thaws, because some parts may start to cook.',
@@ -38,6 +38,7 @@
       mistakes: [
         'Thawing on the counter, in hot water, or anywhere but the refrigerator, cold water or the microwave (not in the garage, basement, car, dishwasher, a garbage bag, outdoors or on the porch).',
         'Thawing in cold water or the microwave and leaving it to cook later.',
+        'Putting frozen meat or poultry in a slow cooker.',
       ],
       safety: [
         'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood should be cooked within a day or two; red meat cuts like roasts, steaks and chops within 3 to 5 days.',
@@ -49,6 +50,7 @@
         { org: 'USDA', title: 'Cold water thawing a turkey (usda.gov blog)', url: 'https://www.usda.gov/node/17577' },
         { org: 'Michigan State University Extension', title: 'Thawing Foods Safely (E3259)', url: 'https://www.canr.msu.edu/resources/thawing_foods_safely_e3259' },
         { org: 'FoodSafety.gov', title: 'Cold Food Storage Chart: refrigerator 40°F (4°C) or below', url: 'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts' },
+        { org: 'USDA FSIS (Ask USDA)', title: 'What ingredients can you cook in a slow cooker? (updated Dec 17, 2024): all ingredients should be thawed', url: 'https://ask.fsis.usda.gov/article/What-ingredients-can-you-cook-in-a-slow-cooker' },
       ],
       reviewed: '2026-12-25', status: 'checked',
       hidden: ['"No ice crystals left in the middle" as a sign it\'s thawed (not in the sources)', 'Microwave times by weight (depend on the microwave)'],

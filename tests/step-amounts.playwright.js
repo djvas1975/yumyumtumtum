@@ -110,6 +110,39 @@ const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: ST
     ok(!errs.length, '2.9.2: no page errors -> ' + errs.join(' | '));
     await c.close();
   }
+  // ---- 2.9.3 (Dec 25, 2026, ChatGPT's QA of 2.9.2): tiny amounts, two ingredients in a line, prefix names, print ----
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.route(/vercel\.app\/api\/backup/, env.apiRoute);
+    await p.route(/fonts\.g|vercel\.app\/api\//, r => r.fulfill({ status: 200, headers: J, body: '{"ok":true,"items":[]}' }));
+    await p.goto('http://localhost:8785/'); await p.waitForTimeout(900);
+    const R3 = rec('rs3', 'Saffron Butter Shortbread', { servings: '4', ingredients: ['1/128 tsp saffron', '1/256 tsp smoked salt', '½ cup flour plus 2 tbsp cornstarch', '1/2 cup butter'],
+      steps: ['Add 2 cups butter beans and stir.', 'Melt 2 tbsp butter in a pan.'] });
+    await p.evaluate(r => { window.__t.putRecipe(r); window.__t.putSettings({ name: 'Dave', units: 'asis' }); }, R3);
+    await p.evaluate(() => window.__t.go({ name: 'recipe', id: 'rs3' })); await p.waitForTimeout(600);
+    const ings = () => p.$$eval('#sec-ing ul.ing li label > span', a => a.map(e => e.textContent));
+    const steps3 = () => p.$$eval('#sec-steps .steps li.step .stxt > p', a => a.map(e => e.textContent));
+    await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(400);
+    let g = await ings();
+    ok(g[0] === '1/256 tsp saffronOriginal: 1/128 tsp saffron', '2.9.3 ½×: 1/128 tsp halves to exactly 1/256 tsp (2.9.2: about 1/128) -> ' + g[0]);
+    ok(/^1\/256 tsp smoked saltAs written Too small to measure at this size\. Use a tiny pinch, less than this$/.test(g[1]), '2.9.3 ½×: 1/256 tsp can\'t halve truly: kept, with the warning -> ' + g[1]);
+    ok(/^½ cup flour plus 2 tbsp cornstarchAs written It has more than one amount, so it isn't changed\. Use ½× each$/.test(g[2]), '2.9.3 ½×: flour plus cornstarch kept, with the factor to use -> ' + g[2]);
+    ok(g[3] === '1/4 cup butterOriginal: 1/2 cup butter', '2.9.3 ½×: an ordinary line still scales -> ' + g[3]);
+    await p.click('[data-act="svset"][data-sv="2"]'); await p.waitForTimeout(400);
+    g = await ings(); let s = await steps3();
+    ok(/Use 2× each$/.test(g[2]), '2.9.3 2×: the factor follows the servings -> ' + g[2]);
+    ok(s[0] === 'Add 2 cups butter beansas written and stir.', '2.9.3 2×: butter beans aren\'t the recipe\'s butter: stays, tagged -> ' + s[0]);
+    ok(s[1] === 'Melt 4 tbsp butter in a pan.', '2.9.3 2×: the recipe\'s own butter still doubles -> ' + s[1]);
+    const pr = await p.evaluate(() => { const t = window.__t.b3, r = window.__t.Store.recipes.get('rs3'); const o = t.printOpts(r, t.printPrefs()); return r.ingredients.map(x => o.amount(x, o.scale)); });
+    ok(pr[2] === '½ cup flour plus 2 tbsp cornstarch (as written)' && pr[1] === '1/128 tsp smoked salt' && pr[3] === '1 cup butter', '2.9.3 print at 2×: the kept line is marked on paper too -> ' + JSON.stringify(pr));
+    await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(300);
+    const pr2 = await p.evaluate(() => { const t = window.__t.b3, r = window.__t.Store.recipes.get('rs3'); const o = t.printOpts(r, t.printPrefs()); return r.ingredients.map(x => o.amount(x, o.scale)); });
+    ok(pr2[0] === '1/256 tsp saffron' && pr2[1] === '1/256 tsp smoked salt (as written)', '2.9.3 print at ½×: exact 1/256, and the too-small line marked -> ' + JSON.stringify(pr2));
+    await p.screenshot({ path: SP + '/tiny-multi-half.png', fullPage: false });
+    ok(!errs.length, '2.9.3: no page errors -> ' + errs.join(' | '));
+    await c.close();
+  }
   await b.close(); env.close();
   console.log(fails ? '\n' + fails + ' failed' : '\n' + n + ' passed, 0 failed');
   process.exit(fails ? 1 : 0);

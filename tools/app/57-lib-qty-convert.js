@@ -214,13 +214,16 @@ const YQty = (function () {
     return whole ? whole + (o.uni && UNI_OF[f] ? '' : ' ') + fs : fs;
   }
   function fmtTiny(n, dens) { const d = dens[dens.length - 1]; return '1/' + d; }
-  // teaspoons under 1/8: k/d exactly when it is (d up to 128), else the nearest of 1/16, 1/32, 1/64, 1/128
+  // teaspoons under 1/8: k/d exactly when it is (d up to 256 since 2.9.3, so 1/128 tsp halved is 1/256), else the nearest
+  // of 1/16, 1/32, 1/64, 1/128. rewrite() keeps a line as written, with a warning, when the amount is under 1/128 and not
+  // exactly 1/256 (tooSmall), so nothing is ever shown at twice the amount it should be
   function tinyTsp(n) {
-    for (const d of [16, 32, 64, 128]) { const k = Math.round(n * d); if (k > 0 && Math.abs(n - k / d) < 1e-9) { const g = gcd(k, d); return (k / g) + '/' + (d / g); } }
+    for (const d of [16, 32, 64, 128, 256]) { const k = Math.round(n * d); if (k > 0 && Math.abs(n - k / d) < 1e-9) { const g = gcd(k, d); return (k / g) + '/' + (d / g); } }
     let best = 128, err = Infinity;
     [16, 32, 64, 128].forEach(d => { const e = Math.abs(n - 1 / d); if (e < err - 1e-12) { err = e; best = d; } });
     return '1/' + best;
   }
+  function exactTiny(n) { for (const d of [16, 32, 64, 128, 256]) { const k = Math.round(n * d); if (k > 0 && Math.abs(n - k / d) < 1e-9) return true; } return false; }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function near(n, dens) { const w = Math.floor(n), r = n - w; let e = 1; dens.forEach(d => { e = Math.min(e, Math.abs(r - Math.round(r * d) / d)); }); return e; }
 
@@ -301,7 +304,7 @@ const YQty = (function () {
     const uni = new RegExp('[' + UNI_CH + ']').test(p.line);
     const tol = sysWanted ? 0.07 : 0.05;
     const edits = [];
-    let about = false;
+    let about = false, tooSmall = false;
     p.parts.forEach((a, idx) => {
       // a second amount in other units ("(240 ml)") is dropped when converting: the first one, converted, says it
       if (idx > 0 && !a.plus && sysWanted) { edits.push({ start: a.start, end: a.end, text: '', dropAlt: true }); return; }
@@ -337,6 +340,9 @@ const YQty = (function () {
       // spoons at 1x keep their own words in either system, unless they add up to cups (16 tbsp -> 1 cup / 240 ml)
       if (f === 1 && spoon && unit === a.unit && !(o.density > 0 && o.cross)) return;
       const v = base / UNITS[unit][1], vHi = baseHi != null ? baseHi / UNITS[unit][1] : null;
+      // too small to show truly (2.9.3, after ChatGPT's QA of 2.9.2: 1/128 tsp halved came out as "about 1/128 tsp"):
+      // under 1/128 tsp and not exactly 1/256, or anything that would show as 0, keeps the whole line as written
+      if (v > 0 && ((unit === 'tsp' && v < 1 / 128 - 1e-12 && !exactTiny(v)) || !(shown(v, unit) > 0))) tooSmall = true;
       if (unit !== a.unit && sysWanted && errOf(v, unit) > 0.03) about = true;
       // a scaled amount that no kitchen measure shows closely (1/3 tsp halved is 1/6: "about 1/8 tsp"); and any amount
       // shown bigger than it really is says "about", so nothing is ever increased silently (2.9.2)
@@ -369,6 +375,7 @@ const YQty = (function () {
       edits.push({ start: p.counter.start, end: p.counter.start + p.counter.word.length, text: plural(p.counter.word, n) });
     }
     if (f !== 1 && p.alsoOr) edits.push({ start: p.alsoOr.start, end: p.alsoOr.end, text: fmt(p.alsoOr.lo * f, { uni: uni }) });
+    if (tooSmall) { res.ok = false; res.note = 'as written'; res.why = 'tiny'; return res; }
     let s = p.line, shift = 0;
     edits.sort((a, b) => a.start - b.start).forEach(e => { s = s.slice(0, e.start + shift) + e.text + s.slice(e.end + shift); shift += e.text.length - (e.end - e.start); });
     if (about && !p.approx) { s = s.replace(/^(\s*(?:[-•*·–]\s+)?)/, '$1about '); res.note = 'about'; }
@@ -463,9 +470,15 @@ const YConv = (function () {
     // the recipe gave both a volume and a weight: use its own figure for the chosen system, scale both together, and
     // never show two amounts that disagree (2.9.2)
     const d = (f !== 1 || system) ? dualOf(p) : null;
+    // another amount in the line, not this ingredient's own ("1/2 cup flour plus 2 tbsp cornstarch"): at another size the
+    // whole line stays as written and marked, and with the Units switch it does when anything in it would change (2.9.3)
+    const others = (f !== 1 || system) ? otherAmounts(p, d && !d.inline ? [[d.br.start, d.br.end]] : []) : [];
+    const kept = () => ({ text: p.line, changed: false, ok: false, kind: p.kind, note: 'as written', why: 'multi' });
+    if (others.length && f !== 1) return kept();
+    const mixed = r => others.length && (r.changed || others.some(x => x.unit && SYS_OF(x.unit) !== system && !/^(?:tsp|tbsp)$/.test(x.unit)));
     if (d) {
       const r = dualLine(p, d, f, system);
-      if (r) { r.text = temps(r.text, system).text; r.changed = r.text !== p.line; return r; }
+      if (r) { r.text = temps(r.text, system).text; r.changed = r.text !== p.line; return mixed(r) ? kept() : r; }
       return { text: p.line, changed: false, ok: false, kind: p.kind, note: 'as written' };
     }
     let density = 0, cross = '';
@@ -481,7 +494,7 @@ const YConv = (function () {
     if (density) r.staple = true;
     r.text = temps(r.text, system).text;
     if (r.text !== p.line) r.changed = true;
-    return r;
+    return mixed(r) ? kept() : r;
   }
   function dualLine(p, d, f, system) {
     const L = p.line, sa = SYS_OF(d.a.unit), sb = SYS_OF(d.b.unit);
@@ -625,6 +638,41 @@ const YConv = (function () {
   const TEMP_AFTER = /^\s*(?:\u00b0|\u00ba|\u02da|degrees?\b|deg\b)/i;
   const SIZE_AFTER = /^\s*(?:-\s*|\s)?(?:inch(?:es)?\b|in\.(?!\w)|in\b(?=\s*(?:pieces?|cubes?|chunks?|thick|slices?|strips?|rounds?|squares?|balls?|long|wide|deep|apart|diameter|lengths?))|"|cm\b|mm\b|centimet|millimet|%|percent\b|x\s*\d|\u00d7\s*\d|-(?:cup|quart|qt|inch|in|ounce|oz|liter|litre|l)\b|(?:quart|qt\.?|liter|litre|l)\s+(?:slow|pot|dutch|baking|casserole|sauce|stock|instant|pressure|pan|dish|bowl|crock))/i;
   const BEFORE_NOT = /(?:\bstep|\bsteps|\bsetting|\bspeed|\blevel|\bnumber|\bno\.|#|\bpage|\bmark|\bpower|\bhigh|\blow|\bmedium|\bposition|\bshelf|\brack)\s*$/i;
+  // amounts in an ingredient line that the amount reader didn't take as this ingredient's own (2.9.3, after ChatGPT's QA
+  // of 2.9.2): another ingredient's ("1/2 cup flour plus 2 tbsp cornstarch", "1 tsp salt and 1/2 tsp pepper"), a share or
+  // an extra ("1/2 cup sugar, divided (1/4 cup for the sauce)", "3 eggs plus 1 yolk"), or a weight for a count ("2 chicken
+  // breasts (about 1 1/2 lb)"). One factor can't be applied to these safely ("1 lb shrimp (31-40 count)" must not double),
+  // so the line is kept and marked. Not counted: what the reader took (the amounts, a can's size, the counted word), a
+  // size in brackets right after the amount or the counted word ("1 package (8 oz)"), sizes and cuts ("cut into 1 inch
+  // pieces", "into 8 wedges"), temperatures, times, percents, ratios ("80/20") and size grades ("16-20 count")
+  function otherAmounts(p, skip) {
+    const L = p.line || '', taken = (skip || []).slice(), out = [];
+    if (p.kind === 'heading' || !L) return out;
+    (p.parts || []).forEach(a => taken.push([a.start, a.end]));
+    if (p.size) taken.push([p.size.start, p.size.end]);
+    if (p.counter) taken.push([p.counter.start, p.counter.start + p.counter.word.length]);
+    if (p.noun) taken.push([p.noun.start, p.noun.start + p.noun.word.length]);
+    if (p.alsoOr) taken.push([p.alsoOr.start, p.alsoOr.end]);
+    const ends = (p.parts || []).map(a => a.end);
+    if (p.counter) ends.push(p.counter.start + p.counter.word.length);
+    if (p.size) ends.push(p.size.end);
+    ends.forEach(e => { const m = L.slice(e).match(/^\s*\([^)]{1,25}\)/); if (m) taken.push([e, e + m[0].length]); });
+    const re = new RegExp(AMT_RE.source, 'gi');
+    let m;
+    while ((m = re.exec(L))) {
+      const s0 = m.index, e0 = s0 + m[0].length, aft = L.slice(e0), bef = L.slice(Math.max(0, s0 - 14), s0);
+      if (taken.some(r => s0 < r[1] && e0 > r[0])) continue;
+      if (TIME_AFTER.test(aft) || TEMP_AFTER.test(aft) || SIZE_AFTER.test(aft) || BEFORE_NOT.test(bef)) continue;
+      if (/\b(?:into|in)\s*$/i.test(bef)) continue; // "cut into 8 wedges", "in 2 batches"
+      if (/^\s*(?:count|ct)\b/i.test(aft)) continue; // shrimp sizes
+      const fr = m[0].match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (fr && +fr[1] >= +fr[2]) continue; // "80/20", "16/20"
+      const wm = aft.match(/^\s*([A-Za-z.]+)/), w = wm ? wm[1].toLowerCase().replace(/\.$/, '') : '';
+      if (/^[a-z]/i.test(m[0]) && !(UNIT_WORDS.has(w) || /^(?:eggs?|yolks?|whites?|cloves?)$/.test(w))) continue; // "one at a time"
+      out.push({ start: s0, end: e0, unit: UNIT_WORDS.has(w) ? Q.unitOf(w) || '' : '' });
+    }
+    return out;
+  }
   const STOP = /^(?:and|or|with|to|into|in|on|onto|until|over|for|at|then|while|so|if|plus|from|by|as|but|per|each|until|before|after|when|of)$/i;
   const SKIP_LEAD = /^(?:of|the|your|reserved|remaining|additional|more|extra|another|a|an|about)$/i;
   const ADJ = new Set('fresh large small medium big whole chopped minced diced sliced grated shredded melted softened cold warm hot packed heaping level ground crushed finely roughly thinly dried frozen cooked raw boneless skinless divided optional room temperature beaten peeled seeded halved quartered toasted unsalted salted plain extra virgin light dark lean good quality'.split(' '));
@@ -636,6 +684,15 @@ const YConv = (function () {
   // words that only describe a food without making it another one ("all-purpose flour" is flour, "kosher salt" is salt);
   // colours and kinds are not here: "brown sugar", "red pepper", "cheddar cheese" and "almond butter" stay themselves
   const DESC = new Set('all purpose allpurpose unbleached bleached granulated kosher fine coarse sea table low reduced sodium homemade store bought storebought organic freshly chilled'.split(' '));
+  // a word after an ingredient's name that can't be more of the name: how it's prepared or added, an article or an adverb
+  const AFTER_FOOD = /^(?:the|a|an|your|it|them|all|everything|together|evenly|well|again|first|now|then|just|too|also|instead|only|mixture?)$/i;
+  function ENDS_FOOD(w) {
+    const x = String(w || '').toLowerCase();
+    if (ADJ.has(x) || AFTER_FOOD.test(x)) return !/^mixture$/.test(x);
+    if (/^[a-z]{3,}ly$/.test(x) && !/^(?:jelly|belly|chilly)$/.test(x)) return true; // slowly, gradually
+    if (/^[a-z]{3,}ed$/.test(x) && !/^(?:seed|reed|weed)$/.test(x)) return true; // drained, rinsed, reserved
+    return false;
+  }
   function phraseKey(words) { return words.map(w => sing(String(w).toLowerCase().replace(/['\u2019]s$/, '').replace(/[^a-z]/g, ''))).filter(w => w.length >= 2 && !ADJ.has(w) && !DESC.has(w)).join(' '); }
   function ingNames(ingredients) {
     const set = new Set();
@@ -704,8 +761,11 @@ const YConv = (function () {
       while (k < ws.length && SKIP_LEAD.test(ws[k].w)) k++;
       const run = [];
       for (; k < ws.length && run.length < 5; k++) { if (STOP.test(ws[k].w)) break; run.push(ws[k]); }
-      let head = null;
-      for (let j = run.length; j > 0 && !head; j--) { const key = phraseKey(run.slice(0, j).map(x => x.w)); if (key && NAMES.has(key)) head = run[j - 1]; }
+      let head = null, hj = 0;
+      for (let j = run.length; j > 0 && !head; j--) { const key = phraseKey(run.slice(0, j).map(x => x.w)); if (key && NAMES.has(key)) { head = run[j - 1]; hj = j; } }
+      // a name followed by a word that may be more of a food's name is another food ("butter beans" isn't "butter",
+      // "chicken broth" isn't "chicken", "milk chocolate chips" isn't "milk"): not tied, so kept as written (2.9.3)
+      if (head && hj < run.length && !ENDS_FOOD(run[hj].w)) head = null;
       const anyWord = run.length ? run[run.length - 1] : null;
       if (!unit && !anyWord) continue; // a lone number ("bake 20")
       if (isWord && !(unit || head)) continue; // "one at a time", "two forks"
