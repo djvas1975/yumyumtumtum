@@ -1,0 +1,179 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2026-12-25T20:01:51.052Z",
+  "meta": {
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "version": "2.9.3",
+    "android": "16 (API 36), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "133.0.6943.137",
+    "network": "wifi and mobile data off; only adb reverse to the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 9643
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3282
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 4099
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 792
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 13582
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 8183
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7541
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 2
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 5871
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 4015
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 3043
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 776
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 11282
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 9038
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7116
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-tablet",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 6297
+    },
+    {
+      "device": "emu-tablet",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 5065
+    },
+    {
+      "device": "emu-tablet",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 3001
+    },
+    {
+      "device": "emu-tablet",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 661
+    },
+    {
+      "device": "emu-tablet",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 9901
+    },
+    {
+      "device": "emu-tablet",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 7155
+    },
+    {
+      "device": "emu-tablet",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 7716
+    },
+    {
+      "device": "emu-tablet",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 2030
+    },
+    {
+      "device": "emu-tablet",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emulator",
+      "name": "Gemini consent checks",
+      "status": "NOT RUN",
+      "error": "need https on the page; covered in the simulated layer and by tests/inbox-safety.playwright.js"
+    }
+  ],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 25,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 1
+  },
+  "finishedAt": "2026-12-25T20:04:36.013Z"
+}

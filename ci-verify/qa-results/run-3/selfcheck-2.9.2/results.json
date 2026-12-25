@@ -1,0 +1,201 @@
+{
+  "app": "yumyum",
+  "layer": "simulated",
+  "startedAt": "2026-12-25T20:01:51.471Z",
+  "meta": {
+    "indexSha256": "aeb34542de2d8d4c4a8975b452235c8ab6ed30e34c27d201fd6a499a7ccd7919",
+    "commit": "local",
+    "version": "2.9.2",
+    "browser": "desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung",
+    "chromium": "153.0.8010.12"
+  },
+  "tests": [
+    {
+      "device": "phone-light",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 770
+    },
+    {
+      "device": "phone-light",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 861
+    },
+    {
+      "device": "phone-light",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Use 2× each/. Input:\n\n'Ingredients\\n' +\n  '5\\n' +\n  'Show original\\n' +\n  'Servings\\n' +\n  'Showing 2× the recipe\\n' +\n  '½×\\n' +\n  '1×\\n' +\n  '1½×\\n' +\n  '2×\\n' +\n  'Units\\n' +\n  'As written\\n' +\n  'US\\n' +\n  'Metric\\n' +\n  '\\n' +\n  \"Cook times, pan sizes and pressure-cooker times don't scale. Check your pan, or the maker's manual for fill limits.\\n\" +\n  '\\n' +\n  '1/16 tsp cayenne\\n' +\n  'Original: 1/32 tsp cayenne\\n' +\n  'Swap\\n' +\n  '1/64 tsp saffron\\n' +\n  'Original: 1/128 tsp saffron\\n' +\n  '2 cups flour (250 g)\\n' +\n  'Original: 1 cup flour (125 g)\\n' +\n  '1 cup sugar plus 2 tbsp cornstarch\\n' +\n  'Original: ½ cup sugar plus 2 tbsp cornstarch\\n' +\n  'Swap\\n' +\n  '2 tbsp butter\\n' +\n  'Original: 1 tbsp butter\\n' +\n  'Swap\\n' +\n  'Add to grocery list'\n\n    at Object.match (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:78:87)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:93:163\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:79:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:91:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-sim.cjs:37:9",
+      "screenshot": "phone-light-FAIL-2x-and-half-scale-ambiguous-lines-retained.png",
+      "ms": 8935
+    },
+    {
+      "device": "phone-light",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 429
+    },
+    {
+      "device": "phone-light",
+      "name": "print at 2x: Standard and Large print",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cornstarch \\(as written\\)/. Input:\n\n\"Test Spice CookiesMy recipeAmounts scaled ×2. Cook times, pan sizes and pressure-cooker times are as written; check them for the new amount.Ingredients 51/16 tsp cayenne1/64 tsp saffron2 cups flour (250 g)1 cup sugar plus 2 tbsp cornstarch2 tbsp butterDirections1Melt 2 tbsp butter. Stir in 2 tbsp almond butter (as written), then add 2 cups flour (250 g) and the cayenne.2Fold in 2 cups butter beans.3Bake at 350°F for 20 minutes.4Freeze at -18°C until firm, then refrigerate at 40°F.You'll needOven, heated to 350°FMy recipeYumYum · printed Dec 25, 2026\"\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:110:134\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:79:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:102:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-sim.cjs:37:9",
+      "screenshot": "phone-light-FAIL-print-at-2x-Standard-and-Large-print.png",
+      "ms": 1254
+    },
+    {
+      "device": "phone-light",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^(?=[\\s\\S]*40°F \\(4°C\\) or below)(?=[\\s\\S]*one exception is a slow cooker)/i. Input:\n\n'Technique tip\\n' +\n  'Thawing meat and poultry safely\\n' +\n  '\\n' +\n  'What to do\\n' +\n  '\\n' +\n  \"Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave. It's also safe to cook food from frozen; it takes about 50% longer.\\n\" +\n  'Refrigerator: plan ahead, and keep the refrigerator at 40°F (4°C) or below. Even a pound of ground meat needs a full day. A whole turkey needs about a day (24 hours) for every 4 to 5 pounds.\\n' +\n  \"Cold water: put the food in a leak-proof bag and cover it with cold tap water. Change the water every 30 minutes. About 1 pound can thaw in an hour or less, 3 to 4 pounds in 2 to 3 hours, and a whole turkey takes about 30 minutes a pound. Cook it as soon as it's thawed.\\n\" +\n  'Microwave: cook the food right after it thaws, because some parts may start to cook.\\n' +\n  '\\n' +\n  'Common mistakes\\n' +\n  '\\n' +\n  'Thawing on the counter, in hot water, or anywhere but the refrigerator, cold water or the microwave (not in the garage, basement, car, dishwasher, a garbage bag, outdoors or on the porch).\\n' +\n  'Thawing in cold water or the microwave and leaving it to cook later.\\n' +\n  'Food safety\\n' +\n  '\\n' +\n  'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood should be cooked within a day or two; red meat cuts like roasts, steaks an",
+      "screenshot": "phone-light-FAIL-three-technique-cards-via-recipe-UI.png",
+      "ms": 9828
+    },
+    {
+      "device": "phone-light",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: three technique cards via recipe UI"
+    },
+    {
+      "device": "phone-light",
+      "name": "Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself",
+      "status": "PASS",
+      "ms": 41836
+    },
+    {
+      "device": "phone-light",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "phone-dark",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 677
+    },
+    {
+      "device": "phone-dark",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 861
+    },
+    {
+      "device": "phone-dark",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Use 2× each/. Input:\n\n'Ingredients\\n' +\n  '5\\n' +\n  'Show original\\n' +\n  'Servings\\n' +\n  'Showing 2× the recipe\\n' +\n  '½×\\n' +\n  '1×\\n' +\n  '1½×\\n' +\n  '2×\\n' +\n  'Units\\n' +\n  'As written\\n' +\n  'US\\n' +\n  'Metric\\n' +\n  '\\n' +\n  \"Cook times, pan sizes and pressure-cooker times don't scale. Check your pan, or the maker's manual for fill limits.\\n\" +\n  '\\n' +\n  '1/16 tsp cayenne\\n' +\n  'Original: 1/32 tsp cayenne\\n' +\n  'Swap\\n' +\n  '1/64 tsp saffron\\n' +\n  'Original: 1/128 tsp saffron\\n' +\n  '2 cups flour (250 g)\\n' +\n  'Original: 1 cup flour (125 g)\\n' +\n  '1 cup sugar plus 2 tbsp cornstarch\\n' +\n  'Original: ½ cup sugar plus 2 tbsp cornstarch\\n' +\n  'Swap\\n' +\n  '2 tbsp butter\\n' +\n  'Original: 1 tbsp butter\\n' +\n  'Swap\\n' +\n  'Add to grocery list'\n\n    at Object.match (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:78:87)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:93:163\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:79:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:91:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-sim.cjs:37:9",
+      "screenshot": "phone-dark-FAIL-2x-and-half-scale-ambiguous-lines-retained.png",
+      "ms": 8920
+    },
+    {
+      "device": "phone-dark",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 431
+    },
+    {
+      "device": "phone-dark",
+      "name": "print at 2x: Standard and Large print",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cornstarch \\(as written\\)/. Input:\n\n\"Test Spice CookiesMy recipeAmounts scaled ×2. Cook times, pan sizes and pressure-cooker times are as written; check them for the new amount.Ingredients 51/16 tsp cayenne1/64 tsp saffron2 cups flour (250 g)1 cup sugar plus 2 tbsp cornstarch2 tbsp butterDirections1Melt 2 tbsp butter. Stir in 2 tbsp almond butter (as written), then add 2 cups flour (250 g) and the cayenne.2Fold in 2 cups butter beans.3Bake at 350°F for 20 minutes.4Freeze at -18°C until firm, then refrigerate at 40°F.You'll needOven, heated to 350°FMy recipeYumYum · printed Dec 25, 2026\"\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:110:134\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:79:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:102:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-sim.cjs:37:9",
+      "screenshot": "phone-dark-FAIL-print-at-2x-Standard-and-Large-print.png",
+      "ms": 1235
+    },
+    {
+      "device": "phone-dark",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^(?=[\\s\\S]*40°F \\(4°C\\) or below)(?=[\\s\\S]*one exception is a slow cooker)/i. Input:\n\n'Technique tip\\n' +\n  'Thawing meat and poultry safely\\n' +\n  '\\n' +\n  'What to do\\n' +\n  '\\n' +\n  \"Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave. It's also safe to cook food from frozen; it takes about 50% longer.\\n\" +\n  'Refrigerator: plan ahead, and keep the refrigerator at 40°F (4°C) or below. Even a pound of ground meat needs a full day. A whole turkey needs about a day (24 hours) for every 4 to 5 pounds.\\n' +\n  \"Cold water: put the food in a leak-proof bag and cover it with cold tap water. Change the water every 30 minutes. About 1 pound can thaw in an hour or less, 3 to 4 pounds in 2 to 3 hours, and a whole turkey takes about 30 minutes a pound. Cook it as soon as it's thawed.\\n\" +\n  'Microwave: cook the food right after it thaws, because some parts may start to cook.\\n' +\n  '\\n' +\n  'Common mistakes\\n' +\n  '\\n' +\n  'Thawing on the counter, in hot water, or anywhere but the refrigerator, cold water or the microwave (not in the garage, basement, car, dishwasher, a garbage bag, outdoors or on the porch).\\n' +\n  'Thawing in cold water or the microwave and leaving it to cook later.\\n' +\n  'Food safety\\n' +\n  '\\n' +\n  'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood should be cooked within a day or two; red meat cuts like roasts, steaks an",
+      "screenshot": "phone-dark-FAIL-three-technique-cards-via-recipe-UI.png",
+      "ms": 9850
+    },
+    {
+      "device": "phone-dark",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: three technique cards via recipe UI"
+    },
+    {
+      "device": "phone-dark",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "tablet",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 687
+    },
+    {
+      "device": "tablet",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3247
+    },
+    {
+      "device": "tablet",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Use 2× each/. Input:\n\n'Ingredients\\n' +\n  '5\\n' +\n  'Show original\\n' +\n  'Servings\\n' +\n  'Showing 2× the recipe\\n' +\n  '½×\\n' +\n  '1×\\n' +\n  '1½×\\n' +\n  '2×\\n' +\n  'Units\\n' +\n  'As written\\n' +\n  'US\\n' +\n  'Metric\\n' +\n  '\\n' +\n  \"Cook times, pan sizes and pressure-cooker times don't scale. Check your pan, or the maker's manual for fill limits.\\n\" +\n  '\\n' +\n  '1/16 tsp cayenne\\n' +\n  'Original: 1/32 tsp cayenne\\n' +\n  'Swap\\n' +\n  '1/64 tsp saffron\\n' +\n  'Original: 1/128 tsp saffron\\n' +\n  '2 cups flour (250 g)\\n' +\n  'Original: 1 cup flour (125 g)\\n' +\n  '1 cup sugar plus 2 tbsp cornstarch\\n' +\n  'Original: ½ cup sugar plus 2 tbsp cornstarch\\n' +\n  'Swap\\n' +\n  '2 tbsp butter\\n' +\n  'Original: 1 tbsp butter\\n' +\n  'Swap\\n' +\n  'Add to grocery list'\n\n    at Object.match (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:78:87)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:93:163\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:79:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:91:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-sim.cjs:37:9",
+      "screenshot": "tablet-FAIL-2x-and-half-scale-ambiguous-lines-retained.png",
+      "ms": 9193
+    },
+    {
+      "device": "tablet",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 442
+    },
+    {
+      "device": "tablet",
+      "name": "print at 2x: Standard and Large print",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cornstarch \\(as written\\)/. Input:\n\n\"Test Spice CookiesMy recipeAmounts scaled ×2. Cook times, pan sizes and pressure-cooker times are as written; check them for the new amount.Ingredients 51/16 tsp cayenne1/64 tsp saffron2 cups flour (250 g)1 cup sugar plus 2 tbsp cornstarch2 tbsp butterDirections1Melt 2 tbsp butter. Stir in 2 tbsp almond butter (as written), then add 2 cups flour (250 g) and the cayenne.2Fold in 2 cups butter beans.3Bake at 350°F for 20 minutes.4Freeze at -18°C until firm, then refrigerate at 40°F.You'll needOven, heated to 350°FMy recipeYumYum · printed Dec 25, 2026\"\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:110:134\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:79:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:102:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-sim.cjs:37:9",
+      "screenshot": "tablet-FAIL-print-at-2x-Standard-and-Large-print.png",
+      "ms": 1490
+    },
+    {
+      "device": "tablet",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^(?=[\\s\\S]*40°F \\(4°C\\) or below)(?=[\\s\\S]*one exception is a slow cooker)/i. Input:\n\n'Technique tip\\n' +\n  'Thawing meat and poultry safely\\n' +\n  '\\n' +\n  'What to do\\n' +\n  '\\n' +\n  \"Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave. It's also safe to cook food from frozen; it takes about 50% longer.\\n\" +\n  'Refrigerator: plan ahead, and keep the refrigerator at 40°F (4°C) or below. Even a pound of ground meat needs a full day. A whole turkey needs about a day (24 hours) for every 4 to 5 pounds.\\n' +\n  \"Cold water: put the food in a leak-proof bag and cover it with cold tap water. Change the water every 30 minutes. About 1 pound can thaw in an hour or less, 3 to 4 pounds in 2 to 3 hours, and a whole turkey takes about 30 minutes a pound. Cook it as soon as it's thawed.\\n\" +\n  'Microwave: cook the food right after it thaws, because some parts may start to cook.\\n' +\n  '\\n' +\n  'Common mistakes\\n' +\n  '\\n' +\n  'Thawing on the counter, in hot water, or anywhere but the refrigerator, cold water or the microwave (not in the garage, basement, car, dishwasher, a garbage bag, outdoors or on the porch).\\n' +\n  'Thawing in cold water or the microwave and leaving it to cook later.\\n' +\n  'Food safety\\n' +\n  '\\n' +\n  'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood should be cooked within a day or two; red meat cuts like roasts, steaks an",
+      "screenshot": "tablet-FAIL-three-technique-cards-via-recipe-UI.png",
+      "ms": 9804
+    },
+    {
+      "device": "tablet",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: three technique cards via recipe UI"
+    },
+    {
+      "device": "tablet",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 761
+    },
+    {
+      "device": "tablet",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "notes": [
+    "phone-light: tab \"yums\": a normal tap was refused 3 times (- <button data-nv=\"Cilantro\" class=\"chip dashed\">…</button> from <div id=\"app\">…</div> subtree intercepts pointer events), tapped directly; screen in NOTE-phone-light-0.png",
+    "phone-light: Gemini switch: a normal tap was refused 3 times (- <section class=\"panel gempanel\">…</section> intercepts pointer events), tapped directly; screen in NOTE-phone-light-1.png",
+    "phone-light: tab \"yums\": a normal tap was refused 3 times (- <div class=\"acts wrapacts\">…</div> from <div id=\"app\">…</div> subtree intercepts pointer events), tapped directly; screen in NOTE-phone-light-2.png"
+  ],
+  "geminiCalls": 3,
+  "summary": {
+    "passed": 14,
+    "failed": 9,
+    "blocked": 3,
+    "notRun": 0
+  },
+  "finishedAt": "2026-12-25T20:05:13.379Z"
+}
