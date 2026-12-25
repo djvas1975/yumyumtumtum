@@ -27,6 +27,7 @@ function show(forward){
   document.body.setAttribute('data-route', r.name);
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
+  try { cookRoute(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -38,6 +39,7 @@ function mountView(r){
   if (r.name === 'discover') { mountDiscover(r); return; }
   if (r.name === 'cook') { mountCook(r); return; }
   if (r.name === 'list') { mountList(r); return; }
+  if (r.name === 'cookmode') { cookWakeOn(); return; }
   if (r.name === 'cat') { loadFeed('k:' + r.key); return; }
   if (r.name === 'hol') { if (r.key !== '_all' && holById(r.key)) loadFeed(holKey(r)); return; }
   if (r.name !== 'search') return;
@@ -55,7 +57,7 @@ function refresh(){
     rq = 0;
     const r = cur();
     if (r.name === 'search' && $('#results')) renderResults();
-    else if (!(document.activeElement && ['myname', 'dq', 'pq', 'neverin', 'gq', 'hname', 'simq'].indexOf(document.activeElement.id) >= 0)) {
+    else if (!(document.activeElement && ['myname', 'dq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote'].indexOf(document.activeElement.id) >= 0)) {
       const y = window.scrollY; const sx = {};
       $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
       $('#view').innerHTML = (V[r.name] || V.home)(r);

@@ -11,6 +11,7 @@ V.home = () => {
   // Yums and in Browse your Yums' chips.
   const mine = all.filter(r => !r.sample), toBuy = groceryList().filter(x => !x.done).length;
   return head + '<div class="wrap">' + greet
+    + continueCookHTML()
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
     + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'Yum') + (canRead() ? ' or find new ones' : '') + '</span></button>'
     + '<button class="bs-ing" data-go="cook">Ingredients</button></div>'
@@ -157,6 +158,7 @@ V.recipe = (rt) => {
     + (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples from the Me tab.</p>' : '')
     + '<div class="stats">' + stat(timeShort(r.time), 'Total time') + stat(r.servings || '—', 'Servings') + stat(nIng || '—', 'Ingredients') + stat(r.madeCount || 0, 'Times made') + '</div>'
     + (times ? '<p class="subtimes">' + esc(times) + '</p>' : '')
+    + (nSteps ? '<button class="btn primary wide startcook" data-act="cookstart" data-id="' + esc(r.id) + '">' + icon('pot') + (cookState() && cookState().id === r.id ? 'Continue cooking' : 'Start cooking') + '</button>' : '')
     + recipeReviewHTML(r);
   if (wantsMore) {
     const vid = isVideo(r);

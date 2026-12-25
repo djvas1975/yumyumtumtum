@@ -46,6 +46,7 @@ PARTS = [
     # 50-59: copied in from lib/ by tools/sync_caption.py; edit the lib file, not these parts
     ('47-servings-units.js', ('prefix', '/* ---------- servings and units on the recipe page (Batch 3', 1)),
     ('48-my-kitchen.js', ('prefix', '/* ---------- my kitchen: the equipment you have', 1)),
+    ('49-cook-mode.js', ('prefix', '/* ---------- cooking mode (Batch 3', 1)),
     ('50-lib-captions.js', ('line', '/* the same text reader the recipe reader uses, for pasted recipe text */', 1)),
     ('51-lib-pantry.js', ('line', '/* the same ingredient reader the tests use, for "What can I cook?" */', 1)),
     ('52-lib-kitchen.js', ('line', '/* ---- kitchen help: swaps and cookware tips ---- */', 1)),
