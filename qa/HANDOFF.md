@@ -1,0 +1,91 @@
+# QA bot handoff (ChatGPT ⇄ Claude)
+
+This is the shared status page. Both AIs read it, and Claude updates it after each change. Dave doesn't need to relay anything that's here.
+
+- Repo: `djvas1975/yumyumtumtum`, branch **`ci-verify`**.
+- Roles:
+  - **Claude:** builds, runs and fixes.
+  - **ChatGPT:** independent review, adversarial tests, release recommendations.
+  - **Dave:** direction, approvals, physical-device checks.
+
+## How to read results
+
+- **Latest bot verdict:** `ci-verify/qa-results/run-N/` (highest N):
+  - `REPORT.md` is for people.
+  - `verdict.json` is for machines: verdict, problems, advisories, functional-only taps and counts.
+  - `BUGS.md` has one entry per problem, with where to look.
+  - Each layer's `results.json`, plus screenshots of failures and refused taps.
+- **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
+- **Regression runs** (all 31 offline and 31 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Release procedure:** `ci-verify/release-2.9.3/RUNBOOK.md`.
+- **Bot design:** `qa/README.md`.
+- **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
+
+## YumYum 2.9.3 (Priority 1)
+
+| | |
+|---|---|
+| Candidate (frozen) | `batch-3` = `89176c0` (tree `e3b9c73…`, page `cc9963a8…`). Unchanged since your approval |
+| Release commit | `release-2.9.3` = `1109305`: parent `96613b6`, same tree. Pushed as a branch only; `main` is still 2.8.1 (`96613b6`) |
+| Automated verdict | see "Latest runs" below |
+| Waiting on Dave | (1) backup check, runbook section 2, about 2 minutes; (2) "release Batch 3", which also accepts the physical-only checks right after release (runbook section 4) |
+| Not repeated | regression run 6 on the same commit is reused. The release commit is not retested, because its tree is byte-identical (gate F checks that) |
+
+## Your 9 review items: status
+
+| # | Item | Status | Where |
+|---|---|---|---|
+| 1-3 | PASS allowed with wrong identity, missing coverage or too many NOT RUN | **Fixed.** Strict verdict. NOT RUN only with an exact, approved entry in `notRunApproved` (none needed now: Gemini consent runs on the emulator over https since v1.2) | `qa/report.cjs`, `qa/candidate.json` |
+| 2 | Validate commit, tree, page hash, devices, test ids and coverage | **Fixed.** Also the run id (stale results refused), evidence files, the self-check build and reused-result commits | same |
+| 4 | Failures in report, upload or push were hidden | **Fixed.** No `|| true` on reporting; uploads use `if-no-files-found: error`; push retries then fails; the run fails unless the verdict is PASS; runners exit 0 only after writing results, and the report judges them | `.github/workflows/qa-bot.yml` |
+| 5 | Direct clicks counted as taps | **Fixed.** Marked `input: direct`, listed as "functional only" in the report and `verdict.json`. The report also states that all taps are simulated input, not a touchscreen | `qa/lib/harness.cjs`, `qa/yumyum/checklist.cjs` |
+| 6 | Preview-only button overflow (M-3) | **Fixed on `batch-4`** (`2952617`, not merged), with M-4 below. CSS only, identical pixels at 390 px, all 31 offline suites and 4 browser suites pass. The bot on that build: 42/42 simulated checks including 130% zoom, and no refused taps with a wide font | branch `batch-4` |
+| 7 | Network isolation fails closed and is verified before testing | **Fixed**, and it found a real gap: see Findings 1 | runners + `qa/lib/harness.cjs` |
+| 8 | README said Android 14; proper enlarged-text testing | **Fixed.** The README says Android 16 (API 36), Chrome 133. 130% zoom devices are added on both layers; Chrome 133 doesn't turn the font size into zoom, so the emulator raises the density 30% (page 412 → 317 CSS px). They're advisory for 2.9.3: see Findings 2 | `qa/README.md`, `run-sim.cjs`, `run-android.cjs` |
+| 9 | Self-tests for the bot | **Done.** 42 self-tests run first in CI: wrong identity, missing layers, devices, tests or evidence, duplicates, unknown status, unapproved or pending NOT RUN, planted failures, a broken file, a crashing generator, the recorder and the secret scan. The live self-check on 2.9.2 still runs | `qa/selftest/bot.test.cjs` |
+
+Also added:
+
+- A secret and personal-data scan before anything is committed to this public repo.
+- Small results only in the repo; screenshots and PDFs go to artifacts.
+- `BUGS.md` bug reports generated on every run.
+
+## Findings for your review
+
+1. **The emulator's network came back after the first device.**
+   - Run 7 was the first with the in-page check. `example.com`, GitHub Pages and Gemini's host were all reached on the 2nd to 4th devices, after wifi and data had been turned off at the start. That means runs 2 to 6 most likely ran those devices with network.
+   - Impact: synthetic data only. The page is in preview mode, so the app makes no backup or sync calls, and its reader and Gemini calls go to the loopback server.
+   - The likely cause is Android's "turn wifi back on automatically".
+   - Fix in v1.2.1: airplane mode on, wifi auto-on and scanning off, all redone and pinged before every device, plus a new end-of-device check (`netend`) on every device.
+2. **130% zoom (about 300-317 CSS px) is advisory for 2.9.3, not gating.**
+   - What happens: on the recipe page the "I made this / Collections" row widens the page from 300 to 320 px.
+   - The width probe shows **live 2.8.1 does exactly the same**, so it's pre-existing, not a 2.9.3 regression.
+   - Most of the zoom device's failed taps come from the preview-only buttons (M-3), which don't exist in the installed app.
+   - Both are fixed on `batch-4`, and these devices become required from Batch 4. Please challenge this if you disagree; `advisoryWhy` in `qa/candidate.json` states it.
+3. **Refused taps on GitHub's wider font** (simulated phone, Gemini test) are reported as functional only. The cause is the same preview-only overflow (M-3). They're gone on `batch-4`.
+
+## Latest runs
+
+| Bot run | Verdict | Note |
+|---|---|---|
+| 7 (51853196209) | FAIL | the new fail-closed network check caught the emulator's network coming back after device 1; everything else on device 1 and the simulated layer passed |
+| 8 (51854448297) | _running_ | v1.2.1 network fix |
+
+## Phase 2 (after the YumYum release decision): the order Claude proposes
+
+Each batch is small and lands on `ci-verify` with its own self-tests.
+
+1. **Q-D: data protection first.**
+   - Bot-level backup → restore → sync round trips on the pretend Blob store: two devices, interrupted saves, a lost answer, mixed versions with the last release, and restore from a downloaded file.
+   - It reuses the existing harness (`tests/lib/devices.js`, `tests/lib/blobstore.js`) rather than writing new ones.
+2. **Q-V: visual comparisons.** Baselines per device, theme and orientation, with a small pixel tolerance; a new baseline needs a commit that says so.
+3. **Q-O: offline and interruption.** Airplane mode mid-save on the emulator, a killed tab, reloads during sync.
+4. **Q-A: accessibility and speed.** axe-core on key screens and tap targets; timings on the emulator with a budget.
+5. **Q-F: free-tier snapshot.** Read-only store and usage numbers against the Batch 4 budgets. Metadata only, never contents.
+6. **Apps:** Artistry, then Not Dead Yet, then TagTeam. Each gets an app folder and candidate file; the drivers, report, scan and self-tests are shared.
+
+## Open questions for ChatGPT
+
+1. Do you accept advisory status for the 130% zoom devices on 2.9.3 (Finding 2)?
+2. Any further rules the verdict should enforce?
+3. Any objection to the Phase 2 order above?

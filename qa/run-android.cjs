@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const { _android } = require('playwright');
-const { startServer, recorder, identity, H, assert } = require('./lib/harness.cjs');
+const { startServer, recorder, identity, netProbe, H, assert } = require('./lib/harness.cjs');
 const { checklist, makeApi } = require('./yumyum/checklist.cjs');
 
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/emulator');
@@ -35,9 +35,20 @@ async function netOff() {
   for (const c of ['settings put global wifi_wakeup_enabled 0', 'settings put global wifi_scan_always_enabled 0', 'settings put global ble_scan_always_enabled 0', 'cmd connectivity airplane-mode enable', 'svc wifi disable', 'svc data disable'])
     try { sh(c); } catch (e) { if (/svc/.test(c)) throw new Error('could not run "' + c + '": ' + e.message); }
   await sleep(2500);
-  const ping = sh('ping -c 1 -W 3 8.8.8.8 2>&1; echo "rc=$?"');
-  if (/ 1 received|bytes from/.test(ping)) throw new Error('the emulator can still reach the internet with the network off: ' + ping.split('\n')[1]);
-  return 'airplane mode on, wifi and mobile data off, wifi auto-on and scanning off (redone and pinged before every device); ping 8.8.8.8 ' + (/not permitted|not found|inaccessible/i.test(ping) ? 'not available, so the in-page checks count' : 'unreachable') + '; every device checks from inside the page at its start (network) and end (netend); only adb reverse reaches the loopback server';
+  // a ping can't prove anything here (run 8: ping unreachable while the page still reached example.com), so the proof is
+  // the in-page probe: the emulator's DNS points at nothing (-dns-server in the workflow), and settle() below re-checks
+  return 'emulator DNS pointed at nothing; airplane mode on, wifi and mobile data off, wifi auto-on and scanning off (redone before every device); every device must have every outside address refused from inside the page at its start (network) and end (netend); only adb reverse reaches the loopback server';
+}
+// run 8 found the network can still be up for a while after it's turned off: re-check from inside the page, turning it off
+// again, for up to a minute. The device's own network test then checks again; if it's still open, that device fails.
+async function settle(p, url) {
+  for (let i = 0; i < 12; i++) {
+    await p.goto(url).catch(() => {});
+    const r = await netProbe(p).catch(() => ({ error: 'probe failed' }));
+    if (Object.values(r).every(v => v === 'refused')) return i;
+    await netOff(); await sleep(5000);
+  }
+  return -1;
 }
 async function focus() { try { return (sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -2') || ''); } catch (e) { return ''; } }
 function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20, timeout: 30000 })); return true; } catch (e) { return false; } }
@@ -82,6 +93,8 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
       ctxB = await setup(null);
       let p = ctxB.pages()[0] || await ctxB.newPage();
       const notes = [];
+      const tries = await settle(p, URL0);
+      if (tries !== 0) notes.push(D.dev + ': ' + (tries > 0 ? 'the network was still up when Chrome started; it was turned off again and confirmed off after ' + tries + ' more tries' : 'the network could not be confirmed off within a minute (the network test below fails closed)'));
       if (D.zoom) {
         await p.goto(URL0); const w0 = await p.evaluate(() => innerWidth);
         if (w0 > 340) { // Chrome didn't turn the font size into zoom: raise the density 30% instead

@@ -154,7 +154,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -dns-server 127.0.0.1
           script: PATH=$ANDROID_HOME/platform-tools:$PATH node qa/run-android.cjs candidate qa-evidence/emulator
       - uses: actions/upload-artifact@v4
         if: always()

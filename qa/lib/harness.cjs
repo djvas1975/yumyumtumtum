@@ -80,10 +80,11 @@ function recorder({ app, layer, out, meta }) {
   return { result, run, mark, finish, skip: (dev, id, name, why) => result.tests.push({ device: dev, id, name, status: 'NOT RUN', error: why }) };
 }
 
-// Probes that must be refused from inside the page before any test runs (fail closed): a harmless public address, the
+// Probes that must be refused from inside the page before any test runs (fail closed): a harmless public address, a
+// public address by number (no name lookup needed), the
 // live app's public manifest (a static file) and Gemini's host with no key. Only 'refused' counts as isolated: a probe
 // that reached its host, or timed out (it may have been sent), fails the check. The backup API is never probed.
-const NET_PROBES = ['https://example.com/', 'https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest', 'https://generativelanguage.googleapis.com/'];
+const NET_PROBES = ['https://example.com/', 'https://1.1.1.1/', 'https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest', 'https://generativelanguage.googleapis.com/'];
 async function netProbe(p) {
   return p.evaluate(async urls => {
     const r = {};
