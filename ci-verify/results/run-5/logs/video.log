@@ -1,0 +1,123 @@
+PASS the Save a recipe form opens
+PASS the form has a "Fill in from a video" button under the link
+PASS picking a video starts sending it
+PASS shows "Sending the video to Gemini" with a progress bar
+PASS then Gemini gets it ready and writes the recipe
+PASS the phone sent the whole file to Google’s upload address in one go
+PASS the upload was started for the app’s site
+PASS preview: name, counts, time, servings
+PASS preview: what it guessed, the photo from the video, nothing to replace yet
+PASS nothing is filled in before Use it
+PASS the video was deleted from Gemini after the recipe came back
+PASS a 6-second clip is sent at full detail
+PASS Use it fills the name, ingredients (with the ## heading) and steps
+PASS and time, servings, cuisine, tips and cookware
+PASS meal Dinner picked, and the photo is a picture from the video
+PASS the button is back for another try
+PASS the saved recipe remembers Gemini wrote it
+PASS the recipe page says Gemini wrote it, and what it guessed
+PASS with a YouTube link: "Fill in from this video", or pick a saved one
+PASS YouTube: Gemini writes it
+PASS nothing uploaded; the YouTube link went straight to Gemini at low detail
+PASS the preview warns it replaces the ingredients already typed in
+PASS Not now leaves the form as it was
+PASS free limit used up: says so in plain words
+PASS Try again works once Gemini answers
+PASS a video with no recipe says so, with Pick another video
+PASS an mp4 starts sending even when the phone can’t preview it
+PASS Cancel stops it and brings the button back
+PASS a dropped upload tries once more by itself, then works
+PASS the service worker is running the app
+PASS a shared link goes to the Inbox first
+PASS Open now opens Save a recipe with the link and name, like before
+PASS a video shared to YumYum goes to the Inbox with that video (and isn’t left in the share slot)
+PASS Gemini reads the shared video in the background
+PASS Open now: Save a recipe with what Gemini wrote from the video
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS a shared screenshot: Gemini reads it in the Inbox by itself
+PASS Open now: Save a recipe filled in from the screenshot, Gemini asked once (nothing left in the share slot)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS a picture sent under the old field name is still read as a picture
+PASS the form also has a "Fill in from a screenshot" button
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS picking a screenshot with an empty form: Gemini reads it and it fills in by itself (no Use it)
+PASS one screenshot went to Gemini as a 1080-wide JPEG with the screenshot prompt -> 1080x2523
+PASS the filled-in card: what came in, what to check, the link tip, Undo (no "Translated" for English)
+PASS the boxes are filled in and the photo is left alone
+PASS Undo empties the boxes again (and forgets Gemini filled them)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS after Undo, a screenshot fills it in again
+PASS the saved recipe remembers Gemini read it from a picture
+PASS the recipe page says Gemini read it from a screenshot
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":4,"kb":202,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS two pictures at once: Gemini reads them
+PASS with Ingredients already filled in: the preview asks first and nothing is replaced yet
+PASS the long screenshot became 3 overlapping 1080x2200 pieces, the camera photo 1080x810 -> 1080x2200,1080x2200,1080x2200,1080x810
+PASS Gemini is told the pieces are in order; the preview says "pictures"
+PASS the whole request stays under Vercel’s 4.5 MB -> 269 KB of picture data
+PASS Use it replaces Ingredients and leaves the Undo card
+PASS Undo after changes asks first, then puts back the old ingredients (My notes, which the fill never touches, stay)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":37,"isRecipe":false,"ing":0,"steps":0,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS a picture with no recipe says so, with the "tap more" tip
+PASS a file that isn’t a picture is turned away
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS a reel YumYum can’t read shows "Can’t read this recipe?" with Open in Instagram and Use my screenshot
+PASS on Android, Open in Instagram goes to the Instagram app (the web page if it isn’t installed) -> intent://www.instagram.com/reel/DfLcvZ0o6o6/?igsh=MTZ3bWQ5#Intent;sche…
+PASS tapping Open in Instagram keeps the unsaved form first
+PASS back from Instagram: the form is as it was, and the card asks "Got your screenshot?" with Use my screenshot first
+PASS Use my screenshot opens the picture picker (up to 4)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS the screenshot fills in the empty form by itself
+PASS amounts, units and temperatures go in exactly as Gemini read them (500 g, 1/2 cup, 200 ml, 180 °C); no made-up time or servings
+PASS the card says it was translated from Spanish and what to check (no link tip: the reel link is already there)
+PASS the reel link stays in the Link box and the card steps aside
+PASS saved with the original reel link, as an Instagram recipe, noting the Spanish
+PASS saving drops the kept form
+PASS the recipe page says it was translated from Spanish
+PASS a reel whose caption has no recipe gets the same card ("It may be in a comment")
+PASS closing the form drops the kept form
+PASS YumYum closed in the background: on return the form is back (link, notes, the screenshot card), "Picked up where you left off"
+PASS after closing the form, opening YumYum again starts normally
+PASS not on Android: Open in Instagram is the plain link in a new tab
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS a screenshot shared to YumYum lands in the kept form: the reel link stays and the recipe fills in by itself
+PASS opening YumYum again brings back the unsaved form with its recipe
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":false,"app":"","photo":null,"photoRaw":null}
+PASS a screenshot shared when the kept form already has a recipe goes to the Inbox (the kept form is left alone)
+PASS and Open now starts a fresh form from it (no wrong link)
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":{"pic":1,"box":[0,0,400,1000]}}
+PASS v2.5: a screenshot with a copied reel link: it fills in by itself
+PASS the copied reel link went into the Link box by itself -> https://www.instagram.com/reel/ClipReel01/?igsh=abc123
+PASS the dish was cut out of the screenshot as the recipe photo
+PASS the card says who posted it and where
+PASS the photo is the top part of the screenshot Gemini pointed at (1080 wide, about 1000 tall) -> 1080x1019
+PASS Undo takes the cut-out photo away with the rest
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":{"pic":1,"box":[0,0,400,1000]}}
+PASS saved: the reel link, Instagram, "@tia_lupe", the photo, and marked as a sign-in-only reel -> {"p":"instagram","s":"@tia_lupe","locked":true,"photo":true}
+PASS the copied link is remembered as used
+PASS recipe page: "@tia_lupe" shows, and no "Get the recipe" card for a reel YumYum can never read
+PASS Play and View on Instagram open the reel in the Instagram app
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":null,"photoRaw":null}
+PASS a link that already went with a recipe isn’t added to the next one
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":0,"lang":"Spanish","creator":true,"app":"instagram","photo":null,"photoRaw":null}
+PASS no link: the recipe still shows Instagram and "@tia_lupe" like a linked one
+PASS no link: "See @tia_lupe on Instagram" opens their page in the Instagram app -> intent://www.instagram.com/tia_lupe/#Intent;scheme
+PASS no steps in the screenshot: the recipe page looks for a similar recipe by itself
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":{"pic":1,"box":[0,0,400,1000]}}
+PASS before Chrome is allowed to read what's copied: an "Add the link" button, nothing read by itself
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":null,"photoRaw":null}
+PASS v2.5.1: no food in the screenshot -> the card says so, with an "Add a photo" button
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":false,"ing":0,"steps":0,"lang":"English","creator":false,"app":"instagram","photo":{"pic":1,"box":[0,0,400,1000]}}
+PASS Add a photo: the dish is cut out of the second screenshot; the recipe boxes stay as they were
+PASS Undo after Add a photo takes the photo away with the rest
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":null,"photoRaw":null}
+PASS Fill in from a screenshot after a cancelled Add a photo still fills in the recipe
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":false,"ing":0,"steps":0,"lang":"English","creator":false,"app":"","photo":{"pic":1,"box":[0,0,400,1000]}}
+PASS a food-only screenshot on a filled form adds just the photo (no "didn’t find a recipe")
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":5,"steps":3,"lang":"Spanish","creator":true,"app":"instagram","photo":{"pic":1,"box":[0,0,400,1000]}}
+PASS a second recipe screenshot on a filled form: the preview offers "Just add the photo"
+PASS Just add the photo: the photo goes in, the recipe stays Adobo Pork
+PASS no page errors
+
+Screenshots in /tmp/tmp.aCrQbPmdnG
+All video screen tests passed

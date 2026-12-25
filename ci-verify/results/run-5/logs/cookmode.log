@@ -1,0 +1,128 @@
+PASS 390x844 a recipe with no steps has no Start cooking
+PASS 390x844 the recipe page has Start cooking
+PASS 390x844 Start cooking opens cooking mode
+PASS 390x844 it opens on Before you start, at 12 servings -> Chicken Enchiladas · 12 servings
+PASS 390x844 prep amounts follow the servings -> Heat the oven to 350°F | Dice 2 small onions | Mince 4 cloves garlic | Chop 1 cup fresh cilantro
+PASS 390x844 heating the oven is on the list
+PASS 390x844 full screen: no bottom bar or side rail -> none
+PASS 390x844 the screen note says what the phone does -> Screen stays on while you cook
+PASS 390x844 it asked the phone to keep the screen on
+PASS 390x844 ticking updates the count -> 1 of 4 done · ticks stay if you leave
+PASS 390x844 prep ticks are kept on this device
+PASS 390x844 Start step 1 -> Step 1 of 4
+PASS 390x844 the step in large text
+PASS 390x844 Next step -> 2 of 4
+PASS 390x844 the ingredients this step uses, at 12 servings -> 4 tbsp olive oil | 2 small onions, diced | 4 cloves garlic, minced | 2 tsp ground cumin
+PASS 390x844 time chips -> 5 min, 1 min
+PASS 390x844 a time chip starts a timer (the pill shows)
+PASS 390x844 the timer pill sits above Back and Next
+PASS 390x844 Read aloud says the step -> Step 2. Cook the onion in the oil over m
+PASS 390x844 Show all ingredients opens a sheet at 12 servings
+PASS 390x844 and you keep your place
+PASS 390x844 swipe left: next step, with its section -> Sauce
+PASS 390x844 swipe right: the step before
+PASS 390x844 a small swipe does nothing
+PASS 390x844 the session is kept -> {"id":"r1","step":1,"f":2,"at":1798211284055}
+PASS 390x844 after a reload Home shows Continue cooking -> Continue cookingChicken Enchiladas · Step 2 of 4
+PASS 390x844 Continue cooking comes back to step 2 at 12 servings
+PASS 390x844 leaving goes to the recipe; its button says Continue cooking
+PASS 390x844 and it picks up on the same step
+PASS 390x844 the last step says Finish
+PASS 390x844 Finished
+PASS 390x844 Made it counts once
+PASS 390x844 the rating is saved
+PASS 390x844 the note goes into My notes -> Dec 25: Used less sauce. Kids loved it.
+PASS 390x844 Done ends the session and goes back to the recipe
+PASS 390x844 Home no longer shows Continue cooking
+PASS 390x844 still made once
+PASS 390x844 nothing to prep: starts at step 1
+PASS 390x844 Back is off on the first step
+PASS 390x844 cooking mode controls take a 44 px tap
+PASS 390x844 no page errors
+PASS 1280x800 a recipe with no steps has no Start cooking
+PASS 1280x800 the recipe page has Start cooking
+PASS 1280x800 Start cooking opens cooking mode
+PASS 1280x800 it opens on Before you start, at 12 servings -> Chicken Enchiladas · 12 servings
+PASS 1280x800 prep amounts follow the servings -> Heat the oven to 350°F | Dice 2 small onions | Mince 4 cloves garlic | Chop 1 cup fresh cilantro
+PASS 1280x800 heating the oven is on the list
+PASS 1280x800 full screen: no bottom bar or side rail -> none
+PASS 1280x800 the screen note says what the phone does -> Screen stays on while you cook
+PASS 1280x800 it asked the phone to keep the screen on
+PASS 1280x800 ticking updates the count -> 1 of 4 done · ticks stay if you leave
+PASS 1280x800 prep ticks are kept on this device
+PASS 1280x800 Start step 1 -> Step 1 of 4
+PASS 1280x800 the step in large text
+PASS 1280x800 Next step -> 2 of 4
+PASS 1280x800 the ingredients this step uses, at 12 servings -> 4 tbsp olive oil | 2 small onions, diced | 4 cloves garlic, minced | 2 tsp ground cumin
+PASS 1280x800 tablet: every ingredient beside the step, the ones for this step in bold
+PASS 1280x800 tablet: big step text
+PASS 1280x800 tablet: no room kept for the rail
+PASS 1280x800 time chips -> 5 min, 1 min
+PASS 1280x800 a time chip starts a timer (the pill shows)
+PASS 1280x800 the timer pill sits above Back and Next
+PASS 1280x800 Read aloud says the step -> Step 2. Cook the onion in the oil over m
+PASS 1280x800 (tablet shows all ingredients beside the step)
+PASS 1280x800 and you keep your place
+PASS 1280x800 swipe left: next step, with its section -> Sauce
+PASS 1280x800 swipe right: the step before
+PASS 1280x800 a small swipe does nothing
+PASS 1280x800 the session is kept -> {"id":"r1","step":1,"f":2,"at":1798211304120}
+PASS 1280x800 after a reload Home shows Continue cooking -> Continue cookingChicken Enchiladas · Step 2 of 4
+PASS 1280x800 Continue cooking comes back to step 2 at 12 servings
+PASS 1280x800 leaving goes to the recipe; its button says Continue cooking
+PASS 1280x800 and it picks up on the same step
+PASS 1280x800 the last step says Finish
+PASS 1280x800 Finished
+PASS 1280x800 Made it counts once
+PASS 1280x800 the rating is saved
+PASS 1280x800 the note goes into My notes -> Dec 25: Used less sauce. Kids loved it.
+PASS 1280x800 Done ends the session and goes back to the recipe
+PASS 1280x800 Home no longer shows Continue cooking
+PASS 1280x800 still made once
+PASS 1280x800 nothing to prep: starts at step 1
+PASS 1280x800 Back is off on the first step
+PASS 1280x800 cooking mode controls take a 44 px tap
+PASS 1280x800 no page errors
+PASS 390x844 dark no-wake-lock a recipe with no steps has no Start cooking
+PASS 390x844 dark no-wake-lock the recipe page has Start cooking
+PASS 390x844 dark no-wake-lock Start cooking opens cooking mode
+PASS 390x844 dark no-wake-lock it opens on Before you start, at 12 servings -> Chicken Enchiladas · 12 servings
+PASS 390x844 dark no-wake-lock prep amounts follow the servings -> Heat the oven to 350°F | Dice 2 small onions | Mince 4 cloves garlic | Chop 1 cup fresh cilantro
+PASS 390x844 dark no-wake-lock heating the oven is on the list
+PASS 390x844 dark no-wake-lock full screen: no bottom bar or side rail -> none
+PASS 390x844 dark no-wake-lock the screen note says what the phone does -> This phone won't keep the screen on here. Tap it now and then.
+PASS 390x844 dark no-wake-lock it asked the phone to keep the screen on
+PASS 390x844 dark no-wake-lock ticking updates the count -> 1 of 4 done · ticks stay if you leave
+PASS 390x844 dark no-wake-lock prep ticks are kept on this device
+PASS 390x844 dark no-wake-lock Start step 1 -> Step 1 of 4
+PASS 390x844 dark no-wake-lock the step in large text
+PASS 390x844 dark no-wake-lock Next step -> 2 of 4
+PASS 390x844 dark no-wake-lock the ingredients this step uses, at 12 servings -> 4 tbsp olive oil | 2 small onions, diced | 4 cloves garlic, minced | 2 tsp ground cumin
+PASS 390x844 dark no-wake-lock time chips -> 5 min, 1 min
+PASS 390x844 dark no-wake-lock a time chip starts a timer (the pill shows)
+PASS 390x844 dark no-wake-lock the timer pill sits above Back and Next
+PASS 390x844 dark no-wake-lock Read aloud says the step -> Step 2. Cook the onion in the oil over m
+PASS 390x844 dark no-wake-lock Show all ingredients opens a sheet at 12 servings
+PASS 390x844 dark no-wake-lock and you keep your place
+PASS 390x844 dark no-wake-lock swipe left: next step, with its section -> Sauce
+PASS 390x844 dark no-wake-lock swipe right: the step before
+PASS 390x844 dark no-wake-lock a small swipe does nothing
+PASS 390x844 dark no-wake-lock the session is kept -> {"id":"r1","step":1,"f":2,"at":1798211323686}
+PASS 390x844 dark no-wake-lock after a reload Home shows Continue cooking -> Continue cookingChicken Enchiladas · Step 2 of 4
+PASS 390x844 dark no-wake-lock Continue cooking comes back to step 2 at 12 servings
+PASS 390x844 dark no-wake-lock leaving goes to the recipe; its button says Continue cooking
+PASS 390x844 dark no-wake-lock and it picks up on the same step
+PASS 390x844 dark no-wake-lock the last step says Finish
+PASS 390x844 dark no-wake-lock Finished
+PASS 390x844 dark no-wake-lock Made it counts once
+PASS 390x844 dark no-wake-lock the rating is saved
+PASS 390x844 dark no-wake-lock the note goes into My notes -> Dec 25: Used less sauce. Kids loved it.
+PASS 390x844 dark no-wake-lock Done ends the session and goes back to the recipe
+PASS 390x844 dark no-wake-lock Home no longer shows Continue cooking
+PASS 390x844 dark no-wake-lock still made once
+PASS 390x844 dark no-wake-lock nothing to prep: starts at step 1
+PASS 390x844 dark no-wake-lock Back is off on the first step
+PASS 390x844 dark no-wake-lock cooking mode controls take a 44 px tap
+PASS 390x844 dark no-wake-lock no page errors
+
+126 passed, 0 failed

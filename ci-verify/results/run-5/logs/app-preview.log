@@ -1,0 +1,76 @@
+PASS manifest: orientation is "any" (the tablet can turn sideways)
+PASS manifest: real app address and share target unchanged
+PASS https://djvas1975.github.io/yumyumtumtum/: runs as the real app (manifest kept, no banner)
+PASS https://djvas1975.github.io/yumyumtumtum/: Just for you asks the real API as before
+PASS https://djvas1975.github.io/yumyumtumtum/: Sync & backup and Share the app as before
+PASS https://djvas1975.github.io/yumyumtumtum/: no "Preview: try the Inbox" card in the real app (Batch 3)
+PASS https://djvas1975.github.io/yumyumtumtum/: no page errors
+PASS https://yumyumtumtum.vercel.app/: runs as the real app (manifest kept, no banner)
+PASS https://yumyumtumtum.vercel.app/: Just for you asks the real API as before
+PASS https://yumyumtumtum.vercel.app/: Sync & backup and Share the app as before
+PASS https://yumyumtumtum.vercel.app/: no page errors
+PASS https://yumyumtumtum-yumyumtumtum.vercel.app/: runs as the real app (manifest kept, no banner)
+PASS https://yumyumtumtum-yumyumtumtum.vercel.app/: Just for you asks the real API as before
+PASS https://yumyumtumtum-yumyumtumtum.vercel.app/: Sync & backup and Share the app as before
+PASS https://yumyumtumtum-yumyumtumtum.vercel.app/: no page errors
+PASS https://yumyumtumtum-git-main-yumyumtumtum.vercel.app/: runs as the real app (manifest kept, no banner)
+PASS https://yumyumtumtum-git-main-yumyumtumtum.vercel.app/: Just for you asks the real API as before
+PASS https://yumyumtumtum-git-main-yumyumtumtum.vercel.app/: Sync & backup and Share the app as before
+PASS https://yumyumtumtum-git-main-yumyumtumtum.vercel.app/: no page errors
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: runs as a preview (no manifest, banner on)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: every API call goes to its own address (6)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: nothing sent to the real app or the real API
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: no backup or sync request, even with sync "on" in this browser
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: Sync & backup says preview and pretend cloud, with no "I have a code" (a real code can't be typed in)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: a real-looking code saved in this browser isn't used or shown
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: Share the app hidden
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: pretend cloud: a photo the other device hasn't sent shows as waiting, never Synced; once sent, Synced
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it's still asked about and Me says it's only on this device (not Synced); Keep it settles it (Synced)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: pretend cloud: Synced, then a conflict to review, then held deletions, then the hold screen
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: none of that made a request to the real API or the real app (0 other requests)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: Yums shows "Preview: try the Inbox" (sharing is off in a preview)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: a pasted link goes in the Inbox
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: and is read through the preview's own reader (1)
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: a picked screenshot goes in the Inbox too
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: nothing from the card goes to the real app or API
+PASS https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/: no page errors
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: runs as a preview (no manifest, banner on)
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: every API call goes to its own address (6)
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: nothing sent to the real app or the real API
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: no backup or sync request, even with sync "on" in this browser
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: Sync & backup says preview and pretend cloud, with no "I have a code" (a real code can't be typed in)
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: a real-looking code saved in this browser isn't used or shown
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: Share the app hidden
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: pretend cloud: a photo the other device hasn't sent shows as waiting, never Synced; once sent, Synced
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it's still asked about and Me says it's only on this device (not Synced); Keep it settles it (Synced)
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: pretend cloud: Synced, then a conflict to review, then held deletions, then the hold screen
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: none of that made a request to the real API or the real app (0 other requests)
+PASS https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/: no page errors
+PASS https://claude-artifact-copy.example.net/: runs as a preview (no manifest, banner on)
+PASS https://claude-artifact-copy.example.net/: every API call goes to its own address (6)
+PASS https://claude-artifact-copy.example.net/: nothing sent to the real app or the real API
+PASS https://claude-artifact-copy.example.net/: no backup or sync request, even with sync "on" in this browser
+PASS https://claude-artifact-copy.example.net/: Sync & backup says preview and pretend cloud, with no "I have a code" (a real code can't be typed in)
+PASS https://claude-artifact-copy.example.net/: a real-looking code saved in this browser isn't used or shown
+PASS https://claude-artifact-copy.example.net/: Share the app hidden
+PASS https://claude-artifact-copy.example.net/: pretend cloud: a photo the other device hasn't sent shows as waiting, never Synced; once sent, Synced
+PASS https://claude-artifact-copy.example.net/: pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it's still asked about and Me says it's only on this device (not Synced); Keep it settles it (Synced)
+PASS https://claude-artifact-copy.example.net/: pretend cloud: Synced, then a conflict to review, then held deletions, then the hold screen
+PASS https://claude-artifact-copy.example.net/: none of that made a request to the real API or the real app (0 other requests)
+PASS https://claude-artifact-copy.example.net/: no page errors
+PASS http://localhost:8796/: runs as a preview (no manifest, banner on)
+PASS http://localhost:8796/: every API call goes to its own address (0)
+PASS http://localhost:8796/: nothing sent to the real app or the real API
+PASS http://localhost:8796/: no backup or sync request, even with sync "on" in this browser
+PASS http://localhost:8796/: Sync & backup says preview and pretend cloud, with no "I have a code" (a real code can't be typed in)
+PASS http://localhost:8796/: a real-looking code saved in this browser isn't used or shown
+PASS http://localhost:8796/: Share the app hidden
+PASS http://localhost:8796/: pretend cloud: a photo the other device hasn't sent shows as waiting, never Synced; once sent, Synced
+PASS http://localhost:8796/: pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it's still asked about and Me says it's only on this device (not Synced); Keep it settles it (Synced)
+PASS http://localhost:8796/: pretend cloud: Synced, then a conflict to review, then held deletions, then the hold screen
+PASS http://localhost:8796/: none of that made a request to the real API or the real app (0 other requests)
+PASS http://localhost:8796/: no page errors
+PASS carnitas link: the magazine recipe is saved
+PASS carnitas link: opening it again doesn't make a second copy
+Screenshots in /tmp/tmp.Ie3nQlujMU
+All preview mode checks passed

@@ -1,0 +1,60 @@
+PASS 390x844 1×, as written: the steps are the recipe's own, nothing marked
+PASS 390x844 2×: the oil in a step doubles; the pan size and time stay -> Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.
+PASS 390x844 2×: broth and a 1/16 tsp amount double -> Add 4 cups of the chicken broth and 1/8 tsp cayenne.
+PASS 390x844 2×: eggs double; "12 muffin cups" isn't an ingredient, so it stays, tagged -> Beat 4 eggs, then fill 12 muffin cupsas written.
+PASS 390x844 2×: the can doubles; water isn't an ingredient, so it stays, tagged -> Stir in 2 (15 oz) cans black beans and 1 cup wateras written.
+PASS 390x844 2×: oven heat, time and the safe temperature are untouched -> Bake at 350°F for 20 minutes, until it reaches 165°F.
+PASS 390x844 2×: two "as written" tags and the note under the steps
+PASS 390x844 a changed amount keeps the recipe's own words (title)
+PASS 390x844 the saved steps are unchanged
+PASS 390x844 ½×: 1/16 tsp becomes 1/32 tsp, 2 eggs become 1 egg -> Add 1 cup of the chicken broth and 1/32 tsp cayenne. | Beat 1 egg, then fill 12 muffin cupsas written.
+PASS 390x844 Metric: the broth in a step in ml -> Add 480 ml of the chicken broth and 1/16 tsp cayenne.
+PASS 390x844 Metric: a cup of water it can't place stays, tagged -> Stir in 1 (15 oz) can black beans and 1 cup wateras written.
+PASS 390x844 Metric: temperatures with the recipe's own in brackets -> Bake at 175°C (350°F) for 20 minutes, until it reaches 74°C (165°F).
+PASS 390x844 cooking mode step 1 at 2× -> Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.
+PASS 390x844 cooking mode step 3: eggs doubled, muffin cups tagged -> Beat 4 eggs, then fill 12 muffin cupsas written.
+PASS 390x844 print at 2×: scaled, unsure ones "(as written)" -> Beat 4 eggs, then fill 12 muffin cups (as written). || Add 4 cups of the chicken broth and 1/8 tsp cayenne.
+PASS 390x844 no page errors
+PASS 800x1280 1×, as written: the steps are the recipe's own, nothing marked
+PASS 800x1280 2×: the oil in a step doubles; the pan size and time stay -> Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.
+PASS 800x1280 2×: broth and a 1/16 tsp amount double -> Add 4 cups of the chicken broth and 1/8 tsp cayenne.
+PASS 800x1280 2×: eggs double; "12 muffin cups" isn't an ingredient, so it stays, tagged -> Beat 4 eggs, then fill 12 muffin cupsas written.
+PASS 800x1280 2×: the can doubles; water isn't an ingredient, so it stays, tagged -> Stir in 2 (15 oz) cans black beans and 1 cup wateras written.
+PASS 800x1280 2×: oven heat, time and the safe temperature are untouched -> Bake at 350°F for 20 minutes, until it reaches 165°F.
+PASS 800x1280 2×: two "as written" tags and the note under the steps
+PASS 800x1280 a changed amount keeps the recipe's own words (title)
+PASS 800x1280 the saved steps are unchanged
+PASS 800x1280 ½×: 1/16 tsp becomes 1/32 tsp, 2 eggs become 1 egg -> Add 1 cup of the chicken broth and 1/32 tsp cayenne. | Beat 1 egg, then fill 12 muffin cupsas written.
+PASS 800x1280 Metric: the broth in a step in ml -> Add 480 ml of the chicken broth and 1/16 tsp cayenne.
+PASS 800x1280 Metric: a cup of water it can't place stays, tagged -> Stir in 1 (15 oz) can black beans and 1 cup wateras written.
+PASS 800x1280 Metric: temperatures with the recipe's own in brackets -> Bake at 175°C (350°F) for 20 minutes, until it reaches 74°C (165°F).
+PASS 800x1280 cooking mode step 1 at 2× -> Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.
+PASS 800x1280 cooking mode step 3: eggs doubled, muffin cups tagged -> Beat 4 eggs, then fill 12 muffin cupsas written.
+PASS 800x1280 print at 2×: scaled, unsure ones "(as written)" -> Beat 4 eggs, then fill 12 muffin cups (as written). || Add 4 cups of the chicken broth and 1/8 tsp cayenne.
+PASS 800x1280 no page errors
+PASS 390x844 dark 1×, as written: the steps are the recipe's own, nothing marked
+PASS 390x844 dark 2×: the oil in a step doubles; the pan size and time stay -> Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.
+PASS 390x844 dark 2×: broth and a 1/16 tsp amount double -> Add 4 cups of the chicken broth and 1/8 tsp cayenne.
+PASS 390x844 dark 2×: eggs double; "12 muffin cups" isn't an ingredient, so it stays, tagged -> Beat 4 eggs, then fill 12 muffin cupsas written.
+PASS 390x844 dark 2×: the can doubles; water isn't an ingredient, so it stays, tagged -> Stir in 2 (15 oz) cans black beans and 1 cup wateras written.
+PASS 390x844 dark 2×: oven heat, time and the safe temperature are untouched -> Bake at 350°F for 20 minutes, until it reaches 165°F.
+PASS 390x844 dark 2×: two "as written" tags and the note under the steps
+PASS 390x844 dark a changed amount keeps the recipe's own words (title)
+PASS 390x844 dark the saved steps are unchanged
+PASS 390x844 dark ½×: 1/16 tsp becomes 1/32 tsp, 2 eggs become 1 egg -> Add 1 cup of the chicken broth and 1/32 tsp cayenne. | Beat 1 egg, then fill 12 muffin cupsas written.
+PASS 390x844 dark Metric: the broth in a step in ml -> Add 480 ml of the chicken broth and 1/16 tsp cayenne.
+PASS 390x844 dark Metric: a cup of water it can't place stays, tagged -> Stir in 1 (15 oz) can black beans and 1 cup wateras written.
+PASS 390x844 dark Metric: temperatures with the recipe's own in brackets -> Bake at 175°C (350°F) for 20 minutes, until it reaches 74°C (165°F).
+PASS 390x844 dark cooking mode step 1 at 2× -> Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.
+PASS 390x844 dark cooking mode step 3: eggs doubled, muffin cups tagged -> Beat 4 eggs, then fill 12 muffin cupsas written.
+PASS 390x844 dark print at 2×: scaled, unsure ones "(as written)" -> Beat 4 eggs, then fill 12 muffin cups (as written). || Add 4 cups of the chicken broth and 1/8 tsp cayenne.
+PASS 390x844 dark no page errors
+PASS 2.9.2 2×: almond butter isn't the recipe's butter: stays, tagged -> Stir in 2 tbsp almond butteras written.
+PASS 2.9.2 2×: cups and their grams double together -> Add 2 cups flour (250 g) and mix.
+PASS 2.9.2 ½×: 1/32 tsp halves to 1/64 tsp, exactly -> Add 1/64 tsp cayenne.
+PASS 2.9.2 US: -18°C is -1°F (it showed -65°F) -> Freeze at -1°F (-18°C) or below.
+PASS 2.9.2 Metric: the recipe's own 125 g, one figure -> Add 125 g flour and mix.
+PASS 2.9.2 Metric: a temperature with no clear purpose stays, tagged -> Sous vide at 135°Fas written for 2 hours.
+PASS 2.9.2: no page errors -> 
+
+58 passed, 0 failed
