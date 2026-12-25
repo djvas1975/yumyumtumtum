@@ -80,6 +80,36 @@ const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: ST
     ok(!errs.length, tag + ' no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await c.close();
   }
+  // ---- 2.9.2 (Dec 25, 2026, ChatGPT's QA of 2.9.1): on the real recipe page ----
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.route(/vercel\.app\/api\/backup/, env.apiRoute);
+    await p.route(/fonts\.g|vercel\.app\/api\//, r => r.fulfill({ status: 200, headers: J, body: '{"ok":true,"items":[]}' }));
+    await p.goto('http://localhost:8785/'); await p.waitForTimeout(900);
+    const R2 = rec('rs2', 'Nut Butter Bars', { servings: '4', ingredients: ['1/2 cup butter', '2 cups all-purpose flour', '1/32 tsp cayenne'],
+      steps: ['Stir in 2 tbsp almond butter.', 'Add 1 cup flour (125 g) and mix.', 'Add 1/32 tsp cayenne.', 'Freeze at -18°C or below.', 'Sous vide at 135°F for 2 hours.'] });
+    await p.evaluate(r => { window.__t.putRecipe(r); window.__t.putSettings({ name: 'Dave', units: 'asis' }); }, R2);
+    await p.evaluate(() => window.__t.go({ name: 'recipe', id: 'rs2' })); await p.waitForTimeout(600);
+    const steps2 = () => p.$$eval('#sec-steps .steps li.step .stxt > p', a => a.map(e => e.textContent));
+    await p.click('[data-act="svset"][data-sv="2"]'); await p.waitForTimeout(400);
+    let s = await steps2();
+    ok(s[0] === 'Stir in 2 tbsp almond butteras written.', '2.9.2 2×: almond butter isn\'t the recipe\'s butter: stays, tagged -> ' + s[0]);
+    ok(s[1] === 'Add 2 cups flour (250 g) and mix.', '2.9.2 2×: cups and their grams double together -> ' + s[1]);
+    await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(400);
+    s = await steps2();
+    ok(s[2] === 'Add 1/64 tsp cayenne.', '2.9.2 ½×: 1/32 tsp halves to 1/64 tsp, exactly -> ' + s[2]);
+    await p.click('[data-act="svset"][data-sv="1"]'); await p.waitForTimeout(300);
+    await p.click('[data-act="svunits"][data-units="us"]'); await p.waitForTimeout(400);
+    s = await steps2();
+    ok(s[3] === 'Freeze at -1°F (-18°C) or below.', '2.9.2 US: -18°C is -1°F (it showed -65°F) -> ' + s[3]);
+    await p.click('[data-act="svunits"][data-units="metric"]'); await p.waitForTimeout(400);
+    s = await steps2();
+    ok(s[1] === 'Add 125 g flour and mix.', '2.9.2 Metric: the recipe\'s own 125 g, one figure -> ' + s[1]);
+    ok(s[4] === 'Sous vide at 135°Fas written for 2 hours.', '2.9.2 Metric: a temperature with no clear purpose stays, tagged -> ' + s[4]);
+    ok(!errs.length, '2.9.2: no page errors -> ' + errs.join(' | '));
+    await c.close();
+  }
   await b.close(); env.close();
   console.log(fails ? '\n' + fails + ' failed' : '\n' + n + ' passed, 0 failed');
   process.exit(fails ? 1 : 0);

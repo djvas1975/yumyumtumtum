@@ -16,10 +16,10 @@ const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), '
 const SRV = path.join(SP, 'srv'); fs.mkdirSync(SRV, { recursive: true });
 {
   let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true').split("'__test_host__'").join("'localhost'")
-    .split('IB_RETRY = [20e3, 40e3, 60e3]').join('IB_RETRY = [400, 400, 400]').split('IB_GAP = 4000').join('IB_GAP = 200');
+    .split('IB_RETRY = [20e3, 40e3, 60e3]').join('IB_RETRY = [2500, 2500, 2500]').split('IB_GAP = 4000').join('IB_GAP = 200');
   const i = s.lastIndexOf('boot();');
   // test only: a script kept in localStorage runs once just before boot (to make a step hang or fail, like a killed app or a full phone)
-  s = s.slice(0, i) + "try { const h = localStorage.getItem('__hook'); if (h) { localStorage.removeItem('__hook'); eval(h); } } catch (e) { console.log('hook', e); }\nboot();\nwindow.__t = {getF: () => F, list, Store, go, cur, refresh, ib: () => INBOX, IDB, putSettings, gemChoice, draftSave, ev: h => eval(h)};" + s.slice(i + 7);
+  s = s.slice(0, i) + "try { const h = localStorage.getItem('__hook'); if (h) { localStorage.removeItem('__hook'); eval(h); } } catch (e) { console.log('hook', e); }\nboot();\nwindow.__t = {getF: () => F, list, Store, go, cur, refresh, ib: () => INBOX, IDB, putSettings, gemChoice, gemSet, draftSave, ev: h => eval(h)};" + s.slice(i + 7);
   fs.writeFileSync(path.join(SRV, 'index.html'), s);
   fs.writeFileSync(path.join(SRV, 'sw.js'), fs.readFileSync(path.join(R, 'sw.js'), 'utf8').split("'__test_host__'").join("'localhost'"));
   fs.writeFileSync(path.join(SRV, 'manifest.webmanifest'), fs.readFileSync(path.join(R, 'manifest.webmanifest')));
@@ -30,12 +30,12 @@ const SRV = path.join(SP, 'srv'); fs.mkdirSync(SRV, { recursive: true });
 const SHOT = path.join(R, 'tests/fixtures/caption-shot.jpg'), SHOT_BYTES = fs.statSync(SHOT).size;
 const RECIPE = { isRecipe: true, title: 'Crack Chicken Penne', ingredients: ['1 lb penne', '8 oz cream cheese', '1 packet ranch seasoning'], steps: ['Boil the penne.', 'Stir in the rest.'],
   notes: [], equipment: [], totalTime: 30, servings: 4, cuisine: 'American', meals: ['Dinner'], guesses: [], language: '', creator: '@tia_lupe', app: 'instagram', photo: null };
-const G = { image: 0, start: 0, make: 0 };
+const G = { image: 0, start: 0, make: 0, busy: false, delay: 0 };
 const J = (route, o) => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json' }, body: JSON.stringify(o) });
 async function serveVideo(route) {
   const rq = route.request(), u = new URL(rq.url()), op = u.searchParams.get('op');
   if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' } });
-  if (op === 'image') { G.image++; return J(route, { ok: true, recipe: RECIPE, model: 'pretend' }); }
+  if (op === 'image') { G.image++; if (G.delay) await new Promise(r => setTimeout(r, G.delay)); if (G.busy) return J(route, { ok: false, error: 'Gemini is busy right now. Try again in a minute.' }); return J(route, { ok: true, recipe: RECIPE, model: 'pretend' }); }
   if (op === 'start') { G.start++; return J(route, { ok: false, error: 'Gemini is busy right now. Try again in a minute.' }); }
   if (op === 'make') { G.make++; return J(route, { ok: true, recipe: RECIPE, model: 'pretend' }); }
   return J(route, { ok: false, error: 'not used' });
@@ -350,6 +350,57 @@ const FAIL_RECIPE_CHECK = "{ const ps = IDB.putStrict; IDB.putStrict = (s, v, k)
     await q.$eval('.gempanel', e => e.scrollIntoView({ block: 'center' })); await q.screenshot({ path: path.join(SP, 'b11-dark-me.png') });
     await c2.close();
   }
+
+  // ================= Part C (2.9.2): Gemini off pauses retries; Try again is one item; true status =================
+  ({ c, p } = await ctxFor({ gem: 'auto' }));
+  G.busy = true; let gc = G.image;
+  await share(p, {}, SHOT);
+  const r1 = (await items(p))[0].id;
+  await p.waitForFunction(i => { const x = window.__t.ib().find(y => y.id === i); return x && x.state === 'wait' && x.tries === 1; }, r1, { timeout: 8000 }).catch(() => {});
+  it = await items(p);
+  ok(it[0].state === 'wait' && G.image === gc + 1 && /Waiting for Gemini/.test(await p.$eval('.ibitem[data-ibid="' + r1 + '"]', e => e.textContent)), 'C1: Gemini busy -> a retry is scheduled ("Waiting for Gemini")');
+  await p.evaluate(() => window.__t.gemSet('ask')); await p.waitForTimeout(300);
+  it = await items(p);
+  ok(it[0].state === 'ask' && !it[0].go && it[0].n === 1, 'C1: turning automatic reading off pauses the scheduled retry -> ' + JSON.stringify(it[0]));
+  await p.waitForTimeout(3500);
+  const card1 = await p.$eval('.ibitem[data-ibid="' + r1 + '"]', e => e.textContent);
+  ok(G.image === gc + 1, 'C1: no retry goes to Gemini after it\'s off (still ' + (G.image - gc) + ' call)');
+  ok(/Not read yet/.test(card1) && /Paused: automatic reading is off/.test(card1) && !!(await p.$('.ibitem[data-ibid="' + r1 + '"] [data-act="ibgem"]')), 'C1: it says Not read yet and Paused, with Read with Gemini');
+  // C2: Read with Gemini while Gemini stays busy: its own retries run, then "Gemini is busy"; Try again reads only that one
+  await share(p, {}, SHOT);
+  const r2 = (await items(p))[0].id;
+  ok((await items(p))[0].state === 'ask', 'C2: a second screenshot waits (automatic reading is off)');
+  gc = G.image;
+  await p.click('.ibitem[data-ibid="' + r1 + '"] [data-act="ibgem"]');
+  await p.waitForFunction(i => { const x = window.__t.ib().find(y => y.id === i); return x && x.state === 'busy'; }, r1, { timeout: 15000 }).catch(() => {});
+  it = await items(p);
+  ok(it.find(x => x.id === r1).state === 'busy' && G.image === gc + 4 && it.find(x => x.id === r2).state === 'ask', 'C2: the tapped one tried 4 times, then says Gemini is busy; the other was never sent (' + (G.image - gc) + ' calls)');
+  G.busy = false; gc = G.image;
+  await p.click('.ibitem[data-ibid="' + r1 + '"] [data-act="ibretry"]');
+  ok(await waitState(p, r1, 'ready'), 'C2: Try again reads it -> Ready');
+  await p.waitForTimeout(1200);
+  it = await items(p);
+  ok(G.image === gc + 1 && it.find(x => x.id === r2).state === 'ask' && !it.find(x => x.id === r2).go && await p.evaluate(() => window.__t.gemChoice()) === 'ask', 'C2: Try again sent that one item only; the other still waits and the setting is unchanged');
+  // C3: turned off while one is being read: that call finishes; if Gemini was busy it waits, no retry
+  G.busy = true; G.delay = 1500; gc = G.image;
+  await p.evaluate(() => window.__t.gemSet('auto'));
+  await p.waitForFunction(i => { const x = window.__t.ib().find(y => y.id === i); return x && x.state === 'reading'; }, r2, { timeout: 8000 }).catch(() => {});
+  await p.evaluate(() => window.__t.gemSet('ask'));
+  await p.waitForFunction(i => { const x = window.__t.ib().find(y => y.id === i); return x && x.state !== 'reading'; }, r2, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(3500);
+  it = await items(p);
+  const x2 = it.find(x => x.id === r2);
+  ok(x2.state === 'ask' && /automatic reading is off/.test(x2.msg) && G.image === gc + 1, 'C3: the read already under way finished once; busy -> it waits as Not read yet, no retry -> ' + JSON.stringify({ st: x2.state, msg: x2.msg, calls: G.image - gc }));
+  G.busy = false; G.delay = 0;
+  // C4: after a restart with automatic reading off, a retry that was scheduled stays paused, and says so
+  await p.evaluate(async () => { const a = await window.__t.IDB.get('meta', 'inbox'); a.forEach(x => { if (x.kind === 'image' && x.state === 'ask') { x.state = 'wait'; x.tries = 1; x.nextAt = Date.now() + 1000; } }); await window.__t.IDB.put('meta', a, 'inbox'); });
+  gc = G.image;
+  await p.reload(); await p.waitForTimeout(3500);
+  await p.evaluate(() => window.__t.go({ name: 'inbox' })); await p.waitForTimeout(400);
+  it = await items(p);
+  ok(it.filter(x => x.kind === 'image' && x.state !== 'ready').every(x => x.state === 'ask' && !x.tries) && G.image === gc, 'C4: after a restart a scheduled retry stays paused while automatic reading is off (no calls)');
+  ok(/Not read yet/.test(await p.$eval('.ibitem[data-ibid="' + r2 + '"]', e => e.textContent)) && !/Waiting/.test(await p.$eval('.ibitem[data-ibid="' + r2 + '"]', e => e.textContent)), 'C4: its card says Not read yet, never Waiting');
+  await c.close();
 
   ok(!errs.length, 'no page errors -> ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();

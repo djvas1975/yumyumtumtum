@@ -93,7 +93,7 @@ eq(M('1 cup sifted flour'), '240 ml sifted flour', 'sifted flour: no grams');
 eq(M('1 cup powdered sugar'), 'about 120 g powdered sugar', 'powdered sugar (unsifted): 120 g');
 eq(M('1 cup unsalted butter, softened'), 'about 225 g unsalted butter, softened', 'unsalted butter: about 227 g (shown 225)');
 eq(M('1 cup butter, melted'), 'about 225 g butter, melted', 'butter measured, then melted: grams');
-eq(M('2 cups (250 g) all-purpose flour, spooned and leveled'), 'about 250 g all-purpose flour, spooned and leveled', 'all-purpose flour with its grams');
+eq(M('2 cups (250 g) all-purpose flour, spooned and leveled'), '250 g all-purpose flour, spooned and leveled', 'all-purpose flour with its own grams: the recipe\'s 250 g, exactly (2.9.2; it used the cup density, "about 250 g")');
 eq(M('1 cup warm water'), 'about 240 g warm water', 'warm water is water');
 eq(M('1 cup of sugar'), 'about 200 g of sugar', '"of sugar"');
 eq(U('100 g azúcar'), 'about 1/2 cup azúcar', 'azúcar');
@@ -119,8 +119,62 @@ eq(S('Heat 1 tbsp olive oil.', { f: 1 }), 'Heat 1 tbsp olive oil.', 'step: nothi
 eq(S('Add 2 cups of the chicken broth.', { f: 1, system: 'metric' }), 'Add 480 ml of the chicken broth.', 'step: Units: metric converts an ingredient\'s measure');
 eq(S('Add 1 cup water.', { f: 1, system: 'metric' }), 'Add 1 cup water (as written).', 'step: Units: metric marks a measure it can\'t place');
 eq(S('Beat 2 eggs, then bake at 350°F.', { f: 1, system: 'metric' }), 'Beat 2 eggs, then bake at 175°C (350°F).', 'step: Units: counts unmarked, temperature converted');
-const sp = C.step('Fill 12 muffin cups with 2 cups broth.', ING, { f: 2 });
-ok(sp.parts.some(p => p.k === 'a' && p.t === '12 muffin cups') && sp.parts.some(p => p.k === 's' && p.t === '4 cups broth' && p.o === '2 cups broth') && sp.plain === 'Fill 12 muffin cups with 4 cups broth.' && sp.marks === 1, 'step parts: as-written and scaled pieces, plain text without marks');
+const sp = C.step('Fill 12 muffin cups with 2 cups chicken broth.', ING, { f: 2 });
+ok(sp.parts.some(p => p.k === 'a' && p.t === '12 muffin cups') && sp.parts.some(p => p.k === 's' && p.t === '4 cups chicken broth' && p.o === '2 cups chicken broth') && sp.plain === 'Fill 12 muffin cups with 4 cups chicken broth.' && sp.marks === 1, 'step parts: as-written and scaled pieces, plain text without marks');
+
+
+// ---- 2.9.2 (Dec 25, 2026), ChatGPT's QA of 2.9.1 ----
+// 1. measurements: exact tiny fractions; no staple density for mixtures or choices; the recipe's own figure kept
+const MS = t => C.line(t, { system: 'metric', scale: true }).text, US = t => C.line(t, { system: 'us' }).text, X = (t, f) => C.line(t, { f: f }).text;
+eq(US('1/64 tsp salt'), '1/64 tsp salt', 'below 1/32 tsp: 1/64 tsp stays exact in US');
+eq(X('1/32 tsp cayenne', 0.5), '1/64 tsp cayenne', '1/32 tsp halved: 1/64 tsp, not rounded up to 1/32');
+eq(MS('1/128 tsp saffron'), '1/128 tsp saffron', '1/128 tsp stays exact in metric');
+eq(US('1/3 tsp salt'), '1/3 tsp salt', '1/3 tsp at 1x is never shown as 3/8 (an increase)');
+eq(MS('1 cup butter or margarine'), '240 ml butter or margarine', 'butter OR margarine: no butter density, just the volume');
+eq(MS('1 cup flour or almond flour'), '240 ml flour or almond flour', 'flour OR almond flour: no density');
+eq(MS('1/2 cup flour plus 2 tbsp cornstarch'), '120 ml flour plus 2 tbsp cornstarch', 'flour PLUS cornstarch: no density');
+eq(MS('1 cup sugar and butter mixed'), '240 ml sugar and butter mixed', 'a mixture: no density');
+eq(MS('1 cup butter, melted, or oil'), '240 ml butter, melted, or oil', 'an alternative after a comma: no density');
+eq(MS('1 cup gluten-free flour blend'), '240 ml gluten-free flour blend', 'a blend: no density');
+ok(/^about 225 g butter, melted$/.test(MS('1 cup butter, melted')), 'plain butter still uses its approved density -> ' + MS('1 cup butter, melted'));
+eq(MS('1 cup (125 g) flour'), '125 g flour', 'cup with its grams: metric shows the recipe\'s own 125 g, exactly');
+eq(MS('1 cup flour (125 g)'), '125 g flour', 'grams in brackets after the name: metric uses them, no second figure');
+eq(US('250 g flour (2 cups)'), '2 cups flour', 'US uses the recipe\'s own cups, no second figure');
+eq(X('1 cup flour (125 g)', 2), '2 cups flour (250 g)', 'scaling: the bracketed grams scale too (it said "2 cups flour (125 g)")');
+eq(X('250 g flour (2 cups)', 2), '500 g flour (4 cups)', 'scaling: the bracketed cups scale too');
+eq(X('2 cups/250 g flour', 0.5), '1 cup/125 g flour', 'scaling a slash pair');
+eq(MS('2 cups/250 g flour'), '250 g flour', 'metric picks the slash pair\'s grams');
+// 2. steps: whole ingredient names only; paired amounts together; unsure stays as written
+const S2 = (x, ing, o) => C.step(x, ing, o).text;
+eq(S2('Stir in 2 tbsp almond butter.', ['1/2 cup butter'], { f: 2 }), 'Stir in 2 tbsp almond butter (as written).', 'step: almond butter is not the butter in the list');
+eq(S2('Melt 2 tbsp butter.', ['2 tbsp almond butter'], { f: 2 }), 'Melt 2 tbsp butter (as written).', 'step: butter is not the almond butter in the list');
+eq(S2('Melt 2 tbsp butter.', ['2 tbsp almond butter'], { system: 'metric', scale: true }), 'Melt 2 tbsp butter.', 'step: no butter density from an almond butter list');
+eq(S2('Stir in 2 tbsp almond butter.', ['2 tbsp almond butter', '1/2 cup butter'], { f: 2 }), 'Stir in 4 tbsp almond butter.', 'step: almond butter scales when it is in the list');
+eq(S2('Add 1/4 cup sugar.', ['1/2 cup brown sugar'], { f: 2 }), 'Add 1/4 cup sugar (as written).', 'step: sugar is not brown sugar');
+eq(S2('Add 2 cups broth.', ['2 cups chicken broth'], { f: 2 }), 'Add 2 cups broth (as written).', 'step: a shorter name is not guessed (broth vs chicken broth)');
+eq(S2('Add 1 cup flour.', ['2 cups all-purpose flour'], { f: 2 }), 'Add 2 cups flour.', 'step: "all-purpose" only describes the flour');
+eq(S2('Add 1 cup flour (125 g) and mix.', ['2 cups flour'], { f: 2 }), 'Add 2 cups flour (250 g) and mix.', 'step: cups with grams after the name scale together');
+eq(S2('Add 1 cup (125 g) flour and mix.', ['2 cups flour'], { f: 2 }), 'Add 2 cups (250 g) flour and mix.', 'step: cups with grams after the measure scale together');
+eq(S2('Add 1 cup flour (125 g) and mix.', ['2 cups flour'], { system: 'metric' }), 'Add 125 g flour and mix.', 'step: metric uses the recipe\'s grams, one figure');
+eq(S2('Add 2 cups/250 g flour.', ['2 cups flour'], { system: 'us' }), 'Add 2 cups flour.', 'step: US uses the recipe\'s cups, one figure');
+eq(S2('Add 1 cup flour (125 g).', ['1 cup water'], { f: 2 }), 'Add 1 cup flour (as written) (125 g (as written)).', 'step: a pair it can\'t tie to an ingredient stays as written, both marked');
+// 3. temperatures: signed; cold limits rounded down; unclear ones kept as written
+eq(T('Freeze at -18°C or below.', 'us'), 'Freeze at -1°F (-18°C) or below.', '-18°C -> -1°F (it gave -65°F); a freezer limit rounds down');
+eq(T('Store it at −18 °C.', 'us'), 'Store it at -1°F (−18 °C).', 'the true minus sign');
+eq(T('Keep frozen at minus 18 °C.', 'us'), 'Keep frozen at -1°F (minus 18 °C).', '"minus 18"');
+eq(T('Set the freezer to 0 °F.', 'metric'), 'Set the freezer to -18°C (0 °F).', '0°F -> -18°C (one digit)');
+eq(T('Refrigerate at 40°F.', 'metric'), 'Refrigerate at 4°C (40°F).', 'a fridge temperature with no "below" is a limit: 4.4 -> 4°C, not 5 (it rounded up)');
+eq(T('Chill to 4°C.', 'us'), 'Chill to 39°F (4°C).', 'chill to 4°C -> 39°F (39.2, rounded down)');
+eq(T('Keep below 5°C.', 'us'), 'Keep below 41°F (5°C).', 'keep below 5°C -> 41°F');
+eq(T('Cool to 40°F within 2 hours.', 'metric'), 'Cool to 4°C (40°F) within 2 hours.', 'cooling to 40°F is a limit');
+eq(T('Reheat to 74°C.', 'us'), 'Reheat to 166°F (74°C).', 'reheating is a minimum: up');
+eq(T('Hold hot at 60 °C or above.', 'us'), 'Hold hot at 140°F (60 °C) or above.', 'hot holding: 140°F');
+eq(T('Sous vide at 135°F for 2 hours.', 'metric'), 'Sous vide at 135°F for 2 hours.', 'a temperature whose purpose isn\'t clear stays as written');
+eq(T('Bacteria grow between 40°F and 140°F.', 'metric'), 'Bacteria grow between 40°F and 140°F.', '"between X and Y" stays as written');
+eq(T('Dissolve the yeast in warm water at 110°F.', 'metric'), 'Dissolve the yeast in warm water at 43°C (110°F).', 'warm water: the nearest degree (43.3)');
+eq(T('Add 2 C flour.', 'metric'), 'Add 2 C flour.', '"2 C" is cups, never a temperature');
+const tp = C.step('Sous vide the steak at 135°F.', ['1 steak'], { system: 'metric' });
+ok(tp.parts.some(p => p.k === 'a' && p.t === '135°F') && tp.marks === 1 && /135°F \(as written\)/.test(tp.text), 'a step\'s unclear temperature is marked "as written"');
 
 console.log(fails ? '\n' + fails + ' of ' + n + ' FAILED' : '\nAll ' + n + ' conversion tests passed');
 process.exit(fails ? 1 : 0);

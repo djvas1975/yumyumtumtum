@@ -30,7 +30,7 @@ const C = id => T.CARDS.find(c => c.id === id);
 const shown = c => [c.title].concat(c.steps, c.cues, c.mistakes, c.safety).join(' | ');
 ['thaw-safely', 'slow-cooker-safety', 'pressure-cooker-burn'].forEach(id => {
   const c = C(id);
-  ok(c && c.status === 'checked' && c.reviewed === '2026-12-24', id + ': checked against the verified sources on Dec 24, 2026');
+  ok(c && c.status === 'checked' && c.reviewed === '2026-12-25', id + ': checked against the verified sources (last on Dec 25, 2026, for 2.9.2)');
   ok(c && Array.isArray(c.hidden) && c.hidden.length >= 1, id + ': says what was left out on purpose (never shown)');
 });
 const thaw = shown(C('thaw-safely')), slow = shown(C('slow-cooker-safety')), burn = shown(C('pressure-cooker-burn'));
@@ -39,16 +39,30 @@ ok(/Change the water every 30 minutes/.test(thaw) && /1 pound can thaw in an hou
 ok(/every 4 to 5 pounds/.test(thaw) && /pound of ground meat needs a full day/.test(thaw), 'thawing: refrigerator times from FSIS (turkey 24 hours per 4 to 5 pounds)');
 ok(/within a day or two/.test(thaw) && /within 3 to 5 days/.test(thaw) && /refrozen without cooking/.test(thaw) && /cooked before it's refrozen/.test(thaw), 'thawing: after-thaw days and refreezing as FSIS says');
 ok(!/ice crystals/i.test(thaw) && !/minutes per pound in the microwave/i.test(thaw), 'thawing: the unverified "no ice crystals" cue is gone');
-ok(/at least half full and no more than two-thirds full/.test(slow) && /vegetables in first/.test(slow) && /Thaw meat and poultry before/.test(slow), 'slow cooker: thaw first, vegetables first, half to two-thirds full (MSU, FoodSafety.gov)');
-ok(/145°F with a 3-minute rest/.test(slow) && /160°F for ground meat/.test(slow) && /165°F for poultry/.test(slow), 'slow cooker: thermometer temperatures exactly as FoodSafety.gov gives them');
-ok(/between 40°F and 140°F/.test(slow) && /140°F or above in a preheated slow cooker/.test(slow) && /Don't reheat leftovers in the slow cooker/.test(slow) && /within 2 hours \(1 hour if it's above 90°F\)/.test(slow), 'slow cooker: danger zone, 140°F hold, no reheating, 2-hour rule');
+ok(/at least half full and no more than two-thirds full/.test(slow) && /vegetables in first/.test(slow) && /Thaw every ingredient before it goes in/.test(slow), 'slow cooker: thaw first, vegetables first, half to two-thirds full (USDA, MSU, FoodSafety.gov)');
+ok(/145°F with a 3-minute rest/.test(slow) && /160°F for ground beef, pork, veal and lamb/.test(slow) && /165°F for all poultry, including ground chicken and turkey/.test(slow), 'slow cooker: thermometer temperatures exactly as FoodSafety.gov gives them, ground poultry apart from ground meat');
+ok(/between 40°F and 140°F/.test(slow) && /140°F or above/.test(slow) && /Don't reheat cold food or leftovers in a slow cooker/.test(slow) && /within 2 hours \(1 hour if it's above 90°F\)/.test(slow), 'slow cooker: danger zone, 140°F hold, no reheating, 2-hour rule');
 ok(!/steaming/i.test(slow) && !/power/i.test(slow), 'slow cooker: the unverified "heat until steaming" step and power-outage advice are hidden');
-ok(/high temperature at the bottom of the inner pot/.test(burn) && /Starch stuck to the bottom/.test(burn) && /Turn the multicooker off, release the pressure the way the recipe says/.test(burn) && /wooden or silicone scraper/.test(burn), 'Instant Pot: Food burn steps as the Duo manual gives them');
+ok(/high temperature at the bottom of the inner pot/.test(burn) && /Starch stuck to the bottom/.test(burn) && /Turn the multicooker off and release the pressure the way the recipe says/.test(burn) && /wooden or silicone scraper/.test(burn), 'Instant Pot: Food burn steps as the Duo manual gives them');
 ok(/float valve is up, and never force the lid open/.test(burn), 'Instant Pot: the manual\'s lid rule');
-ok(!/\bmL\b|\bml\b|cups? of (thin )?liquid|Sealing|Venting|tomato sauce|OvHt/i.test(burn) && !C('pressure-cooker-burn').sources.some(s => /Test Kitchen/.test(s.org)), 'Instant Pot: no model-specific liquid amounts, Sealing restart, sauce-on-top tip or non-maker source');
+ok(!/\bmL\b|\bml\b|cups? of (thin )?liquid|start (it )?again|restart|tomato sauce|OvHt/i.test(burn) && !C('pressure-cooker-burn').sources.some(s => /Test Kitchen/.test(s.org)), 'Instant Pot: no model-specific liquid amounts, restart, sauce-on-top tip or non-maker source');
 ok(C('pressure-cooker-burn').sources.every(s => s.org === 'Instant Brands'), 'Instant Pot: only the maker\'s own manual');
 
 ok(T.PLAN.every(p => !ids.has(p[0])), 'plan and written cards don\'t overlap');
+
+
+// ---- 2.9.2 (Dec 25, 2026): ChatGPT's additions from the FSIS, FoodSafety.gov and Instant Pot pages ----
+ok(/keep the refrigerator at 40°F \(4°C\) or below/.test(thaw) && C('thaw-safely').sources.some(s => /cold-food-storage/.test(s.url)), 'thawing: the refrigerator at 40°F (4°C) or below (FoodSafety.gov cold storage chart)');
+ok(/Never put frozen meat or poultry in a slow cooker/.test(slow) && /spend too long thawing, which lets bacteria multiply/.test(slow) && !/[Ff]rozen vegetables are fine/.test(slow), 'slow cooker: never frozen meat or poultry, and why; no "frozen vegetables are fine" (USDA says thaw everything)');
+ok(/until they reach 165°F on a food thermometer\. Then they can go into a preheated slow cooker to stay hot at 140°F or above/.test(slow) && /oven set to 325°F or higher/.test(slow), 'slow cooker: reheat to 165°F (stove, microwave, oven 325°F+) before holding at 140°F (FSIS reheating and hot-holding pages)');
+ok(/165°F for all poultry, including ground chicken and turkey; 160°F for ground beef, pork, veal and lamb/.test(slow), 'slow cooker: ground poultry 165°F, other ground meats 160°F (FoodSafety.gov chart)');
+ok(['What-methods-of-reheating-food-are-safe', 'At-what-temperature-should-I-hold-hot-foods', 'What-ingredients-can-you-cook-in-a-slow-cooker', 'safe-minimum-internal-temperatures'].every(k => C('slow-cooker-safety').sources.some(s => s.url.indexOf(k) >= 0)), 'slow cooker: cites the four pages ChatGPT named');
+ok(/Open the lid only when the pot is fully depressurized: the float valve has dropped/.test(burn), 'Instant Pot: open only when fully depressurized (float valve down)');
+ok(/Natural release: leave the steam release on Sealing until the pressure drops by itself/.test(burn) && /Quick release: turn the steam release from Sealing to Venting/.test(burn) && /keep your hands, face and any bare skin away/.test(burn) && /never cover the steam release/.test(burn), 'Instant Pot: natural and quick release, done safely (Duo manual pp. 13-14, FAQ)');
+ok(/depends on the model: follow its manual/.test(burn), 'Instant Pot: says release controls differ by model');
+ok(/Use natural release, not quick release, for high-starch, thick or fatty foods/.test(burn) && /foods that expand \(beans, grains\)/.test(burn), 'Instant Pot: which foods need natural release (manual p. 14, FAQ)');
+ok(/float valve that stays up, or a lid that's hard to open, means it's still under pressure/.test(burn), 'Instant Pot: a raised float valve or a stuck lid means pressure (FAQ)');
+ok(C('pressure-cooker-burn').sources.some(s => /instantpot\.com\/pages\/frequently-asked-questions/.test(s.url)) && C('pressure-cooker-burn').sources.every(s => s.org === 'Instant Brands'), 'Instant Pot: cites the official FAQ; only the maker\'s sources');
 
 console.log(fails ? '\n' + fails + ' failed' : '\nall passed');
 process.exit(fails ? 1 : 0);

@@ -25,11 +25,11 @@ function viewLine(x, f, sys){
 // a step as shown (corrective patch, Dec 24, 2026): amounts of the recipe's own ingredients follow the servings and
 // units chosen (YConv.step); an amount YumYum can't tie to an ingredient stays as written and is marked; temperatures
 // change with Units. Recipe page, cooking mode and print all use it, so they agree.
-const STEP_ING = new Map(); // recipe id -> {sig, set}: the words of its ingredient names
+const STEP_ING = new Map(); // recipe id -> {sig, set}: its ingredient names, as whole phrases
 function stepIng(r){
   const sig = JSON.stringify(r.ingredients || []), hit = STEP_ING.get(r.id);
   if (hit && hit.sig === sig) return hit.set;
-  let set; try { set = YConv.ingWords(r.ingredients || []); } catch (e) { set = new Set(); }
+  let set; try { set = YConv.ingNames(r.ingredients || []); } catch (e) { set = new Set(); } // whole ingredient names (2.9.2)
   STEP_ING.set(r.id, {sig: sig, set: set}); return set;
 }
 function stepParts(r, x, f, sys){

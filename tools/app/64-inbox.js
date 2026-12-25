@@ -31,7 +31,11 @@ function gemSetQuiet(v){
   let ch = false;
   INBOX.forEach(x => {
     if (v === 'auto' && x.state === 'ask') { x.state = 'wait'; ch = true; }
-    if (v !== 'auto' && x.kind !== 'link' && x.state === 'wait' && !x.go && !x.tries) { x.state = 'ask'; ch = true; }
+    // off: a screenshot or video waiting to be read, or waiting to try again, is paused (2.9.2: scheduled retries used to
+    // go on). One being read right now finishes that one call; if it fails it waits too (inboxRead). A Read with Gemini
+    // or Try again tapped earlier is cleared as well: off means nothing goes to Gemini until Dave taps again.
+    if (v !== 'auto' && x.kind !== 'link' && x.state === 'wait') { Object.assign(x, {state: 'ask', go: false, tries: 0, nextAt: 0, msg: x.tries ? 'Paused: automatic reading is off. Tap Read with Gemini to try again.' : ''}); ch = true; }
+    if (v !== 'auto' && x.kind !== 'link' && x.state === 'reading') { x.go = false; ch = true; }
   });
   if (ch) inboxPersist();
 }
@@ -60,7 +64,7 @@ function inboxCount(){ return ibLive().length; }
 // incoming: this opening carries a new shared file, so the share slots belong to it (not to an earlier import)
 async function inboxLoad(incoming){
   try { const a = IDB.db ? await IDB.get('meta', 'inbox') : null; INBOX = Array.isArray(a) ? a : []; } catch (e) { INBOX = []; }
-  INBOX.forEach(x => { if (x.state === 'reading') x.state = 'wait'; if (x.state === 'wait' && !ibMayRead(x) && !x.tries) x.state = 'ask'; }); // a read cut off by a restart starts again
+  INBOX.forEach(x => { if (x.state === 'reading') x.state = 'wait'; if (x.state === 'wait' && !ibMayRead(x)) Object.assign(x, {state: 'ask', tries: 0, nextAt: 0}); }); // a read cut off by a restart starts again, if it's still allowed
   IB_READY = true;
   try { await inboxRecover(!!incoming); } catch (e) {}
   await inboxTidy();
@@ -242,6 +246,7 @@ async function inboxRead(x){
     const m = (e && e.message) || 'Something went wrong.';
     if (x.kind !== 'link' && IB_RETRYABLE.test(m)) {
       const k = (x.tries || 0) + 1;
+      if (!ibMayRead(x)) { ibSet(x, {state: 'ask', tries: 0, nextAt: 0, msg: 'Gemini was busy, and automatic reading is off. Tap Read with Gemini to try again.'}); return; }
       if (k <= IB_RETRY.length) { ibSet(x, {state: 'wait', tries: k, nextAt: Date.now() + IB_RETRY[k - 1], msg: 'Gemini is busy. Trying again in a moment.'}); return; }
       ibSet(x, {state: 'busy', tries: k, msg: 'Gemini is busy. Tap Try again.'}); return;
     }
@@ -300,7 +305,7 @@ async function inboxPump(){
     }
   } finally { IB_BUSY = false; }
   clearTimeout(IB_T);
-  const later = INBOX.filter(x => !x.skipped && x.state === 'wait' && x.nextAt > Date.now()).map(x => x.nextAt);
+  const later = INBOX.filter(x => !x.skipped && x.state === 'wait' && ibMayRead(x) && x.nextAt > Date.now()).map(x => x.nextAt);
   if (later.length) IB_T = setTimeout(inboxPump, Math.max(500, Math.min.apply(null, later) - Date.now() + 50));
 }
 window.addEventListener('online', () => { refresh(); inboxPump(); });
@@ -386,7 +391,8 @@ function inboxSkip(id){
   ibSet(x, {skipped: Date.now()});
   toast('Skipped. It stays 30 days in Skipped.', {label: 'Undo', fn: () => { const y = ibById(id); if (y) ibSet(y, {skipped: 0}); }});
 }
-function inboxRetry(id){ const x = ibById(id); if (!x) return; ibSet(x, {state: 'wait', tries: 0, nextAt: 0, msg: ''}); inboxPump(); }
+// Try again: for a screenshot or video it's Dave's OK for this one item only (x.go), whatever the automatic setting (2.9.2)
+function inboxRetry(id){ const x = ibById(id); if (!x) return; ibSet(x, Object.assign({state: 'wait', tries: 0, nextAt: 0, msg: ''}, x.kind !== 'link' ? {go: true} : {})); inboxPump(); }
 // what each item shows
 function ibTag(x){
   const off = !canRead() || navigator.onLine === false;
@@ -396,7 +402,7 @@ function ibTag(x){
   if (x.state === 'needs') return T('Needs a look', 'warn', 'alert');
   if (x.state === 'busy') return T('Gemini is busy', 'warn', 'alert');
   if (x.state === 'failed') return T("Couldn't read", 'grey');
-  if (x.state === 'ask') return T('Not read yet', 'grey', 'image');
+  if (x.state === 'ask' || (x.state === 'wait' && !ibMayRead(x))) return T('Not read yet', 'grey', 'image');
   if (x.state === 'wait' && x.tries) return T('Waiting for Gemini', 'blue', 'clock');
   if (x.state === 'wait' && off) return x.kind === 'link' ? T('Link only', 'grey', 'link') : T('Waiting to read', 'grey', 'clock');
   return T('Waiting to read', 'blue', 'clock');
@@ -416,6 +422,7 @@ function ibPic(x){
 function ibActs(x){
   const B = (act, label, cls, ic) => '<button class="btn sm ' + cls + '" data-act="' + act + '" data-ib="' + esc(x.id) + '">' + (ic ? icon(ic) : '') + label + '</button>';
   if (x.skipped) return B('ibback', 'Put back', 'ghost') + B('ibdel', 'Delete', 'soft');
+  if (x.state === 'wait' && !ibMayRead(x)) return B('ibgem', 'Read with Gemini', 'primary grow', 'bolt') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'reading' || (x.state === 'wait' && !(x.kind === 'link' && (!canRead() || navigator.onLine === false)))) return B('ibopen', 'Open now', 'soft') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'ready' && x.dup && Store.recipes.get(x.dup)) return B('ibcompare', 'Compare', 'primary grow') + B('ibsave1', 'Keep both', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'ready') return B('ibsave', 'Save', 'primary grow') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');

@@ -193,9 +193,10 @@ const YQty = (function () {
     }
     if (unit === 'l' || unit === 'kg') return String(Math.round(n * 100) / 100);
     const dens = (typeof DENS !== 'undefined' && DENS[unit]) || (unit ? DENOMS.vol : DENOMS.count);
-    // under 1/8 teaspoon: the small measuring spoons (1/16, 1/32), never rounded up to 1/8 or down to 0
-    // (corrective patch, Dec 24, 2026: 1/16 tsp used to come out as 1/8 tsp)
-    if (unit === 'tsp' && n > 0 && n < 0.09375) return n >= 0.046875 ? '1/16' : '1/32';
+    // under 1/8 teaspoon: an exact small fraction stays exact (1/16, 1/32, 1/64, 1/128, 3/64…); anything else goes to
+    // the nearest of the small spoons and is marked "about" by rewrite(), never rounded to 1/8 or to 0
+    // (corrective patches, Dec 24-25, 2026: 1/16 tsp used to come out as 1/8 tsp, and 1/64 tsp as 1/32 tsp)
+    if (unit === 'tsp' && n > 0 && n < 0.125 - 1e-9) return tinyTsp(n);
     let whole = Math.floor(n), rest = n - whole, best = null;
     if (n >= 10 && !unit) return String(Math.round(n));
     for (const d of dens) {
@@ -213,6 +214,13 @@ const YQty = (function () {
     return whole ? whole + (o.uni && UNI_OF[f] ? '' : ' ') + fs : fs;
   }
   function fmtTiny(n, dens) { const d = dens[dens.length - 1]; return '1/' + d; }
+  // teaspoons under 1/8: k/d exactly when it is (d up to 128), else the nearest of 1/16, 1/32, 1/64, 1/128
+  function tinyTsp(n) {
+    for (const d of [16, 32, 64, 128]) { const k = Math.round(n * d); if (k > 0 && Math.abs(n - k / d) < 1e-9) { const g = gcd(k, d); return (k / g) + '/' + (d / g); } }
+    let best = 128, err = Infinity;
+    [16, 32, 64, 128].forEach(d => { const e = Math.abs(n - 1 / d); if (e < err - 1e-12) { err = e; best = d; } });
+    return '1/' + best;
+  }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function near(n, dens) { const w = Math.floor(n), r = n - w; let e = 1; dens.forEach(d => { e = Math.min(e, Math.abs(r - Math.round(r * d) / d)); }); return e; }
 
@@ -305,6 +313,11 @@ const YQty = (function () {
         if (near(lo, [2]) > 0.01) about = true;
         return;
       }
+      // at 1x, an amount already in the chosen system stays exactly as the recipe wrote it (1/3 tsp stays 1/3 tsp);
+      // teaspoons and tablespoons count as metric too (corrective patch 2.9.2)
+      const inSys = METRIC[a.unit] ? 'metric' : 'us';
+      const spoon = a.unit === 'tsp' || a.unit === 'tbsp';
+      if (f === 1 && !(o.density > 0 && o.cross) && sysWanted === inSys) return;
       let fam = UNITS[a.unit][0], base = lo * UNITS[a.unit][1], baseHi = hi != null ? hi * UNITS[a.unit][1] : null;
       // cups <-> grams only with a density from the cited list, and always "about"
       if (o.density > 0 && o.cross && o.cross !== fam) {
@@ -321,10 +334,14 @@ const YQty = (function () {
         unit = chooseUnit(low, fam, 'us', keep, tol);
         if (unit === 'cup') unit = chooseUnit(low, fam, 'metric', '', tol);
       } else unit = chooseUnit(low, fam, sys, keep, tol);
+      // spoons at 1x keep their own words in either system, unless they add up to cups (16 tbsp -> 1 cup / 240 ml)
+      if (f === 1 && spoon && unit === a.unit && !(o.density > 0 && o.cross)) return;
       const v = base / UNITS[unit][1], vHi = baseHi != null ? baseHi / UNITS[unit][1] : null;
       if (unit !== a.unit && sysWanted && errOf(v, unit) > 0.03) about = true;
-      // a scaled amount that no kitchen measure shows closely (1/3 tsp halved is 1/6: "about 1/8 tsp")
-      if (f !== 1 && errOf(v, unit) > 0.1) about = true;
+      // a scaled amount that no kitchen measure shows closely (1/3 tsp halved is 1/6: "about 1/8 tsp"); and any amount
+      // shown bigger than it really is says "about", so nothing is ever increased silently (2.9.2)
+      if (f !== 1 && errOf(v, unit) > 0.03) about = true;
+      if ((f !== 1 || unit !== a.unit) && shown(v, unit) > v * 1.01 + 1e-12) about = true;
       let txt = fmt(v, { unit: unit, uni: uni });
       if (vHi != null) txt += (a.text.match(/\s*(?:-|–|—|\bto\b|\bor\b)\s*/) || ['-'])[0] + fmt(vHi, { unit: unit, uni: uni });
       const um = a.text.match(new RegExp('(\\s*-?\\s*)(' + UNIT_RE + ')$'));
@@ -403,11 +420,17 @@ const YConv = (function () {
     rest = rest.replace(/^[\s)\]]+/, '').replace(/\([^)]*\)/g, ' ').split(/[,;:]|\s[-\u2013\u2014]\s|\s(?:or|plus|and)\s/)[0];
     return norm(rest).replace(/^(?:of|the)\s+/, '').replace(/^(?:of|the)\s+/, '').replace(/\s+/g, ' ').trim();
   }
+  // a mixture or a choice is never one staple: "butter or margarine", "flour plus 2 tbsp cornstarch", "sugar and butter
+  // mixed", "flour blend", "butter, melted, or oil" (corrective patch 2.9.2, after ChatGPT's QA of 2.9.1)
+  const MIXED = /\b(?:or|and|plus|with|mix(?:ed|ture)?|blend|substitute|alternative|replacement|combined|combo)\b|[\/&+]/i;
   function staple(text, list) {
     const t = String(text || '');
     if (/\bsift/i.test(t)) return null;
     const name = nameOf(t);
     if (!name) return null;
+    const p = Q.parse(t);
+    const rest = p.parts && p.parts.length ? p.line.slice(p.parts[p.parts.length - 1].end).replace(/\([^)]*\)/g, ' ') : '';
+    if (MIXED.test(rest)) return null;
     for (const s of (list || STAPLES)) {
       if (s.status !== 'checked' || !(s.gPerCup > 0)) continue;
       if ((s.names || []).indexOf(name) >= 0) return s;
@@ -415,54 +438,166 @@ const YConv = (function () {
     return null;
   }
 
+  const SYS_OF = u => (u === 'ml' || u === 'l' || u === 'g' || u === 'kg') ? 'metric' : 'us';
+  // a second amount in the other units, either right after the first ("1 cup (125 g) flour", "2 cups/250 g flour", which
+  // the amount reader takes as a second part) or in brackets later ("1 cup flour (125 g)", "250 g flour (about 2 cups)")
+  function dualOf(p) {
+    if (p.kind !== 'amount' || !p.parts.length || !p.parts[0].unit) return null;
+    const a = p.parts[0];
+    if (p.parts.length >= 2 && !p.parts[1].plus && p.parts[1].unit) return { a: a, b: p.parts[1], inline: true };
+    const from = p.parts[p.parts.length - 1].end, after = p.line.slice(from);
+    const m = after.match(/\(\s*((?:about|approx(?:\.|imately)?|~)\s*)?([^()]{1,24}?)\s*\)/i);
+    if (!m) return null;
+    const q = Q.parse(m[2] + ' x');
+    if (q.kind !== 'amount' || q.parts.length !== 1 || !q.parts[0].unit || q.parts[0].end < m[2].length) return null;
+    const start = from + m.index, end = start + m[0].length;
+    return { a: a, b: q.parts[0], inline: false, br: { start: start, end: end, text: m[2], approx: !!m[1] } };
+  }
   // one ingredient line in the chosen system; o.scale: the kitchen has a scale (My equipment), so metric shows grams for
   // staples; US shows cups for staples written in grams. o.staples: a different list (the tests use a checked one)
   function line(text, o) {
     o = o || {};
     const system = o.system === 'us' || o.system === 'metric' ? o.system : '';
+    const f = o.f == null ? 1 : o.f;
     const p = Q.parse(text);
+    // the recipe gave both a volume and a weight: use its own figure for the chosen system, scale both together, and
+    // never show two amounts that disagree (2.9.2)
+    const d = (f !== 1 || system) ? dualOf(p) : null;
+    if (d) {
+      const r = dualLine(p, d, f, system);
+      if (r) { r.text = temps(r.text, system).text; r.changed = r.text !== p.line; return r; }
+      return { text: p.line, changed: false, ok: false, kind: p.kind, note: 'as written' };
+    }
     let density = 0, cross = '';
     if (system && (p.kind === 'amount') && p.parts.length) {
       const st = staple(text, o.staples);
-      const fam = Q.UNITS[p.parts[0].unit][0];
+      const fam = Q.UNITS[p.parts[0].unit] ? Q.UNITS[p.parts[0].unit][0] : '';
       if (st) {
         if (system === 'metric' && o.scale && fam === 'vol' && p.parts[0].unit === 'cup') { density = st.gPerCup / 240; cross = 'wt'; }
         if (system === 'us' && fam === 'wt' && (p.parts[0].unit === 'g' || p.parts[0].unit === 'kg')) { density = st.gPerCup / 240; cross = 'vol'; }
       }
     }
-    const r = Q.rewrite(text, { f: o.f == null ? 1 : o.f, system: system, density: density, cross: cross });
+    const r = Q.rewrite(text, { f: f, system: system, density: density, cross: cross });
     if (density) r.staple = true;
     r.text = temps(r.text, system).text;
     if (r.text !== p.line) r.changed = true;
     return r;
   }
+  function dualLine(p, d, f, system) {
+    const L = p.line, sa = SYS_OF(d.a.unit), sb = SYS_OF(d.b.unit);
+    const cut = (s, i, j) => (s.slice(0, i) + s.slice(j)).replace(/\s*\/\s*(?=\s)/, ' ').replace(/ {2,}/g, ' ').replace(/\s+([,.;)])/g, '$1');
+    if (system && sa !== sb) {
+      // keep the amount the recipe already wrote in the chosen system; drop the other
+      const keepA = system === sa;
+      let s;
+      if (d.inline) {
+        const gapStart = d.a.end, gapEnd = d.b.end; // "1 cup (125 g)" / "2 cups/250 g": the second part and its bracket
+        const close = L.slice(gapEnd).match(/^\s*\)/);
+        const end2 = gapEnd + (close ? close[0].length : 0);
+        s = keepA ? L.slice(0, d.a.end) + L.slice(end2) : L.slice(0, d.a.start) + L.slice(d.b.start, d.b.end) + L.slice(end2);
+      } else {
+        const btxt = d.br.text;
+        s = keepA ? cut(L, d.br.start, d.br.end) : L.slice(0, d.a.start) + (d.br.approx ? 'about ' : '') + btxt + cut(L.slice(d.a.end), d.br.start - d.a.end, d.br.end - d.a.end);
+      }
+      s = s.replace(/ {2,}/g, ' ').replace(/\s+([,.;)])/g, '$1').replace(/\s+$/, '');
+      const r = Q.rewrite(s, { f: f, system: system });
+      if (r.ok === false) return null;
+      return r;
+    }
+    if (system && sa === sb && sa !== system) {
+      // both in the other system: convert the first, drop the second (no two converted figures to disagree)
+      const s = (d.inline ? L : cut(L, d.br.start, d.br.end)).replace(/\s+$/, '');
+      const r = Q.rewrite(s, { f: f, system: system });
+      return r.ok === false ? null : r;
+    }
+    // scaling only (or both already in the chosen system): both amounts by the same factor
+    if (d.inline) { const r = Q.rewrite(L, { f: f }); return r.ok === false ? null : r; }
+    const r1 = Q.rewrite(L.slice(0, d.br.start), { f: f }), r2 = Q.rewrite(d.br.text + ' x', { f: f });
+    if (r1.ok === false || r2.ok === false) return null;
+    const b2 = r2.text.replace(/\s*x$/, '').replace(/^about\s+/, '');
+    const about = /^about /.test(r2.text) && !/^\s*about /.test(r1.text);
+    return { text: r1.text + L.slice(d.br.start, d.br.end).replace(d.br.text, (about ? 'about ' : '') + b2) + L.slice(d.br.end), changed: true, ok: true, kind: p.kind, note: r1.note || r2.note || '' };
+  }
 
-  // temperatures: "350°F", "350 °F", "350 degrees F", "350F", "180 °C", "180ºC", "350-375°F"
-  const T_RE = /(\d{2,3})(?:\s*(?:-|–|to)\s*(\d{2,3}))?\s*(?:°|º|˚|\s?degrees?|\s?deg\.?)?\s*(F|C)(?:ahrenheit|elsius)?\b(?!\s*\()/g;
-  // Oven heat is rounded the way recipes write it. Anything cooler (a safe internal temperature, holding food hot) is a
-  // limit, so it's never rounded the unsafe way: a minimum goes up to the next degree (160 °F = 71.1 °C -> 72 °C), and a
-  // maximum ("40 °F or below", "under 40 °F") goes down. The recipe's own number always stays in brackets.
-  function round(v, toC, oven, max) { if (oven) { const step = toC ? 5 : 25; return Math.round(v / step) * step; } const r = Math.round(v * 1e6) / 1e6; return max ? Math.floor(r) : Math.ceil(r); }
-  const MAX_BEFORE = /\b(?:below|under|less than|lower than|colder than|cooler than|no (?:higher|warmer|more) than|not (?:above|over|exceed(?:ing)?)|at most|max(?:imum)?(?: of)?)\s*$/i;
+  // temperatures: "350°F", "350 °F", "350 degrees F", "350F", "180 °C", "180ºC", "350-375°F", and since 2.9.2 signed and
+  // one-digit ones: "-18 °C", "−18°C", "minus 18 °C", "0 °F", "4 °C" (a one-digit or signed one needs a degree mark or word)
+  const T_RE = /(^|[^\w°º˚.\d\u2212-])((?:-|\u2212|minus\s*)?)(\d{1,3})(?:\s*(?:-|–|to)\s*((?:-|\u2212|minus\s*)?)(\d{1,3}))?\s*(°|º|˚|\s?degrees?|\s?deg\.?)?\s*(F|C)(?:ahrenheit|elsius)?\b(?!\s*\()/g;
+  // How a converted temperature is rounded depends on what it's for, and the recipe's own number always stays in brackets:
+  //   oven or frying heat (250 °F / 120 °C and up): the way recipes write it, 25 °F or 5 °C steps;
+  //   a cold limit (fridge, freezer, chilling, "or below", "under", or anything at 41 °F / 5 °C or colder): rounded down,
+  //     never up (40 °F -> 4 °C, -18 °C -> -1 °F);
+  //   a minimum (a safe internal temperature, reheating, holding hot: "until", "reaches", "at least", "or above",
+  //     "internal", "thermometer", "cook to"…): rounded up, never down (160 °F -> 72 °C);
+  //   a warm liquid or the room (water, milk, yeast, proofing, room temperature): to the nearest degree;
+  //   anything else, or signals both ways: left exactly as written (the step marks it "as written").
+  const MAX_BEFORE = /\b(?:below|under|less than|lower than|colder than|cooler than|no (?:higher|warmer|more) than|not (?:above|over|exceed(?:ing)?)|at most|max(?:imum)?(?: of)?|up to)\s*$/i;
   const MAX_AFTER = /^\s*(?:or|and) (?:below|lower|less|colder|cooler|under)\b/i;
-  function temps(text, system) {
+  const COLD = /\b(?:refrigerat\w*|fridge|freez\w*|frozen|chill\w*|cold|cool(?:ed|ing)?\s+(?:to|below|under)|ice|storage|store[ds]?)\b/i;
+  const MIN_BEFORE = /\b(?:at least|reach(?:es|ed)?|until(?: it)?(?: reaches| registers| reads)?|internal(?: temperature)?(?: of)?|min(?:imum|\.)?(?: of)?|safe(?:ly)?(?: at| to)?|cook(?:ed)? to|heat(?:ed)? to|reheat(?:ed)? to|hold(?:ing)?(?: it)?(?: at)?|keep(?: it)? (?:hot|warm)(?: at)?|above|over|registers?|reads?|thermometer(?: reads| registers)?|done at|doneness(?: of)?)\s*$/i;
+  const MIN_AFTER = /^\s*(?:or (?:above|higher|more|hotter|warmer|over)|and (?:above|up)|minimum|internal)\b/i;
+  const MIN_SENT = /\b(?:internal|thermometer|doneness|reheat\w*|hold(?:ing)? hot|keep hot|safe minimum)\b/i;
+  const LIQUID = /\b(?:water|milk|liquid|yeast|proof\w*|lukewarm|bath|room temperature|broth|cream|syrup|chocolate|butter)\b/i;
+  function sentenceAround(t, i, j) {
+    let a = i, b = j;
+    while (a > 0 && !/[.!?;\n]/.test(t[a - 1])) a--;
+    while (b < t.length && !/[.!?;\n]/.test(t[b])) b++;
+    return t.slice(a, b);
+  }
+  function classOf(t, off, end, vF) {
+    if (vF >= 250) return 'oven';
+    const before = t.slice(Math.max(0, off - 40), off), after = t.slice(end, end + 30), sent = sentenceAround(t, off, end);
+    // "between 40 °F and 140 °F" is a range of meanings, not a limit: both stay as written
+    if (/\bbetween\s*$/i.test(before) || /\bbetween\s+[-\u2212]?\d{1,3}\s*(?:°|º|˚|degrees?)?\s*[FC]?\s+and\s*$/i.test(before)) return '';
+    const max = MAX_BEFORE.test(before) || MAX_AFTER.test(after) || (COLD.test(sent) && vF <= 50) || vF <= 41;
+    // "cook the beef to 160 °F": a hot target after "to" is a minimum
+    const min = MIN_BEFORE.test(before) || MIN_AFTER.test(after) || (MIN_SENT.test(sent) && vF >= 100) || (/\bto\s*$/i.test(before) && vF >= 100 && !COLD.test(sent));
+    if (max && min) return '';
+    if (max) return 'max';
+    if (min) return 'min';
+    if (LIQUID.test(sent) && vF > 41 && vF < 250) return 'near';
+    return '';
+  }
+  function roundT(v, toC, how) {
+    if (how === 'oven') { const st = toC ? 5 : 25; return Math.round(v / st) * st; }
+    const r = Math.round(v * 1e6) / 1e6;
+    return how === 'max' ? Math.floor(r) : how === 'min' ? Math.ceil(r) : Math.round(r);
+  }
+  const signOf = s => (s && /[-\u2212]|minus/i.test(s) ? -1 : 1);
+  // the text in parts: [{t, k}] with k 'p' (plain or converted) or 'a' (a temperature kept as written because what it's for
+  // isn't clear); used by step() so a kept one can be marked
+  function tempParts(text, system) {
     const t = String(text || '');
-    if (system !== 'us' && system !== 'metric') return { text: t, changed: false };
-    let changed = false;
-    const out = t.replace(T_RE, (m, a, b, u, off) => {
-      // a bare "350F" needs the number right against the F, or a degree mark or word; "2 C" (cups) is never a temperature
-      if (!/[°º˚]|deg/i.test(m) && !new RegExp('^\\d{2,3}' + u, 'i').test(m.replace(/\s+/g, ''))) return m;
-      if (/^\d{2,3}\s+[FC]\b/.test(m)) return m;
-      const isF = /f/i.test(u);
-      if ((isF && system === 'us') || (!isF && system === 'metric')) return m;
+    if (system !== 'us' && system !== 'metric') return { parts: [{ t: t, k: 'p' }], changed: false, kept: 0 };
+    const parts = []; let last = 0, changed = false, kept = 0, m;
+    T_RE.lastIndex = 0;
+    while ((m = T_RE.exec(t))) {
+      const lead = m[1], s1 = m[2], a = m[3], s2 = m[4], b = m[5], mark = m[6], u = m[7];
+      const start = m.index + lead.length, end = m.index + m[0].length, body = t.slice(start, end);
+      // a bare "350F" needs the number right against the F, or a degree mark or word; "2 C" (cups) is never a
+      // temperature; a one-digit or signed number always needs the degree mark or word
+      if (!mark) {
+        if (!new RegExp('^\\d{2,3}' + u).test(body.replace(/\s+/g, '')) || s1 || a.length < 2) continue;
+      }
+      const isF = u === 'F';
+      if ((isF && system === 'us') || (!isF && system === 'metric')) continue;
       const conv = v => isF ? (v - 32) * 5 / 9 : v * 9 / 5 + 32;
-      const oven = isF ? +a >= 250 : +a >= 120;
-      const max = !oven && (MAX_BEFORE.test(t.slice(Math.max(0, off - 30), off)) || MAX_AFTER.test(t.slice(off + m.length, off + m.length + 20)));
-      const x = round(conv(+a), isF, oven, max), y = b != null ? round(conv(+b), isF, oven, max) : null;
+      const va = signOf(s1) * +a, vb = b != null ? signOf(s2) * +b : null;
+      const vF = isF ? Math.max(va, vb != null ? vb : va) : conv(Math.max(va, vb != null ? vb : va));
+      const how = classOf(t, start, end, vF);
+      if (start > last) parts.push({ t: t.slice(last, start), k: 'p' });
+      last = end;
+      if (!how) { parts.push({ t: body, k: 'a' }); kept++; continue; }
+      const x = roundT(conv(va), isF, how), y = vb != null ? roundT(conv(vb), isF, how) : null;
+      const neg = n => (n < 0 ? '-' + Math.abs(n) : String(n));
       changed = true;
-      return x + (y != null ? '–' + y : '') + '°' + (isF ? 'C' : 'F') + ' (' + m.trim() + ')';
-    });
-    return { text: out, changed: changed };
+      parts.push({ t: neg(x) + (y != null ? '–' + neg(y) : '') + '°' + (isF ? 'C' : 'F') + ' (' + body.trim() + ')', k: 'p' });
+    }
+    if (last < t.length) parts.push({ t: t.slice(last), k: 'p' });
+    return { parts: parts.length ? parts : [{ t: t, k: 'p' }], changed: changed, kept: kept };
+  }
+  function temps(text, system) {
+    const r = tempParts(text, system);
+    return { text: r.parts.map(p => p.t).join(''), changed: r.changed, kept: r.kept };
   }
 
   // ---- amounts in a recipe's steps (corrective patch, Dec 24, 2026, after ChatGPT's QA) ----
@@ -494,38 +629,58 @@ const YConv = (function () {
   const SKIP_LEAD = /^(?:of|the|your|reserved|remaining|additional|more|extra|another|a|an|about)$/i;
   const ADJ = new Set('fresh large small medium big whole chopped minced diced sliced grated shredded melted softened cold warm hot packed heaping level ground crushed finely roughly thinly dried frozen cooked raw boneless skinless divided optional room temperature beaten peeled seeded halved quartered toasted unsalted salted plain extra virgin light dark lean good quality'.split(' '));
   function sing(w) { w = w.toLowerCase(); if (/ies$/.test(w)) return w.slice(0, -3) + 'y'; if (/(oes|ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2); if (/ves$/.test(w)) return w.slice(0, -3) + 'f'; if (/[^s]s$/.test(w)) return w.slice(0, -1); return w; }
-  // the words of the recipe's ingredient names ("2 cups shredded cheddar cheese" -> cheddar, cheese)
-  function ingWords(ingredients) {
+  // the recipe's ingredient NAMES, as phrases ("2 cups shredded cheddar cheese" -> "cheddar cheese"; "1 cup butter or
+  // margarine" -> "butter or margarine", "butter", "margarine"). Since 2.9.2 a step's amount is tied to an ingredient only
+  // when the words after it are one of these names, whole: "almond butter" never matches "butter", nor the other way
+  // round (ChatGPT's QA of 2.9.1).
+  // words that only describe a food without making it another one ("all-purpose flour" is flour, "kosher salt" is salt);
+  // colours and kinds are not here: "brown sugar", "red pepper", "cheddar cheese" and "almond butter" stay themselves
+  const DESC = new Set('all purpose allpurpose unbleached bleached granulated kosher fine coarse sea table low reduced sodium homemade store bought storebought organic freshly chilled'.split(' '));
+  function phraseKey(words) { return words.map(w => sing(String(w).toLowerCase().replace(/['\u2019]s$/, '').replace(/[^a-z]/g, ''))).filter(w => w.length >= 2 && !ADJ.has(w) && !DESC.has(w)).join(' '); }
+  function ingNames(ingredients) {
     const set = new Set();
     (ingredients || []).forEach(l => {
       if (!l || /^##\s/.test(l)) return;
       const p = Q.parse(l);
       let rest = p.parts && p.parts.length ? p.line.slice(p.parts[p.parts.length - 1].end) : p.line;
-      rest = norm(rest.replace(/\([^)]*\)/g, ' ').split(/[,;:]/)[0]);
-      rest.split(/\s+/).forEach(w => { w = w.replace(/[^a-z]/g, ''); if (w.length >= 3 && !ADJ.has(w) && !UNIT_WORDS.has(w) && !STOP.test(w)) set.add(sing(w)); });
+      rest = norm(rest.replace(/\([^)]*\)/g, ' ').split(/[,;:]|\s[-\u2013\u2014]\s/)[0]);
+      const words = rest.split(/\s+/).filter(w => w && !UNIT_WORDS.has(w) && !SKIP_LEAD.test(w));
+      const whole = phraseKey(words.filter(w => !STOP.test(w) || /^(?:and|or|of|with)$/.test(w)));
+      if (whole) set.add(whole);
+      words.join(' ').split(/\s+(?:or|and|plus|&)\s+|\s*\/\s*/).forEach(piece => { const k = phraseKey(piece.split(/\s+/).filter(w => !STOP.test(w))); if (k) set.add(k); });
     });
     return set;
   }
   // words that follow an amount, up to the first stop: [{w, end}] (end = index in the step text after the word)
   function wordsAfter(text, from) {
-    const out = [], re = /\s*([A-Za-z\u00c0-\u024f'\u2019-]+)|\s*([,.;:!?()]|$)/y;
+    const out = [], re = /\s*([A-Za-z\u00c0-\u024f'\u2019-]+)|\s*([,.;:!?()/]|$)/y;
     re.lastIndex = from;
-    for (let n = 0; n < 6; n++) {
+    for (let n = 0; n < 7; n++) {
       const m = re.exec(text);
       if (!m || m[2] !== undefined) break;
       out.push({ w: m[1], end: re.lastIndex });
     }
     return out;
   }
+  const MEAS = (function () {
+    const w = [];
+    Object.keys(Q.UNITS).forEach(id => Q.UNITS[id][4].forEach(n => w.push(String(n).toLowerCase().replace(/\.$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
+    return '(?:' + w.sort((a, b) => b.length - a.length).join('|') + ')\\.?';
+  })();
+  // a second amount right after the measure ("1 cup (125 g) flour", "2 cups / 250 g flour") or after the food ("1 cup
+  // flour (125 g)"): taken with the first, so the two never disagree
+  const PAIR_AFTER_UNIT = new RegExp('^\\s*(?:\\(\\s*(?:about\\s+)?' + NUM + '\\s*' + MEAS + '\\s*\\)|\\/\\s*' + NUM + '\\s*' + MEAS + '(?![a-z]))', 'i');
+  const PAIR_AFTER_FOOD = new RegExp('^\\s*\\(\\s*(?:about\\s+|approx(?:\\.|imately)?\\s+)?' + NUM + '\\s*' + MEAS + '\\s*\\)', 'i');
   function step(text, ingredients, o) {
     o = o || {};
     const t = String(text || ''), f = o.f == null ? 1 : +o.f;
     const system = o.system === 'us' || o.system === 'metric' ? o.system : '';
     const parts = [];
     if (/^##\s/.test(t) || ((f === 1 || !(f > 0)) && !system)) return { parts: [{ t: t, k: 'p' }], text: t, plain: t, marks: 0, changed: false };
-    const ING = Array.isArray(ingredients) ? ingWords(ingredients) : (ingredients || new Set());
+    const NAMES = Array.isArray(ingredients) ? ingNames(ingredients) : (ingredients || new Set());
     let last = 0, marks = 0;
-    const plain = s2 => { if (s2) parts.push({ t: system ? temps(s2, system).text : s2, k: 'p' }); };
+    // plain text: temperatures converted; one whose purpose isn't clear stays as written and is marked
+    const plain = s2 => { if (!s2) return; if (!system) { parts.push({ t: s2, k: 'p' }); return; } tempParts(s2, system).parts.forEach(q => { parts.push(q); if (q.k === 'a') marks++; }); };
     AMT_RE.lastIndex = 0;
     let m;
     while ((m = AMT_RE.exec(t))) {
@@ -536,27 +691,36 @@ const YConv = (function () {
       if (/^\s*[FC]\b/.test(after) && +m[0] >= 32) continue; // 350F
       // a bracketed size, then a measure or a container: "1 (14 oz) can"
       let pos = numEnd; const br = after.match(/^\s*\([^)]{1,25}\)/); if (br) pos += br[0].length;
-      const ws = wordsAfter(t, pos);
-      let unit = '', i = 0;
-      if (ws.length && UNIT_WORDS.has(ws[0].w.toLowerCase().replace(/\.$/, ''))) { unit = ws[0].w; i = 1; }
+      let ws = wordsAfter(t, pos), unit = '', paired = false, foodFrom = pos;
+      if (ws.length && UNIT_WORDS.has(ws[0].w.toLowerCase().replace(/\.$/, ''))) {
+        unit = ws[0].w; foodFrom = ws[0].end;
+        const pr = t.slice(foodFrom).match(PAIR_AFTER_UNIT);
+        if (pr) { foodFrom += pr[0].length; paired = true; }
+        ws = wordsAfter(t, foodFrom);
+      }
       if (!unit && ws.length && /^of$/i.test(ws[0].w)) continue; // "1/2 of the sauce": a share, not an amount
-      // the food: skip "of the", then words up to a stop; the last one is the food's name
-      let head = null, k = i;
+      // the food: skip "of the", then words up to a stop; the longest run of them that is one of the ingredient names
+      let k = 0;
       while (k < ws.length && SKIP_LEAD.test(ws[k].w)) k++;
-      for (; k < ws.length && k < i + 5; k++) { if (STOP.test(ws[k].w)) break; head = ws[k]; }
-      const headW = head ? sing(head.w.replace(/['\u2019]s$/i, '').replace(/[^A-Za-z]/g, '')) : '';
-      if (!unit && !head) continue; // a lone number ("bake 20")
-      if (isWord && !(unit || (head && ING.has(headW)))) continue; // "one at a time", "two forks"
-      const end = head ? head.end : (ws[i - 1] ? ws[i - 1].end : pos);
+      const run = [];
+      for (; k < ws.length && run.length < 5; k++) { if (STOP.test(ws[k].w)) break; run.push(ws[k]); }
+      let head = null;
+      for (let j = run.length; j > 0 && !head; j--) { const key = phraseKey(run.slice(0, j).map(x => x.w)); if (key && NAMES.has(key)) head = run[j - 1]; }
+      const anyWord = run.length ? run[run.length - 1] : null;
+      if (!unit && !anyWord) continue; // a lone number ("bake 20")
+      if (isWord && !(unit || head)) continue; // "one at a time", "two forks"
+      let end = head ? head.end : anyWord ? anyWord.end : foodFrom;
+      if (head) { const pf = t.slice(end).match(PAIR_AFTER_FOOD); if (pf) { end += pf[0].length; paired = true; } }
       const frag = t.slice(start, end);
       plain(t.slice(last, start));
       last = end; AMT_RE.lastIndex = end;
-      const known = head && ING.has(headW) && !ADJ.has(headW);
-      if (known) {
+      if (head) {
+        // a paired amount comes along in the fragment, and line() keeps the two in step
         let r = null; try { r = line(frag, { f: f, system: system, scale: o.scale }); } catch (e) { r = null; }
         if (r && r.ok !== false && r.text) { parts.push({ t: r.text, k: r.text === frag ? 'p' : 's', o: frag }); continue; }
       }
-      // ambiguous: kept as written; marked when scaling, or when it has a measure the chosen system would change
+      // not tied to an ingredient, or it couldn't be read: kept exactly as written; marked when scaling, or when it has
+      // a measure the chosen system would change
       const u = unit ? Q.unitOf(unit.toLowerCase().replace(/\.$/, '')) : '';
       const metricU = u && /^(?:ml|l|g|kg)$/.test(u);
       const wouldChange = f !== 1 || (system && u && ((system === 'metric') !== metricU) && !/^(?:tsp|tbsp)$/.test(u));
@@ -569,8 +733,10 @@ const YConv = (function () {
     const plainText = out.map(p => p.t).join('');
     return { parts: out, text: out.map(p => p.k === 'a' ? p.t + ' (as written)' : p.t).join(''), plain: plainText, marks: marks, changed: plainText !== t || marks > 0 };
   }
+  // kept for older callers: the name phrases (2.9.2; it used to be single words)
+  const ingWords = ingNames;
 
-  return { STAPLES, staple, nameOf, line, temps, step, ingWords };
+  return { STAPLES, staple, nameOf, line, temps, tempParts, step, ingNames, ingWords };
 })();
 /* ---- end convert ---- */
 

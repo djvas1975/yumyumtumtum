@@ -46,7 +46,7 @@ const R2 = rec('r2', 'Thawed Berry Salad', { ingredients: ['2 cups berries'], st
   await p.click('#sec-steps .step .tipchip'); await p.waitForTimeout(500);
   const sh = await p.$eval('#sheet', e => e.textContent);
   ok(/Thawing meat and poultry safely/.test(sh) && /What to do/.test(sh) && /Food safety/.test(sh) && /USDA FSIS: The Big Thaw/.test(sh) && /not made up by AI/.test(sh) && /checked against these pages on/.test(sh), 'the card sheet: steps, food safety, sources and the day checked');
-  ok(/Dec 24, 2026/.test(sh) && /Change the water every 30 minutes/.test(sh) && !/ice crystals/i.test(sh), 'the corrected thawing card (checked Dec 24, 2026; no unverified "ice crystals" cue)');
+  ok(/Dec 25, 2026/.test(sh) && /Change the water every 30 minutes/.test(sh) && /40°F \(4°C\) or below/.test(sh) && !/ice crystals/i.test(sh), 'the corrected thawing card (checked Dec 25, 2026; the fridge at 40°F or below; no unverified "ice crystals" cue)');
   await p.screenshot({ path: path.join(SP, 'tip-sheet.png') });
   await p.evaluate(() => document.querySelector('#sheet [data-act="closesheet"]').click()); await p.waitForTimeout(400);
   // the title doesn't count
