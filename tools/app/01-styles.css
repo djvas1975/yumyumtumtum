@@ -88,7 +88,7 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.dashed{border-style:dashed;background:transparent}
 .seg2{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--sunk);margin-top:10px}
-.seg2 button{flex:1;min-width:0;min-height:42px;padding:0 10px;text-align:center;justify-content:center;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg2 button{flex:1;min-width:0;min-height:44px;padding:0 10px;text-align:center;justify-content:center;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(42,27,51,.14)}
 .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
 .sec{margin-top:28px}
@@ -785,6 +785,7 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 .chip.on .fyn{color:inherit;opacity:.8}
 .fy-top .fy-count{flex:1;min-width:0}
 .fy-top .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fy-top .btn.sm{height:44px}
 .fy-on{margin-bottom:8px}
 .htgs{display:flex;flex-direction:column;margin-top:6px}
 .htg{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;background:none}
@@ -817,6 +818,7 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{color:var(--saffron);font-weight:800;flex:none}
 body[data-route="recipe"] #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 #modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:var(--scrim)}
 .dialog{width:100%;max-width:360px;background:var(--surface);border-radius:20px;padding:22px 20px 16px;box-shadow:var(--shadow)}
 .dialog h3{font:800 20px/1.25 var(--display);margin-bottom:6px;letter-spacing:-.015em}
@@ -839,16 +841,22 @@ body[data-route="recipe"] #toast{bottom:calc(96px + env(safe-area-inset-bottom,0
   .tab{flex:none;height:auto;width:72px;min-height:58px;padding:6px 0;border-radius:14px}
   .tab.on{background:var(--chili-soft)}
   .rail-only{display:flex!important}
+  body[data-route="recipe"] .tabbar{display:block} /* the side rail stays on recipe pages (phones hide the bottom bar there) */
   .tabs [hidden]{display:none!important}
   .rail-logo{order:-2;width:48px;height:48px;align-items:center;justify-content:center;margin:2px 0 6px}
   .rail-logo .logo{width:44px;height:44px;border-radius:12px}
   .addbtn{order:-1;transform:none;margin:0 0 10px;width:56px;height:56px;border-radius:18px}
   .rail-gap{flex:1}
-  #view,body[data-route="recipe"] #view{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  #view{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   .cta-bar{left:88px}
   #tpill{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   #toast,body[data-route="recipe"] #toast{bottom:calc(28px + env(safe-area-inset-bottom,0px));left:calc(50% + 44px)}
   html.haspill #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* the recipe page keeps its bottom bar on tablets: the timer pill and messages sit above it, as on phones */
+  body[data-route="recipe"] #tpill{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body[data-route="recipe"] #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
   body[data-route="home"] .brandbar{display:none}
   .qa{flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:12px 16px}
   .qa b{font-size:15px}
