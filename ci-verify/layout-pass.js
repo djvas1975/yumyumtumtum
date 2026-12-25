@@ -180,10 +180,12 @@ const SAVED = [
           I.unshift({ id: 'ibl1', at: now - 4e3, kind: 'link', url: 'https://site1.com/birria-tacos/', title: 'Birria Tacos', text: '', n: 0, state: 'ready', tries: 0, j: { ok: true, title: 'Birria Tacos', siteName: 'Site 1', ingredients: ['3 lb beef', '6 dried chiles', '1 onion'], steps: ['Toast the chiles.', 'Braise.', 'Fry the tacos.'] } },
             { id: 'ibl2', at: now - 3e3, kind: 'link', url: 'https://www.instagram.com/reel/ABC123/', title: '', text: '', n: 0, state: 'needs', msg: 'No ingredients or steps in the caption. Edit to paste them or use a screenshot.', hint: 'record', tries: 1 },
             { id: 'ibl3', at: now - 2e3, kind: 'image', title: 'Screenshot', text: '', n: 0, state: 'busy', msg: 'Gemini is busy right now. Try again in a few minutes.', tries: 3 },
-            { id: 'ibl4', at: now - 1e3, kind: 'link', url: 'https://site2.com/x/', title: '', text: '', n: 0, state: 'failed', msg: 'Couldn\'t read this page.', tries: 1 });
+            { id: 'ibl4', at: now - 1e3, kind: 'link', url: 'https://site2.com/x/', title: '', text: '', n: 0, state: 'failed', msg: 'Couldn\'t read this page.', tries: 1 },
+            { id: 'ibl5', at: now, kind: 'image', title: 'Screenshot', text: '', n: 0, state: 'ask', msg: '', tries: 0 }); // 2.9.1: waiting for the Gemini first-use choice
           await window.__t.IDB.put('meta', JSON.parse(JSON.stringify(I)), 'inbox'); });
         await go({ name: 'yums' }, 800); await look('35-yums-inbox', 'the Inbox at the top of Yums');
         await go({ name: 'inbox' }, 800); await look('36-inbox', 'the whole Inbox'); await bottom(); await look('37-inbox-bottom'); await top();
+        await go({ name: 'me' }, 700); await T(() => { const e = document.querySelector('.gempanel'); if (e) e.scrollIntoView({ block: 'center' }); }); await look('38-me-gemini', 'Me > Gemini and your shares (2.9.1)'); await top();
       });
     }
     ok(!errs.length && !cons.length, tag + ' no page or console errors' + (errs.length || cons.length ? ' -> ' + errs.concat(cons).slice(0, 4).join(' | ') : ''));

@@ -16,3 +16,8 @@ Pushing a change to `target.txt` (or the scripts here) starts a run. Results are
   recipe page on tablets. "Behind the bottom bar" is now judged only when the page is scrolled to its end (a page a
   little taller than the screen ends under the bar until scrolled). The soak runs the candidate only. Findings on a new
   screen are marked "on another screen" when the same control shows a finding on the baseline at that size.
+- **Run 3 (Dec 24, 2026):** the Batch 3 corrective candidate (2.9.1, branch `batch-3`, `bdcd209`), compared with the live
+  2.8.1 (`96613b6`). Added: `inbox-safety` (interrupted Inbox imports, saves and deletes; no item limit; the Gemini
+  first-use choice) and `step-amounts` (amounts in steps on the recipe page, in cooking mode and on the printout). The
+  layout pass adds an Inbox item waiting for the Gemini choice (with the one-time question) and Me > Gemini and your
+  shares (candidate only).

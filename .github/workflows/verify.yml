@@ -80,7 +80,7 @@ jobs:
         suite: [sync, legacy-harness, compat-matrix, qa-blockers, qa-v10, qa-v11, tw2-lost, tw2-soak, batch2-compat,
                 app-preview, sw-preview, home, foryou, foryou-filters, holidays, holidays-hub, holiday-tags,
                 search-switch, print, print-app, video, tablet-bars, servings, kitchen-gear, cookmode, inbox, dupes,
-                tips, batch3-compat, layout-new, layout-prev]
+                tips, batch3-compat, inbox-safety, step-amounts, layout-new, layout-prev]
     steps:
       - uses: actions/checkout@v4
         with: { path: ci }
