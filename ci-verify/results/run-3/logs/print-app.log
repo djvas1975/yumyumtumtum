@@ -1,0 +1,35 @@
+PASS the recipe menu starts with Print this recipe
+PASS the Print sheet: paper, photo, boxes, my notes
+PASS Layout: Automatic (picked), Standard, Compact, Large print
+PASS Nutrition is offered for a recipe that has it, off at first
+PASS Letter is picked on a US phone
+PASS it says the servings it prints and what happens next
+PASS Print or save as PDF: the sheet closes and the phone's print screen is asked for once
+PASS the printout has the recipe, its groups, steps and my notes
+PASS the recipe's own photo from this phone is on it -> blob:http://localhos
+PASS no nutrition unless it's picked
+PASS safe temperature for the chicken and the cookware are on it
+PASS boxes to check off, Letter paper
+PASS when printing, only the recipe shows (the app is hidden)
+PASS on screen the printout stays hidden
+PASS A4 picked
+PASS printing again replaces the printout (one on the page)
+PASS no boxes, no photo, A4
+PASS Nutrition picked: it prints per serving, as the recipe lists it
+PASS the choices are kept on this phone (not synced)
+PASS no photo and no notes: only what applies is offered
+PASS the last paper (A4) is remembered
+PASS the recipe page has a Print recipe button (found by its accessible name)
+PASS it's easy to tap: 358 x 48 px
+PASS it opens the Print sheet (no Nutrition choice: this recipe has none)
+PASS Letter, Automatic: Compact, the long turkey on one page (94%)
+PASS Letter, Standard picked: 2 pages (94%, 35%), which is why Automatic uses Compact
+PASS Letter, Large print: 3 pages, every page but the last at least 75% used (94%, 90%, 55%)
+PASS A4, Automatic: Compact, the long turkey on one page (90%)
+PASS A4, Standard picked: 2 pages (91%, 30%), which is why Automatic uses Compact
+PASS A4, Large print: 3 pages, every page but the last at least 75% used (94%, 95%, 36%)
+PASS a short recipe: Automatic keeps Standard, one page
+PASS measuring leaves nothing behind (one printout on the page)
+PASS no page errors
+
+all passed

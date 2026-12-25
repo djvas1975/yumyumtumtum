@@ -1,0 +1,35 @@
+PASS 141 supplies, no id used twice
+PASS every supply is in a store section
+PASS the tap-to-add list only uses known supplies
+PASS the usual-supplies table only uses known supplies
+PASS list under "What you’ll need", stops at Steps -> ["Wreath form","Burlap","Hot glue gun & sticks","Faux flowers & greenery","Floral wire"]
+PASS keeps her words for each line (amounts and stores dropped) -> ["14\" wire wreath frame","Orange burlap ribbon","Hot glue gun","Faux leaves and picks","Floral wire"]
+PASS one-line list -> ["Acrylic paint","Pouring medium","Silicone oil"]
+PASS commas inside (…) stay on one supply -> ["Acrylic paint (magenta, orange, yellow, black)","11x14 canvas","Flat brush and liner brush"]
+PASS bullets on one line -> ["Smooth rocks","Dotting tools","Acrylic paint","Sealer / clear coat"]
+PASS inline list ends where Instructions start -> ["Candle wax","Wicks","Fragrance or essential oil","Candle containers","Thermometer","Pouring pitcher"]
+PASS affiliate links and "(…)" dropped -> ["Cricut Maker 3","Siser EasyWeed HTV","EasyPress 2","Blank tee"]
+PASS named in the caption ("acrylics on a canvas board") -> ["Acrylic paint","Canvas"]
+PASS named in a sentence -> ["Mason jar","Tissue paper","Mod Podge","Googly eyes","Lights (fairy or tea lights)"]
+PASS a pumpkin is a supply only for painted pumpkins
+PASS "iron" in a sentence is not a heat press -> ["Canvas","Acrylic paint"]
+PASS supplies said in a video, in the order said, "I saw" is not a saw -> ["Mason jar","Acrylic paint","Foam brushes","Paint pens","Mod Podge","Lights (fairy or tea lights)"]
+PASS weak words in chit-chat ("rocks", "canvas") don’t count
+PASS weak words right after "you’re gonna need" count, "iron" never does
+PASS real TikTok talk: cardstock, and glue because she said "glued" three times -> ["Cardstock","Craft glue"]
+PASS "hot glued" is a hot glue gun
+PASS a caption with no list plus talk in the video: supplies from the talk, no guesses -> ["Mason jar:said","Acrylic paint:said","Foam brushes:said","Paint pens:said","Mod Podge:said","Lights (fairy or tea lights):said"]
+PASS the written list first, then what was said that it left out -> ["acrylic:list","canvas:list","paletteknife:said"]
+PASS usual supplies for watercolor -> ["Watercolor paint","Watercolor paper","Paintbrushes"]
+PASS usual supplies for crochet, and no real pumpkin -> ["Yarn","Crochet hook","Yarn needle"]
+PASS page list lines, unknown ones kept as typed -> ["Smooth rocks","Acrylic paint","Paint pens","Mod Podge","Sealer / clear coat","Something special from my garden"]
+PASS wreath: has 1 of 5 -> ["Wreath form","Burlap","Faux flowers & greenery","Floral wire"]
+PASS something she typed in ("googly eyes") counts -> missing ["Mason jar","Tissue paper","Lights (fairy or tea lights)"]
+PASS scissors count as a basic; canvas is missing -> ["Canvas"]
+PASS with Basics off, scissors are needed too
+PASS ready to make when she has everything
+PASS typed supplies map to known ones
+PASS blog page: the list under the Supplies heading -> ["14\" wire wreath frame","Orange burlap ribbon","Hot glue gun"]
+PASS blog page: a Create project card
+PASS blog page: other lists are left alone
+all passed

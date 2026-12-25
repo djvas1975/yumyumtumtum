@@ -1,0 +1,65 @@
+PASS the service worker runs the app
+PASS a shared link becomes an Inbox item at once -> {"id":"ibmy2ophrbusug3h","kind":"link","state":"ready","title":"Crispy carnitas","n":0,"skipped":0,"msg":"","tries":0}
+PASS it opens Yums with the Inbox on top
+PASS the message says Added to your Inbox · Open now
+PASS no form opens by itself
+PASS the reader reads it in the background -> Ready
+PASS it shows Ready, the app and the counts
+PASS the Yums tab shows 1
+PASS nothing is saved yet
+PASS Save files it once, with its ingredients and steps -> [{"id":"my2opira78jaum","title":"Crispy Air Fryer Carnitas","platform":"tiktok","ing":4,"steps":3,"found":"inbox","src":"@cook","url":"https://www.tiktok.com/@cook/video/7404617088431557931"}]
+PASS the Inbox and the badge are empty again
+PASS the same link shared twice stays one item
+PASS a recipe with no steps: Needs a look
+PASS it says what is missing -> No steps written. After saving, YumYum looks for steps from a similar recipe.
+PASS Needs a look: Edit, Save anyway, Skip -> Edit, Save anyway, Skip
+PASS a post that can't be read: Couldn't read
+PASS Couldn't read: Screenshot, Paste, Skip, with the reason
+PASS Paste opens the form with the link and the paste box ready
+PASS closing the form without saving keeps the item
+PASS Skip hides it
+PASS the Inbox page has Skipped · 1
+PASS Put back brings it back
+[pictures] {"model":"gemini-3.5-flash-lite","ms":5,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":true,"app":"instagram","photo":null,"photoRaw":{"pic":0,"box_2d":[0,0,0,0]}}
+PASS a shared screenshot becomes an Inbox item
+PASS its picture is kept for that item (not the share slot)
+PASS Gemini reads it by itself -> Ready
+PASS one Gemini call
+PASS it shows who posted it and the counts
+PASS Edit opens the form already filled in from the screenshot (with Undo)
+PASS Edit doesn't ask Gemini again
+PASS saving the form files it (Gemini read it from a picture)
+PASS the item and its picture leave the Inbox
+[pictures] {"model":"gemini-3.5-flash-lite","ms":1,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":true,"app":"instagram","photo":null,"photoRaw":{"pic":0,"box_2d":[0,0,0,0]}}
+PASS busy twice: it waits, tries again, and gets it -> 3 calls
+PASS busy every time: 4 tries, then it stops -> 4 calls
+PASS it says Gemini is busy, with Try again
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":true,"app":"instagram","photo":null,"photoRaw":{"pic":0,"box_2d":[0,0,0,0]}}
+PASS Try again reads it
+PASS a screenshot of a recipe already saved says Looks like one you have, with Compare and Keep both (no plain Save)
+PASS Keep both saves it in one tap, with Gemini's note and who posted it
+PASS the new one remembers it isn't a duplicate of the first (notDup), and the first is unchanged
+PASS Open now opens Save a recipe with the link and the name (the reader's name once it has read it, as before) -> Slow Read Chili
+PASS saving from Open now files it and the item leaves the Inbox
+PASS reading…
+PASS after a restart in the middle of a read, it reads again and gets it
+PASS offline: the share is still added at once
+PASS it shows Link only, read when online
+PASS the same link as a saved recipe asks first: Already in My Yums
+PASS Save another copy saves it as a link (Get it later on the recipe page)
+PASS back online, the waiting link is read by itself
+PASS a shared video becomes an Inbox item
+PASS Gemini gets the video and reads it -> Ready
+PASS the video's recipe matches one saved earlier: Looks like one you have
+PASS Save keeps "Gemini wrote this from the video"
+[pictures] {"model":"gemini-3.5-flash-lite","ms":2,"pics":1,"kb":173,"isRecipe":true,"ing":6,"steps":3,"lang":"English","creator":true,"app":"instagram","photo":null,"photoRaw":{"pic":0,"box_2d":[0,0,0,0]}}
+PASS a kept form waiting for a screenshot gets it, not the Inbox
+PASS after 30 days in Skipped it goes
+PASS the Inbox isn't part of the synced settings
+PASS no page errors on the phone
+PASS tablet: the rail has Inbox with its count
+PASS the rail's Inbox opens the Inbox page
+PASS Inbox buttons take a 44 px tap
+PASS no page errors
+
+59 passed, 0 failed

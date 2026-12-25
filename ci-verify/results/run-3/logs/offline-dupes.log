@@ -1,0 +1,54 @@
+PASS tracking codes, www and the last slash don't matter -> web:spendwithpennies.com/easy-chicken-enchiladas / web:spendwithpennies.com/easy-chicken-enchiladas
+PASS http vs https and the #part don't matter -> web:example.com/recipes/pozole-rojo / web:example.com/recipes/pozole-rojo
+PASS the address's case and an AMP copy don't matter -> web:example.com/recipes/pozole-rojo / web:example.com/recipes/pozole-rojo
+PASS Facebook, Mailchimp and ad codes are dropped -> web:example.com/carnitas / web:example.com/carnitas
+PASS a query that names the page is kept (?p=101 vs ?p=202) -> web:example.com?p=101 / web:example.com?p=202
+PASS two pages on one site are two recipes -> web:example.com/carnitas / web:example.com/carnitas-tacos
+PASS the same page name on two sites is two recipes -> web:siteone.com/carnitas / web:sitetwo.com/carnitas
+PASS TikTok: by video id -> tiktok:7404617088431557931 / tiktok:7404617088431557931
+PASS TikTok photo posts and m. links by id -> tiktok:7404617088431557000 / tiktok:7404617088431557000
+PASS TikTok: two videos differ -> tiktok:7404617088431557931 / tiktok:7404617088431557932
+PASS Instagram: reel and p with the same code, igsh dropped -> ig:DfLcvZ0o6o6 / ig:DfLcvZ0o6o6
+PASS Instagram: reels and tv too -> ig:DfLcvZ0o6o6 / ig:DfLcvZ0o6o6
+PASS YouTube: watch and youtu.be by video id -> yt:LrCEvNIyX-I / yt:LrCEvNIyX-I
+PASS YouTube: Shorts and m.youtube -> yt:LrCEvNIyX-I / yt:LrCEvNIyX-I
+PASS YouTube: embed and live -> yt:LrCEvNIyX-I / yt:LrCEvNIyX-I
+PASS Facebook posts by id -> fb:1520738373405084 / fb:1520738373405084
+PASS Facebook videos: watch?v= and /videos/ -> fb:123456789012 / fb:123456789012
+PASS Pinterest pins by id, any country site -> pin:123456789012345 / pin:123456789012345
+PASS two short pin links differ -> pin-short:3xYzAbc / pin-short:9QrStUv
+PASS no link, text or another kind of address gives no key
+PASS a TikTok short link and the full link match once the reader resolved it
+PASS an unresolved short link doesn't match a full one (no guessing)
+PASS the same short link twice matches
+PASS a Facebook share link matches by the video address the reader kept (mediaUrl)
+PASS two chicken enchiladas with mostly the same ingredients look alike -> {"name":true,"main":true,"method":true,"overlap":0.8333333333333334}
+PASS "Carnitas" and "Carnitas Tacos" are not alike (two dish families), even with the same pork -> {"name":false,"main":true,"method":true,"overlap":0.8571428571428571}
+PASS slow cooker vs Instant Pot of the same soup: a different method, not flagged -> {"name":true,"main":true,"method":false,"overlap":1}
+PASS "Crockpot" and "Slow Cooker" are the same method
+PASS beef chili vs turkey chili: a different main ingredient, not flagged -> {"name":true,"main":false,"method":true,"overlap":0.8333333333333334}
+PASS same name, mostly different ingredients (green chile and cream vs red sauce): not flagged -> overlap 0.50
+PASS two with no ingredients aren't flagged by name alone (the same link catches real copies)
+PASS two chocolate chip cookies (no meat on either side) look alike
+PASS main ingredient and method read from the name and list
+PASS a garnish doesn't count toward the ingredients compared
+PASS a new enchilada recipe: "Looks like one you have" Easy Chicken Enchiladas; the example recipe is skipped -> {"same":[],"like":["e1"]}
+PASS a TikTok saved again from another share: "Already in My Yums" -> {"same":["s2"],"like":[]}
+PASS "Keep both" on the new recipe is remembered: not asked again
+PASS "Keep both" remembered on the saved recipe counts too (either side)
+PASS a recipe added as a version of another isn't flagged against it
+PASS a recipe is never its own duplicate
+PASS the same link saved on the phone and the tablet before syncing: flagged once, as the same recipe -> [{"a":"p-1","b":"t-1","kind":"same"}]
+PASS the other device finds the same pair, the same way round (both devices agree)
+PASS two recipes that came in together and look alike: one pair, not two
+PASS Keep both made on one device holds after the sync (notDup travels with the recipe)
+PASS nothing new, or an id that isn't there: nothing flagged
+PASS Compare lists the different name and the lines only in each -> 3 cups cooked chicken, shredded / 12 corn tortillas / 1 (15 oz) can red enchilada sauce / 2 cups cheddar cheese / 1 onion, chopped / 2 cloves garlic / sour cream, to serve
+PASS nothing is changed, merged or deleted by any check
+PASS names: "Crispy Instant Pot Carnitas" and "Instant Pot Carnitas" are the same dish
+PASS names: "Slow Cooker Pork Carnitas" and "Slow Cooker Carnitas" are the same dish
+PASS names: "Chicken Enchiladas Verdes" is still its own (verdes isn't a describing word)
+PASS names: chicken and beef chili have the same dish name, but a different main ingredient, so not alike
+
+51 passed, 0 failed
+All duplicate tests passed

@@ -1,0 +1,29 @@
+PASS 390x844 M1: Filter and Refresh are 44 px tall -> 44, 44
+PASS 390x844 M2: Holidays and Seasons tabs are 44 px tall -> 44, 44
+PASS 390x844 M2: My Yums and New ideas are 44 px tall -> 44, 44
+PASS 390x844 M3: the recipe's last line ends above its bottom bar -> 732 vs bar at 765
+PASS 390x844 M4: phones still hide the bottom bar on the recipe page
+PASS 390x844 M3b: a message on the recipe page sits above the bar -> 748 vs 765
+PASS 390x844 M3b: the timer pill on the recipe page sits above the bar -> 758 vs 765
+PASS 390x844 M3b: with the timer pill showing, a message sits above the pill -> 698 vs 712
+PASS 390x844 no page errors
+PASS 800x1280 M1: Filter and Refresh are 44 px tall -> 44, 44
+PASS 800x1280 M2: Holidays and Seasons tabs are 44 px tall -> 44, 44
+PASS 800x1280 M2: My Yums and New ideas are 44 px tall -> 44, 44
+PASS 800x1280 M3: the recipe's last line ends above its bottom bar -> 1168 vs bar at 1201
+PASS 800x1280 M4: the side rail stays on the recipe page -> {"shown":true,"w":88,"h":1280}
+PASS 800x1280 M3b: a message on the recipe page sits above the bar -> 1184 vs 1201
+PASS 800x1280 M3b: the timer pill on the recipe page sits above the bar -> 1194 vs 1201
+PASS 800x1280 M3b: with the timer pill showing, a message sits above the pill -> 1134 vs 1148
+PASS 800x1280 no page errors
+PASS 1280x800 M1: Filter and Refresh are 44 px tall -> 44, 44
+PASS 1280x800 M2: Holidays and Seasons tabs are 44 px tall -> 44, 44
+PASS 1280x800 M2: My Yums and New ideas are 44 px tall -> 44, 44
+PASS 1280x800 M3: the recipe's last line ends above its bottom bar -> 688 vs bar at 721
+PASS 1280x800 M4: the side rail stays on the recipe page -> {"shown":true,"w":88,"h":800}
+PASS 1280x800 M3b: a message on the recipe page sits above the bar -> 704 vs 721
+PASS 1280x800 M3b: the timer pill on the recipe page sits above the bar -> 714 vs 721
+PASS 1280x800 M3b: with the timer pill showing, a message sits above the pill -> 654 vs 668
+PASS 1280x800 no page errors
+
+27 passed, 0 failed
