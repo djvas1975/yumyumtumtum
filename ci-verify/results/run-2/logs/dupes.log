@@ -1,0 +1,26 @@
+PASS saving a recipe like one you have asks first
+PASS it says why: dish, main ingredient, method, ingredients -> My YumsTikTokInstant Pot CarnitasTikTokBoth are carnitasSame main ingredient: porkSame method: Instant Pot78% of the ingredients are the sameCompare side by sideKeep bothAdd as a versionSkip, don't save it
+PASS nothing saved while it asks
+PASS Compare shows what's only in each
+PASS Keep both saves it, remembering it isn't the same as yours
+PASS your saved recipe isn't changed
+PASS another look-alike asks again
+PASS Add as a version saves it as a version of the one it looks like
+PASS asks
+PASS Skip saves nothing
+PASS and the form stays open
+PASS a recipe that isn't alike saves without a question ("Carnitas" vs "Carnitas Tacos")
+PASS the same link (with tracking codes) says Already in My Yums
+PASS Open it goes to the saved one
+PASS an Inbox item like one you have says so, with Compare and Keep both
+PASS Compare opens
+PASS Keep both saves it from the Inbox with the answer, and the item leaves
+PASS no pairs to check before
+PASS a recipe that came in and looks like one here shows under Check these -> Looks like the same recipeSlow Cooker Pork Carnitasand Slow Cooker CarnitasCompareNot the same
+PASS nothing was merged or deleted
+PASS Not the same clears it
+PASS the answer is kept on the newer one, so it isn't asked again
+PASS scanning again asks nothing
+PASS no page errors
+
+24 passed, 0 failed

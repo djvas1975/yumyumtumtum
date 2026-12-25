@@ -1,0 +1,12 @@
+PASS no keys in Vercel: Edamam is never asked
+PASS debug says it needs the keys -> Off: needs EDAMAM_APP_ID and EDAMAM_APP_KEY in Vercel.
+PASS keys set: asks Edamam with the search and the user header
+PASS Food Network turkey comes back with its large photo -> ["Classic Roast Turkey","Herb Butter Turkey & Gravy"]
+PASS paywalled NYT Cooking and a "25 Best" roundup are left out; HTML entities decoded
+PASS no search (newest recipes): Edamam isn't asked
+PASS the key never shows in a debug answer
+PASS a wrong key: no results, and the key isn't shown
+PASS Edamam is not core, wide or a topic site, so What can I cook and Similar never pick it
+PASS no trial sites left; 67 sources
+
+All discover tests passed

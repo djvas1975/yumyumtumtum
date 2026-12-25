@@ -1,0 +1,10 @@
+PASS app 2.6 + server 2.6 + legacy cloud: syncs as today (the 2.6 server knows nothing of the move) -> status ok, on the device c1,d1, cloud written
+PASS app 2.6 + server 2.6 + migrated cloud: syncs as today (the 2.6 server knows nothing of the move) -> status ok, on the device c1,d1, cloud written
+PASS app 2.6 + server 0.5b + legacy cloud: syncs as today (nobody moved yet) -> status ok, on the device c1,d1, cloud written
+PASS app 2.6 + server 0.5b + migrated cloud: refused: "needs to update", nothing written, its own recipe kept -> status err:This copy of YumYum needs to update. Close it and open it again while online., on the device d1, cloud unchanged
+PASS app 0.5b + server 2.6 + legacy cloud: holds (an older server can't say whether the person moved): takes the cloud's recipes, writes nothing -> status hold, on the device c1,d1, cloud unchanged
+PASS app 0.5b + server 2.6 + migrated cloud: syncs on the older server (no gating there; photos would show "sent, not checked") -> status ok, on the device c1,d1, cloud written
+PASS app 0.5b + server 0.5b + legacy cloud: holds until "All my devices are updated", then writes the new format -> status hold, on the device c1,d1, cloud unchanged
+PASS app 0.5b + server 0.5b + migrated cloud: syncs normally -> status ok, on the device c1,d1, cloud written
+PASS no page errors
+All 8 combinations behave as expected

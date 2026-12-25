@@ -1,0 +1,37 @@
+PASS thaw-safely: has its own id
+PASS thaw-safely: kind is technique or trouble
+PASS thaw-safely: title and at least 2 steps
+PASS thaw-safely: matched by words or cookware
+PASS thaw-safely: its cookware ids are ones lib/kitchen.js knows
+PASS thaw-safely: every source has an org, a title and an https link
+PASS thaw-safely: last-checked date
+PASS thaw-safely: status is draft or checked
+PASS thaw-safely: a draft says what is left to confirm
+PASS thaw-safely: safety lines come with a food-safety or maker source
+PASS thaw-safely: no absolute safety promises
+PASS slow-cooker-safety: has its own id
+PASS slow-cooker-safety: kind is technique or trouble
+PASS slow-cooker-safety: title and at least 2 steps
+PASS slow-cooker-safety: matched by words or cookware
+PASS slow-cooker-safety: its cookware ids are ones lib/kitchen.js knows
+PASS slow-cooker-safety: every source has an org, a title and an https link
+PASS slow-cooker-safety: last-checked date
+PASS slow-cooker-safety: status is draft or checked
+PASS slow-cooker-safety: a draft says what is left to confirm
+PASS slow-cooker-safety: safety lines come with a food-safety or maker source
+PASS slow-cooker-safety: no absolute safety promises
+PASS pressure-cooker-burn: has its own id
+PASS pressure-cooker-burn: kind is technique or trouble
+PASS pressure-cooker-burn: title and at least 2 steps
+PASS pressure-cooker-burn: matched by words or cookware
+PASS pressure-cooker-burn: its cookware ids are ones lib/kitchen.js knows
+PASS pressure-cooker-burn: every source has an org, a title and an https link
+PASS pressure-cooker-burn: last-checked date
+PASS pressure-cooker-burn: status is draft or checked
+PASS pressure-cooker-burn: a draft says what is left to confirm
+PASS pressure-cooker-burn: safety lines come with a food-safety or maker source
+PASS pressure-cooker-burn: no absolute safety promises
+PASS plan lists the next cards with a source to start from
+PASS plan and written cards don't overlap
+
+all passed

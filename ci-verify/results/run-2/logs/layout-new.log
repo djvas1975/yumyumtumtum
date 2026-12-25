@@ -1,0 +1,472 @@
+PASS 360x800 01-home (top)
+PASS 360x800 02-home-bottom (scrolled to the end)
+PASS 360x800 03-home-refresh (after Refresh)
+PASS 360x800 04-foryou
+FAIL 360x800 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 360x800 the Filter sheet opens
+PASS 360x800 06-filter-sheet
+PASS 360x800 07-filtered (one filter on)
+PASS 360x800 an idea opens its sheet
+PASS 360x800 08-idea-sheet
+PASS 360x800 09-holidays
+PASS 360x800 10-holidays-bottom
+PASS 360x800 11-seasons
+FAIL 360x800 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19
+PASS 360x800 the Print recipe button is under the directions
+PASS 360x800 13-recipe-bottom (Print recipe button)
+PASS 360x800 14-more-menu
+PASS 360x800 15-holiday-tags
+PASS 360x800 16-print-auto (Layout auto)
+PASS 360x800 16-print-standard (Layout standard)
+PASS 360x800 16-print-compact (Layout compact)
+PASS 360x800 16-print-large (Layout large)
+PASS 360x800 17-print-sheet-end
+FAIL 360x800 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 360x800 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 360x800 20-me-sync-off
+PASS 360x800 21-sync-code-sheet
+PASS 360x800 Me > Sync & backup says Synced
+PASS 360x800 22-me-synced
+PASS 360x800 23-sync-more
+PASS 360x800 24-sync-health
+PASS 360x800 25-me-bottom
+FAIL 360x800 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 360x800 25b-yums -> tap targets under 44 px: New 89x38
+FAIL 360x800 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+FAIL 360x800 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+PASS 360x800 28-kitchen (Me > My kitchen)
+PASS 360x800 29-kitchen-bottom
+PASS 360x800 30-cook-prep (Before you start)
+PASS 360x800 31-cook-prep-bottom
+PASS 360x800 32-cook-step (a step)
+PASS 360x800 33-cook-all-sheet
+PASS 360x800 34-home-continue (Continue cooking)
+FAIL 360x800 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 360x800 36-inbox (the whole Inbox)
+PASS 360x800 37-inbox-bottom
+FAIL 360x800 no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 360x800-dark 01-home (top)
+PASS 360x800-dark 02-home-bottom (scrolled to the end)
+PASS 360x800-dark 03-home-refresh (after Refresh)
+PASS 360x800-dark 04-foryou
+FAIL 360x800-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 360x800-dark the Filter sheet opens
+PASS 360x800-dark 06-filter-sheet
+PASS 360x800-dark 07-filtered (one filter on)
+PASS 360x800-dark an idea opens its sheet
+PASS 360x800-dark 08-idea-sheet
+PASS 360x800-dark 09-holidays
+PASS 360x800-dark 10-holidays-bottom
+PASS 360x800-dark 11-seasons
+FAIL 360x800-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19
+PASS 360x800-dark the Print recipe button is under the directions
+PASS 360x800-dark 13-recipe-bottom (Print recipe button)
+PASS 360x800-dark 14-more-menu
+PASS 360x800-dark 15-holiday-tags
+PASS 360x800-dark 16-print-auto (Layout auto)
+PASS 360x800-dark 16-print-standard (Layout standard)
+PASS 360x800-dark 16-print-compact (Layout compact)
+PASS 360x800-dark 16-print-large (Layout large)
+PASS 360x800-dark 17-print-sheet-end
+FAIL 360x800-dark 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 360x800-dark 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 360x800-dark 20-me-sync-off
+PASS 360x800-dark 21-sync-code-sheet
+PASS 360x800-dark Me > Sync & backup says Synced
+PASS 360x800-dark 22-me-synced
+PASS 360x800-dark 23-sync-more
+PASS 360x800-dark 24-sync-health
+PASS 360x800-dark 25-me-bottom
+FAIL 360x800-dark 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 360x800-dark 25b-yums -> tap targets under 44 px: New 89x38
+FAIL 360x800-dark 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+FAIL 360x800-dark 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+PASS 360x800-dark 28-kitchen (Me > My kitchen)
+PASS 360x800-dark 29-kitchen-bottom
+PASS 360x800-dark 30-cook-prep (Before you start)
+PASS 360x800-dark 31-cook-prep-bottom
+PASS 360x800-dark 32-cook-step (a step)
+PASS 360x800-dark 33-cook-all-sheet
+PASS 360x800-dark 34-home-continue (Continue cooking)
+FAIL 360x800-dark 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 360x800-dark 36-inbox (the whole Inbox)
+PASS 360x800-dark 37-inbox-bottom
+FAIL 360x800-dark no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 390x844 01-home (top)
+PASS 390x844 02-home-bottom (scrolled to the end)
+PASS 390x844 03-home-refresh (after Refresh)
+PASS 390x844 04-foryou
+FAIL 390x844 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 390x844 the Filter sheet opens
+PASS 390x844 06-filter-sheet
+PASS 390x844 07-filtered (one filter on)
+PASS 390x844 an idea opens its sheet
+PASS 390x844 08-idea-sheet
+PASS 390x844 09-holidays
+PASS 390x844 10-holidays-bottom
+PASS 390x844 11-seasons
+FAIL 390x844 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19
+PASS 390x844 the Print recipe button is under the directions
+PASS 390x844 13-recipe-bottom (Print recipe button)
+PASS 390x844 14-more-menu
+PASS 390x844 15-holiday-tags
+PASS 390x844 16-print-auto (Layout auto)
+PASS 390x844 16-print-standard (Layout standard)
+PASS 390x844 16-print-compact (Layout compact)
+PASS 390x844 16-print-large (Layout large)
+PASS 390x844 17-print-sheet-end
+FAIL 390x844 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 390x844 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 390x844 20-me-sync-off
+PASS 390x844 21-sync-code-sheet
+PASS 390x844 Me > Sync & backup says Synced
+PASS 390x844 22-me-synced
+PASS 390x844 23-sync-more
+PASS 390x844 24-sync-health
+PASS 390x844 25-me-bottom
+FAIL 390x844 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 390x844 25b-yums -> tap targets under 44 px: New 89x38
+FAIL 390x844 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+FAIL 390x844 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+PASS 390x844 28-kitchen (Me > My kitchen)
+PASS 390x844 29-kitchen-bottom
+PASS 390x844 30-cook-prep (Before you start)
+PASS 390x844 31-cook-prep-bottom
+PASS 390x844 32-cook-step (a step)
+PASS 390x844 33-cook-all-sheet
+PASS 390x844 34-home-continue (Continue cooking)
+FAIL 390x844 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 390x844 36-inbox (the whole Inbox)
+PASS 390x844 37-inbox-bottom
+FAIL 390x844 no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 390x844-dark 01-home (top)
+PASS 390x844-dark 02-home-bottom (scrolled to the end)
+PASS 390x844-dark 03-home-refresh (after Refresh)
+PASS 390x844-dark 04-foryou
+FAIL 390x844-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 390x844-dark the Filter sheet opens
+PASS 390x844-dark 06-filter-sheet
+PASS 390x844-dark 07-filtered (one filter on)
+PASS 390x844-dark an idea opens its sheet
+PASS 390x844-dark 08-idea-sheet
+PASS 390x844-dark 09-holidays
+PASS 390x844-dark 10-holidays-bottom
+PASS 390x844-dark 11-seasons
+FAIL 390x844-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19
+PASS 390x844-dark the Print recipe button is under the directions
+PASS 390x844-dark 13-recipe-bottom (Print recipe button)
+PASS 390x844-dark 14-more-menu
+PASS 390x844-dark 15-holiday-tags
+PASS 390x844-dark 16-print-auto (Layout auto)
+PASS 390x844-dark 16-print-standard (Layout standard)
+PASS 390x844-dark 16-print-compact (Layout compact)
+PASS 390x844-dark 16-print-large (Layout large)
+PASS 390x844-dark 17-print-sheet-end
+FAIL 390x844-dark 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 390x844-dark 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 390x844-dark 20-me-sync-off
+PASS 390x844-dark 21-sync-code-sheet
+PASS 390x844-dark Me > Sync & backup says Synced
+PASS 390x844-dark 22-me-synced
+PASS 390x844-dark 23-sync-more
+PASS 390x844-dark 24-sync-health
+PASS 390x844-dark 25-me-bottom
+FAIL 390x844-dark 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 390x844-dark 25b-yums -> tap targets under 44 px: New 89x38
+FAIL 390x844-dark 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+FAIL 390x844-dark 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30
+PASS 390x844-dark 28-kitchen (Me > My kitchen)
+PASS 390x844-dark 29-kitchen-bottom
+PASS 390x844-dark 30-cook-prep (Before you start)
+PASS 390x844-dark 31-cook-prep-bottom
+PASS 390x844-dark 32-cook-step (a step)
+PASS 390x844-dark 33-cook-all-sheet
+PASS 390x844-dark 34-home-continue (Continue cooking)
+FAIL 390x844-dark 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 390x844-dark 36-inbox (the whole Inbox)
+PASS 390x844-dark 37-inbox-bottom
+FAIL 390x844-dark no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 412x915 01-home (top)
+PASS 412x915 02-home-bottom (scrolled to the end)
+PASS 412x915 03-home-refresh (after Refresh)
+PASS 412x915 04-foryou
+FAIL 412x915 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 412x915 the Filter sheet opens
+PASS 412x915 06-filter-sheet
+PASS 412x915 07-filtered (one filter on)
+PASS 412x915 an idea opens its sheet
+PASS 412x915 08-idea-sheet
+PASS 412x915 09-holidays
+PASS 412x915 10-holidays-bottom
+PASS 412x915 11-seasons
+FAIL 412x915 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 412x915 the Print recipe button is under the directions
+PASS 412x915 13-recipe-bottom (Print recipe button)
+PASS 412x915 14-more-menu
+PASS 412x915 15-holiday-tags
+PASS 412x915 16-print-auto (Layout auto)
+PASS 412x915 16-print-standard (Layout standard)
+PASS 412x915 16-print-compact (Layout compact)
+PASS 412x915 16-print-large (Layout large)
+PASS 412x915 17-print-sheet-end
+FAIL 412x915 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 412x915 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 412x915 20-me-sync-off
+PASS 412x915 21-sync-code-sheet
+PASS 412x915 Me > Sync & backup says Synced
+PASS 412x915 22-me-synced
+PASS 412x915 23-sync-more
+PASS 412x915 24-sync-health
+PASS 412x915 25-me-bottom
+FAIL 412x915 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 412x915 25b-yums -> tap targets under 44 px: New 89x38
+FAIL 412x915 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+FAIL 412x915 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+PASS 412x915 28-kitchen (Me > My kitchen)
+PASS 412x915 29-kitchen-bottom
+PASS 412x915 30-cook-prep (Before you start)
+PASS 412x915 31-cook-prep-bottom
+PASS 412x915 32-cook-step (a step)
+PASS 412x915 33-cook-all-sheet
+PASS 412x915 34-home-continue (Continue cooking)
+FAIL 412x915 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 412x915 36-inbox (the whole Inbox)
+PASS 412x915 37-inbox-bottom
+FAIL 412x915 no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 412x915-dark 01-home (top)
+PASS 412x915-dark 02-home-bottom (scrolled to the end)
+PASS 412x915-dark 03-home-refresh (after Refresh)
+PASS 412x915-dark 04-foryou
+FAIL 412x915-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 412x915-dark the Filter sheet opens
+PASS 412x915-dark 06-filter-sheet
+PASS 412x915-dark 07-filtered (one filter on)
+PASS 412x915-dark an idea opens its sheet
+PASS 412x915-dark 08-idea-sheet
+PASS 412x915-dark 09-holidays
+PASS 412x915-dark 10-holidays-bottom
+PASS 412x915-dark 11-seasons
+FAIL 412x915-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 412x915-dark the Print recipe button is under the directions
+PASS 412x915-dark 13-recipe-bottom (Print recipe button)
+PASS 412x915-dark 14-more-menu
+PASS 412x915-dark 15-holiday-tags
+PASS 412x915-dark 16-print-auto (Layout auto)
+PASS 412x915-dark 16-print-standard (Layout standard)
+PASS 412x915-dark 16-print-compact (Layout compact)
+PASS 412x915-dark 16-print-large (Layout large)
+PASS 412x915-dark 17-print-sheet-end
+FAIL 412x915-dark 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 412x915-dark 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 412x915-dark 20-me-sync-off
+PASS 412x915-dark 21-sync-code-sheet
+PASS 412x915-dark Me > Sync & backup says Synced
+PASS 412x915-dark 22-me-synced
+PASS 412x915-dark 23-sync-more
+PASS 412x915-dark 24-sync-health
+PASS 412x915-dark 25-me-bottom
+FAIL 412x915-dark 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 412x915-dark 25b-yums -> tap targets under 44 px: New 89x38
+FAIL 412x915-dark 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+FAIL 412x915-dark 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+PASS 412x915-dark 28-kitchen (Me > My kitchen)
+PASS 412x915-dark 29-kitchen-bottom
+PASS 412x915-dark 30-cook-prep (Before you start)
+PASS 412x915-dark 31-cook-prep-bottom
+PASS 412x915-dark 32-cook-step (a step)
+PASS 412x915-dark 33-cook-all-sheet
+PASS 412x915-dark 34-home-continue (Continue cooking)
+FAIL 412x915-dark 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 412x915-dark 36-inbox (the whole Inbox)
+PASS 412x915-dark 37-inbox-bottom
+FAIL 412x915-dark no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 800x1280 01-home (top)
+PASS 800x1280 02-home-bottom (scrolled to the end)
+PASS 800x1280 03-home-refresh (after Refresh)
+PASS 800x1280 04-foryou
+FAIL 800x1280 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 800x1280 the Filter sheet opens
+PASS 800x1280 06-filter-sheet
+PASS 800x1280 07-filtered (one filter on)
+PASS 800x1280 an idea opens its sheet
+PASS 800x1280 08-idea-sheet
+PASS 800x1280 09-holidays
+PASS 800x1280 10-holidays-bottom
+PASS 800x1280 11-seasons
+FAIL 800x1280 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 800x1280 the Print recipe button is under the directions
+PASS 800x1280 13-recipe-bottom (Print recipe button)
+PASS 800x1280 14-more-menu
+PASS 800x1280 15-holiday-tags
+PASS 800x1280 16-print-auto (Layout auto)
+PASS 800x1280 16-print-standard (Layout standard)
+PASS 800x1280 16-print-compact (Layout compact)
+PASS 800x1280 16-print-large (Layout large)
+PASS 800x1280 17-print-sheet-end
+FAIL 800x1280 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 800x1280 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 800x1280 20-me-sync-off
+PASS 800x1280 21-sync-code-sheet
+PASS 800x1280 Me > Sync & backup says Synced
+PASS 800x1280 22-me-synced
+PASS 800x1280 23-sync-more
+PASS 800x1280 24-sync-health
+PASS 800x1280 25-me-bottom
+FAIL 800x1280 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 800x1280 25b-yums -> tap targets under 44 px: New 89x38
+PASS 800x1280 the side rail shows on a recipe page (M4)
+FAIL 800x1280 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 800x1280 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+PASS 800x1280 28-kitchen (Me > My kitchen)
+PASS 800x1280 29-kitchen-bottom
+PASS 800x1280 30-cook-prep (Before you start)
+PASS 800x1280 31-cook-prep-bottom
+PASS 800x1280 32-cook-step (a step)
+PASS 800x1280 34-home-continue (Continue cooking)
+FAIL 800x1280 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 800x1280 36-inbox (the whole Inbox)
+PASS 800x1280 37-inbox-bottom
+FAIL 800x1280 no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+PASS 800x1280-dark 01-home (top)
+PASS 800x1280-dark 02-home-bottom (scrolled to the end)
+PASS 800x1280-dark 03-home-refresh (after Refresh)
+PASS 800x1280-dark 04-foryou
+FAIL 800x1280-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 800x1280-dark the Filter sheet opens
+PASS 800x1280-dark 06-filter-sheet
+PASS 800x1280-dark 07-filtered (one filter on)
+PASS 800x1280-dark an idea opens its sheet
+PASS 800x1280-dark 08-idea-sheet
+PASS 800x1280-dark 09-holidays
+PASS 800x1280-dark 10-holidays-bottom
+PASS 800x1280-dark 11-seasons
+FAIL 800x1280-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 800x1280-dark the Print recipe button is under the directions
+PASS 800x1280-dark 13-recipe-bottom (Print recipe button)
+PASS 800x1280-dark 14-more-menu
+PASS 800x1280-dark 15-holiday-tags
+PASS 800x1280-dark 16-print-auto (Layout auto)
+PASS 800x1280-dark 16-print-standard (Layout standard)
+PASS 800x1280-dark 16-print-compact (Layout compact)
+PASS 800x1280-dark 16-print-large (Layout large)
+PASS 800x1280-dark 17-print-sheet-end
+FAIL 800x1280-dark 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 800x1280-dark 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 800x1280-dark 20-me-sync-off
+PASS 800x1280-dark 21-sync-code-sheet
+PASS 800x1280-dark Me > Sync & backup says Synced
+PASS 800x1280-dark 22-me-synced
+PASS 800x1280-dark 23-sync-more
+PASS 800x1280-dark 24-sync-health
+PASS 800x1280-dark 25-me-bottom
+FAIL 800x1280-dark 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 800x1280-dark 25b-yums -> tap targets under 44 px: New 89x38
+PASS 800x1280-dark the side rail shows on a recipe page (M4)
+FAIL 800x1280-dark 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 800x1280-dark 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+PASS 800x1280-dark 28-kitchen (Me > My kitchen)
+PASS 800x1280-dark 29-kitchen-bottom
+PASS 800x1280-dark 30-cook-prep (Before you start)
+PASS 800x1280-dark 31-cook-prep-bottom
+PASS 800x1280-dark 32-cook-step (a step)
+PASS 800x1280-dark 34-home-continue (Continue cooking)
+FAIL 800x1280-dark 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 800x1280-dark 36-inbox (the whole Inbox)
+PASS 800x1280-dark 37-inbox-bottom
+FAIL 800x1280-dark no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+PASS 1280x800 01-home (top)
+PASS 1280x800 02-home-bottom (scrolled to the end)
+PASS 1280x800 03-home-refresh (after Refresh)
+PASS 1280x800 04-foryou
+FAIL 1280x800 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 1280x800 the Filter sheet opens
+PASS 1280x800 06-filter-sheet
+PASS 1280x800 07-filtered (one filter on)
+PASS 1280x800 an idea opens its sheet
+PASS 1280x800 08-idea-sheet
+PASS 1280x800 09-holidays
+PASS 1280x800 10-holidays-bottom
+PASS 1280x800 11-seasons
+FAIL 1280x800 12-recipe -> tap targets under 44 px: A whole turkey roasted with herb b 688x22
+PASS 1280x800 the Print recipe button is under the directions
+PASS 1280x800 13-recipe-bottom (Print recipe button)
+PASS 1280x800 14-more-menu
+PASS 1280x800 15-holiday-tags
+PASS 1280x800 16-print-auto (Layout auto)
+PASS 1280x800 16-print-standard (Layout standard)
+PASS 1280x800 16-print-compact (Layout compact)
+PASS 1280x800 16-print-large (Layout large)
+PASS 1280x800 17-print-sheet-end
+FAIL 1280x800 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 1280x800 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 1280x800 20-me-sync-off
+PASS 1280x800 21-sync-code-sheet
+PASS 1280x800 Me > Sync & backup says Synced
+PASS 1280x800 22-me-synced
+PASS 1280x800 23-sync-more
+PASS 1280x800 24-sync-health
+PASS 1280x800 25-me-bottom
+FAIL 1280x800 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 1280x800 25b-yums -> tap targets under 44 px: New 89x38
+PASS 1280x800 the side rail shows on a recipe page (M4)
+FAIL 1280x800 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+FAIL 1280x800 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+PASS 1280x800 28-kitchen (Me > My kitchen)
+PASS 1280x800 29-kitchen-bottom
+PASS 1280x800 30-cook-prep (Before you start)
+PASS 1280x800 31-cook-prep-bottom
+PASS 1280x800 32-cook-step (a step)
+PASS 1280x800 34-home-continue (Continue cooking)
+FAIL 1280x800 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 1280x800 36-inbox (the whole Inbox)
+PASS 1280x800 37-inbox-bottom
+FAIL 1280x800 no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+PASS 1280x800-dark 01-home (top)
+PASS 1280x800-dark 02-home-bottom (scrolled to the end)
+PASS 1280x800-dark 03-home-refresh (after Refresh)
+PASS 1280x800-dark 04-foryou
+FAIL 1280x800-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 1280x800-dark the Filter sheet opens
+PASS 1280x800-dark 06-filter-sheet
+PASS 1280x800-dark 07-filtered (one filter on)
+PASS 1280x800-dark an idea opens its sheet
+PASS 1280x800-dark 08-idea-sheet
+PASS 1280x800-dark 09-holidays
+PASS 1280x800-dark 10-holidays-bottom
+PASS 1280x800-dark 11-seasons
+FAIL 1280x800-dark 12-recipe -> tap targets under 44 px: A whole turkey roasted with herb b 688x22
+PASS 1280x800-dark the Print recipe button is under the directions
+PASS 1280x800-dark 13-recipe-bottom (Print recipe button)
+PASS 1280x800-dark 14-more-menu
+PASS 1280x800-dark 15-holiday-tags
+PASS 1280x800-dark 16-print-auto (Layout auto)
+PASS 1280x800-dark 16-print-standard (Layout standard)
+PASS 1280x800-dark 16-print-compact (Layout compact)
+PASS 1280x800-dark 16-print-large (Layout large)
+PASS 1280x800-dark 17-print-sheet-end
+FAIL 1280x800-dark 18-search-mine (My Yums) -> tap targets under 44 px: Newest first 119x20
+FAIL 1280x800-dark 19-search-new (New ideas) -> tap targets under 44 px: Newest first 119x20
+PASS 1280x800-dark 20-me-sync-off
+PASS 1280x800-dark 21-sync-code-sheet
+PASS 1280x800-dark Me > Sync & backup says Synced
+PASS 1280x800-dark 22-me-synced
+PASS 1280x800-dark 23-sync-more
+PASS 1280x800-dark 24-sync-health
+PASS 1280x800-dark 25-me-bottom
+FAIL 1280x800-dark 12b-recipe-ingredients -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30, Swaps for Broth 76x30, Swaps for Butter 76x30, Swaps for Fresh herbs 76x30
+FAIL 1280x800-dark 25b-yums -> tap targets under 44 px: New 89x38
+PASS 1280x800-dark the side rail shows on a recipe page (M4)
+FAIL 1280x800-dark 26-recipe-2x (servings 2x) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+FAIL 1280x800-dark 27-recipe-metric (Units: Metric) -> tap targets under 44 px: Swaps for Onion 76x30, Swaps for Lemon 76x30, Swaps for Garlic 76x30, Swaps for Fresh herbs 76x30, Swaps for Fresh herbs 76x30
+PASS 1280x800-dark 28-kitchen (Me > My kitchen)
+PASS 1280x800-dark 29-kitchen-bottom
+PASS 1280x800-dark 30-cook-prep (Before you start)
+PASS 1280x800-dark 31-cook-prep-bottom
+PASS 1280x800-dark 32-cook-step (a step)
+PASS 1280x800-dark 34-home-continue (Continue cooking)
+FAIL 1280x800-dark 35-yums-inbox (the Inbox at the top of Yums) -> tap targets under 44 px: New 89x38
+PASS 1280x800-dark 36-inbox (the whole Inbox)
+PASS 1280x800-dark 37-inbox-bottom
+FAIL 1280x800-dark no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+
+100 failed
