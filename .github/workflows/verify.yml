@@ -6,7 +6,7 @@ name: independent-verify
 on:
   push:
     branches: [ci-verify]
-    paths: ['.github/workflows/verify.yml', 'ci-verify/target.txt', 'ci-verify/layout-pass.js', 'ci-verify/summarize.js', 'ci-verify/sheets.py']
+    paths: ['.github/workflows/verify.yml', 'ci-verify/target.txt', 'ci-verify/expected.json', 'ci-verify/layout-pass.js', 'ci-verify/summarize.js', 'ci-verify/sheets.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -52,8 +52,8 @@ jobs:
             echo "--- app_parts check (the parts join to tools/app.html)"; python3 tools/app_parts.py check 2>&1 | tail -3
             echo "--- rebuild from the sources in a copy (expect only sw.js VERSION to differ)"
             rm -rf /tmp/rebuild && cp -r . /tmp/rebuild && (cd /tmp/rebuild && python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/ > /dev/null && git status --short && git diff --stat | tail -1)
-            echo "--- changed since 2.7.1 (616b986) outside app, lib, notes and tests"
-            git diff --stat 616b986 HEAD -- api crafts manifest.webmanifest package.json package-lock.json vercel.json | tail -1; echo "(blank line above = nothing)"
+            echo "--- changed since the live 2.8.1 (96613b6; run 1 compared with 2.7.1, 616b986) outside app, lib, notes and tests"
+            git diff --stat 96613b6 HEAD -- api crafts manifest.webmanifest package.json package-lock.json vercel.json | tail -1; echo "(blank line above = nothing)"
             echo "node $(node -v)"; echo "runner $(. /etc/os-release; echo $PRETTY_NAME)"
           } > ../out/offline/integrity.txt 2>&1
           cat ../out/offline/integrity.txt
@@ -79,7 +79,8 @@ jobs:
       matrix:
         suite: [sync, legacy-harness, compat-matrix, qa-blockers, qa-v10, qa-v11, tw2-lost, tw2-soak, batch2-compat,
                 app-preview, sw-preview, home, foryou, foryou-filters, holidays, holidays-hub, holiday-tags,
-                search-switch, print, print-app, video, layout-new, layout-prev]
+                search-switch, print, print-app, video, tablet-bars, servings, kitchen-gear, cookmode, inbox, dupes,
+                tips, batch3-compat, layout-new, layout-prev]
     steps:
       - uses: actions/checkout@v4
         with: { path: ci }
@@ -109,7 +110,8 @@ jobs:
               cp ../ci/ci-verify/layout-pass.js tests/ci-layout-pass.playwright.js
               node tests/ci-layout-pass.playwright.js ../out/r/layout "${s#layout-}" > ../out/r/log.txt 2>&1; ec=$?
               rm tests/ci-layout-pass.playwright.js ;;
-            tw2-soak) node tests/tw2-soak.playwright.js "$sp" 100 new,prev > ../out/r/log.txt 2>&1; ec=$? ;;
+            # run 1 also soaked 2.7.1 (its known weak spot: 8 of 100 false "Synced"); since run 2 only the candidate
+            tw2-soak) node tests/tw2-soak.playwright.js "$sp" 100 new > ../out/r/log.txt 2>&1; ec=$? ;;
             *) node "tests/$s.playwright.js" "$sp" > ../out/r/log.txt 2>&1; ec=$? ;;
           esac
           echo "$s $ec $(( $(date +%s) - start ))" > ../out/r/exit.txt

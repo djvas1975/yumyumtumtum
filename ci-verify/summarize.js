@@ -12,10 +12,18 @@ const OFFLINE = { 'backup.contract': 33, backup: 38, captions: 63, cook: 77, cra
 const BROWSER = { sync: 60, 'legacy-harness': 37, 'compat-matrix': 9, 'qa-blockers': 19, 'qa-v10': 23, 'qa-v11': 11, 'tw2-lost': 9, 'tw2-soak': 5,
   'batch2-compat': 13, 'app-preview': 68, 'sw-preview': 26, home: 60, foryou: 23, 'foryou-filters': 21, holidays: 18, 'holidays-hub': 12,
   'holiday-tags': 19, 'search-switch': 8, print: 28, 'print-app': 33, video: 95 };
+// since run 2: ci-verify/expected.json names the candidate, the live build it's compared with, and each suite's count
+// from Claude's own run on the same commit (run 1's tables above stay as they were)
+const EXP = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'expected.json'), 'utf8')); } catch (e) { return null; } })();
+if (EXP) { Object.keys(OFFLINE).forEach(k => delete OFFLINE[k]); Object.assign(OFFLINE, EXP.offline); Object.keys(BROWSER).forEach(k => delete BROWSER[k]); Object.assign(BROWSER, EXP.browser); }
+const BASE = EXP ? EXP.baseline : '2.7.1';
+const sum = o => Object.values(o).reduce((a, b) => a + b, 0), fmt = n => n.toLocaleString('en-US');
 const count = log => {
   if (log == null) return { pass: 0, fail: 0, missing: true };
   const m = log.match(/^(\d+) passed, (\d+) failed/m);
   if (m) return { pass: +m[1], fail: +m[2] };
+  const all = log.match(/^All (\d+) [^\n]*passed/m); // suites that print only failures and "All 108 amount tests passed"
+  if (all && !/^(PASS|FAIL) /m.test(log)) return { pass: +all[1], fail: 0 };
   return { pass: (log.match(/^PASS /gm) || []).length, fail: (log.match(/^FAIL /gm) || []).length, note: (log.match(/^NOTE /gm) || []).length, info: (log.match(/^INFO /gm) || []).length };
 };
 const L = [], rows = [];
@@ -46,23 +54,28 @@ const brRows = Object.keys(BROWSER).concat(['layout-new', 'layout-prev']).map(n 
   if (!/^layout/.test(n)) { allSuites++; if (good) okSuites++; totalPass += c.pass; totalFail += c.fail; }
   const extra = [c.info ? c.info + ' INFO' : '', c.note ? c.note + ' notes' : '', wt ? 'files changed: ' + wt.replace(/\n/g, ', ') : ''].filter(Boolean).join('; ');
   const status = n === 'layout-prev' ? 'baseline only' : n === 'layout-new' ? (good ? 'no findings' : 'findings, see below') : good ? 'pass' : '**CHECK**';
-  return '| ' + n + ' | ' + (c.missing ? 'missing' : c.pass + (c.fail ? ' / ' + (/^layout/.test(n) ? '' : '**') + c.fail + (n === 'layout-new' ? ' with findings' : ' failed**') : '') + (c.note ? ' / ' + c.note + ' with findings' : '')) + ' | ' + (want == null ? (n === 'layout-prev' ? '2.7.1, for comparison' : 'new check') : want) + ' | ' + code + ' | ' + secs + ' s | ' + status + (extra ? ' (' + extra.replace(/\d+ notes;? ?/, '') + ')' : '') + ' |';
+  return '| ' + n + ' | ' + (c.missing ? 'missing' : c.pass + (c.fail ? ' / ' + (/^layout/.test(n) ? '' : '**') + c.fail + (n === 'layout-new' ? ' with findings' : ' failed**') : '') + (c.note ? ' / ' + c.note + ' with findings' : '')) + ' | ' + (want == null ? (n === 'layout-prev' ? BASE + ', for comparison' : 'new check') : want) + ' | ' + code + ' | ' + secs + ' s | ' + status + (extra ? ' (' + extra.replace(/\d+ notes;? ?/, '') + ')' : '') + ' |';
 });
 
 // layout findings, and the screenshots that go with them
 const lf = f => { try { return JSON.parse(read(f)); } catch (e) { return null; } };
 const LN = lf(path.join(DL, 'b-layout-new', 'layout', 'findings.json')), LP = lf(path.join(DL, 'b-layout-prev', 'layout', 'findings.json'));
+// the same control on every ingredient row counts as one kind (which rows are on screen depends on the scroll)
+const kindOf = q => q.replace(/ \d+x\d+.*$/, '').replace(/^Swaps for .*/, 'Swaps for an ingredient');
 const keyOf = (x, p) => x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + p.replace(/ \d+x\d+.*$/, '');
-const prevKeys = new Set(); if (LP) LP.findings.forEach(x => (x.problems || []).forEach(p => p.split(/: |, /).forEach(q => prevKeys.add(x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + q.replace(/ \d+x\d+.*$/, '')))));
+const prevKeys = new Set(), prevAny = new Set(); if (LP) LP.findings.forEach(x => (x.problems || []).forEach(p => p.split(/: |, /).forEach(q => { prevKeys.add(x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + q.replace(/ \d+x\d+.*$/, '')); prevAny.add(x.size + ' ' + kindOf(q)); })));
 const findRows = [];
 if (LN) {
   fs.writeFileSync(path.join(OUT, 'layout-findings-new.json'), JSON.stringify(LN, null, 1));
-  if (LP) fs.writeFileSync(path.join(OUT, 'layout-findings-2.7.1.json'), JSON.stringify(LP, null, 1));
+  if (LP) fs.writeFileSync(path.join(OUT, 'layout-findings-' + BASE + '.json'), JSON.stringify(LP, null, 1));
   LN.findings.forEach(x => {
     (x.problems || []).forEach(p => {
       const items = p.replace(/^[^:]*: /, '').split(', ');
-      const before = items.filter(q => prevKeys.has(x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + q.replace(/ \d+x\d+.*$/, ''))).length;
-      findRows.push('| ' + x.size + ' | ' + x.screen + ' | ' + p.replace(/\|/g, '/') + ' | ' + (LP ? (before === items.length ? 'yes, all' : before ? before + ' of ' + items.length : 'no') : '?') + ' |');
+      const here = q => prevKeys.has(x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + q.replace(/ \d+x\d+.*$/, ''));
+      // a new screen can show a control the baseline also has elsewhere at that size (the same Swap button, say): since run 2
+      const anywhere = q => EXP && prevAny.has(x.size + ' ' + kindOf(q));
+      const before = items.filter(q => here(q) || anywhere(q)).length, moved = items.some(q => !here(q) && anywhere(q));
+      findRows.push('| ' + x.size + ' | ' + x.screen + ' | ' + p.replace(/\|/g, '/') + ' | ' + (LP ? (before === items.length ? 'yes, all' : before ? before + ' of ' + items.length : 'no') + (before && moved ? ' (some on another screen)' : '') : '?') + ' |');
     });
   });
 }
@@ -73,13 +86,13 @@ L.push('- **Run:** ' + RUN);
 L.push('- **Machines:** GitHub-hosted, a fresh one per suite. ' + env.trim().split('\n').join('; '));
 L.push('- **Network:** the live app, the live API and Gemini were blocked in /etc/hosts on every machine, so no test could reach Dave\'s data.', '');
 L.push('## Result', '');
-L.push('- Offline: ' + offOk + ' of ' + offRows.length + ' suites as expected, ' + offPass + ' checks passed, ' + offFail + ' failed (expected 1,839 passed).');
-L.push('- Browser: ' + okSuites + ' of ' + allSuites + ' suites as expected, ' + totalPass + ' checks passed, ' + totalFail + ' failed (expected 21 of 21, 597 passed).');
-L.push('- Layout pass findings on the candidate: ' + (LN ? LN.fails + ' of ' + LN.checks + ' looks' : 'missing') + (LP ? '; on 2.7.1 (for comparison): ' + LP.fails + ' of ' + LP.checks : '') + '.', '');
+L.push('- Offline: ' + offOk + ' of ' + offRows.length + ' suites as expected, ' + offPass + ' checks passed, ' + offFail + ' failed (expected ' + (EXP ? fmt(sum(OFFLINE)) : '1,839') + ' passed).');
+L.push('- Browser: ' + okSuites + ' of ' + allSuites + ' suites as expected, ' + totalPass + ' checks passed, ' + totalFail + ' failed (expected ' + (EXP ? Object.keys(BROWSER).length + ' of ' + Object.keys(BROWSER).length + ', ' + fmt(sum(BROWSER)) : '21 of 21, 597') + ' passed).');
+L.push('- Layout pass findings on the candidate: ' + (LN ? LN.fails + ' of ' + LN.checks + ' looks' : 'missing') + (LP ? '; on ' + BASE + ' (for comparison): ' + LP.fails + ' of ' + LP.checks : '') + '.', '');
 L.push('## Integrity', '', '```', integ.trim(), '```', '');
 L.push('## Offline suites', '', '| Suite | Passed | Expected | Exit | Status |', '|---|---|---|---|---|'); L.push.apply(L, offRows); L.push('');
 L.push('## Browser suites', '', '| Suite | Passed | Expected | Exit | Time | Status |', '|---|---|---|---|---|---|'); L.push.apply(L, brRows); L.push('');
-L.push('## Layout findings on the candidate', '', 'Each look checks: nothing wider than the screen, nothing behind the bottom bar or under the side rail, tap areas of 44 px or more (a widened tap area counts), no page or console errors. "Also in 2.7.1" compares with the same look on the live build.', '');
-if (findRows.length) { L.push('| Size | Screen | Finding | Also in 2.7.1 |', '|---|---|---|---|'); L.push.apply(L, findRows); } else L.push(LN ? 'None.' : '(the layout pass gave no results)');
+L.push('## Layout findings on the candidate', '', 'Each look checks: nothing wider than the screen, nothing behind the bottom bar or under the side rail, tap areas of 44 px or more (a widened tap area counts), no page or console errors. "Also in ' + BASE + '" compares with the same look on the live build.', '');
+if (findRows.length) { L.push('| Size | Screen | Finding | Also in ' + BASE + ' |', '|---|---|---|---|'); L.push.apply(L, findRows); } else L.push(LN ? 'None.' : '(the layout pass gave no results)');
 L.push('', 'Contact sheets of every look (each size, light and dark) are in `sheets/`, every log in `logs/`.');
 fs.writeFileSync(path.join(OUT, 'summary.md'), L.join('\n') + '\n');

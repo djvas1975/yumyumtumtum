@@ -1,7 +1,7 @@
 // The checklist's "manual look in a browser", done automatically (independent browser verification, Dec 24, 2026).
 // Runs the frozen build (index.html of the checked-out commit) as the real app on localhost, with every YumYum service
 // answered by a pretend one (tests/lib/devices.js: pretend Blob store, empty readers, a pretend Discover here), and
-// visits the screens Batch 2 changed at 360x800, 390x844, 412x915, 800x1280 and 1280x800, light and dark.
+// visits the screens Batch 2 and Batch 3 changed at 360x800, 390x844, 412x915, 800x1280 and 1280x800, light and dark.
 // Pass means: nothing wider than the screen (page or open sheet), nothing hidden behind the bottom bar or the side
 // rail, tap targets 44 px or more (with the signed-off exceptions the Home test uses: chips take taps 4 px above and
 // below, small buttons inside a card 32 px or more, inline text links in a sentence), and no page or console errors.
@@ -12,11 +12,14 @@ const path = require('path'), fs = require('fs');
 const { setup, rec } = require('./lib/devices');
 const { SAMPLES } = require('./fixtures/print-samples');
 const OUT = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-layout-'));
-// which build: 'new' = the checked-out commit (pass/fail), 'prev' = 2.7.1 (commit 616b986, live today), run the same way
-// only to tell which findings were already there before Batch 2 (it never fails the run)
+// which build: 'new' = the checked-out commit (pass/fail), 'prev' = the live build, run the same way only to tell which
+// findings were already there (it never fails the run). Run 1 (Batch 2): 2.7.1, commit 616b986. Since run 2 (Batch 3):
+// 2.8.1, commit 96613b6 (tests/lib/devices.js setup({rel:true}), live since Dec 24, 2026). Batch 3's screens (servings
+// and units, My kitchen, cooking mode, the Inbox) are looked at only on 'new': 2.8.1 doesn't have them.
 const BUILD = process.argv[3] === 'prev' ? 'prev' : 'new';
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
-const env = setup({ sp: path.join(OUT, 'work'), prev: BUILD === 'prev' });
+const env = setup({ sp: path.join(OUT, 'work'), rel: BUILD === 'prev' });
+const BASE = '2.8.1';
 let fails = 0, checks = 0; const findings = [];
 const ok = (c, m) => { checks++; console.log((c ? 'PASS ' : BUILD === 'prev' ? 'NOTE ' : 'FAIL ') + m); if (!c) fails++; };
 
@@ -33,7 +36,7 @@ const SAVED = [
   rec('a5', 'Beef Chili', { madeCount: 3 }), rec('a6', 'Instant Pot Carnitas')];
 
 (async () => {
-  env.listen(8781, BUILD);
+  env.listen(8781, BUILD === 'prev' ? 'rel' : 'new');
   const b = await chromium.launch();
   for (const [w, h] of [[360, 800], [390, 844], [412, 915], [800, 1280], [1280, 800]]) for (const dark of [false, true]) {
     const tag = w + 'x' + h + (dark ? '-dark' : ''), errs = [], cons = [];
@@ -85,7 +88,9 @@ const SAVED = [
         const barTop = bars.length ? Math.min.apply(null, bars.map(r => r.top)) : vh;
         const all = Array.from(document.querySelectorAll('#view *')).filter(e => vis(e) && !e.children.length && !fixedUp(e));
         let low = null; all.forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.width && (!low || r.bottom > low.r.bottom)) low = { e, r }; });
-        if (low && low.r.bottom > barTop + 1 && low.r.top < vh) out.under.push(label(low.e) + ' ends at ' + Math.round(low.r.bottom) + ', bar starts at ' + Math.round(barTop));
+        // only when there's nothing more to scroll: a page a little taller than the screen ends under the bar until scrolled (run 2 on)
+        const atEnd = scrollY + vh >= document.documentElement.scrollHeight - 2;
+        if (atEnd && low && low.r.bottom > barTop + 1 && low.r.top < vh) out.under.push(label(low.e) + ' ends at ' + Math.round(low.r.bottom) + ', bar starts at ' + Math.round(barTop));
         // nothing under the side rail on tablets
         const rail = document.querySelector('.tabbar').getBoundingClientRect();
         if (rail.height >= vh - 1 && rail.left <= 0 && rail.width < vw / 3) all.forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.left < rail.right - 1 && r.right > 0 && r.top < vh && r.bottom > 0) out.rail.push(label(e)); });
@@ -142,12 +147,51 @@ const SAVED = [
       await click('[data-act="cloudmenu"]', 500); await look('23-sync-more'); await click('#sheet [data-act="synchealth"]', 900); await look('24-sync-health'); await close();
       await go({ name: 'me' }, 500); await bottom(); await look('25-me-bottom');
     });
+    // on both builds (run 2 on), so the baseline shows what was there before: the recipe's ingredients, and Yums
+    await step('ingredients', async () => { await go({ name: 'recipe', id: 'r-print' }, 800); await T(() => { const e = document.querySelector('ul.ing'); if (e) e.scrollIntoView({ block: 'start' }); scrollBy(0, -70); }); await p.waitForTimeout(250); await look('12b-recipe-ingredients'); await top(); });
+    await step('yums', async () => { await go({ name: 'yums' }, 800); await look('25b-yums'); });
+    if (BUILD === 'new') {
+      // Batch 3 (run 2 on): the tablet rail stays on a recipe page (M4), servings and units, My kitchen, cooking mode, the Inbox
+      await step('b3-rail', async () => { await go({ name: 'recipe', id: 'r-print' }, 800); if (w >= 768) ok(await T(() => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return !!r && getComputedStyle(t).display !== 'none' && r.width > 40 && r.height > innerHeight - 2; }), tag + ' the side rail shows on a recipe page (M4)'); });
+      await step('b3-servings', async () => {
+        await go({ name: 'recipe', id: 'r-print' }, 800);
+        await T(() => { const e = document.querySelector('.svcard'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(200);
+        if (!await click('[data-act="svset"][data-sv="2"]', 500)) throw new Error('no 2x servings chip');
+        await T(() => { const e = document.querySelector('.svcard'); if (e) e.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(200);
+        await look('26-recipe-2x', 'servings 2x');
+        if (!await click('[data-act="svunits"][data-units="metric"]', 500)) throw new Error('no Metric button');
+        await look('27-recipe-metric', 'Units: Metric');
+        await click('[data-act="svunits"][data-units="asis"]', 400); await click('[data-act="svset"][data-sv="1"]', 400);
+      });
+      await step('b3-kitchen', async () => { await go({ name: 'kitchen' }, 700); await look('28-kitchen', 'Me > My kitchen'); await bottom(); await look('29-kitchen-bottom'); await top(); });
+      await step('b3-cook', async () => {
+        await go({ name: 'recipe', id: 'r-print' }, 800);
+        if (!await click('.startcook', 900)) throw new Error('no Start cooking button');
+        await look('30-cook-prep', 'Before you start'); await bottom(); await look('31-cook-prep-bottom'); await top();
+        if (!await click('.cm-foot .btn.primary', 700)) throw new Error('no Next on Before you start');
+        await look('32-cook-step', 'a step');
+        if (w < 768) { if (!await click('[data-act="cookall"]', 600)) throw new Error('no Show all ingredients'); await look('33-cook-all-sheet'); await close(); }
+        await click('[data-act="cookleave"]', 600);
+        await go({ name: 'home' }, 900); await look('34-home-continue', 'Continue cooking');
+        await click('[data-act="cookend"]', 500);
+      });
+      await step('b3-inbox', async () => {
+        await T(async () => { const now = Date.now(), I = window.__ib();
+          I.unshift({ id: 'ibl1', at: now - 4e3, kind: 'link', url: 'https://site1.com/birria-tacos/', title: 'Birria Tacos', text: '', n: 0, state: 'ready', tries: 0, j: { ok: true, title: 'Birria Tacos', siteName: 'Site 1', ingredients: ['3 lb beef', '6 dried chiles', '1 onion'], steps: ['Toast the chiles.', 'Braise.', 'Fry the tacos.'] } },
+            { id: 'ibl2', at: now - 3e3, kind: 'link', url: 'https://www.instagram.com/reel/ABC123/', title: '', text: '', n: 0, state: 'needs', msg: 'No ingredients or steps in the caption. Edit to paste them or use a screenshot.', hint: 'record', tries: 1 },
+            { id: 'ibl3', at: now - 2e3, kind: 'image', title: 'Screenshot', text: '', n: 0, state: 'busy', msg: 'Gemini is busy right now. Try again in a few minutes.', tries: 3 },
+            { id: 'ibl4', at: now - 1e3, kind: 'link', url: 'https://site2.com/x/', title: '', text: '', n: 0, state: 'failed', msg: 'Couldn\'t read this page.', tries: 1 });
+          await window.__t.IDB.put('meta', JSON.parse(JSON.stringify(I)), 'inbox'); });
+        await go({ name: 'yums' }, 800); await look('35-yums-inbox', 'the Inbox at the top of Yums');
+        await go({ name: 'inbox' }, 800); await look('36-inbox', 'the whole Inbox'); await bottom(); await look('37-inbox-bottom'); await top();
+      });
+    }
     ok(!errs.length && !cons.length, tag + ' no page or console errors' + (errs.length || cons.length ? ' -> ' + errs.concat(cons).slice(0, 4).join(' | ') : ''));
     if (errs.length || cons.length) findings.push({ size: tag, screen: 'all', problems: errs.concat(cons).slice(0, 6) });
     await c.close();
   }
   await b.close(); env.close();
   fs.writeFileSync(path.join(OUT, 'findings.json'), JSON.stringify({ build: BUILD, checks, fails, findings }, null, 1));
-  console.log(BUILD === 'prev' ? '\n2.7.1 baseline: ' + fails + ' of ' + checks + ' looks had a finding (for comparison only)' : fails ? '\n' + fails + ' failed' : '\nall passed');
+  console.log(BUILD === 'prev' ? '\n' + BASE + ' baseline: ' + fails + ' of ' + checks + ' looks had a finding (for comparison only)' : fails ? '\n' + fails + ' failed' : '\nall passed');
   process.exit(BUILD === 'prev' || !fails ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -5,3 +5,14 @@ machines. The commit to check is in `target.txt`; it is checked out read-only an
 Pushing a change to `target.txt` (or the scripts here) starts a run. Results are committed to `results/run-N/`:
 `summary.md` (every suite's counts against the expected ones), `logs/`, `layout-findings-*.json` and `sheets/`
 (contact sheets of every screen looked at, each size, light and dark). Nothing here is merged into `main`.
+
+## Runs
+- **Run 1 (Dec 24, 2026):** the Batch 2 candidate `310ddf6`, compared with 2.7.1 (`616b986`). Expected counts are the
+  tables at the top of `summarize.js`.
+- **Run 2 (Dec 24, 2026):** the Batch 3 candidate (2.9, branch `batch-3`), compared with the live 2.8.1 (`96613b6`).
+  Expected counts and the baseline's name are in `expected.json` (Claude's own run on the same commit). Added: the
+  Batch 3 browser suites and `tablet-bars`; the layout pass looks at servings and units, My kitchen, cooking mode and
+  the Inbox (candidate only), the recipe's ingredients and Yums (both builds), and checks that the side rail shows on a
+  recipe page on tablets. "Behind the bottom bar" is now judged only when the page is scrolled to its end (a page a
+  little taller than the screen ends under the bar until scrolled). The soak runs the candidate only. Findings on a new
+  screen are marked "on another screen" when the same control shows a finding on the baseline at that size.
