@@ -28,10 +28,10 @@ const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
     if (process.env.QA_REQUIRE_HOSTS_BLOCK) {
       const dns = require('node:dns').promises;
       for (const h of ['yumyumtumtum.vercel.app', 'djvas1975.github.io', 'generativelanguage.googleapis.com']) {
-        const a = await dns.lookup(h).catch(e => ({ address: 'error ' + e.code }));
-        assert.equal(a.address, '127.0.0.1', h + ' is not blocked on this machine (resolves to ' + a.address + ')');
+        const all = await dns.lookup(h, { all: true }).catch(e => [{ address: 'error ' + e.code }]);
+        assert.ok(all.length && all.every(a => a.address === '127.0.0.1' || a.address === '::1'), h + ' is not blocked on this machine (resolves to ' + all.map(a => a.address).join(', ') + ')');
       }
-      rec.result.meta.hostsBlocked = 'the live app, its API and Gemini resolve to 127.0.0.1 on this machine';
+      rec.result.meta.hostsBlocked = 'the live app, its API and Gemini resolve only to this machine (127.0.0.1 / ::1)';
     }
     browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
     rec.result.meta.chromium = browser.version();

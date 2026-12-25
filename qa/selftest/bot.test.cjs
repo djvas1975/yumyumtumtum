@@ -130,6 +130,18 @@ const fails = (v, re) => { assert.equal(v.verdict, 'FAIL', 'expected FAIL'); ass
   await t('scan: no false alarm on GitHub noreply addresses or normal results', () => { assert.deepEqual(scanText('djvas1975@users.noreply.github.com PASS 2 cups flour (250 g)'), []); });
   await t('scan: finds a planted code inside a folder', () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-scan-')); fs.writeFileSync(path.join(d, 'REPORT.md'), 'ok ' + fake(['YUM-', 'ZZ99-YY88-XX77-WW66'])); assert.equal(scanDir(d).length, 1); });
 
+  await t('scan: reads a PNG\'s text chunks, not its pixel bytes', () => {
+    const zlib = require('node:zlib'), crc = b => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } c = 0xffffffff; for (const x of b) c = t[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const chunk = (type, data) => { const l = Buffer.alloc(4); l.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type, 'latin1'), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(1, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 0;
+    const png = extra => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), ...extra, chunk('IDAT', zlib.deflateSync(Buffer.concat([Buffer.from([0]), Buffer.from('ab@cd.ef', 'latin1')]))), chunk('IEND', Buffer.alloc(0))]);
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-scan-'));
+    fs.writeFileSync(path.join(d, 'clean.png'), png([]));
+    assert.equal(scanDir(d).length, 0, 'pixel bytes counted as text');
+    fs.writeFileSync(path.join(d, 'bad.png'), png([chunk('tEXt', Buffer.from('Comment\0' + fake(['someone', '@example.org']), 'latin1'))]));
+    assert.equal(scanDir(d).length, 1, 'a text chunk with an email was missed');
+  });
+
   // the candidate file in the repo is itself well formed
   await t('qa/candidate.json is complete', () => {
     const c = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'candidate.json'), 'utf8'));

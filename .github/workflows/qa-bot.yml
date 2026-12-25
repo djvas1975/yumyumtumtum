@@ -85,9 +85,14 @@ jobs:
           sudo apt-get install -y -qq poppler-utils
       - name: Block the live app, the API and Gemini on this machine, and prove it (fail closed)
         run: |
-          echo '127.0.0.1 yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com' | sudo tee -a /etc/hosts
-          for h in yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com; do
-            test "$(getent hosts $h | awk '{print $1}')" = "127.0.0.1" || { echo "$h is not blocked"; exit 1; }
+          H='yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com'
+          # a newline first, in case the file doesn't end with one; IPv4 and IPv6 both point at this machine
+          printf '\n127.0.0.1 %s\n::1 %s\n' "$H" "$H" | sudo tee -a /etc/hosts
+          for h in $H; do
+            a=$(getent ahosts "$h" | awk '{print $1}' | sort -u | tr '\n' ' ')
+            echo "$h -> $a"
+            for ip in $a; do case "$ip" in 127.0.0.1|::1) ;; *) echo "$h is not blocked (resolves to $ip)"; exit 1;; esac; done
+            test -n "$a" || { echo "$h did not resolve at all"; exit 1; }
           done
       - name: Run the checklist (simulated)
         # exits non-zero only if the runner itself broke (no results); test failures are judged by the report job
