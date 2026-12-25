@@ -367,19 +367,20 @@ const YConv = (function () {
   // Cups <-> grams for a few staples. Values are grams per US cup, each to be confirmed against its source before it's
   // used (status 'checked'). Sources: USDA FoodData Central household measures (primary); King Arthur Baking's
   // ingredient weight chart where bakers' practice differs (flour: USDA about 125 g, King Arthur 120 g).
-  // Drafts are never used by the app.
+  // Drafts are never used by the app. Checked Dec 24, 2026: flour, powdered sugar (FDC API), sugar, butter (FDC records as
+  // republished with their FDC ids; to confirm on FDC itself), water. Still drafts: brown sugar, rice, oats, cocoa, honey, milk.
   const STAPLES = [
-    { id: 'flour', words: /\b(?:all[- ]purpose flour|ap flour|plain flour|flour|harina)\b/i, not: /\b(?:almond|coconut|rice|corn|masa|bread|cake|whole[- ]wheat|tortilla)\b/i, gPerCup: null, source: 'USDA FoodData Central: wheat flour, white, all-purpose, 1 cup; King Arthur Baking ingredient weight chart', status: 'draft' },
-    { id: 'sugar', words: /\b(?:granulated sugar|white sugar|sugar|az[uú]car)\b/i, not: /\b(?:brown|powdered|confectioners|icing|coconut|moreno)\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, granulated, 1 cup', status: 'draft' },
+    { id: 'flour', words: /\b(?:all[- ]purpose flour|ap flour|plain flour|flour|harina)\b/i, not: /\b(?:almond|coconut|rice|corn|masa|bread|cake|whole[- ]wheat|tortilla)\b/i, gPerCup: 125, source: 'USDA FoodData Central, SR Legacy FDC 169761 (wheat flour, white, all-purpose): 1 cup = 125 g; King Arthur Baking uses 120 g, so it is shown as about', via: 'FDC API, Dec 24, 2026', status: 'checked' },
+    { id: 'sugar', words: /\b(?:granulated sugar|white sugar|sugar|az[uú]car)\b/i, not: /\b(?:brown|powdered|confectioners|icing|coconut|moreno)\b/i, gPerCup: 200, source: 'USDA FoodData Central, SR Legacy FDC 169655 (sugars, granulated): 1 cup = 200 g', via: 'FDC record as republished with its FDC id (two sites agree), Dec 24, 2026; to confirm on FDC', status: 'checked' },
     { id: 'brown-sugar', words: /\bbrown sugar\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, brown, 1 cup packed', status: 'draft' },
-    { id: 'powdered-sugar', words: /\b(?:powdered|confectioners'?|icing) sugar\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, powdered, 1 cup unsifted', status: 'draft' },
-    { id: 'butter', words: /\b(?:butter|mantequilla)\b/i, not: /\b(?:peanut|almond|apple|cookie)\b/i, gPerCup: null, source: 'USDA FoodData Central: butter, salted, 1 cup', status: 'draft' },
+    { id: 'powdered-sugar', words: /\b(?:powdered|confectioners'?|icing) sugar\b/i, gPerCup: 120, source: 'USDA FoodData Central, SR Legacy FDC 169656 (sugars, powdered): 1 cup unsifted = 120 g (sifted 100 g)', via: 'FDC API, Dec 24, 2026', status: 'checked' },
+    { id: 'butter', words: /\b(?:butter|mantequilla)\b/i, not: /\b(?:peanut|almond|apple|cookie)\b/i, gPerCup: 227, source: 'USDA FoodData Central, SR Legacy FDC 173410 (butter, salted): 1 cup = 227 g (1 stick 113 g)', via: 'FDC record as republished with its FDC id (two sites agree), Dec 24, 2026; to confirm on FDC', status: 'checked' },
     { id: 'rice', words: /\b(?:white rice|long[- ]grain rice|rice|arroz)\b/i, not: /\b(?:cooked|vinegar|noodles|paper|flour|wine)\b/i, gPerCup: null, source: 'USDA FoodData Central: rice, white, long-grain, raw, 1 cup', status: 'draft' },
     { id: 'oats', words: /\b(?:rolled oats|old[- ]fashioned oats|oats|avena)\b/i, gPerCup: null, source: 'USDA FoodData Central: oats, 1 cup', status: 'draft' },
     { id: 'cocoa', words: /\bcocoa(?: powder)?\b/i, gPerCup: null, source: 'USDA FoodData Central: cocoa, dry powder, unsweetened, 1 cup', status: 'draft' },
     { id: 'honey', words: /\b(?:honey|miel)\b/i, gPerCup: null, source: 'USDA FoodData Central: honey, 1 cup', status: 'draft' },
     { id: 'milk', words: /\b(?:whole milk|milk|leche)\b/i, not: /\b(?:coconut|almond|oat|soy|condensed|evaporated|powder)\b/i, gPerCup: null, source: 'USDA FoodData Central: milk, whole, 1 cup', status: 'draft' },
-    { id: 'water', words: /\b(?:water|agua)\b/i, gPerCup: null, source: 'water: 1 ml = 1 g (density of water); 1 cup = 240 ml (NIST)', status: 'draft' },
+    { id: 'water', words: /\b(?:water|agua)\b/i, gPerCup: 240, source: 'water: 1 ml = 1 g (density of water); 1 cup = 240 ml (NIST metric kitchen chart)', via: 'physical constant', status: 'checked' },
   ];
   function staple(text, list) {
     const t = String(text || '');

@@ -32,8 +32,17 @@ ok(!C.temps('Bake at 180°C', 'metric').changed && C.temps('Bake at 350°F', 'me
 // ---- staples: drafts are never used ----
 ok(C.STAPLES.length === 11 && C.STAPLES.every(s => s.source && s.status), 'every staple names its source and status');
 ok(C.STAPLES.every(s => s.status !== 'checked' || s.gPerCup > 0), 'a checked staple has a value');
-eq(C.line('2 cups flour', { system: 'metric', scale: true }).text, '480 ml flour', 'drafts: cups of flour stay a volume');
-eq(C.line('500 g harina', { system: 'us' }).text, '17 3/4 oz harina', 'drafts: grams of flour become ounces, not cups');
+const drafts = C.STAPLES.map(s => Object.assign({}, s, { status: 'draft' }));
+eq(C.line('2 cups flour', { system: 'metric', scale: true, staples: drafts }).text, '480 ml flour', 'drafts: cups of flour stay a volume');
+eq(C.line('500 g harina', { system: 'us', staples: drafts }).text, '17 3/4 oz harina', 'drafts: grams of flour become ounces, not cups');
+// the app's list (Decision 2): checked staples cross, always "about"; the rest don't
+eq(C.line('500 g harina', { system: 'us' }).text, 'about 4 cups harina', 'checked: 500 g of flour is about 4 cups (USDA 125 g a cup)');
+eq(C.line('2 cups flour', { system: 'metric', scale: true }).text, 'about 250 g flour', 'checked: with a kitchen scale, 2 cups of flour is about 250 g');
+eq(C.line('2 cups flour', { system: 'metric' }).text, '480 ml flour', 'no kitchen scale: metric keeps flour a volume');
+eq(C.line('100 g azúcar', { system: 'us' }).text, 'about 1/2 cup azúcar', 'checked: 100 g of sugar is about 1/2 cup');
+eq(C.line('115 g mantequilla', { system: 'us' }).text, 'about 1/2 cup mantequilla', 'checked: 115 g of butter is about 1/2 cup');
+eq(C.line('200 g brown sugar', { system: 'us' }).text, '7 oz brown sugar', 'still a draft: brown sugar stays a weight');
+ok(C.STAPLES.filter(s => s.status === 'checked').map(s => s.id).join() === 'flour,sugar,powdered-sugar,butter,water', 'checked: flour, sugar, powdered sugar, butter, water');
 // with a checked list (test values only, not the app's): about, never exact
 const checked = C.STAPLES.map(s => Object.assign({}, s, { status: 'checked', gPerCup: { flour: 125, sugar: 200, butter: 227 }[s.id] || null }));
 const L = (l, o) => C.line(l, Object.assign({ staples: checked }, o));
