@@ -76,7 +76,12 @@ const H = {
     }
   },
   async match(p, sel, re, ms = 8000) { const t = await H.text(p, sel, ms, re); assert.match(t, re); },
-  async noOverflow(p) { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is wider than the screen'); },
+  // compared with the screen's own width: a mobile browser widens its layout to fit what sticks out, so innerWidth alone
+  // would hide the problem
+  async noOverflow(p) {
+    const o = await p.evaluate(() => { const sw = Math.min(screen.width || innerWidth, Math.round((window.visualViewport && visualViewport.width * visualViewport.scale) || innerWidth)); return { page: document.documentElement.scrollWidth, layout: innerWidth, screen: sw }; });
+    assert.ok(o.page <= o.screen + 1 && o.layout <= o.screen + 1, 'the page is wider than the screen: ' + JSON.stringify(o));
+  },
   // a screenshot never fails a test: full page where the browser can, else the screen
   async shot(p, file, full = true) { try { await p.screenshot({ path: file, fullPage: full }); } catch (e) { await p.screenshot({ path: file }).catch(() => {}); } },
   sha256: buf => crypto.createHash('sha256').update(buf).digest('hex'),

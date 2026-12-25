@@ -62,11 +62,12 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
             for (let i = 0; i < 40 && !/printspooler/i.test(f); i++) { await sleep(500); f = await focus(); }
             assert.match(f, /printspooler/i, 'Android\'s print screen did not open (focus: ' + f.split('\n')[0] + ')');
             // wait for the print screen to finish loading (its "Save as PDF" choice appears) before keeping a picture
-            let ready = false;
-            for (let i = 0; i < 16 && !ready; i++) { await sleep(500); try { sh('uiautomator dump /sdcard/qa-ui.xml >/dev/null 2>&1'); ready = /PDF/i.test(sh('cat /sdcard/qa-ui.xml')); } catch (e) {} }
-            await sleep(1500);
+            // wait for the preview to finish (its page counter "1/2" appears), then keep a picture and the page count
+            let pages = '';
+            for (let i = 0; i < 20 && !pages; i++) { await sleep(500); try { sh('uiautomator dump /sdcard/qa-ui.xml >/dev/null 2>&1'); const m = sh('cat /sdcard/qa-ui.xml').match(/text="(\d+)\/(\d+)"/); if (m) pages = m[2]; } catch (e) {} }
+            await sleep(1000);
             screencap(path.join(out, d + '-print-' + layout + '.png'));
-            if (!ready) ctx.notes = (ctx.notes || []).concat(d + ': the print screen opened, but "Save as PDF" didn\'t show within 8 s (' + layout + ')');
+            ctx.notes = (ctx.notes || []).concat(d + ': Android print preview, ' + layout + ': ' + (pages ? pages + ' page' + (pages === '1' ? '' : 's') : 'the page count didn\'t show within 10 s (see the picture)'));
             sh('input keyevent 4'); // back: close the print screen
             for (let i = 0; i < 20 && /printspooler/i.test(f); i++) { await sleep(500); f = await focus(); }
             assert.doesNotMatch(f, /printspooler/i, 'the print screen did not close');
