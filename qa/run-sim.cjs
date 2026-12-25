@@ -28,6 +28,8 @@ const STATES = [['phone-light', 390, 844, 'light'], ['phone-dark', 390, 844, 'da
       await c.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
       await c.addInitScript(() => { window.print = () => {}; });
       const p = await c.newPage();
+      // QA_CPU_THROTTLE=4 slows the CPU like a slower machine or phone (used to shake out timing problems in the bot)
+      if (+process.env.QA_CPU_THROTTLE > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.QA_CPU_THROTTLE }); }
       try {
         const ctx = { page: p, dev, run: rec.run, out, w, h, url: srv.url, version, st, gemini: dev === 'phone-light',
           print: async (pg, d, layout) => { await pg.pdf({ path: path.join(out, d + '-' + layout + '.pdf'), preferCSSPageSize: true, printBackground: false }); await pg.keyboard.press('Escape').catch(() => {}); },

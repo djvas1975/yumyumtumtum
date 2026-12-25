@@ -37,14 +37,21 @@ function makeApi() {
 }
 
 const NOTES = [];
+// tap something only once it has stopped moving (smooth scrolling and re-renders on a slow machine); if a real tap is
+// still refused, tap it directly, keep a picture of the screen and say so in the report (a note, never a silent pass)
+async function tapStable(p, loc, what, out, dev) {
+  await loc.scrollIntoViewIfNeeded().catch(() => {});
+  let last = null;
+  for (let i = 0; i < 20; i++) { const b = await loc.boundingBox().catch(() => null); if (b && last && Math.abs(b.y - last.y) < 0.5 && Math.abs(b.x - last.x) < 0.5) break; last = b; await p.waitForTimeout(150); }
+  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), tapped directly; screen in ' + n); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
+}
+let OUT = null, DEV = null;
 async function tab(p, name) {
   for (let i = 0; i < 4 && !(await p.locator('#tabs [data-tab="' + name + '"]').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
   const t = p.locator('#tabs [data-tab="' + name + '"]');
   if (await t.getAttribute('aria-current') === 'page') return; // already there
-  // a real tap first; if the browser says something covers the tab, tap it directly and say so in the report, so a
-  // covered tab bar on a real phone would still show up as a note to look at
-  try { await t.click({ timeout: 6000 }); }
-  catch (e) { NOTES.push('tab "' + name + '": a normal tap was blocked (' + String(e).split('\n').find(l => /intercepts/.test(l)) + '), tapped directly'); await t.dispatchEvent('click'); }
+  await tapStable(p, t, 'tab "' + name + '"', OUT, DEV);
+  await p.waitForTimeout(300);
 }
 async function paste(p, fixture, name) {
   for (let i = 0; i < 3 && !(await p.locator('#tabs .addbtn').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
@@ -66,7 +73,7 @@ const scale = (p, f) => p.locator('[data-act="svset"][data-sv="' + f + '"]').cli
 // ctx: {page, dev, run, out, w, h, version, layer, print(p, dev, layout) -> checks the print output, rotate(p) -> turns
 // to landscape and back, gemini: true to run the consent checks (needs https, so simulated only), st}
 async function checklist(ctx) {
-  const { page: p, dev, run, out, w } = ctx;
+  const { page: p, dev, run, out, w } = ctx; OUT = out; DEV = dev;
   // after a failure, close any open sheet or cooking screen so the next test starts clean
   const reset = async () => { for (let i = 0; i < 3; i++) { const c = p.locator('#sheet:not([hidden]) [data-act="closesheet"]'); if (await c.count()) await c.last().click().catch(() => {}); } if (await p.locator('[data-act="cookleave"]').count()) await p.locator('[data-act="cookleave"]').first().click().catch(() => {}); };
   const R = async (name, fn, needs) => { const ok = await run(dev, p, name, fn, needs); if (!ok) await reset().catch(() => {}); return ok; };
@@ -126,7 +133,8 @@ async function checklist(ctx) {
   }, ['isolated preview and version']);
   if (ctx.gemini) await R('Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself', async () => {
     const st = ctx.st;
-    await tab(p, 'me'); const sw = p.locator('[data-gemauto]'); if (await sw.isChecked()) await sw.uncheck();
+    await tab(p, 'me'); const sw = p.locator('[data-gemauto]'); if (await sw.isChecked()) await tapStable(p, sw, 'Gemini switch', out, dev);
+    assert.ok(!(await sw.isChecked()), 'the Gemini switch did not turn off');
     await tab(p, 'yums'); const initial = st.gemCalls;
     const add = async () => { await p.locator('#pvib-image').setInputFiles({ name: 'qa-recipe.png', mimeType: 'image/png', buffer: PNG }); };
     await add(); await p.locator('.ibitem').first().waitFor(); await add();
@@ -138,7 +146,8 @@ async function checklist(ctx) {
     assert.equal(st.gemCalls, initial + 1, 'Read with Gemini sent more than one');
     assert.ok(await p.locator('.ibitem').filter({ hasText: 'Not read yet' }).count() === 1, 'the other item did not stay Not read yet');
     await tab(p, 'me'); assert.ok(!(await p.locator('[data-gemauto]').isChecked()), 'one tap changed the setting');
-    await p.locator('[data-gemauto]').check(); await tab(p, 'yums'); await add();
+    await tapStable(p, p.locator('[data-gemauto]'), 'Gemini switch', out, dev); assert.ok(await p.locator('[data-gemauto]').isChecked(), 'the Gemini switch did not turn on');
+    await tab(p, 'yums'); await add();
     await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].length >= 3 && [...document.querySelectorAll('.ibitem')].every(a => /Ready|Looks like one you have/.test(a.innerText)), null, { timeout: 20000 });
     assert.equal(st.gemCalls, initial + 3);
   }, ['isolated preview and version']);
