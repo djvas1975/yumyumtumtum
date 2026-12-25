@@ -234,7 +234,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js && node tests/qty.test.js && node tests/convert.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js && node tests/qty.test.js && node tests/convert.test.js && node tests/dupes.test.js && node tests/cookmode.test.js`
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
@@ -555,6 +555,25 @@ decisions. As the roadmap allows during a review, the parts that only touch `lib
   temperatures to the degree (165 °F = 74 °C); a bare "350" or "2 C" is never touched. `STAPLES`: cups <-> grams for 11
   staples, **all `draft` with no value** until each is confirmed against USDA FoodData Central (Decision 2), so nothing
   crosses yet. Tests: tests/convert.test.js (34; the staples rule is tested with test-only values).
+- **lib/dupes.js** (`YDup`, B3.5): `linkKey` cleans a link (tracking codes `utm_*`, `igsh`, `si`, `fbclid`… dropped, www/m.,
+  the last slash, `#part` and `/amp` ignored; a `?p=101` kept) and compares TikTok by video id, Instagram by post code
+  (reel/p/tv), YouTube by video id (watch, Shorts, youtu.be, embed, live), Facebook by video/reel/post id, Pinterest by pin
+  id; a short link counts by the address the reader resolved (`finalUrl`, `mediaUrl`), never guessed. `looksAlike(a, b)`
+  needs all four: a similar name in the same dish family (`YFor.family`, method words left out), the same main
+  ingredient, the same method, and 60%+ of the needed foods the same (counted against the longer list). `check(cand,
+  list)` before saving (`same`/`like`), `afterSync(incomingIds, list)` (each pair once, the same way round on both
+  devices), `compare(a, b)` for the Compare screen; `notDup` and `versionOf` on either recipe skip a pair. Never changes,
+  merges or deletes anything. Tests: tests/dupes.test.js (47; "Carnitas" vs "Carnitas Tacos" don't match, the same
+  link with tracking codes does). Not yet: `notDup` in lib/sync.js SETS (goes in with the app change, with the
+  mixed-version tests).
+- **lib/cookmode.js** (`YCook`, B3.6): `prepList(r)` = Before you start: chop, dice, mince, juice, zest, thaw, soften,
+  heat the oven/air fryer, measure out, only where the recipe says so, in its own words and amounts ("Mince 2 cloves
+  garlic", "Zest the lemon (1 tsp zest)", "Thaw 1 lb shrimp (if frozen)" with the thawing card); canned or bought-ready
+  foods aren't prep; oven and thawing first. `stepUses(r)` = the ingredient lines each step uses (foods, food families,
+  plain names, "the sauce ingredients" -> that group, "the spices" -> the spice lines). Tests: tests/cookmode.test.js (33).
+- **lib/techniques.js** `match(recipe, gear, opts)`: cards on steps by whole words in a step or cookware the step uses
+  (`gearFor` ids), or the recipe's cookware list (step 0); never the title; at most 2 cards a step and 2 steps a card;
+  only `checked` cards unless `opts.drafts`. The thawing card no longer matches "frozen" alone ("add the frozen peas").
 
 ## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
 Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
