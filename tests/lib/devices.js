@@ -6,7 +6,7 @@ const path = require('path'), http = require('http'), fs = require('fs'), cp = r
 const { makeStore } = require('./blobstore');
 const R = path.join(__dirname, '..', '..');
 
-const HOOK_NEW = 'window.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, cur, putSettings, now, syncRun, cloudBackup, syncStatus, syncCounts, CLOUD, SYNC, SY, YSync, IDB, refresh, markMade, rvAnswer, rvField, restoreData, localRev, saveSY, syncLoad, openHealth, cloudPanel}; window.__t.b2 = typeof holSet === "function" ? {holSet, holById, YFor} : null; window.__t.fy = typeof fyCtx === "function" ? {feedItems, guessCuisine, catsOf, DISC, redrawDiscover} : null; window.__t.ui = {toast, tmStart}; window.__t.b3 = typeof B3_ACTS === "object" ? {SCALE, B3_ACTS, viewLine, unitsSys, printOpts, printPrefs, YPrint} : null;';
+const HOOK_NEW = 'window.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, cur, putSettings, now, syncRun, cloudBackup, syncStatus, syncCounts, CLOUD, SYNC, SY, YSync, IDB, refresh, markMade, rvAnswer, rvField, restoreData, localRev, saveSY, syncLoad, openHealth, cloudPanel}; window.__t.b2 = typeof holSet === "function" ? {holSet, holById, YFor} : null; window.__t.fy = typeof fyCtx === "function" ? {feedItems, guessCuisine, catsOf, DISC, redrawDiscover} : null; window.__t.ui = {toast, tmStart}; window.__t.b3 = typeof B3_ACTS === "object" ? {SCALE, B3_ACTS, viewLine, unitsSys, printOpts, printPrefs, YPrint, gearLanes: typeof gearLanes === "function" ? gearLanes : null} : null;';
 const HOOK_OLD = 'window.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, putSettings, now, cloudBackup, CLOUD, SYNC, IDB, refresh, markMade};';
 function testCopy(src, hook, swapHost) {
   let s = src.split("location.protocol === 'https:'").join('true');

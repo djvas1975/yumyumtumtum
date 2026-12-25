@@ -48,9 +48,16 @@ function onListHTML(r){
   return '<p class="onlist">' + icon('cart') + '<span>' + plural(n, 'thing') + ' for this recipe ' + (n === 1 ? 'is' : 'are') + ' on your list. <button class="linkbtn sm" data-act="seelist" data-id="' + esc(r.id) + '">See ' + (n === 1 ? 'it' : 'them') + '</button></span></p>';
 }
 // "What you'll need": every pan, appliance and tool, each with the step it came from (or why it's a good guess)
+// Batch 3: with My kitchen set, each item says whether you have it, or what to use instead (lib/kitchen.js TOOLS)
+function gearOwnHTML(id){
+  const own = gearOwned(id);
+  if (own === true) return '<small class="gown ok">' + icon('check') + 'You have it</small>';
+  if (own === false) { const t = TOOLS.find(x => x.id === id); return '<small class="gown no">' + (t && t.alt ? esc(t.alt) : 'Not in My kitchen') + '</small>'; }
+  return '';
+}
 function gearListHTML(G, checked){
   return '<p class="gsub">What you\'ll need</p><ul class="ing gear">' + G.map(g => '<li><label><input type="checkbox" data-chk="g:' + esc(g.id) + '"' + (checked['g:' + g.id] ? ' checked' : '') + '><span>' + esc(g.name)
-    + '<small class="gwhy' + (g.kind === 'likely' || g.kind === 'suggested' ? ' guess' : '') + '">' + esc(g.why) + '</small></span></label></li>').join('') + '</ul>'
+    + '<small class="gwhy' + (g.kind === 'likely' || g.kind === 'suggested' ? ' guess' : '') + '">' + esc(g.why) + '</small>' + gearOwnHTML(g.id) + '</span></label></li>').join('') + '</ul>'
     + '<p class="hint gnote">Tap to check off what you\'ve got out.</p>';
 }
 function cookwareHTML(K, G, checked){

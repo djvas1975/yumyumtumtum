@@ -330,6 +330,18 @@ body[data-route="recipe"] .tabbar{display:none}
 .ing input:checked+span small.orig{text-decoration:none}
 .aswr{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;background:var(--sunk);color:var(--ink-2);font:800 11.5px var(--body)}
 /* Batch 3: servings and units */
+.gown{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink-2);text-decoration:none}
+.gown.ok{color:var(--basil)}
+.gown .ic{width:15px;height:15px}
+.ing input:checked+span .gown{text-decoration:none}
+.gsug{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--blue-soft);color:var(--ink);display:flex;flex-direction:column;gap:10px}
+.gsug b{font-size:15px;font-weight:700}
+.gsug .acts{display:flex;gap:8px}
+.gsug .btn{height:44px}
+.kgear{margin-bottom:6px}
+.kgear input:checked+span{text-decoration:none;color:var(--ink);font-weight:700}
+.kwhat{margin-top:18px}
+@media (min-width:600px){.kgear{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}}
 .svcard{margin:0 0 14px;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
 .svrow{display:flex;align-items:center;gap:10px}
 .svt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -1643,6 +1655,7 @@ V.me = () => {
     + '<div class="statrow">' + mini(all.length, 'Recipes') + mini(Store.cols.size, 'Collections') + mini(vids, 'Videos') + mini(cooked, 'Times cooked') + '</div>'
     + (installEvt ? '<section class="panel"><h2>Put it on your home screen</h2><p>Installs YumYum as an app with its own icon. It also shows up when you tap Share in TikTok, Instagram, YouTube, or Chrome.</p><div class="acts"><button class="btn primary" data-act="install">' + icon('download') + 'Install app</button></div></section>' : '')
     + tastePanel()
+    + kitchenPanel()
     + sharePanel()
     + cloudPanel()
     + '<section class="panel"><h2>Backup file</h2><p>One file with every recipe, collection, and photo. Keep a copy somewhere safe, like Google Drive or iCloud.</p><div class="acts">'
@@ -3315,7 +3328,7 @@ function forYouCtx(){
     rank: items => items.slice().sort((a, b) => (DISC.views.get(normUrl(a.url)) || 0) - (DISC.views.get(normUrl(b.url)) || 0)),
     url: normUrl, cuisineOf: it => guessCuisine({title:it.title}), catsOf: it => catsOf({title:it.title}),
     liked: {cuisines:new Set(topCuisines(P).map(k => k.slice(8))), families:new Set(Object.keys(fam).filter(k => fam[k] >= 2))},
-    gear: YFor.gearFromSaved(mine.map(r => r.title || ''), (Store.settings && Store.settings.gear) || []),
+    gear: gearLanes(mine.map(r => r.title || '')), // Batch 3: My kitchen decides once it's set
     season: {name:se.name.toLowerCase(), kw:se.kw}, holidayWords: new Set([].concat.apply([], HOLIDAYS.map(h => h.kw))),
     kitchen: hasKitchen()
   };
@@ -3875,9 +3888,16 @@ function onListHTML(r){
   return '<p class="onlist">' + icon('cart') + '<span>' + plural(n, 'thing') + ' for this recipe ' + (n === 1 ? 'is' : 'are') + ' on your list. <button class="linkbtn sm" data-act="seelist" data-id="' + esc(r.id) + '">See ' + (n === 1 ? 'it' : 'them') + '</button></span></p>';
 }
 // "What you'll need": every pan, appliance and tool, each with the step it came from (or why it's a good guess)
+// Batch 3: with My kitchen set, each item says whether you have it, or what to use instead (lib/kitchen.js TOOLS)
+function gearOwnHTML(id){
+  const own = gearOwned(id);
+  if (own === true) return '<small class="gown ok">' + icon('check') + 'You have it</small>';
+  if (own === false) { const t = TOOLS.find(x => x.id === id); return '<small class="gown no">' + (t && t.alt ? esc(t.alt) : 'Not in My kitchen') + '</small>'; }
+  return '';
+}
 function gearListHTML(G, checked){
   return '<p class="gsub">What you\'ll need</p><ul class="ing gear">' + G.map(g => '<li><label><input type="checkbox" data-chk="g:' + esc(g.id) + '"' + (checked['g:' + g.id] ? ' checked' : '') + '><span>' + esc(g.name)
-    + '<small class="gwhy' + (g.kind === 'likely' || g.kind === 'suggested' ? ' guess' : '') + '">' + esc(g.why) + '</small></span></label></li>').join('') + '</ul>'
+    + '<small class="gwhy' + (g.kind === 'likely' || g.kind === 'suggested' ? ' guess' : '') + '">' + esc(g.why) + '</small>' + gearOwnHTML(g.id) + '</span></label></li>').join('') + '</ul>'
     + '<p class="hint gnote">Tap to check off what you\'ve got out.</p>';
 }
 function cookwareHTML(K, G, checked){
@@ -4344,6 +4364,75 @@ Object.assign(B3_ACTS, {
 // a recipe that's no longer open (on the screen stack, or as its cooking session) goes back to its own servings
 function svPrune(){
   Object.keys(SCALE).forEach(id => { if (!stack.some(x => (x.name === 'recipe' || x.name === 'cookmode') && x.id === id) && !(typeof COOKING !== 'undefined' && COOKING && COOKING.id === id)) delete SCALE[id]; });
+}
+/* ---------- my kitchen: the equipment you have (Batch 3, B3.3) ---------- */
+// Me > My kitchen: a checklist in three groups, saved as `settings.gear` (an array of ids, synced as one value, newer
+// wins: it changes rarely). Once the list is set, it decides the Just for you equipment lanes (no more guessing from
+// saved names), What you'll need marks "You have it" or what to use instead, tips for your gear come first, and with a
+// kitchen scale ticked, Metric shows grams for the staples. Suggestions come from the names of saved recipes and are
+// never added without a tap; "Not now" is remembered (`settings.gearNo`).
+const KITCHEN_GROUPS = [
+  ['Appliances', [['pressure', 'Pressure cooker or Instant Pot'], ['slow', 'Slow cooker'], ['air', 'Air fryer'], ['mixer', 'Stand mixer'], ['handmixer', 'Hand mixer'], ['processor', 'Food processor'], ['blender', 'Blender'], ['immersion', 'Stick blender'], ['ricecooker', 'Rice cooker']]],
+  ['Cooking', [['grill', 'Grill'], ['smoker', 'Smoker'], ['dutch', 'Dutch oven'], ['castiron', 'Cast iron'], ['wok', 'Wok'], ['sheet', 'Sheet pans'], ['9x13', '9×13 pan'], ['loaf', 'Loaf pan'], ['muffin', 'Muffin tin']]],
+  ['Tools', [['thermometer', 'Thermometer'], ['scale', 'Kitchen scale']]]
+];
+const KITCHEN_NAME = {}; KITCHEN_GROUPS.forEach(g => g[1].forEach(x => { KITCHEN_NAME[x[0]] = x[1]; }));
+// the What you'll need ids (lib/kitchen.js GEAR) each checklist item answers for
+const KITCHEN_GEAR = {pressure: ['pressure'], slow: ['slow'], air: ['air'], mixer: ['mixer'], handmixer: ['mixer'], processor: ['processor'], blender: ['blender'], immersion: ['immersion'], ricecooker: ['ricecooker'], grill: ['grill'], smoker: ['smoker'], dutch: ['dutch'], wok: ['wok'], sheet: ['sheet'], loaf: ['loaf'], muffin: ['muffin'], thermometer: ['thermometer'], scale: ['scale']};
+// Just for you's methods (lib/foryou.js METHODS) for the equipment lanes
+const KITCHEN_LANE = {pressure: 'instant pot', slow: 'slow cooker', air: 'air fryer', sheet: 'sheet pan', grill: 'grill'};
+function gearList(){ const g = Store.settings && Store.settings.gear; return Array.isArray(g) ? g.filter(x => KITCHEN_NAME[x]) : null; }
+function gearSet(){ const g = Store.settings && Store.settings.gear; return Array.isArray(g); }
+function haveGear(id){ const g = gearList(); return !!(g && g.indexOf(id) >= 0); }
+// for a What you'll need item (a GEAR id): true = you have it, false = you don't, null = YumYum doesn't know
+function gearOwned(gearId){
+  if (!gearSet()) return null;
+  const mine = gearList(), ids = Object.keys(KITCHEN_GEAR).filter(k => KITCHEN_GEAR[k].indexOf(gearId) >= 0);
+  if (!ids.length) return null;
+  return ids.some(k => mine.indexOf(k) >= 0);
+}
+// the lanes Just for you shows: the methods you ticked, once the list is set; before that, guessed from saved names
+function gearLanes(titles){
+  if (gearSet()) return gearList().map(k => KITCHEN_LANE[k]).filter(Boolean).slice(0, 2);
+  return YFor.gearFromSaved(titles, []);
+}
+// "Looks like you use an air fryer (5 recipes). Add it?": from saved names, 3 or more, not ticked and not turned down
+function gearSuggest(){
+  const n = {}, mine = gearList() || [], no = (Store.settings && Store.settings.gearNo) || [];
+  list().forEach(r => { if (r.sample) return; const m = YFor.methodOf({title: r.title || ''}); const id = m && Object.keys(KITCHEN_LANE).find(k => KITCHEN_LANE[k] === m.m); if (id) n[id] = (n[id] || 0) + 1; });
+  const id = Object.keys(n).filter(k => n[k] >= 3 && mine.indexOf(k) < 0 && no.indexOf(k) < 0).sort((a, b) => n[b] - n[a])[0];
+  return id ? {id: id, n: n[id]} : null;
+}
+const KITCHEN_SAY = {pressure: 'a pressure cooker or Instant Pot', slow: 'a slow cooker', air: 'an air fryer', sheet: 'sheet pans', grill: 'a grill'};
+function kitchenSuggestHTML(where){
+  const s = gearSuggest(); if (!s) return '';
+  return '<div class="gsug"><b>Looks like you use ' + esc(KITCHEN_SAY[s.id] || KITCHEN_NAME[s.id].toLowerCase()) + ' (' + s.n + ' of your recipes). Add it?</b>'
+    + '<div class="acts"><button class="btn primary sm" data-act="gearyes" data-gear="' + s.id + '">Add it</button><button class="btn ghost sm" data-act="gearno" data-gear="' + s.id + '">Not now</button></div></div>';
+}
+V.kitchen = () => {
+  const mine = gearList() || [];
+  return backBar('<div class="ph-t"><h1 class="title sm">My kitchen</h1></div>')
+    + '<div class="wrap"><p class="dhint">Tick what you have. YumYum uses it for ideas, What you\'ll need, and tips. Same on your phone and tablet.</p>'
+    + kitchenSuggestHTML('kitchen')
+    + KITCHEN_GROUPS.map(g => '<p class="kgrp">' + esc(g[0]) + '</p><ul class="ing kgear">' + g[1].map(x => '<li><label><input type="checkbox" data-gearck="' + x[0] + '"' + (mine.indexOf(x[0]) >= 0 ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label></li>').join('') + '</ul>').join('')
+    + '<div class="svnote soft kwhat">' + icon('bulb') + '<span><b>What this changes.</b> Just for you shows lanes for your gear. What you\'ll need marks "You have it", or what to use instead. Tips for your gear come first. With a kitchen scale ticked, Metric shows grams for flour and a few other staples.</span></div></div>';
+};
+function gearToggle(id, on){
+  if (!KITCHEN_NAME[id]) return;
+  const cur0 = gearList() || [];
+  const next = on ? Array.from(new Set(cur0.concat([id]))) : cur0.filter(x => x !== id);
+  putSettings({gear: next});
+}
+Object.assign(B3_ACTS, {
+  kitchen: () => go({name: 'kitchen'}),
+  gearyes: t => { gearToggle(t.dataset.gear, true); toast('Added ' + KITCHEN_NAME[t.dataset.gear] + ' to My kitchen', {label: 'Undo', fn: () => gearToggle(t.dataset.gear, false)}); },
+  gearno: t => { const no = (Store.settings.gearNo || []).filter(x => x !== t.dataset.gear).concat([t.dataset.gear]); putSettings({gearNo: no}); }
+});
+function kitchenPanel(){
+  const order = Object.keys(KITCHEN_NAME), mine = gearList() && gearList().slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  return '<section class="panel"><h2>My kitchen</h2><p>' + (mine && mine.length ? esc(mine.slice(0, 4).map(k => KITCHEN_NAME[k]).join(', ') + (mine.length > 4 ? ' and ' + (mine.length - 4) + ' more' : '')) : 'Tell YumYum what equipment you have, for better ideas and tips.') + '</p>'
+    + kitchenSuggestHTML('me')
+    + '<div class="acts"><button class="btn ghost" data-act="kitchen">' + icon('pot') + (mine && mine.length ? 'Change' : 'Set it up') + '</button></div></section>';
 }
 /* the same text reader the recipe reader uses, for pasted recipe text */
 /* ---- captions (TikTok / Instagram / YouTube descriptions) ---- */
@@ -9740,6 +9829,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('input[data-chk]')) { const id = cur().id; (CHECKS[id] = CHECKS[id] || {})[t.dataset.chk] = t.checked; }
+  else if (t.matches('input[data-gearck]')) gearToggle(t.dataset.gearck, t.checked);
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }

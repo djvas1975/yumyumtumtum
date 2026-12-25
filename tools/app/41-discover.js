@@ -302,7 +302,7 @@ function forYouCtx(){
     rank: items => items.slice().sort((a, b) => (DISC.views.get(normUrl(a.url)) || 0) - (DISC.views.get(normUrl(b.url)) || 0)),
     url: normUrl, cuisineOf: it => guessCuisine({title:it.title}), catsOf: it => catsOf({title:it.title}),
     liked: {cuisines:new Set(topCuisines(P).map(k => k.slice(8))), families:new Set(Object.keys(fam).filter(k => fam[k] >= 2))},
-    gear: YFor.gearFromSaved(mine.map(r => r.title || ''), (Store.settings && Store.settings.gear) || []),
+    gear: gearLanes(mine.map(r => r.title || '')), // Batch 3: My kitchen decides once it's set
     season: {name:se.name.toLowerCase(), kw:se.kw}, holidayWords: new Set([].concat.apply([], HOLIDAYS.map(h => h.kw))),
     kitchen: hasKitchen()
   };

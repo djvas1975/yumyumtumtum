@@ -309,6 +309,18 @@ body[data-route="recipe"] .tabbar{display:none}
 .ing input:checked+span small.orig{text-decoration:none}
 .aswr{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;background:var(--sunk);color:var(--ink-2);font:800 11.5px var(--body)}
 /* Batch 3: servings and units */
+.gown{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink-2);text-decoration:none}
+.gown.ok{color:var(--basil)}
+.gown .ic{width:15px;height:15px}
+.ing input:checked+span .gown{text-decoration:none}
+.gsug{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--blue-soft);color:var(--ink);display:flex;flex-direction:column;gap:10px}
+.gsug b{font-size:15px;font-weight:700}
+.gsug .acts{display:flex;gap:8px}
+.gsug .btn{height:44px}
+.kgear{margin-bottom:6px}
+.kgear input:checked+span{text-decoration:none;color:var(--ink);font-weight:700}
+.kwhat{margin-top:18px}
+@media (min-width:600px){.kgear{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}}
 .svcard{margin:0 0 14px;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
 .svrow{display:flex;align-items:center;gap:10px}
 .svt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
