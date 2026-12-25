@@ -62,6 +62,7 @@ PARTS = [
     ('62-fill-video-screenshot.js', ('prefix', '/* ---------- fill in from a video (Gemini', 1)),
     ('63-fill-undo-photo.js', ('prefix', '/* v2.4.1 screenshot fill-in: Undo.', 1)),
     ('64-inbox.js', ('prefix', '/* ---------- recipe inbox (Batch 3', 1)),
+    ('65-dupes-ui.js', ('prefix', '/* ---------- duplicate check (Batch 3', 1)),
     ('70-backup.js', ('line', '/* ---------- backup ---------- */', 1)),
     ('71-sync.js', ('prefix', '/* ---------- cloud backup and sync (0.5b)', 1)),
     ('72-sync-health-restore.js', ('prefix', '/* ---------- Sync health:', 1)),

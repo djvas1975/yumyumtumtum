@@ -276,6 +276,7 @@ function saveEditor(){
   let title = $('#f-title').value.trim();
   if (!title && d) title = d.title || (d.platform === 'web' ? d.host : PLAT[d.platform].name + ' recipe');
   if (!title) { $('#f-title').classList.add('err'); $('#f-title').focus(); toast('Give it a name or paste a link.'); return; }
+  if (typeof dupFormCheck === 'function' && dupFormCheck()) return; // Batch 3: looks like one you have? ask first
   const base = F.id ? Store.recipes.get(F.id) : null;
   const num = (v, max) => { const n = Math.round(parseFloat(v)); return n > 0 ? Math.min(n, max) : 0; };
   const keepSource = base && base.url && d && normUrl(base.url) === normUrl(d.url) && base.source;
@@ -334,6 +335,8 @@ function saveEditor(){
     if (j.finalUrl && r.platform !== 'web' && r.platform !== 'none' && j.finalUrl !== r.url && /^https:\/\//.test(j.finalUrl)) r.mediaUrl = j.finalUrl;
     r.importedAt = now();
   }
+  if (F.dupAns && F.dupOther && !base) Object.assign(r, dupMark(r, F.dupAns, F.dupOther)); // Keep both / Add as a version
+  if (!base) { try { dupSeen(r.id); } catch (e) {} }
   F.saved = true; F.savedId = r.id;
   F.uploaded.filter(id => id !== r.photoId).forEach(deleteAsset);
   F.uploadedLocal.filter(k => k !== r.photoKey).forEach(delPhotoKey);

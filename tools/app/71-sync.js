@@ -167,6 +167,7 @@ async function syncApplyBox(m){
     if (JSON.stringify(YSync.canon(next)) !== JSON.stringify(YSync.canon(Store.settings))) { Store.settings = next; persist('meta', 'settings', next); n++; }
     SYNC.gone = Object.assign({}, m.gone); SY.gonev = Object.assign({}, m.gonev); SYNC.keyT = Object.assign({}, m.keyT); SY.keyH = Object.assign({}, m.keyH); SY.held = Object.assign({}, m.held);
   } finally { SYNC_APPLY = false; saveSync(); saveSY(); }
+  if (n) { try { dupScan(); } catch (e) {} } // Batch 3: recipes from the other device that look like ones here
   if (n) refresh();
   return n;
 }

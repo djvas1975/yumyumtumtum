@@ -83,6 +83,7 @@ async function boot(){
   }
   await startLocal();
   try { await inboxLoad(); } catch (e) {}
+  try { dupScan(); } catch (e) {}
   show(true);
   if (share && share.importCarnitas) importMagazineCarnitas();
   tmLoad(); tmSchedule(); tmRender();

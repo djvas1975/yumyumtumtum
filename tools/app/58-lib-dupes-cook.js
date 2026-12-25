@@ -44,7 +44,11 @@ const YDup = (function () {
 
   // the name without the method words, so "Slow Cooker Chicken Chili" and "Chicken Chili" compare on the dish
   const METHOD_WORDS = new Set(F.titleKey('instant pot pressure cooker instapot slow cooker crock pot crockpot air fryer fried fry sheet pan one pot pan skillet grilled grill bbq barbecue baked oven stovetop').split(' '));
-  const words = t => F.titleKey(t).split(' ').filter(w => w && !METHOD_WORDS.has(w));
+  // and without words that only describe it ("Crispy", "Easy", "Copycat") or name its meat (the main ingredient is its own
+  // rule): "Crispy Instant Pot Carnitas" and "Slow Cooker Pork Carnitas" are both carnitas
+  const STYLE_WORDS = new Set(F.titleKey('crispy crunchy creamy cheesy spicy juicy tender saucy smoky sticky zesty quick simple easy ultimate perfect classic authentic homemade best favorite famous copycat delicious amazing').split(' ').filter(Boolean));
+  const isMeat = w => P.foodsIn(w).some(id => P.KIND[id] === 'p');
+  const words = t => F.titleKey(t).split(' ').filter(w => w && !METHOD_WORDS.has(w) && !STYLE_WORDS.has(w) && !isMeat(w));
   function similarName(a, b) {
     if (F.family(a) !== F.family(b)) return false;
     const A = new Set(words(a)), B = new Set(words(b));

@@ -85,7 +85,7 @@ V.yums = () => {
   const cols = customCols();
   const made = all.filter(r => r.madeCount > 0).length;
   return '<header class="topbar"><div class="wrap headrow yhead"><div><h1 class="title">Your Yums</h1><p class="ph-sub">' + plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : '') + '</p></div><button class="btn ghost sm" data-act="newcol">' + icon('plus') + 'New</button></div></header>'
-    + '<div class="wrap">' + inboxSecHTML()
+    + '<div class="wrap">' + inboxSecHTML() + dupPairsHTML()
     + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'recipe') + '</span></button>' : '')
     + '<div class="smartgrid">' + smart + '</div>'
     + '<section class="sec"><div class="sec-h"><h2>Categories</h2></div>' + yumsCatsHTML(all) + '</section>'

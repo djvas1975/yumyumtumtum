@@ -100,5 +100,15 @@ const frozen = JSON.stringify([ench1, ench2, carn, carnTacos, phone, tablet, sav
 D.check(ench2, saved); D.afterSync(['t-1', 'e2'], [phone, tablet, ench1, ench2]); D.compare(carn, carnTacos); D.looksAlike(sc, ip);
 ok(JSON.stringify([ench1, ench2, carn, carnTacos, phone, tablet, saved]) === frozen, 'nothing is changed, merged or deleted by any check');
 
+// names: describing words and the meat don't make a different dish (the main ingredient is its own rule)
+ok(D.similarName('Crispy Instant Pot Carnitas', 'Instant Pot Carnitas'), 'names: "Crispy Instant Pot Carnitas" and "Instant Pot Carnitas" are the same dish');
+ok(D.similarName('Slow Cooker Pork Carnitas', 'Slow Cooker Carnitas'), 'names: "Slow Cooker Pork Carnitas" and "Slow Cooker Carnitas" are the same dish');
+ok(!D.similarName('Easy Chicken Enchiladas', 'Chicken Enchiladas Verdes'), 'names: "Chicken Enchiladas Verdes" is still its own (verdes isn\'t a describing word)');
+{
+  const cc = { id: 'cc', title: 'Chicken Chili', ingredients: ['1 lb chicken', '1 can beans', '1 onion', '1 tsp cumin'], steps: ['Simmer.'] };
+  const bc = { id: 'bc', title: 'Beef Chili', ingredients: ['1 lb ground beef', '1 can beans', '1 onion', '1 tsp cumin'], steps: ['Simmer.'] };
+  ok(D.similarName(cc.title, bc.title) && !D.looksAlike(cc, bc).match, 'names: chicken and beef chili have the same dish name, but a different main ingredient, so not alike');
+}
+
 console.log(fails ? '\n' + fails + ' failed' : '\n' + n + ' passed, 0 failed\nAll duplicate tests passed');
 process.exit(fails ? 1 : 0);

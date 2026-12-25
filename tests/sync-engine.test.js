@@ -41,6 +41,17 @@ function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, 
   ok(S.SETS.indexOf('holsOff') >= 0 && S.SETS.indexOf('hols') >= 0, 'holsOff is a set field, like hols');
 }
 
+// ---------- duplicates (Batch 3): notDup merges item by item; versionOf is one value ----------
+{
+  const B = base26({ title: 'Carnitas' }), ph = clk('phone'), tb = clk('tablet');
+  const L = edit(B, { notDup: ['rA'] }, ph, T0), R = edit(B, { notDup: ['rB'], versionOf: 'rB' }, tb, T0 + 1000);
+  const m = S.mergeRecord(B, L, R, { hlc: ph, now: T0 + 2000 }), m2 = S.mergeRecord(B, R, L, { hlc: tb, now: T0 + 2000 });
+  const srt = r => Object.assign({}, r, { notDup: (r.notDup || []).slice().sort() }); // a set: the order isn't part of it (as with tags, the next sync settles it)
+  ok(S.same(m.rec.notDup.slice().sort(), ['rA', 'rB']) && m.rec.versionOf === 'rB' && !m.reviews.length && S.sameRecord(srt(m.rec), srt(m2.rec)),
+    'duplicates: "not the same as A" on the phone and "a version of B" on the tablet: both kept, nothing to review, both devices the same');
+  ok(S.SETS.indexOf('notDup') >= 0, 'notDup is a set field');
+}
+
 // ---------- T-M1, T-M2: different fields, and clearing ----------
 {
   const B = base26(), ph = clk('phone'), tb = clk('tablet');

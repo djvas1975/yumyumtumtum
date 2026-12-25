@@ -97,6 +97,7 @@ async function inboxRead(x){
     if (x.kind === 'link') {
       const j = await readLink(x.url);
       const miss = ibNeeds(j.ingredients, j.steps);
+      x.j = j; dupInboxMark(x);
       ibSet(x, {j: j, state: miss ? 'needs' : 'ready', msg: miss ? (miss === 'No steps written' ? 'No steps written. After saving, YumYum looks for steps from a similar recipe.' : miss + ' on that page.') : '', title: x.title && !looksGenericTitle(x) ? x.title : (j.title || x.title)});
       return;
     }
@@ -105,6 +106,7 @@ async function inboxRead(x){
     const res = x.kind === 'video' ? await ibVideo(files[0], x) : await ibPictures(files, x);
     if (!res || !res.isRecipe) { ibSet(x, {state: 'failed', msg: x.kind === 'video' ? 'Gemini didn’t find a recipe in that video.' : 'Gemini didn’t find a recipe in that screenshot. Tap “more” on the caption first, then screenshot it again.'}); return; }
     const miss = ibNeeds(res.ingredients, res.steps);
+    x.res = res; dupInboxMark(x);
     ibSet(x, {res: res, title: res.title || x.title, state: miss ? 'needs' : 'ready', msg: miss === 'No steps written' ? 'No steps written. After saving, YumYum looks for steps from a similar recipe.' : miss});
   } catch (e) {
     const m = (e && e.message) || 'Something went wrong.';
@@ -202,6 +204,8 @@ async function inboxSave(id, force){
   }
   if (!r.title) r.title = (x.title || (d ? (d.title || (d.platform === 'web' ? d.host : PLAT[d.platform].name + ' recipe')) : 'Untitled')).slice(0, 140);
   if (x.state === 'failed' && x.hint === 'record' && d && d.platform === 'instagram') r.igLocked = true;
+  if (x.dupAns && x.dupOther) r = dupMark(r, x.dupAns, x.dupOther);
+  try { dupSeen(r.id); } catch (e) {}
   putRecipe(r);
   await inboxDone(id, !!x.photoKey);
   toast('Saved to your Yums', {label: 'Open', fn: () => go({name: 'recipe', id: r.id})});
@@ -243,7 +247,7 @@ function ibTag(x){
   const off = !canRead() || navigator.onLine === false;
   const T = (t, cls, ic) => '<span class="ibtag ' + cls + '">' + (ic ? icon(ic) : '') + esc(t) + '</span>';
   if (x.state === 'reading') return T(x.kind === 'link' ? 'Reading…' : 'Reading with Gemini…', 'blue', 'bolt');
-  if (x.state === 'ready') return x.dup ? T('Looks like one you have', 'chili', 'compare') : T('Ready', 'ok', 'check');
+  if (x.state === 'ready') return x.dup && Store.recipes.get(x.dup) ? T('Looks like one you have', 'chili', 'compare') : T('Ready', 'ok', 'check');
   if (x.state === 'needs') return T('Needs a look', 'warn', 'alert');
   if (x.state === 'busy') return T('Gemini is busy', 'warn', 'alert');
   if (x.state === 'failed') return T("Couldn't read", 'grey');
@@ -267,7 +271,7 @@ function ibActs(x){
   const B = (act, label, cls, ic) => '<button class="btn sm ' + cls + '" data-act="' + act + '" data-ib="' + esc(x.id) + '">' + (ic ? icon(ic) : '') + label + '</button>';
   if (x.skipped) return B('ibback', 'Put back', 'ghost') + B('ibdel', 'Delete', 'soft');
   if (x.state === 'reading' || (x.state === 'wait' && !(x.kind === 'link' && (!canRead() || navigator.onLine === false)))) return B('ibopen', 'Open now', 'soft') + B('ibskip', 'Skip', 'soft');
-  if (x.state === 'ready' && x.dup) return B('ibcompare', 'Compare', 'primary grow') + B('ibsave1', 'Keep both', 'ghost') + B('ibskip', 'Skip', 'soft');
+  if (x.state === 'ready' && x.dup && Store.recipes.get(x.dup)) return B('ibcompare', 'Compare', 'primary grow') + B('ibsave1', 'Keep both', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'ready') return B('ibsave', 'Save', 'primary grow') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'needs') return B('ibopen', 'Edit', 'primary grow') + B('ibsave', 'Save anyway', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'busy') return B('ibretry', 'Try again', 'primary grow') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');
@@ -297,7 +301,7 @@ V.inbox = rt => {
 };
 Object.assign(B3_ACTS, {
   ibsave: t => inboxSave(t.dataset.ib),
-  ibsave1: t => inboxSave(t.dataset.ib, true),
+  ibsave1: t => { const x = ibById(t.dataset.ib); if (x && x.dup) { x.dupAns = 'both'; x.dupOther = x.dup; } inboxSave(t.dataset.ib, true); },
   ibopen: t => inboxOpen(t.dataset.ib),
   ibskip: t => inboxSkip(t.dataset.ib),
   ibretry: t => inboxRetry(t.dataset.ib),

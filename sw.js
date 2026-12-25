@@ -1,5 +1,5 @@
 // yumyumtumtum offline support. VERSION changes on every build so phones pick up updates.
-const VERSION = 'yyt-20261224-201621';
+const VERSION = 'yyt-20261224-203116';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 // 0.5a: only the real YumYum gets a working service worker. Anywhere else (a Vercel preview, a local copy) this worker
 // takes nothing over and answers no share: it only removes itself and YumYum's own saved copies (yyt- and share-in) from
