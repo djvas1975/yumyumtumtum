@@ -1,0 +1,17 @@
+{
+  "app": "YumYum",
+  "version": "2.9.3",
+  "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+  "tree": "e3b9c73a2942e48fded3c8e963a9480c59f9ce4a",
+  "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+  "reused": [
+    { "what": "Full regression, GitHub Actions run 6 (same commit)", "result": "PASS", "detail": "31 offline suites, 2,319 checks; 31 browser suites, 1,169 checks; 100-run sync soak; no new layout findings. https://github.com/djvas1975/yumyumtumtum/actions/runs/51826395058" }
+  ],
+  "physicalOnly": [
+    "Share > YumYum from TikTok, Instagram, Chrome and the gallery (the installed app's share target; previews are not installable on purpose)",
+    "The installed app updating itself from 2.8.1 to 2.9.3 with your real recipes, photos and sync",
+    "Samsung's own print screen and Save as PDF from the installed app",
+    "Real Gemini reading a real screenshot (tests use a pretend answer)",
+    "Your tablet's own screen and One UI settings (font size, display zoom)"
+  ]
+}

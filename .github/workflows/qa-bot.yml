@@ -1,0 +1,133 @@
+name: qa-bot
+# The reusable QA bot (ChatGPT's v1.0, extended by Claude, Dec 25, 2026). Runs the app's release checklist on GitHub's
+# free machines in two layers, each reported separately:
+#   simulated  desktop Chromium at phone and tablet sizes (fast, exact, not Android)
+#   emulator   Chrome for Android on an Android emulator (real Android Chrome, print screen, rotation, dark theme)
+# Earlier verified results (the full regression run) are reused, not repeated. Physical-only checks are listed, never
+# marked passed. The candidate is checked out read-only; nothing here builds, merges or deploys it.
+on:
+  push:
+    branches: [ci-verify]
+    paths: ['qa/**', '.github/workflows/qa-bot.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: qa-bot
+  cancel-in-progress: false
+env:
+  PW_VERSION: 1.63.0
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.c.outputs.commit }}
+      tree: ${{ steps.c.outputs.tree }}
+      sha: ${{ steps.c.outputs.sha }}
+      version: ${{ steps.c.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          for k in commit tree indexSha256 version; do echo "$k=$(node -p "require('./qa/candidate.json').$k")"; done | sed 's/^indexSha256=/sha=/' >> "$GITHUB_OUTPUT"
+
+  simulated:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.prep.outputs.commit }}', path: candidate, persist-credentials: false, fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Check the candidate is exactly the frozen one
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "${{ needs.prep.outputs.commit }}"
+          test "$(git -C candidate rev-parse 'HEAD^{tree}')" = "${{ needs.prep.outputs.tree }}"
+          echo "${{ needs.prep.outputs.sha }}  candidate/index.html" | sha256sum --check
+      - name: Block the live app, the API and Gemini on this machine
+        run: echo '127.0.0.1 yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com' | sudo tee -a /etc/hosts
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@$PW_VERSION
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils
+      - name: Run the checklist (simulated)
+        env: { EXPECTED_INDEX_SHA256: '${{ needs.prep.outputs.sha }}', CANDIDATE_SHA: '${{ needs.prep.outputs.commit }}', EXPECT_VERSION: '${{ needs.prep.outputs.version }}' }
+        run: node qa/run-sim.cjs candidate qa-evidence/simulated
+      - name: Read the printed PDFs back
+        if: always()
+        run: |
+          shopt -s nullglob; n=0
+          for f in qa-evidence/simulated/*.pdf; do
+            pdftotext -layout "$f" "$f.txt"; pdfinfo "$f" | grep -E '^Pages' > "$f.pages.txt"
+            grep -q 'Test Spice Cookies' "$f.txt" && grep -q '250 g' "$f.txt" && grep -q 'as written' "$f.txt" || { echo "PDF check failed: $f"; exit 1; }
+            n=$((n+1))
+          done
+          test $n -ge 6 || { echo "expected 6 PDFs, got $n"; exit 1; }
+      - name: Self-check, the checks still catch real failures (they must fail on the previous candidate, 2.9.2)
+        if: always()
+        run: |
+          mkdir -p prev && git -C candidate fetch -q --depth 1 origin 75bc22809696deedc7073527dd019f5c9f9d8ba4 && git -C candidate show FETCH_HEAD:index.html > prev/index.html
+          EXPECT_VERSION=2.9.2 node qa/run-sim.cjs prev qa-evidence/selfcheck-2.9.2 || true
+          node -e "const r=require('./qa-evidence/selfcheck-2.9.2/results.json'); console.log(JSON.stringify(r.summary)); if(r.summary.failed<6){console.error('the checklist did not catch 2.9.2');process.exit(1)}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qa-simulated, path: qa-evidence/, retention-days: 30 }
+
+  emulator:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.prep.outputs.commit }}', path: candidate, persist-credentials: false }
+      - run: echo "${{ needs.prep.outputs.sha }}  candidate/index.html" | sha256sum --check
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-save --no-package-lock playwright@$PW_VERSION
+      - name: Enable KVM (hardware-accelerated emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the checklist in Chrome for Android (emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        env: { EXPECTED_INDEX_SHA256: '${{ needs.prep.outputs.sha }}', CANDIDATE_SHA: '${{ needs.prep.outputs.commit }}', EXPECT_VERSION: '${{ needs.prep.outputs.version }}' }
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: PATH=$ANDROID_HOME/platform-tools:$PATH node qa/run-android.cjs candidate qa-evidence/emulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qa-emulator, path: qa-evidence/, retention-days: 30 }
+
+  report:
+    needs: [prep, simulated, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: Write the report and keep it on this branch
+        run: |
+          d=ci-verify/qa-results/run-${{ github.run_number }}
+          mkdir -p "$d"
+          cp -r dl/qa-simulated/* "$d"/ 2>/dev/null || true
+          cp -r dl/qa-emulator/* "$d"/ 2>/dev/null || true
+          node qa/report.cjs qa/candidate.json "$d/REPORT.md" "$d/simulated/results.json" "$d/emulator/results.json" || true
+          find "$d" -name '*.pdf.txt' -delete
+          git config user.name djvas1975; git config user.email djvas1975@users.noreply.github.com
+          git add "$d"; git commit -q -m "qa-bot results, run ${{ github.run_number }} [skip ci]" && git pull -q --rebase && git push -q || echo "nothing to commit"
+          cat "$d/REPORT.md" >> "$GITHUB_STEP_SUMMARY"

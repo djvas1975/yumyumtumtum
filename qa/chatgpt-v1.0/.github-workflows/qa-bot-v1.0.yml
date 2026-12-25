@@ -1,0 +1,56 @@
+name: YumYum release QA bot
+on:
+  push:
+    branches: [qa-bot-2.9.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checklist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CANDIDATE_SHA: 89176c069782431bf9efde7ae89941e62145f76f
+      EXPECTED_INDEX_SHA256: cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 89176c069782431bf9efde7ae89941e62145f76f
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install free browser runner
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils
+      - name: Verify immutable candidate and prevent real service connections
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C candidate rev-parse HEAD^{tree})" = e3b9c73a2942e48fded3c8e963a9480c59f9ce4a
+          echo "$EXPECTED_INDEX_SHA256  candidate/index.html" | sha256sum --check
+          echo '127.0.0.1 yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app yumyumtumtum-git-batch-3-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com' | sudo tee -a /etc/hosts
+      - name: Run checklist bot
+        run: node qa-bot.cjs candidate qa-evidence
+      - name: Inspect actual Chromium print PDFs
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in qa-evidence/*.pdf; do
+            pdfinfo "$f" > "$f.info.txt"
+            pdftotext -layout "$f" "$f.text.txt"
+            grep -q 'Test Spice Cookies' "$f.text.txt"
+            grep -q '250 g' "$f.text.txt"
+            grep -q 'as written' "$f.text.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yumyum-qa-bot-evidence
+          path: qa-evidence/
+          retention-days: 7

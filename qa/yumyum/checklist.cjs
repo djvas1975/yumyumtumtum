@@ -1,0 +1,145 @@
+// YumYum 2.9.3 release checklist as automated steps (the Samsung checklist, parts A to E and the tablet part).
+// The steps and fixtures are ChatGPT's (QA bot v1.0); Claude (v1.1) split them out so the same steps run in the
+// simulated layer (desktop Chromium) and the emulator layer (Chrome for Android), and added the tablet rail check.
+// Synthetic data only. Gemini is a pretend answer from the loopback server.
+'use strict';
+const path = require('node:path');
+const { H, assert } = require('../lib/harness.cjs');
+
+const COOKIES = `Test Spice Cookies
+Ingredients
+1/32 tsp cayenne
+1/128 tsp saffron
+1 cup flour (125 g)
+½ cup sugar plus 2 tbsp cornstarch
+1 tbsp butter
+Directions
+Melt 1 tbsp butter. Stir in 2 tbsp almond butter, then add 1 cup flour (125 g) and the cayenne.
+Fold in 1 cup butter beans.
+Bake at 350°F for 20 minutes.
+Freeze at -18°C until firm, then refrigerate at 40°F.`;
+const CHILI = `Test Slow Cooker Chili
+Ingredients
+1 lb ground turkey
+1 onion
+Directions
+Thaw the ground turkey in the refrigerator.
+Put everything in the slow cooker and cook on low for 8 hours.
+Or cook it in the Instant Pot on high pressure for 15 minutes, then let the pressure release naturally.`;
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
+const GEM_RECIPE = { isRecipe: true, title: 'QA synthetic screenshot recipe', ingredients: ['1 cup rice'], steps: ['Rinse the rice.', 'Cook the rice.'], time: 20, servings: 2, guesses: [] };
+
+// the pretend API: Gemini calls are counted, so the consent checks can prove nothing was sent without permission
+function makeApi() {
+  const st = { gemCalls: 0 };
+  const api = u => { if (u.pathname === '/api/video') { st.gemCalls++; return { ok: true, recipe: GEM_RECIPE }; } return { ok: true, items: [] }; };
+  return { api, st };
+}
+
+async function tab(p, name) {
+  for (let i = 0; i < 4 && !(await p.locator('#tabs [data-tab="' + name + '"]').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
+  await p.locator('#tabs [data-tab="' + name + '"]').click();
+}
+async function paste(p, fixture, name) {
+  for (let i = 0; i < 3 && !(await p.locator('#tabs .addbtn').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
+  await p.locator('#tabs .addbtn').click();
+  await p.locator('[data-act="f-pastetext"]').click();
+  await p.locator('#f-paste').fill(fixture);
+  await p.locator('[data-act="f-parsetext"]').click();
+  assert.equal(await p.locator('#f-title').inputValue(), name, 'pasted title');
+  await p.locator('button[form="edform"]').click();
+  await p.locator('#sec-ing').waitFor();
+}
+const unit = (p, u) => p.locator('[data-act="svunits"][data-units="' + u + '"]').click();
+const scale = (p, f) => p.locator('[data-act="svset"][data-sv="' + f + '"]').click();
+
+// ctx: {page, dev, run, out, w, h, version, layer, print(p, dev, layout) -> checks the print output, rotate(p) -> turns
+// to landscape and back, gemini: true to run the consent checks (needs https, so simulated only), st}
+async function checklist(ctx) {
+  const { page: p, dev, run, out, w } = ctx;
+  // after a failure, close any open sheet or cooking screen so the next test starts clean
+  const reset = async () => { for (let i = 0; i < 3; i++) { const c = p.locator('#sheet:not([hidden]) [data-act="closesheet"]'); if (await c.count()) await c.last().click().catch(() => {}); } if (await p.locator('[data-act="cookleave"]').count()) await p.locator('[data-act="cookleave"]').first().click().catch(() => {}); };
+  const R = async (name, fn, needs) => { const ok = await run(dev, p, name, fn, needs); if (!ok) await reset().catch(() => {}); return ok; };
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await R('isolated preview and version', async () => {
+    await p.goto(ctx.url); await tab(p, 'me');
+    assert.ok(await p.locator('html[data-preview]').count() === 1, 'not in preview mode');
+    await H.match(p, '.ver', new RegExp(ctx.version.replace(/\./g, '\\.')));
+    assert.ok(await p.locator('link[rel="manifest"]').count() === 0, 'manifest active in preview');
+    await H.noOverflow(p);
+  });
+  await R('paste and save test recipe via UI', () => paste(p, COOKIES, 'Test Spice Cookies'), ['isolated preview and version']);
+  await R('2x and half scale; ambiguous lines retained', async () => {
+    await scale(p, 1); await scale(p, 2);
+    await H.match(p, '#sec-ing', /1\/16 tsp cayenne/); await H.match(p, '#sec-ing', /1\/64 tsp saffron/); await H.match(p, '#sec-ing', /2 cups flour \(250 g\)/); await H.match(p, '#sec-ing', /Use 2× each/);
+    await H.match(p, 'body', /2 tbsp almond butter\s*as written/); await H.match(p, 'body', /1 cup butter beans\s*as written/);
+    await H.shot(p, path.join(out, dev + '-scaled.png'));
+    await scale(p, .5); await H.match(p, '#sec-ing', /1\/256 tsp saffron/); await H.match(p, '#sec-ing', /Use ½× each/); await H.noOverflow(p);
+  }, ['paste and save test recipe via UI']);
+  await R('signed/cold temperature and paired units', async () => {
+    await scale(p, 1); await unit(p, 'us'); await H.match(p, 'body', /-1°F \(-18°C\)/); await H.match(p, '#sec-ing', /1 cup flour/); await unit(p, 'metric');
+    await H.match(p, '#sec-ing', /125 g flour/); await H.match(p, 'body', /175°C \(350°F\)/); await H.match(p, 'body', /4°C \(40°F\)/); await unit(p, 'asis');
+  }, ['paste and save test recipe via UI']);
+  await R('print at 2x: Standard and Large print', async () => {
+    await scale(p, 2);
+    for (const layout of ['standard', 'large']) {
+      await p.locator('[data-act="print"]').first().click();
+      await p.locator('[data-act="printsize"][data-k="' + layout + '"]').click();
+      await p.locator('[data-act="printgo"]').click();
+      await p.locator('#yprint').waitFor({ state: 'attached' });
+      const t = await p.locator('#yprint').textContent();
+      assert.match(t, /Test Spice Cookies/); assert.match(t, /Amounts scaled ×2/); assert.match(t, /2 cups flour \(250 g\)/); assert.match(t, /cornstarch \(as written\)/);
+      await ctx.print(p, dev, layout);
+    }
+    await scale(p, 1);
+  }, ['paste and save test recipe via UI']);
+  await R('three technique cards via recipe UI', async () => {
+    await paste(p, CHILI, 'Test Slow Cooker Chili');
+    const cards = [['Thawing meat and poultry safely', /^(?=[\s\S]*40°F \(4°C\) or below)(?=[\s\S]*one exception is a slow cooker)/i], ['Slow cooker food safety', /165°F[\s\S]*140°F/], ['Instant Pot says', /fully depressurized/i]];
+    for (const [name, re] of cards) { await p.locator('.tipchip').filter({ hasText: name }).first().click(); await H.match(p, '#sheet', re); await p.locator('#sheet [data-act="closesheet"]').last().click(); }
+  }, ['isolated preview and version']);
+  await R('cooking mode, then landscape', async () => {
+    await p.locator('[data-act="cookstart"]').click(); await p.locator('.cm-body').waitFor();
+    if (await p.locator('.cm-prepbody').count()) await p.locator('.cm-foot [data-act="cooknext"]').last().click();
+    await p.locator('.cm-text').waitFor(); await p.locator('.cm-more .tipchip').first().click(); await H.match(p, '#sheet', /40°F/); await p.locator('#sheet [data-act="closesheet"]').last().click();
+    await H.noOverflow(p);
+    if (ctx.rotate) await ctx.rotate(p, async () => { await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-landscape.png')); });
+    await p.locator('[data-act="cookleave"]').click();
+  }, ['three technique cards via recipe UI']);
+  if (w >= 768) await R('tablet: side rail', async () => {
+    await tab(p, 'home');
+    const b = await p.locator('#tabs').boundingBox();
+    assert.ok(b && b.x <= 1 && b.height > b.width && b.width <= 120, 'the tabs are not a side rail: ' + JSON.stringify(b));
+    await H.shot(p, path.join(out, dev + '-home.png'));
+  }, ['isolated preview and version']);
+  if (ctx.gemini) await R('Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself', async () => {
+    const st = ctx.st;
+    await tab(p, 'me'); const sw = p.locator('[data-gemauto]'); if (await sw.isChecked()) await sw.uncheck();
+    await tab(p, 'yums'); const initial = st.gemCalls;
+    const add = async () => { await p.locator('#pvib-image').setInputFiles({ name: 'qa-recipe.png', mimeType: 'image/png', buffer: PNG }); };
+    await add(); await p.locator('.ibitem').first().waitFor(); await add();
+    await p.waitForFunction(() => document.querySelectorAll('.ibitem').length >= 2);
+    await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].every(a => a.innerText.includes('Not read yet')));
+    assert.equal(st.gemCalls, initial, 'a screenshot was sent without permission');
+    await p.locator('.ibitem [data-act="ibgem"]').first().click();
+    await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].some(a => a.innerText.includes('Ready')));
+    assert.equal(st.gemCalls, initial + 1, 'Read with Gemini sent more than one');
+    assert.ok(await p.locator('.ibitem').filter({ hasText: 'Not read yet' }).count() === 1, 'the other item did not stay Not read yet');
+    await tab(p, 'me'); assert.ok(!(await p.locator('[data-gemauto]').isChecked()), 'one tap changed the setting');
+    await p.locator('[data-gemauto]').check(); await tab(p, 'yums'); await add();
+    await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].length >= 3 && [...document.querySelectorAll('.ibitem')].every(a => /Ready|Looks like one you have/.test(a.innerText)), null, { timeout: 20000 });
+    assert.equal(st.gemCalls, initial + 3);
+  }, ['isolated preview and version']);
+  await R('no uncaught app errors', async () => assert.deepEqual(errors, []));
+}
+
+// what only a physical Samsung can show (reported as such, never as passed by the bot)
+const PHYSICAL_ONLY = [
+  'Share > YumYum from TikTok, Instagram, Chrome and the gallery (the installed app\'s share target; previews are not installable on purpose)',
+  'The installed app updating itself from 2.8.1 to 2.9.3, with your real recipes, photos and sync',
+  'Samsung\'s own print screen and Save as PDF on the installed app',
+  'Real Gemini reading a real screenshot (the bot uses a pretend answer; real Gemini is the free tier and is not called by tests)',
+  'Your tablet\'s own screen and One UI settings (font size, display zoom)',
+];
+
+module.exports = { checklist, makeApi, PHYSICAL_ONLY, COOKIES, CHILI };
