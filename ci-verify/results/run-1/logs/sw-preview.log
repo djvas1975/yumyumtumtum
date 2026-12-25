@@ -1,0 +1,27 @@
+PASS set-up: the 2.6 worker runs the page, Artistry's worker, YumYum and Artistry caches and a shared picture are there (/ /crafts/ | bng-4301b807d2b7 share-in yyt-20261121-193943)
+PASS set-up: a recipe is saved at this address
+PASS the address now serves this build as a preview
+PASS YumYum's leftover worker is gone; Artistry's worker under /crafts/ is kept (/crafts/)
+PASS no service worker runs the YumYum page any more
+PASS YumYum's caches and the waiting shared picture are gone; Artistry's cache is kept (bng-4301b807d2b7)
+PASS the recipe saved at this address is still there
+PASS opening it again registers no YumYum worker
+PASS a share post goes to the server, not to YumYum (nothing takes it in)
+PASS nothing was sent to the real app, the real API or anywhere else (0)
+PASS no page errors
+PASS set-up: the 2.6 worker is registered again at the address
+PASS when it checks for an update, the new worker removes itself (the old page never reloaded)
+PASS and YumYum's caches are gone
+PASS a fresh preview visit registers no worker and saves no offline copy
+PASS and has no manifest (no share target)
+PASS and sends nothing to the real app or API
+PASS branch: the worker takes over the page and saves one offline copy
+PASS branch: a shared link (posted to ./share-in) opens Save a recipe with the link and name (https://www.example.com/shared-test/ | Shared test)
+PASS branch: opens with no connection
+PASS 2.6: the worker takes over the page and saves one offline copy
+PASS 2.6: a shared link (posted to ./share-in) opens Save a recipe with the link and name (https://www.example.com/shared-test/ | Shared test)
+PASS 2.6: opens with no connection
+PASS branch copy runs as the real app
+PASS the real app's worker behaves exactly like 2.6's
+PASS no page errors on either
+All service worker preview checks passed

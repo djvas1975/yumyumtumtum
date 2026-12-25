@@ -1,0 +1,473 @@
+new: {"runs":100,"convergedWithin3":100,"roundsNeeded":{"1":100},"lostWriteNoticed":75,"falseSuccess":0,"neverConverged":0,"syncedButNotYetPulled":100}
+PASS new: every run ends with both recipes on both devices and in the cloud (no data loss)
+PASS new: no device ever said Synced while the cloud copy was missing its own recipe (no false success)
+prev: {"runs":100,"convergedWithin3":92,"roundsNeeded":{"1":92,"never":8},"lostWriteNoticed":73,"falseSuccess":8,"neverConverged":8,"syncedButNotYetPulled":196}
+   {
+ "n": 9,
+ "falseOk": {
+  "round": 12,
+  "a": "fromA,fromB",
+  "bb": "fromB",
+  "c": "fromB",
+  "sa": "ok",
+  "sb": "ok"
+ }
+}
+   {
+ "n": 9,
+ "end": {
+  "a": "fromA,fromB",
+  "b": "fromB",
+  "cloud": "fromB",
+  "cloudWid": "wmy28dipfikybwh",
+  "chain": [
+   "wmy28dio9mm6npr",
+   "wmy28dipfikybwh"
+  ],
+  "sa": "ok",
+  "sb": "ok",
+  "A": {
+   "log": [
+    "The cloud copy doesn't have this device's last save. Its changes are being sent again.",
+    "“fromA” is only on this device, but it was in the cloud before. It waits in Review."
+   ],
+   "rv": [
+    "only::fromA"
+   ],
+   "known": [
+    "fromA",
+    "fromB"
+   ],
+   "lastWid": "wmy28dipfikybwh",
+   "baseWid": "wmy28dipfikybwh",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 1,
+    "fields": 0
+   }
+  },
+  "B": {
+   "log": [],
+   "rv": [],
+   "known": [
+    "fromB"
+   ],
+   "lastWid": "wmy28dipfikybwh",
+   "baseWid": "wmy28dipfikybwh",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 0,
+    "fields": 0
+   }
+  },
+  "ops": [
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "put backup/_people.json createOnly",
+   "put backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json createOnly",
+   "get backup/_people.json",
+   "put backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json createOnly",
+   "put backup/u/80048f5bd9fa748b9b5d4dd9d799226d/days/2026-12-25.json createOnly",
+   "put backup/u/80048f5bd9fa748b9b5d4dd9d799226d/days/2026-12-25.json createOnly",
+   "list backup/u/80048f5bd9fa748b9b5d4dd9d799226d/days/",
+   "list backup/u/80048f5bd9fa748b9b5d4dd9d799226d/days/",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "put backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifMatch overwrite",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/80048f5bd9fa748b9b5d4dd9d799226d/latest.json ifNoneMatch",
+   "get backup/_people.json"
+  ]
+ }
+}
+   {
+ "n": 15,
+ "falseOk": {
+  "round": 12,
+  "a": "fromA,fromB",
+  "bb": "fromB",
+  "c": "fromB",
+  "sa": "ok",
+  "sb": "ok"
+ }
+}
+   {
+ "n": 15,
+ "end": {
+  "a": "fromA,fromB",
+  "b": "fromB",
+  "cloud": "fromB",
+  "cloudWid": "wmy28dsp0pm8bbn",
+  "chain": [
+   "wmy28dsnu1qrytz",
+   "wmy28dsp0pm8bbn"
+  ],
+  "sa": "ok",
+  "sb": "ok",
+  "A": {
+   "log": [
+    "The cloud copy doesn't have this device's last save. Its changes are being sent again.",
+    "“fromA” is only on this device, but it was in the cloud before. It waits in Review."
+   ],
+   "rv": [
+    "only::fromA"
+   ],
+   "known": [
+    "fromA",
+    "fromB"
+   ],
+   "lastWid": "wmy28dsp0pm8bbn",
+   "baseWid": "wmy28dsp0pm8bbn",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 1,
+    "fields": 0
+   }
+  },
+  "B": {
+   "log": [],
+   "rv": [],
+   "known": [
+    "fromB"
+   ],
+   "lastWid": "wmy28dsp0pm8bbn",
+   "baseWid": "wmy28dsp0pm8bbn",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 0,
+    "fields": 0
+   }
+  },
+  "ops": [
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "put backup/_people.json createOnly",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "put backup/_people.json createOnly",
+   "put backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json createOnly",
+   "put backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json createOnly",
+   "put backup/u/f00034fd5782e084ceb34b58855b6dbc/days/2026-12-25.json createOnly",
+   "put backup/u/f00034fd5782e084ceb34b58855b6dbc/days/2026-12-25.json createOnly",
+   "list backup/u/f00034fd5782e084ceb34b58855b6dbc/days/",
+   "list backup/u/f00034fd5782e084ceb34b58855b6dbc/days/",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "put backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifMatch overwrite",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/f00034fd5782e084ceb34b58855b6dbc/latest.json ifNoneMatch"
+  ]
+ }
+}
+   {
+ "n": 35,
+ "falseOk": {
+  "round": 12,
+  "a": "fromA",
+  "bb": "fromA,fromB",
+  "c": "fromA",
+  "sa": "ok",
+  "sb": "ok"
+ }
+}
+   {
+ "n": 35,
+ "end": {
+  "a": "fromA",
+  "b": "fromA,fromB",
+  "cloud": "fromA",
+  "cloudWid": "wmy28eppwjdhd9g",
+  "chain": [
+   "wmy28epp4uzyguv",
+   "wmy28eppwjdhd9g"
+  ],
+  "sa": "ok",
+  "sb": "ok",
+  "A": {
+   "log": [],
+   "rv": [],
+   "known": [
+    "fromA"
+   ],
+   "lastWid": "wmy28eppwjdhd9g",
+   "baseWid": "wmy28eppwjdhd9g",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 0,
+    "fields": 0
+   }
+  },
+  "B": {
+   "log": [
+    "The cloud copy doesn't have this device's last save. Its changes are being sent again.",
+    "“fromB” is only on this device, but it was in the cloud before. It waits in Review."
+   ],
+   "rv": [
+    "only::fromB"
+   ],
+   "known": [
+    "fromB",
+    "fromA"
+   ],
+   "lastWid": "wmy28eppwjdhd9g",
+   "baseWid": "wmy28eppwjdhd9g",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 1,
+    "fields": 0
+   }
+  },
+  "ops": [
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "put backup/_people.json createOnly",
+   "put backup/u/95993085067c81d74df6b839c8424a8a/latest.json createOnly",
+   "get backup/_people.json",
+   "put backup/u/95993085067c81d74df6b839c8424a8a/latest.json createOnly",
+   "put backup/u/95993085067c81d74df6b839c8424a8a/days/2026-12-25.json createOnly",
+   "put backup/u/95993085067c81d74df6b839c8424a8a/days/2026-12-25.json createOnly",
+   "list backup/u/95993085067c81d74df6b839c8424a8a/days/",
+   "list backup/u/95993085067c81d74df6b839c8424a8a/days/",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "put backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifMatch overwrite",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/95993085067c81d74df6b839c8424a8a/latest.json ifNoneMatch",
+   "get backup/_people.json"
+  ]
+ }
+}
+   {
+ "n": 40,
+ "falseOk": {
+  "round": 12,
+  "a": "fromA",
+  "bb": "fromA,fromB",
+  "c": "fromA",
+  "sa": "ok",
+  "sb": "ok"
+ }
+}
+   {
+ "n": 40,
+ "end": {
+  "a": "fromA",
+  "b": "fromA,fromB",
+  "cloud": "fromA",
+  "cloudWid": "wmy28ey1hs3kof1",
+  "chain": [
+   "wmy28exzv5rd7n9",
+   "wmy28ey1hs3kof1"
+  ],
+  "sa": "ok",
+  "sb": "ok",
+  "A": {
+   "log": [],
+   "rv": [],
+   "known": [
+    "fromA"
+   ],
+   "lastWid": "wmy28ey1hs3kof1",
+   "baseWid": "wmy28ey1hs3kof1",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 0,
+    "fields": 0
+   }
+  },
+  "B": {
+   "log": [
+    "The cloud copy doesn't have this device's last save. Its changes are being sent again.",
+    "“fromB” is only on this device, but it was in the cloud before. It waits in Review."
+   ],
+   "rv": [
+    "only::fromB"
+   ],
+   "known": [
+    "fromB",
+    "fromA"
+   ],
+   "lastWid": "wmy28ey1hs3kof1",
+   "baseWid": "wmy28ey1hs3kof1",
+   "counts": {
+    "changes": 0,
+    "photosUp": 0,
+    "photosWaiting": 0,
+    "photosFailed": 0,
+    "photosOk": 0,
+    "photosUnverified": 0,
+    "photosDown": 0,
+    "photosMissing": 0,
+    "review": 1,
+    "fields": 0
+   }
+  },
+  "ops": [
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "get backup/_people.json",
+   "put backup/_people.json createOnly",
+   "put backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json createOnly",
+   "get backup/_people.json",
+   "put backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json createOnly",
+   "put backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/days/2026-12-25.json createOnly",
+   "put backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/days/2026-12-25.json createOnly",
+   "list backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/days/",
+   "list backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/days/",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "put backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifMatch overwrite",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json",
+   "get backup/u/1f9a69457e092e1b94c4d9fc2c7586d1/latest.json ifNoneMatch",
+   "get backup/_people.json"
+  ]
+ }
+}
+FAIL prev: every run ends with both recipes on both devices and in the cloud (no data loss)
+FAIL prev: no device ever said Synced while the cloud copy was missing its own recipe (no false success)
+PASS no page errors
+
+2 failed

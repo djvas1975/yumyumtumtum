@@ -1,0 +1,1503 @@
+{
+ "build": "prev",
+ "checks": 260,
+ "fails": 204,
+ "findings": [
+  {
+   "size": "360x800",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, See all 53x20, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "360x800-01-home.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "360x800-02-home-bottom.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "360x800-04-foryou.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "360x800-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "360x800-09-holidays.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "360x800-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "360x800-11-seasons.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "360x800-12-recipe.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "360x800-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Newest first 119x20"
+   ],
+   "shot": "360x800-18-search-mine.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "360x800-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "360x800-24-sync-health.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, See all 53x20, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "360x800-dark-01-home.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "360x800-dark-02-home-bottom.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "360x800-dark-04-foryou.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "360x800-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "360x800-dark-09-holidays.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "360x800-dark-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "360x800-dark-11-seasons.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "360x800-dark-12-recipe.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "360x800-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Newest first 119x20"
+   ],
+   "shot": "360x800-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "360x800-dark-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "360x800-dark-24-sync-health.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, See all 53x20, Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "390x844-01-home.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "390x844-02-home-bottom.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "390x844-04-foryou.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "390x844-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "390x844-09-holidays.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "390x844-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "390x844-11-seasons.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34"
+   ],
+   "shot": "390x844-12-recipe.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "390x844-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Newest first 119x20"
+   ],
+   "shot": "390x844-18-search-mine.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "390x844-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "390x844-24-sync-health.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, See all 53x20, Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "390x844-dark-01-home.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "390x844-dark-02-home-bottom.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "390x844-dark-04-foryou.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "390x844-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "390x844-dark-09-holidays.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "390x844-dark-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "390x844-dark-11-seasons.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34"
+   ],
+   "shot": "390x844-dark-12-recipe.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "390x844-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Newest first 119x20"
+   ],
+   "shot": "390x844-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "390x844-dark-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "390x844-dark-24-sync-health.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, See all 53x20, Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "412x915-01-home.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "412x915-02-home-bottom.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "412x915-04-foryou.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34"
+   ],
+   "shot": "412x915-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "412x915-09-holidays.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "412x915-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "412x915-11-seasons.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34"
+   ],
+   "shot": "412x915-12-recipe.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "412x915-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Under 30 min 136x36, Newest first 119x20"
+   ],
+   "shot": "412x915-18-search-mine.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "20-me-sync-off",
+   "problems": [
+    "tap targets under 44 px: Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "412x915-20-me-sync-off.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "412x915-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "22-me-synced",
+   "problems": [
+    "tap targets under 44 px: Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "412x915-22-me-synced.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "412x915-24-sync-health.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, See all 53x20, Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "412x915-dark-01-home.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "412x915-dark-02-home-bottom.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "412x915-dark-04-foryou.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34"
+   ],
+   "shot": "412x915-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "412x915-dark-09-holidays.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "412x915-dark-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "412x915-dark-11-seasons.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34"
+   ],
+   "shot": "412x915-dark-12-recipe.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "412x915-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Under 30 min 136x36, Newest first 119x20"
+   ],
+   "shot": "412x915-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "20-me-sync-off",
+   "problems": [
+    "tap targets under 44 px: Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "412x915-dark-20-me-sync-off.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "412x915-dark-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "22-me-synced",
+   "problems": [
+    "tap targets under 44 px: Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "412x915-dark-22-me-synced.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "412x915-dark-24-sync-health.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, Videos 83x36, Want to try 120x36, See all 53x20"
+   ],
+   "shot": "800x1280-01-home.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20, See all 53x20"
+   ],
+   "shot": "800x1280-02-home-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Italian 80x36, Chinese 92x36, Japanese 101x36"
+   ],
+   "shot": "800x1280-04-foryou.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "800x1280-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "800x1280-09-holidays.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "800x1280-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "800x1280-11-seasons.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "800x1280-12-recipe.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "800x1280-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Under 30 min 136x36, Want to try 120x36, Made it 89x36, Favorites 103x36, Newest first 119x20"
+   ],
+   "shot": "800x1280-18-search-mine.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "20-me-sync-off",
+   "problems": [
+    "behind the bottom bar: YumYum · version 2.7.1 ends at 1251, bar starts at 1215",
+    "tap targets under 44 px: Add 57x38, Mushrooms 143x36, Seafood 116x36, Shellfish 120x36, Pork 88x36, Red meat 127x36, Spicy food 135x36, Nuts 89x36"
+   ],
+   "shot": "800x1280-20-me-sync-off.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "800x1280-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "22-me-synced",
+   "problems": [
+    "behind the bottom bar: YumYum · version 2.7.1 ends at 1283, bar starts at 1215",
+    "tap targets under 44 px: Add 57x38, Mushrooms 143x36, Seafood 116x36, Shellfish 120x36, Pork 88x36, Red meat 127x36, Spicy food 135x36, Nuts 89x36"
+   ],
+   "shot": "800x1280-22-me-synced.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "800x1280-24-sync-health.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "25-me-bottom",
+   "problems": [
+    "tap targets under 44 px: Add 57x38, Mushrooms 143x36, Seafood 116x36, Shellfish 120x36, Pork 88x36, Red meat 127x36, Spicy food 135x36, Nuts 89x36"
+   ],
+   "shot": "800x1280-25-me-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, Videos 83x36, Want to try 120x36, See all 53x20"
+   ],
+   "shot": "800x1280-dark-01-home.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20, See all 53x20"
+   ],
+   "shot": "800x1280-dark-02-home-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Italian 80x36, Chinese 92x36, Japanese 101x36"
+   ],
+   "shot": "800x1280-dark-04-foryou.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card)"
+   ],
+   "shot": "800x1280-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "800x1280-dark-09-holidays.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "800x1280-dark-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "800x1280-dark-11-seasons.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "800x1280-dark-12-recipe.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "800x1280-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Under 30 min 136x36, Want to try 120x36, Made it 89x36, Favorites 103x36, Newest first 119x20"
+   ],
+   "shot": "800x1280-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "20-me-sync-off",
+   "problems": [
+    "behind the bottom bar: YumYum · version 2.7.1 ends at 1251, bar starts at 1215",
+    "tap targets under 44 px: Add 57x38, Mushrooms 143x36, Seafood 116x36, Shellfish 120x36, Pork 88x36, Red meat 127x36, Spicy food 135x36, Nuts 89x36"
+   ],
+   "shot": "800x1280-dark-20-me-sync-off.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "800x1280-dark-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "22-me-synced",
+   "problems": [
+    "behind the bottom bar: YumYum · version 2.7.1 ends at 1283, bar starts at 1215",
+    "tap targets under 44 px: Add 57x38, Mushrooms 143x36, Seafood 116x36, Shellfish 120x36, Pork 88x36, Red meat 127x36, Spicy food 135x36, Nuts 89x36"
+   ],
+   "shot": "800x1280-dark-22-me-synced.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "800x1280-dark-24-sync-health.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "25-me-bottom",
+   "problems": [
+    "tap targets under 44 px: Add 57x38, Mushrooms 143x36, Seafood 116x36, Shellfish 120x36, Pork 88x36, Red meat 127x36, Spicy food 135x36, Nuts 89x36"
+   ],
+   "shot": "800x1280-dark-25-me-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, Videos 83x36, Want to try 120x36, See all 53x20"
+   ],
+   "shot": "1280x800-01-home.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "1280x800-02-home-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Italian 80x36, Chinese 92x36, Japanese 101x36"
+   ],
+   "shot": "1280x800-04-foryou.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34"
+   ],
+   "shot": "1280x800-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "1280x800-09-holidays.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "1280x800-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "1280x800-11-seasons.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44"
+   ],
+   "shot": "1280x800-12-recipe.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "1280x800-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Under 30 min 136x36, Want to try 120x36, Made it 89x36, Favorites 103x36, Breakfast 106x36"
+   ],
+   "shot": "1280x800-18-search-mine.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "20-me-sync-off",
+   "problems": [
+    "tap targets under 44 px: Dairy 94x36, Olives 100x36, Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "1280x800-20-me-sync-off.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "1280x800-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "22-me-synced",
+   "problems": [
+    "tap targets under 44 px: Dairy 94x36, Olives 100x36, Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "1280x800-22-me-synced.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "1280x800-24-sync-health.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "01-home",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, Dinner 83x36, Breakfast 106x36, Dessert 91x36, Under 30 min 136x36, Videos 83x36, Want to try 120x36, See all 53x20"
+   ],
+   "shot": "1280x800-dark-01-home.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "02-home-bottom",
+   "problems": [
+    "tap targets under 44 px: Timers 40x40, See all 53x20, See all 53x20"
+   ],
+   "shot": "1280x800-dark-02-home-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, For you 89x36, Newest 89x36, Mexican 95x36, Asian 73x36, Italian 80x36, Chinese 92x36, Japanese 101x36"
+   ],
+   "shot": "1280x800-dark-04-foryou.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42, Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Not for me 30x30 (in a card), Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34"
+   ],
+   "shot": "1280x800-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "09-holidays",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "1280x800-dark-09-holidays.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "10-holidays-bottom",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "1280x800-dark-10-holidays-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "11-seasons",
+   "problems": [
+    "tap targets under 44 px: Back 42x42"
+   ],
+   "shot": "1280x800-dark-11-seasons.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44"
+   ],
+   "shot": "1280x800-dark-12-recipe.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: #christmas 119x36"
+   ],
+   "shot": "1280x800-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "holtags",
+   "problems": [
+    "could not run: no Holidays item in the menu"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "print",
+   "problems": [
+    "could not run: no Print item in the menu"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Filters 103x36, Videos 83x36, Websites 102x36, Under 30 min 136x36, Want to try 120x36, Made it 89x36, Favorites 103x36, Breakfast 106x36"
+   ],
+   "shot": "1280x800-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "search",
+   "problems": [
+    "could not run: no New ideas switch"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "20-me-sync-off",
+   "problems": [
+    "tap targets under 44 px: Dairy 94x36, Olives 100x36, Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "1280x800-dark-20-me-sync-off.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "21-sync-code-sheet",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "1280x800-dark-21-sync-code-sheet.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "22-me-synced",
+   "problems": [
+    "tap targets under 44 px: Dairy 94x36, Olives 100x36, Cilantro 115x36, Onion 98x36, Coconut 116x36"
+   ],
+   "shot": "1280x800-dark-22-me-synced.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "24-sync-health",
+   "problems": [
+    "tap targets under 44 px: Close 42x42"
+   ],
+   "shot": "1280x800-dark-24-sync-health.jpg"
+  }
+ ]
+}

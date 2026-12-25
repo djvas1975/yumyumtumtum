@@ -1,0 +1,63 @@
+PASS phone turns on: 3 recipes, photo, collection, name and list in the cloud, written as the new sync (syncv 3, write id)
+PASS the first copy is created only if none exists, and writes the move marker
+PASS the photo counts as sent only once the cloud's SHA-256 matches this phone's
+PASS Me shows Synced (confirmed, nothing waiting)
+PASS tablet connects: the phone's recipes plus its own -> carne,chili,enchiladas,friedrice
+PASS the photo came down to the tablet
+PASS list merged, collection and name came over
+PASS the tablet sent its Carne Guisada and eggs (the write history now has both saves)
+PASS the phone gets them
+PASS T-W11: unchanged -> confirmed without a write -> get backup/_people.json | get backup/u/6406a8cc2c667e77f4c5a8109f721e3c/latest.json ifNoneMatch [{"k":"ok","onlyHere":0,"changes":0,"photosUp":0,"photosWaiting":0,"photosFailed":0,"photosOk":1,"photosUnverified":0,"photosDown":0,"photosMissing":0,"review":0,"fields":0},"",2,2]
+PASS 8 more everyday recipes reach the tablet (12 in all)
+PASS right after a change: "Waiting to send · 2 changes", not Synced
+PASS the delete and the edit reach the tablet
+PASS and the deleted one doesn't come back
+PASS T-W3: changes made on both at once end up on both
+PASS grocery: added on one, checked off on the other, both kept
+PASS T-M1: the same recipe, different fields on each device: both kept on both
+PASS the collection deleted on the tablet is gone on the phone and off the recipe
+PASS T-M3: the same notes edited on both: the newer shows, the other waits in Review -> {"notes":"Tablet: use pork shoulder","alt":"Phone: use hominy"}
+PASS both devices show 1 thing to review
+PASS an unresolved review survives closing and reopening the app, and another sync
+PASS the recipe page says "Edited on two devices"
+PASS "Use the other one": the phone's notes come back, the review item is gone
+PASS the answer travels: the tablet has the chosen notes and nothing to review
+PASS T-M3: the same field in conflict twice: one review item, replaced not stacked (count 2)
+PASS dismissing clears it on both
+PASS T-M7: 8 + 2 here (the second tap asked first) + 1 there = 11 everywhere, retries count nothing twice -> 11,11,11
+PASS T-M6: deleted on the tablet, changed on the phone later: kept here, asked about, not sent back yet
+PASS "Keep it": it goes back up with the change and returns on the tablet
+PASS T-W7: changed during the send: still "waiting to send" afterwards, not Synced
+PASS the next send includes it, then Synced
+PASS T-W8: a save whose answer was lost is found by its write id: confirmed once, not sent twice
+PASS T-W9: offline: "Offline · Waiting to send · 1 change"
+PASS back online: sent by itself, Synced
+PASS T-W10: one of 3 photos failed: "1 photo waiting", not Synced -> {"onlyHere":0,"changes":0,"photosUp":1,"photosWaiting":0,"photosFailed":1,"photosOk":3,"photosUnverified":0,"photosDown":0,"photosMissing":0,"review":0,"fields":0}
+PASS retried: all photos confirmed, Synced
+PASS photo content check: the cloud's bytes differ (same name) -> not counted as sent
+PASS T-W4: the store can't say what happened (4 tries): "Couldn't sync: the cloud didn't confirm", never Synced -> {"k":"fail","err":"The cloud didn't confirm the save. Nothing is marked synced; it'll try again."}
+PASS and syncs on a later try with both changes
+PASS T-W5: every write checked (ifMatch), no fallback to an unchecked save -> put backup/u/6406a8cc2c667e77f4c5a8109f721e3c/latest.json ifMatch overwrite | put backup/u/6406a8cc2c667e77f4c5a8109f721e3c/latest.json ifMatch overwrite
+PASS T-W6: four conflicts in a row: "Couldn't sync", next try in about 30 s, never Synced -> {"k":"fail","next":27675.809814453125,"err":"Your other device kept changing things at the same moment. It'll try again soon."}
+PASS "Sync now" tries again right away and syncs
+PASS T-M11: 12 deleted on the tablet at once: none deleted here, held, asked, not sent back -> {"n":12,"held":12,"rv":true}
+PASS still held after closing and reopening the app and two more syncs
+PASS "Delete here too" deletes them here
+PASS T-M12: a send missing most of the cloud's recipes (none deleted here) is blocked and asked about
+PASS after "Put them back here" it syncs normally
+PASS T-M13: a stale backup adds what's missing (even one deleted here), keeps newer notes and offers the old ones in Review
+PASS brought back on purpose: it beats the delete on the other device too
+PASS T-M5: a clock 3 h fast is corrected from the server's time; a later change elsewhere still wins (no review)
+PASS Me says the clock is off
+PASS a taste change alone waits to ride along (no send, still Synced) [0,[{"k":"ok","onlyHere":0,"changes":0,"photosUp":0,"photosWaiting":0,"photosFailed":0,"photosOk":5,"photosUnverified":0,"photosDown":0,"photosMissing":0,"review":1,"fields":1},""]]
+PASS a real change goes out by itself (15 s later, at least 30 s apart), the taste riding along
+PASS Sync health shows the cloud copy's size -> Cloud copy size19 KB of 3.9 MB
+PASS Sync health: comparing with a backup file downloaded now: every number matches
+PASS the activity log lists what sync did on its own
+PASS T-W1: two devices create the first copy at the same moment: both recipes end up everywhere
+PASS T-W2: two devices create the first copy at the same moment on a store whose checks aren't atomic: both recipes end up everywhere
+PASS T-W2: the lost write was noticed and sent again (activity log)
+Blob ops: 41
+PASS no page errors 
+
+all passed

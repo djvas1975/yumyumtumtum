@@ -1,0 +1,332 @@
+PASS 360x800 01-home (top)
+PASS 360x800 02-home-bottom (scrolled to the end)
+PASS 360x800 03-home-refresh (after Refresh)
+FAIL 360x800 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 360x800 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 360x800 the Filter sheet opens
+PASS 360x800 06-filter-sheet
+FAIL 360x800 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 360x800 an idea opens its sheet
+PASS 360x800 08-idea-sheet
+FAIL 360x800 09-holidays -> tap targets under 44 px: Holidays 158x42, Seasons 158x42
+PASS 360x800 10-holidays-bottom
+FAIL 360x800 11-seasons -> tap targets under 44 px: Holidays 158x42, Seasons 158x42
+FAIL 360x800 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19
+PASS 360x800 the Print recipe button is under the directions
+PASS 360x800 13-recipe-bottom (Print recipe button)
+PASS 360x800 14-more-menu
+PASS 360x800 15-holiday-tags
+PASS 360x800 16-print-auto (Layout auto)
+PASS 360x800 16-print-standard (Layout standard)
+PASS 360x800 16-print-compact (Layout compact)
+PASS 360x800 16-print-large (Layout large)
+PASS 360x800 17-print-sheet-end
+FAIL 360x800 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 158x42, New ideas 158x42, Newest first 119x20
+FAIL 360x800 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 158x42, New ideas 158x42, Newest first 119x20
+PASS 360x800 20-me-sync-off
+PASS 360x800 21-sync-code-sheet
+PASS 360x800 Me > Sync & backup says Synced
+PASS 360x800 22-me-synced
+PASS 360x800 23-sync-more
+PASS 360x800 24-sync-health
+PASS 360x800 25-me-bottom
+FAIL 360x800 no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 360x800-dark 01-home (top)
+PASS 360x800-dark 02-home-bottom (scrolled to the end)
+PASS 360x800-dark 03-home-refresh (after Refresh)
+FAIL 360x800-dark 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 360x800-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 360x800-dark the Filter sheet opens
+PASS 360x800-dark 06-filter-sheet
+FAIL 360x800-dark 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 360x800-dark an idea opens its sheet
+PASS 360x800-dark 08-idea-sheet
+FAIL 360x800-dark 09-holidays -> tap targets under 44 px: Holidays 158x42, Seasons 158x42
+PASS 360x800-dark 10-holidays-bottom
+FAIL 360x800-dark 11-seasons -> tap targets under 44 px: Holidays 158x42, Seasons 158x42
+FAIL 360x800-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19
+PASS 360x800-dark the Print recipe button is under the directions
+PASS 360x800-dark 13-recipe-bottom (Print recipe button)
+PASS 360x800-dark 14-more-menu
+PASS 360x800-dark 15-holiday-tags
+PASS 360x800-dark 16-print-auto (Layout auto)
+PASS 360x800-dark 16-print-standard (Layout standard)
+PASS 360x800-dark 16-print-compact (Layout compact)
+PASS 360x800-dark 16-print-large (Layout large)
+PASS 360x800-dark 17-print-sheet-end
+FAIL 360x800-dark 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 158x42, New ideas 158x42, Newest first 119x20
+FAIL 360x800-dark 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 158x42, New ideas 158x42, Newest first 119x20
+PASS 360x800-dark 20-me-sync-off
+PASS 360x800-dark 21-sync-code-sheet
+PASS 360x800-dark Me > Sync & backup says Synced
+PASS 360x800-dark 22-me-synced
+PASS 360x800-dark 23-sync-more
+PASS 360x800-dark 24-sync-health
+PASS 360x800-dark 25-me-bottom
+FAIL 360x800-dark no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 390x844 01-home (top)
+PASS 390x844 02-home-bottom (scrolled to the end)
+PASS 390x844 03-home-refresh (after Refresh)
+FAIL 390x844 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 390x844 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 390x844 the Filter sheet opens
+PASS 390x844 06-filter-sheet
+FAIL 390x844 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 390x844 an idea opens its sheet
+PASS 390x844 08-idea-sheet
+FAIL 390x844 09-holidays -> tap targets under 44 px: Holidays 173x42, Seasons 173x42
+PASS 390x844 10-holidays-bottom
+FAIL 390x844 11-seasons -> tap targets under 44 px: Holidays 173x42, Seasons 173x42
+FAIL 390x844 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 390x844 the Print recipe button is under the directions
+PASS 390x844 13-recipe-bottom (Print recipe button)
+PASS 390x844 14-more-menu
+PASS 390x844 15-holiday-tags
+PASS 390x844 16-print-auto (Layout auto)
+PASS 390x844 16-print-standard (Layout standard)
+PASS 390x844 16-print-compact (Layout compact)
+PASS 390x844 16-print-large (Layout large)
+PASS 390x844 17-print-sheet-end
+FAIL 390x844 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 173x42, New ideas 173x42, Newest first 119x20
+FAIL 390x844 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 173x42, New ideas 173x42, Newest first 119x20
+PASS 390x844 20-me-sync-off
+PASS 390x844 21-sync-code-sheet
+PASS 390x844 Me > Sync & backup says Synced
+PASS 390x844 22-me-synced
+PASS 390x844 23-sync-more
+PASS 390x844 24-sync-health
+PASS 390x844 25-me-bottom
+FAIL 390x844 no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 390x844-dark 01-home (top)
+PASS 390x844-dark 02-home-bottom (scrolled to the end)
+PASS 390x844-dark 03-home-refresh (after Refresh)
+FAIL 390x844-dark 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 390x844-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 390x844-dark the Filter sheet opens
+PASS 390x844-dark 06-filter-sheet
+FAIL 390x844-dark 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 390x844-dark an idea opens its sheet
+PASS 390x844-dark 08-idea-sheet
+FAIL 390x844-dark 09-holidays -> tap targets under 44 px: Holidays 173x42, Seasons 173x42
+PASS 390x844-dark 10-holidays-bottom
+FAIL 390x844-dark 11-seasons -> tap targets under 44 px: Holidays 173x42, Seasons 173x42
+FAIL 390x844-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 390x844-dark the Print recipe button is under the directions
+PASS 390x844-dark 13-recipe-bottom (Print recipe button)
+PASS 390x844-dark 14-more-menu
+PASS 390x844-dark 15-holiday-tags
+PASS 390x844-dark 16-print-auto (Layout auto)
+PASS 390x844-dark 16-print-standard (Layout standard)
+PASS 390x844-dark 16-print-compact (Layout compact)
+PASS 390x844-dark 16-print-large (Layout large)
+PASS 390x844-dark 17-print-sheet-end
+FAIL 390x844-dark 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 173x42, New ideas 173x42, Newest first 119x20
+FAIL 390x844-dark 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 173x42, New ideas 173x42, Newest first 119x20
+PASS 390x844-dark 20-me-sync-off
+PASS 390x844-dark 21-sync-code-sheet
+PASS 390x844-dark Me > Sync & backup says Synced
+PASS 390x844-dark 22-me-synced
+PASS 390x844-dark 23-sync-more
+PASS 390x844-dark 24-sync-health
+PASS 390x844-dark 25-me-bottom
+FAIL 390x844-dark no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 412x915 01-home (top)
+PASS 412x915 02-home-bottom (scrolled to the end)
+PASS 412x915 03-home-refresh (after Refresh)
+FAIL 412x915 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 412x915 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 412x915 the Filter sheet opens
+PASS 412x915 06-filter-sheet
+FAIL 412x915 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 412x915 an idea opens its sheet
+PASS 412x915 08-idea-sheet
+FAIL 412x915 09-holidays -> tap targets under 44 px: Holidays 184x42, Seasons 184x42
+PASS 412x915 10-holidays-bottom
+FAIL 412x915 11-seasons -> tap targets under 44 px: Holidays 184x42, Seasons 184x42
+FAIL 412x915 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 412x915 the Print recipe button is under the directions
+PASS 412x915 13-recipe-bottom (Print recipe button)
+PASS 412x915 14-more-menu
+PASS 412x915 15-holiday-tags
+PASS 412x915 16-print-auto (Layout auto)
+PASS 412x915 16-print-standard (Layout standard)
+PASS 412x915 16-print-compact (Layout compact)
+PASS 412x915 16-print-large (Layout large)
+PASS 412x915 17-print-sheet-end
+FAIL 412x915 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 184x42, New ideas 184x42, Newest first 119x20
+FAIL 412x915 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 184x42, New ideas 184x42, Newest first 119x20
+PASS 412x915 20-me-sync-off
+PASS 412x915 21-sync-code-sheet
+PASS 412x915 Me > Sync & backup says Synced
+PASS 412x915 22-me-synced
+PASS 412x915 23-sync-more
+PASS 412x915 24-sync-health
+PASS 412x915 25-me-bottom
+FAIL 412x915 no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 412x915-dark 01-home (top)
+PASS 412x915-dark 02-home-bottom (scrolled to the end)
+PASS 412x915-dark 03-home-refresh (after Refresh)
+FAIL 412x915-dark 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 412x915-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 412x915-dark the Filter sheet opens
+PASS 412x915-dark 06-filter-sheet
+FAIL 412x915-dark 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 412x915-dark an idea opens its sheet
+PASS 412x915-dark 08-idea-sheet
+FAIL 412x915-dark 09-holidays -> tap targets under 44 px: Holidays 184x42, Seasons 184x42
+PASS 412x915-dark 10-holidays-bottom
+FAIL 412x915-dark 11-seasons -> tap targets under 44 px: Holidays 184x42, Seasons 184x42
+FAIL 412x915-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 412x915-dark the Print recipe button is under the directions
+PASS 412x915-dark 13-recipe-bottom (Print recipe button)
+PASS 412x915-dark 14-more-menu
+PASS 412x915-dark 15-holiday-tags
+PASS 412x915-dark 16-print-auto (Layout auto)
+PASS 412x915-dark 16-print-standard (Layout standard)
+PASS 412x915-dark 16-print-compact (Layout compact)
+PASS 412x915-dark 16-print-large (Layout large)
+PASS 412x915-dark 17-print-sheet-end
+FAIL 412x915-dark 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 184x42, New ideas 184x42, Newest first 119x20
+FAIL 412x915-dark 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 184x42, New ideas 184x42, Newest first 119x20
+PASS 412x915-dark 20-me-sync-off
+PASS 412x915-dark 21-sync-code-sheet
+PASS 412x915-dark Me > Sync & backup says Synced
+PASS 412x915-dark 22-me-synced
+PASS 412x915-dark 23-sync-more
+PASS 412x915-dark 24-sync-health
+PASS 412x915-dark 25-me-bottom
+FAIL 412x915-dark no page or console errors -> Access to fetch at 'https://site20.com/wp-json/wp/v2/posts?slug=orange-chicken&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has been bl
+PASS 800x1280 01-home (top)
+PASS 800x1280 02-home-bottom (scrolled to the end)
+PASS 800x1280 03-home-refresh (after Refresh)
+FAIL 800x1280 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 800x1280 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 800x1280 the Filter sheet opens
+PASS 800x1280 06-filter-sheet
+FAIL 800x1280 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 800x1280 an idea opens its sheet
+PASS 800x1280 08-idea-sheet
+FAIL 800x1280 09-holidays -> tap targets under 44 px: Holidays 334x42, Seasons 334x42
+PASS 800x1280 10-holidays-bottom
+FAIL 800x1280 11-seasons -> tap targets under 44 px: Holidays 334x42, Seasons 334x42
+FAIL 800x1280 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 800x1280 the Print recipe button is under the directions
+FAIL 800x1280 13-recipe-bottom (Print recipe button) -> behind the bottom bar: Saved Dec 25, 2026 · American ends at 1240, bar starts at 1201
+PASS 800x1280 14-more-menu
+PASS 800x1280 15-holiday-tags
+PASS 800x1280 16-print-auto (Layout auto)
+PASS 800x1280 16-print-standard (Layout standard)
+PASS 800x1280 16-print-compact (Layout compact)
+PASS 800x1280 16-print-large (Layout large)
+PASS 800x1280 17-print-sheet-end
+FAIL 800x1280 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 334x42, New ideas 334x42, Newest first 119x20
+FAIL 800x1280 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 334x42, New ideas 334x42, Newest first 119x20
+FAIL 800x1280 20-me-sync-off -> tap targets under 44 px: Add 57x38
+PASS 800x1280 21-sync-code-sheet
+PASS 800x1280 Me > Sync & backup says Synced
+FAIL 800x1280 22-me-synced -> tap targets under 44 px: Add 57x38
+PASS 800x1280 23-sync-more
+PASS 800x1280 24-sync-health
+FAIL 800x1280 25-me-bottom -> tap targets under 44 px: Add 57x38
+FAIL 800x1280 no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+PASS 800x1280-dark 01-home (top)
+PASS 800x1280-dark 02-home-bottom (scrolled to the end)
+PASS 800x1280-dark 03-home-refresh (after Refresh)
+FAIL 800x1280-dark 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 800x1280-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 800x1280-dark the Filter sheet opens
+PASS 800x1280-dark 06-filter-sheet
+FAIL 800x1280-dark 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 800x1280-dark an idea opens its sheet
+PASS 800x1280-dark 08-idea-sheet
+FAIL 800x1280-dark 09-holidays -> tap targets under 44 px: Holidays 334x42, Seasons 334x42
+PASS 800x1280-dark 10-holidays-bottom
+FAIL 800x1280-dark 11-seasons -> tap targets under 44 px: Holidays 334x42, Seasons 334x42
+FAIL 800x1280-dark 12-recipe -> tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19, Ingredients 114x34
+PASS 800x1280-dark the Print recipe button is under the directions
+FAIL 800x1280-dark 13-recipe-bottom (Print recipe button) -> behind the bottom bar: Saved Dec 25, 2026 · American ends at 1240, bar starts at 1201
+PASS 800x1280-dark 14-more-menu
+PASS 800x1280-dark 15-holiday-tags
+PASS 800x1280-dark 16-print-auto (Layout auto)
+PASS 800x1280-dark 16-print-standard (Layout standard)
+PASS 800x1280-dark 16-print-compact (Layout compact)
+PASS 800x1280-dark 16-print-large (Layout large)
+PASS 800x1280-dark 17-print-sheet-end
+FAIL 800x1280-dark 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 334x42, New ideas 334x42, Newest first 119x20
+FAIL 800x1280-dark 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 334x42, New ideas 334x42, Newest first 119x20
+FAIL 800x1280-dark 20-me-sync-off -> tap targets under 44 px: Add 57x38
+PASS 800x1280-dark 21-sync-code-sheet
+PASS 800x1280-dark Me > Sync & backup says Synced
+FAIL 800x1280-dark 22-me-synced -> tap targets under 44 px: Add 57x38
+PASS 800x1280-dark 23-sync-more
+PASS 800x1280-dark 24-sync-health
+FAIL 800x1280-dark 25-me-bottom -> tap targets under 44 px: Add 57x38
+FAIL 800x1280-dark no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+PASS 1280x800 01-home (top)
+PASS 1280x800 02-home-bottom (scrolled to the end)
+PASS 1280x800 03-home-refresh (after Refresh)
+FAIL 1280x800 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 1280x800 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 1280x800 the Filter sheet opens
+PASS 1280x800 06-filter-sheet
+FAIL 1280x800 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 1280x800 an idea opens its sheet
+PASS 1280x800 08-idea-sheet
+FAIL 1280x800 09-holidays -> tap targets under 44 px: Holidays 458x42, Seasons 458x42
+PASS 1280x800 10-holidays-bottom
+FAIL 1280x800 11-seasons -> tap targets under 44 px: Holidays 458x42, Seasons 458x42
+FAIL 1280x800 12-recipe -> tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44
+PASS 1280x800 the Print recipe button is under the directions
+FAIL 1280x800 13-recipe-bottom (Print recipe button) -> behind the bottom bar: Saved Dec 25, 2026 · American ends at 760, bar starts at 721
+PASS 1280x800 14-more-menu
+PASS 1280x800 15-holiday-tags
+PASS 1280x800 16-print-auto (Layout auto)
+PASS 1280x800 16-print-standard (Layout standard)
+PASS 1280x800 16-print-compact (Layout compact)
+PASS 1280x800 16-print-large (Layout large)
+PASS 1280x800 17-print-sheet-end
+FAIL 1280x800 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 458x42, New ideas 458x42, Newest first 119x20
+FAIL 1280x800 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 458x42, New ideas 458x42, Newest first 119x20
+PASS 1280x800 20-me-sync-off
+PASS 1280x800 21-sync-code-sheet
+PASS 1280x800 Me > Sync & backup says Synced
+PASS 1280x800 22-me-synced
+PASS 1280x800 23-sync-more
+PASS 1280x800 24-sync-health
+PASS 1280x800 25-me-bottom
+FAIL 1280x800 no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+PASS 1280x800-dark 01-home (top)
+PASS 1280x800-dark 02-home-bottom (scrolled to the end)
+PASS 1280x800-dark 03-home-refresh (after Refresh)
+FAIL 1280x800-dark 04-foryou -> tap targets under 44 px: Filter ideas 97x38, Refresh 116x38
+FAIL 1280x800-dark 05-foryou-bottom -> tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34
+PASS 1280x800-dark the Filter sheet opens
+PASS 1280x800-dark 06-filter-sheet
+FAIL 1280x800-dark 07-filtered (one filter on) -> tap targets under 44 px: Filter ideas, 1 on 122x38, Refresh 116x38
+PASS 1280x800-dark an idea opens its sheet
+PASS 1280x800-dark 08-idea-sheet
+FAIL 1280x800-dark 09-holidays -> tap targets under 44 px: Holidays 458x42, Seasons 458x42
+PASS 1280x800-dark 10-holidays-bottom
+FAIL 1280x800-dark 11-seasons -> tap targets under 44 px: Holidays 458x42, Seasons 458x42
+FAIL 1280x800-dark 12-recipe -> tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44
+PASS 1280x800-dark the Print recipe button is under the directions
+FAIL 1280x800-dark 13-recipe-bottom (Print recipe button) -> behind the bottom bar: Saved Dec 25, 2026 · American ends at 760, bar starts at 721
+PASS 1280x800-dark 14-more-menu
+PASS 1280x800-dark 15-holiday-tags
+PASS 1280x800-dark 16-print-auto (Layout auto)
+PASS 1280x800-dark 16-print-standard (Layout standard)
+PASS 1280x800-dark 16-print-compact (Layout compact)
+PASS 1280x800-dark 16-print-large (Layout large)
+PASS 1280x800-dark 17-print-sheet-end
+FAIL 1280x800-dark 18-search-mine (My Yums) -> tap targets under 44 px: My Yums · 15 458x42, New ideas 458x42, Newest first 119x20
+FAIL 1280x800-dark 19-search-new (New ideas) -> tap targets under 44 px: My Yums · 15 458x42, New ideas 458x42, Newest first 119x20
+PASS 1280x800-dark 20-me-sync-off
+PASS 1280x800-dark 21-sync-code-sheet
+PASS 1280x800-dark Me > Sync & backup says Synced
+PASS 1280x800-dark 22-me-synced
+PASS 1280x800-dark 23-sync-more
+PASS 1280x800-dark 24-sync-health
+PASS 1280x800-dark 25-me-bottom
+FAIL 1280x800-dark no page or console errors -> Access to fetch at 'https://site21.com/wp-json/wp/v2/posts?slug=instant-pot-pot-roast&_fields=id,link,title,content,yoast_head_json,jetpack_featured_media_url' from origin 'http://localhost:8781' has 
+
+100 failed
