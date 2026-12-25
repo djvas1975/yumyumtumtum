@@ -4,7 +4,7 @@
 // Synthetic data only. Gemini is a pretend answer from the loopback server.
 'use strict';
 const path = require('node:path');
-const { H, assert } = require('../lib/harness.cjs');
+const { H, assert, netProbe } = require('../lib/harness.cjs');
 
 const COOKIES = `Test Spice Cookies
 Ingredients
@@ -46,9 +46,9 @@ async function tapStable(p, loc, what, out, dev) {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   let last = null;
   for (let i = 0; i < 20; i++) { const b = await loc.boundingBox().catch(() => null); if (b && last && Math.abs(b.y - last.y) < 0.5 && Math.abs(b.x - last.x) < 0.5) break; last = b; await p.waitForTimeout(150); }
-  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); const ov = await p.evaluate(OVERFLOW).catch(() => null); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).replace(/\x1b\[[0-9;]*m/g, '').split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), tapped directly; screen in ' + n + (ov ? '; page ' + ov.scrollWidth + ' px wide on a ' + ov.innerWidth + ' px screen, panned ' + ov.panX + ' px' + (ov.wider.length ? ', sticking out: ' + ov.wider.join(' | ') : '') : '')); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
+  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); const ov = await p.evaluate(OVERFLOW).catch(() => null); if (MARK) MARK({ direct: what }); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).replace(/\x1b\[[0-9;]*m/g, '').split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), so the click was dispatched straight to the element (functional check only, not a verified tap); screen in ' + n + (ov ? '; page ' + ov.scrollWidth + ' px wide on a ' + ov.innerWidth + ' px screen, panned ' + ov.panX + ' px' + (ov.wider.length ? ', sticking out: ' + ov.wider.join(' | ') : '') : '')); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
 }
-let OUT = null, DEV = null;
+let OUT = null, DEV = null, MARK = null;
 // the page fits the screen, measured without the preview-only tools (".pvtools", the pretend-cloud buttons that exist only
 // on previews); if those tools alone make the page wider, that is reported as a preview-only note, not hidden
 async function fitsReal(p, where) {
@@ -87,15 +87,39 @@ async function paste(p, fixture, name) {
 const unit = (p, u) => p.locator('[data-act="svunits"][data-units="' + u + '"]').click();
 const scale = (p, f) => p.locator('[data-act="svset"][data-sv="' + f + '"]').click();
 
-// ctx: {page, dev, run, out, w, h, version, layer, print(p, dev, layout) -> checks the print output, rotate(p) -> turns
-// to landscape and back, gemini: true to run the consent checks (needs https, so simulated only), st}
+// The tests by stable id (the report requires these ids per device, from the candidate file). Names are for people.
+const TESTS = {
+  network: 'network isolation verified before testing',
+  preview: 'isolated preview and version',
+  paste: 'paste and save test recipe via UI',
+  scale: '2x and half scale; ambiguous lines retained',
+  temps: 'signed/cold temperature and paired units',
+  print: 'print at 2x: Standard and Large print',
+  cards: 'three technique cards via recipe UI',
+  cooking: 'cooking mode, then landscape',
+  rail: 'tablet: side rail',
+  gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
+  mefits: 'Me page fits the screen width',
+  errors: 'no uncaught app errors',
+};
+
+// ctx: {page, dev, run, mark, out, w, h, version, print(p, dev, layout) -> checks the print output, rotate(p) -> turns
+// to landscape and back, gemini: true to run the consent checks (needs https), st}
 async function checklist(ctx) {
-  const { page: p, dev, run, out, w } = ctx; OUT = out; DEV = dev;
+  const { page: p, dev, run, out, w } = ctx; OUT = out; DEV = dev; MARK = ctx.mark || null;
   // after a failure, close any open sheet or cooking screen so the next test starts clean
   const reset = async () => { for (let i = 0; i < 3; i++) { const c = p.locator('#sheet:not([hidden]) [data-act="closesheet"]'); if (await c.count()) await c.last().click().catch(() => {}); } if (await p.locator('[data-act="cookleave"]').count()) await p.locator('[data-act="cookleave"]').first().click().catch(() => {}); };
-  const R = async (name, fn, needs) => { const ok = await run(dev, p, name, fn, needs); if (!ok) await reset().catch(() => {}); return ok; };
+  const R = async (id, fn, needs = []) => { const ok = await run(dev, p, id, TESTS[id], fn, ['network', ...needs.filter(n => n !== 'network')]); if (!ok) await reset().catch(() => {}); return ok; };
   const errors = []; p.on('pageerror', e => errors.push(e.message));
-  await R('isolated preview and version', async () => {
+  // fail closed: nothing else runs on this device unless every outside address is refused from inside the page
+  await run(dev, p, 'network', TESTS.network, async () => {
+    await p.goto(ctx.url); await p.waitForLoadState('domcontentloaded');
+    const r = await netProbe(p);
+    ctx.netProbe = r;
+    const open = Object.entries(r).filter(([, v]) => v !== 'refused');
+    assert.deepEqual(open, [], 'outside addresses were not refused: ' + JSON.stringify(r));
+  });
+  await R('preview', async () => {
     await p.goto(ctx.url); await p.waitForLoadState('domcontentloaded');
     ctx.w = await p.evaluate(() => innerWidth); // measured on the page (a blank tab reports 980 on Android)
     await tab(p, 'me');
@@ -104,20 +128,20 @@ async function checklist(ctx) {
     assert.ok(await p.locator('link[rel="manifest"]').count() === 0, 'manifest active in preview');
     await fitsReal(p, 'Me page');
   });
-  await R('paste and save test recipe via UI', () => paste(p, COOKIES, 'Test Spice Cookies'), ['isolated preview and version']);
-  await R('2x and half scale; ambiguous lines retained', async () => {
+  await R('paste', () => paste(p, COOKIES, 'Test Spice Cookies'), ['preview']);
+  await R('scale', async () => {
     await scale(p, 1); await scale(p, 2);
     await H.match(p, '#sec-ing', /1\/16 tsp cayenne/); await H.match(p, '#sec-ing', /1\/64 tsp saffron/); await H.match(p, '#sec-ing', /2 cups flour \(250 g\)/); await H.match(p, '#sec-ing', /Use 2× each/);
     await H.match(p, 'body', /2 tbsp almond butter\s*as written/); await H.match(p, 'body', /1 cup butter beans\s*as written/);
     await p.locator('#sec-ing').scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(300);
     await H.shot(p, path.join(out, dev + '-scaled.png'), ctx.fullShots !== false);
     await scale(p, .5); await H.match(p, '#sec-ing', /1\/256 tsp saffron/); await H.match(p, '#sec-ing', /Use ½× each/); await H.noOverflow(p);
-  }, ['paste and save test recipe via UI']);
-  await R('signed/cold temperature and paired units', async () => {
+  }, ['paste']);
+  await R('temps', async () => {
     await scale(p, 1); await unit(p, 'us'); await H.match(p, 'body', /-1°F \(-18°C\)/); await H.match(p, '#sec-ing', /1 cup flour/); await unit(p, 'metric');
     await H.match(p, '#sec-ing', /125 g flour/); await H.match(p, 'body', /175°C \(350°F\)/); await H.match(p, 'body', /4°C \(40°F\)/); await unit(p, 'asis');
-  }, ['paste and save test recipe via UI']);
-  await R('print at 2x: Standard and Large print', async () => {
+  }, ['paste']);
+  await R('print', async () => {
     await scale(p, 2);
     for (const layout of ['standard', 'large']) {
       await p.locator('[data-act="print"]').first().click();
@@ -129,32 +153,40 @@ async function checklist(ctx) {
       await ctx.print(p, dev, layout);
     }
     await scale(p, 1);
-  }, ['paste and save test recipe via UI']);
-  await R('three technique cards via recipe UI', async () => {
+  }, ['paste']);
+  await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');
     const cards = [['Thawing meat and poultry safely', /^(?=[\s\S]*40°F \(4°C\) or below)(?=[\s\S]*one exception is a slow cooker)/i], ['Slow cooker food safety', /165°F[\s\S]*140°F/], ['Instant Pot says', /fully depressurized/i]];
     for (const [name, re] of cards) { await p.locator('.tipchip').filter({ hasText: name }).first().click(); await H.match(p, '#sheet', re); await p.locator('#sheet [data-act="closesheet"]').last().click(); }
-  }, ['isolated preview and version']);
-  await R('cooking mode, then landscape', async () => {
+  }, ['preview']);
+  await R('cooking', async () => {
     await p.locator('[data-act="cookstart"]').click(); await p.locator('.cm-body').waitFor();
     if (await p.locator('.cm-prepbody').count()) await p.locator('.cm-foot [data-act="cooknext"]').last().click();
     await p.locator('.cm-text').waitFor(); await p.locator('.cm-more .tipchip').first().click(); await H.match(p, '#sheet', /40°F/); await p.locator('#sheet [data-act="closesheet"]').last().click();
     await H.noOverflow(p);
     if (ctx.rotate && ctx.w >= 768 || ctx.rotateAll) await ctx.rotate(p, async () => { await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-landscape.png'), false); });
     await p.locator('[data-act="cookleave"]').click();
-  }, ['three technique cards via recipe UI']);
-  if (ctx.w >= 768) await R('tablet: side rail', async () => {
+  }, ['cards']);
+  if (ctx.w >= 768) await R('rail', async () => {
     await tab(p, 'home');
     const b = await p.locator('#tabs').boundingBox();
     assert.ok(b && b.x <= 1 && b.height > b.width && b.width <= 120, 'the tabs are not a side rail: ' + JSON.stringify(b));
     await H.shot(p, path.join(out, dev + '-home.png'), false);
-  }, ['isolated preview and version']);
-  if (ctx.gemini) await R('Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself', async () => {
+  }, ['preview']);
+  if (ctx.gemini) await R('gemini', async () => {
     const st = ctx.st;
     await tab(p, 'me'); const sw = p.locator('[data-gemauto]'); if (await sw.isChecked()) await tapStable(p, sw, 'Gemini switch', out, dev);
     assert.ok(!(await sw.isChecked()), 'the Gemini switch did not turn off');
     await tab(p, 'yums'); const initial = st.gemCalls;
-    const add = async () => { await p.locator('#pvib-image').setInputFiles({ name: 'qa-recipe.png', mimeType: 'image/png', buffer: PNG }); };
+    // the file is handed to the page's own picker input (no system file picker, on either layer); Chrome for Android
+    // can't take a file from this machine, so there the same File is built inside the page
+    const add = async () => {
+      try { await p.locator('#pvib-image').setInputFiles({ name: 'qa-recipe.png', mimeType: 'image/png', buffer: PNG }); }
+      catch (e) {
+        await p.evaluate(b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          const dt = new DataTransfer(); dt.items.add(new File([u], 'qa-recipe.png', { type: 'image/png' })); const el = document.querySelector('#pvib-image'); el.files = dt.files; el.dispatchEvent(new Event('change', { bubbles: true })); }, PNG.toString('base64'));
+      }
+    };
     await add(); await p.locator('.ibitem').first().waitFor(); await add();
     await p.waitForFunction(() => document.querySelectorAll('.ibitem').length >= 2);
     await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].every(a => a.innerText.includes('Not read yet')));
@@ -168,12 +200,12 @@ async function checklist(ctx) {
     await tab(p, 'yums'); await add();
     await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].length >= 3 && [...document.querySelectorAll('.ibitem')].every(a => /Ready|Looks like one you have/.test(a.innerText)), null, { timeout: 20000 });
     assert.equal(st.gemCalls, initial + 3);
-  }, ['isolated preview and version']);
-  await R('Me page fits the screen width', async () => {
+  }, ['preview']);
+  await R('mefits', async () => {
     await tab(p, 'me'); await p.waitForTimeout(300);
     await fitsReal(p, 'Me page (after the Inbox was used)');
-  }, ['isolated preview and version']);
-  await R('no uncaught app errors', async () => assert.deepEqual(errors, []));
+  }, ['preview']);
+  await R('errors', async () => assert.deepEqual(errors, []));
   if (NOTES.length) ctx.notes = (ctx.notes || []).concat(NOTES.splice(0).map(n => ctx.dev + ': ' + n));
 }
 
@@ -186,4 +218,4 @@ const PHYSICAL_ONLY = [
   'Your tablet\'s own screen and One UI settings (font size, display zoom)',
 ];
 
-module.exports = { checklist, makeApi, PHYSICAL_ONLY, COOKIES, CHILI };
+module.exports = { checklist, makeApi, PHYSICAL_ONLY, TESTS, COOKIES, CHILI };

@@ -1,17 +1,19 @@
 name: qa-bot
-# The reusable QA bot (ChatGPT's v1.0, extended by Claude, Dec 25, 2026). Runs the app's release checklist on GitHub's
-# free machines in two layers, each reported separately:
+# The shared QA bot (ChatGPT's v1.0, extended by Claude). Runs an app's release checklist on GitHub's free machines in
+# two layers, each reported separately:
 #   simulated  desktop Chromium at phone and tablet sizes (fast, exact, not Android)
 #   emulator   Chrome for Android on an Android emulator (real Android Chrome, print screen, rotation, dark theme)
-# Earlier verified results (the full regression run) are reused, not repeated. Physical-only checks are listed, never
-# marked passed. The candidate is checked out read-only; nothing here builds, merges or deploys it.
+# The verdict is strict (qa/report.cjs): right build, every required device and test, approved NOT RUN only, evidence
+# present, network isolation verified first, and the self-check must catch the previous build. Nothing is suppressed:
+# a failing report, upload, scan or push fails the run. Small results are committed to ci-verify/qa-results/run-N;
+# screenshots and PDFs stay in the run's artifacts (30 days). Nothing here builds, merges or deploys the app.
 on:
   push:
     branches: [ci-verify]
     paths: ['qa/**', '.github/workflows/qa-bot.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: qa-bot
   cancel-in-progress: false
@@ -19,44 +21,76 @@ env:
   PW_VERSION: 1.63.0
 
 jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The bot's own self-tests (bad results must be refused)
+        run: node qa/selftest/bot.test.cjs
+
   prep:
+    needs: selftest
     runs-on: ubuntu-latest
     outputs:
       commit: ${{ steps.c.outputs.commit }}
       tree: ${{ steps.c.outputs.tree }}
       sha: ${{ steps.c.outputs.sha }}
       version: ${{ steps.c.outputs.version }}
+      prev_commit: ${{ steps.c.outputs.prev_commit }}
+      prev_version: ${{ steps.c.outputs.prev_version }}
+      base_commit: ${{ steps.c.outputs.base_commit }}
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - id: c
         run: |
-          for k in commit tree indexSha256 version; do echo "$k=$(node -p "require('./qa/candidate.json').$k")"; done | sed 's/^indexSha256=/sha=/' >> "$GITHUB_OUTPUT"
+          node -e "
+            const c = require('./qa/candidate.json'), o = [];
+            o.push('commit=' + c.commit, 'tree=' + c.tree, 'sha=' + c.indexSha256, 'version=' + c.version);
+            o.push('prev_commit=' + c.selfcheck.commit, 'prev_version=' + c.selfcheck.version, 'base_commit=' + c.baseline.commit);
+            for (const l of o) if (!/^[a-z_]+=[0-9a-f.]+$/.test(l)) { console.error('bad value: ' + l); process.exit(1); }
+            console.log(o.join('\n'));
+          " >> "$GITHUB_OUTPUT"
 
   simulated:
     needs: prep
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    env:
+      CANDIDATE_SHA: ${{ needs.prep.outputs.commit }}
+      CANDIDATE_TREE: ${{ needs.prep.outputs.tree }}
+      EXPECTED_INDEX_SHA256: ${{ needs.prep.outputs.sha }}
+      EXPECT_VERSION: ${{ needs.prep.outputs.version }}
+      QA_RUN_ID: ${{ github.run_id }}
+      QA_REQUIRE_HOSTS_BLOCK: '1'
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - uses: actions/checkout@v4
-        with: { ref: '${{ needs.prep.outputs.commit }}', path: candidate, persist-credentials: false, fetch-depth: 2 }
+        with: { ref: '${{ needs.prep.outputs.commit }}', path: candidate, persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Check the candidate is exactly the frozen one
         run: |
-          test "$(git -C candidate rev-parse HEAD)" = "${{ needs.prep.outputs.commit }}"
-          test "$(git -C candidate rev-parse 'HEAD^{tree}')" = "${{ needs.prep.outputs.tree }}"
-          echo "${{ needs.prep.outputs.sha }}  candidate/index.html" | sha256sum --check
-      - name: Block the live app, the API and Gemini on this machine
-        run: echo '127.0.0.1 yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com' | sudo tee -a /etc/hosts
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C candidate rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          echo "$EXPECTED_INDEX_SHA256  candidate/index.html" | sha256sum --check
       - name: Install Playwright Chromium
         run: |
           npm install --no-save --no-package-lock playwright@$PW_VERSION
           npx playwright install --with-deps chromium
           sudo apt-get install -y -qq poppler-utils
+      - name: Block the live app, the API and Gemini on this machine, and prove it (fail closed)
+        run: |
+          echo '127.0.0.1 yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com' | sudo tee -a /etc/hosts
+          for h in yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com; do
+            test "$(getent hosts $h | awk '{print $1}')" = "127.0.0.1" || { echo "$h is not blocked"; exit 1; }
+          done
       - name: Run the checklist (simulated)
-        env: { EXPECTED_INDEX_SHA256: '${{ needs.prep.outputs.sha }}', CANDIDATE_SHA: '${{ needs.prep.outputs.commit }}', EXPECT_VERSION: '${{ needs.prep.outputs.version }}' }
+        # exits non-zero only if the runner itself broke (no results); test failures are judged by the report job
         run: node qa/run-sim.cjs candidate qa-evidence/simulated
       - name: Read the printed PDFs back
         if: always()
@@ -67,27 +101,42 @@ jobs:
             grep -q 'Test Spice Cookies' "$f.txt" && grep -q '250 g' "$f.txt" && grep -q 'as written' "$f.txt" || { echo "PDF check failed: $f"; exit 1; }
             n=$((n+1))
           done
-          test $n -ge 6 || { echo "expected 6 PDFs, got $n"; exit 1; }
-      - name: Self-check, the checks still catch real failures (they must fail on the previous candidate, 2.9.2)
+          test $n -ge 6 || { echo "expected at least 6 PDFs, got $n"; exit 1; }
+      - name: Self-check on the previous build (it must fail the checks that prove the new fixes)
         if: always()
         run: |
-          mkdir -p prev && git -C candidate fetch -q --depth 1 origin 75bc22809696deedc7073527dd019f5c9f9d8ba4 && git -C candidate show FETCH_HEAD:index.html > prev/index.html
-          EXPECT_VERSION=2.9.2 node qa/run-sim.cjs prev qa-evidence/selfcheck-2.9.2 || true
-          node -e "const r=require('./qa-evidence/selfcheck-2.9.2/results.json'); console.log(JSON.stringify(r.summary)); if(r.summary.failed<6){console.error('the checklist did not catch 2.9.2');process.exit(1)}"
+          mkdir -p prev && git -C candidate show "${{ needs.prep.outputs.prev_commit }}:index.html" > prev/index.html
+          EXPECTED_INDEX_SHA256= EXPECT_VERSION=${{ needs.prep.outputs.prev_version }} QA_DEVICES=phone-light,phone-dark,tablet node qa/run-sim.cjs prev qa-evidence/selfcheck || true
+          test -s qa-evidence/selfcheck/results.json
+      - name: Narrow screens, candidate vs the live baseline
+        if: always()
+        run: |
+          git -C candidate show "${{ needs.prep.outputs.base_commit }}:index.html" > base.html
+          node qa/yumyum/widths.cjs candidate/index.html base.html qa-evidence/widths.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: qa-simulated, path: qa-evidence/, retention-days: 30 }
+        with: { name: qa-simulated, path: qa-evidence/, retention-days: 30, if-no-files-found: error }
 
   emulator:
     needs: prep
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
+    env:
+      CANDIDATE_SHA: ${{ needs.prep.outputs.commit }}
+      CANDIDATE_TREE: ${{ needs.prep.outputs.tree }}
+      EXPECTED_INDEX_SHA256: ${{ needs.prep.outputs.sha }}
+      EXPECT_VERSION: ${{ needs.prep.outputs.version }}
+      QA_RUN_ID: ${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - uses: actions/checkout@v4
         with: { ref: '${{ needs.prep.outputs.commit }}', path: candidate, persist-credentials: false }
-      - run: echo "${{ needs.prep.outputs.sha }}  candidate/index.html" | sha256sum --check
+      - name: Check the candidate is exactly the frozen one
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C candidate rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          echo "$EXPECTED_INDEX_SHA256  candidate/index.html" | sha256sum --check
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm install --no-save --no-package-lock playwright@$PW_VERSION
@@ -98,7 +147,6 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Run the checklist in Chrome for Android (emulator)
         uses: reactivecircus/android-emulator-runner@v2
-        env: { EXPECTED_INDEX_SHA256: '${{ needs.prep.outputs.sha }}', CANDIDATE_SHA: '${{ needs.prep.outputs.commit }}', EXPECT_VERSION: '${{ needs.prep.outputs.version }}' }
         with:
           api-level: 36
           target: google_apis
@@ -110,24 +158,52 @@ jobs:
           script: PATH=$ANDROID_HOME/platform-tools:$PATH node qa/run-android.cjs candidate qa-evidence/emulator
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: qa-emulator, path: qa-evidence/, retention-days: 30 }
+        with: { name: qa-emulator, path: qa-evidence/, retention-days: 30, if-no-files-found: error }
 
   report:
     needs: [prep, simulated, emulator]
-    if: always()
+    if: always() && needs.prep.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - uses: actions/download-artifact@v4
         with: { path: dl }
-      - name: Write the report and keep it on this branch
+        continue-on-error: true   # a missing artifact shows up as missing results in the verdict
+      - name: Write the verdict (strict)
+        id: verdict
         run: |
           d=ci-verify/qa-results/run-${{ github.run_number }}
           mkdir -p "$d"
-          cp -r dl/qa-simulated/* "$d"/ 2>/dev/null || true
-          cp -r dl/qa-emulator/* "$d"/ 2>/dev/null || true
-          node qa/report.cjs qa/candidate.json "$d/REPORT.md" "$d/simulated/results.json" "$d/emulator/results.json" || true
-          find "$d" -name '*.pdf.txt' -delete
-          git config user.name djvas1975; git config user.email djvas1975@users.noreply.github.com
-          git add "$d"; git commit -q -m "qa-bot results, run ${{ github.run_number }} [skip ci]" && git pull -q --rebase && git push -q || echo "nothing to commit"
+          set +e
+          node qa/report.cjs --candidate qa/candidate.json --out "$d" \
+            --layer simulated=dl/qa-simulated/simulated/results.json --layer emulator=dl/qa-emulator/emulator/results.json \
+            --evidence simulated=dl/qa-simulated/simulated --evidence emulator=dl/qa-emulator/emulator \
+            --selfcheck dl/qa-simulated/selfcheck/results.json --widths dl/qa-simulated/widths.json \
+            --run-id ${{ github.run_id }} --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          code=$?
+          set -e
+          test $code -le 1 || { echo "the report generator itself failed (exit $code)"; exit 1; }
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # keep only small files in the repo: results, verdict, bug reports, and screenshots of failures and refused taps
+          for L in simulated emulator selfcheck; do
+            if [ -f dl/qa-*/$L/results.json ]; then mkdir -p "$d/$L"; cp dl/qa-*/$L/results.json "$d/$L/"; cp dl/qa-*/$L/*FAIL*.png dl/qa-*/$L/NOTE-*.png "$d/$L/" 2>/dev/null || true; fi
+          done
+          [ -f dl/qa-simulated/widths.json ] && cp dl/qa-simulated/widths.json "$d/" || true
           cat "$d/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Refuse to publish anything secret or personal
+        run: node qa/lib/scan.cjs ci-verify/qa-results/run-${{ github.run_number }}
+      - name: Commit the results to ci-verify
+        run: |
+          d=ci-verify/qa-results/run-${{ github.run_number }}
+          git config user.name djvas1975; git config user.email djvas1975@users.noreply.github.com
+          git add "$d"
+          git commit -q -m "qa-bot results, run ${{ github.run_number }} [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          echo "could not push the results"; exit 1
+      - name: Fail the run unless the verdict is PASS
+        run: |
+          test "${{ steps.verdict.outputs.code }}" = "0" || { echo "verdict is not PASS, see REPORT.md and BUGS.md"; exit 1; }

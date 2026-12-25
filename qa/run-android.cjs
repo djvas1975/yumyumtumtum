@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const { _android } = require('playwright');
-const { startServer, recorder, H, assert } = require('./lib/harness.cjs');
+const { startServer, recorder, identity, H, assert } = require('./lib/harness.cjs');
 const { checklist, makeApi } = require('./yumyum/checklist.cjs');
 
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/emulator');
@@ -18,22 +18,28 @@ const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 60000 
 const sh = cmd => adb('shell', cmd);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PORT = 8790;
-// phone: the emulator's own screen; tablet: the same emulator set to an 800 x 1280 CSS-pixel screen, like a 10" tablet
+// phone: the emulator's own screen; tablet: the same emulator set to an 800 x 1280 CSS-pixel screen, like a 10" tablet.
+// emu-phone-zoom-130: Android's font size at 130% with Chrome's Accessibility Page Zoom, which turns the OS font size
+// into page zoom (rolling out in Chrome; on by flag here). If Chrome doesn't zoom, the screen's density is raised 30%
+// instead (Android's Display size / Samsung's Screen zoom), which has the same effect on the page. Either way the page
+// gets about 30% fewer CSS pixels, and the method used is in the report.
 const DEVICES = [
-  { dev: 'emu-phone-light', size: null, dark: false },
+  { dev: 'emu-phone-light', size: null, dark: false, gemini: true },
   { dev: 'emu-phone-dark', size: null, dark: true },
   { dev: 'emu-tablet', size: ['1600x2560', 320], dark: false },
-  // Android's own bigger text (Settings > Display > Font size), which Chrome follows: 130%
-  { dev: 'emu-phone-big-text', size: null, dark: false, font: 1.3 },
+  { dev: 'emu-phone-zoom-130', size: null, dark: false, font: 1.3, zoom: true },
 ];
+const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
 
 async function focus() { try { return (sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -2') || ''); } catch (e) { return ''; } }
 function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20, timeout: 30000 })); return true; } catch (e) { return false; } }
 
 (async () => {
-  const rec = recorder({ app: 'yumyum', layer: 'emulator', out, meta: { indexSha256: sha, commit: process.env.CANDIDATE_SHA || 'local', version } });
+  const rec = recorder({ app: 'yumyum', layer: 'emulator', out, meta: { ...identity(sha, version), input: 'taps are input sent through Chrome\'s DevTools protocol at the element\'s position, not a finger' } });
   const { api, st } = makeApi();
-  const srv = await startServer({ page, api, secure: false, port: PORT });
+  // https, like the real app (the screenshot and Gemini features need it); Chrome is told to accept the test certificate
+  const srv = await startServer({ page, api, secure: true, port: PORT });
+  const URL0 = 'https://localhost:' + PORT + '/';
   let ctxB = null, device = null;
   try {
     rec.result.meta.android = sh('getprop ro.build.version.release') + ' (API ' + sh('getprop ro.build.version.sdk') + '), ' + sh('getprop ro.product.model') + ', build ' + sh('getprop ro.build.type');
@@ -42,23 +48,43 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
     if (!/\d/.test(rec.result.meta.chrome)) throw new Error('Chrome is not installed on this emulator image');
     // no internet for the emulator: only the loopback server (through adb) can be reached, so nothing reaches Vercel,
     // Gemini or any site even if preview isolation broke
-    try { sh('svc wifi disable'); sh('svc data disable'); rec.result.meta.network = 'wifi and mobile data off; only adb reverse to the loopback server'; } catch (e) { rec.result.meta.network = 'could not turn the network off: ' + e.message; }
+    // fail closed: if the network can't be turned off, or the emulator can still reach the internet, nothing runs
+    sh('svc wifi disable'); sh('svc data disable'); await sleep(3000);
+    const ping = sh('ping -c 1 -W 3 8.8.8.8 2>&1; echo "rc=$?"');
+    if (/ 1 received|bytes from/.test(ping)) throw new Error('the emulator can still reach the internet after turning wifi and data off: ' + ping.split('\n')[1]);
+    rec.result.meta.network = 'wifi and mobile data off; ping 8.8.8.8 ' + (/not permitted|not found|inaccessible/i.test(ping) ? 'not available (' + ping.split('\n')[0].slice(0, 60) + '), so only the in-page check below counts' : 'unreachable') + '; every device also checks from inside the page before testing; only adb reverse reaches the loopback server';
     adb('reverse', 'tcp:' + PORT, 'tcp:' + PORT); // the emulator's localhost:8790 is this machine's loopback server
     sh('am set-debug-app --persistent com.android.chrome'); // lets Chrome read the test's command-line flags (no first-run screens)
     [device] = await _android.devices();
     if (!device) throw new Error('no Android device found');
+    const physDensity = +(sh('wm density').match(/Physical density: (\d+)/) || [])[1] || 420;
     for (const D of DEVICES) {
-      sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
-      sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(D.size ? 'wm density ' + D.size[1] : 'wm density reset');
-      sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));
-      sh('settings put system font_scale ' + (D.font || 1.0));
-      sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0');
-      await sleep(1500);
-      await device.shell('am force-stop com.android.chrome');
-      ctxB = await device.launchBrowser();
-      const p = ctxB.pages()[0] || await ctxB.newPage();
+      if (ONLY && !ONLY.includes(D.dev)) continue;
+      const setup = async (density) => {
+        sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
+        sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(density ? 'wm density ' + density : D.size ? 'wm density ' + D.size[1] : 'wm density reset');
+        sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));
+        sh('settings put system font_scale ' + (D.font || 1.0));
+        sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0');
+        await sleep(1500);
+        await device.shell('am force-stop com.android.chrome');
+        const args = ['--ignore-certificate-errors'].concat(D.zoom ? ['--enable-features=AccessibilityPageZoom'] : []);
+        return device.launchBrowser({ args, ignoreHTTPSErrors: true });
+      };
+      ctxB = await setup(null);
+      let p = ctxB.pages()[0] || await ctxB.newPage();
+      const notes = [];
+      if (D.zoom) {
+        await p.goto(URL0); const w0 = await p.evaluate(() => innerWidth);
+        if (w0 > 340) { // Chrome didn't turn the font size into zoom: raise the density 30% instead
+          await ctxB.close().catch(() => {});
+          ctxB = await setup(Math.round(physDensity * 1.3)); p = ctxB.pages()[0] || await ctxB.newPage();
+          await p.goto(URL0); const w1 = await p.evaluate(() => innerWidth);
+          notes.push(D.dev + ': Chrome did not zoom from the 130% font size (page ' + w0 + ' CSS px), so the density was raised 30% (' + physDensity + ' -> ' + Math.round(physDensity * 1.3) + '): page ' + w1 + ' CSS px');
+        } else notes.push(D.dev + ': Chrome turned the 130% font size into page zoom: page ' + w0 + ' CSS px');
+      }
       try {
-        const ctx = { page: p, dev: D.dev, run: rec.run, out, url: 'http://localhost:' + PORT + '/', version, st, gemini: false, rotateAll: true, fullShots: false,
+        const ctx = { page: p, dev: D.dev, run: rec.run, mark: rec.mark, out, url: URL0, version, st, gemini: !!D.gemini, rotateAll: true, fullShots: false, notes,
           // the app's Print or save as PDF opens Android's own print screen: wait for it, keep a picture, go back
           print: async (pg, d, layout) => {
             let f = '';
@@ -83,15 +109,15 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
       } finally { await ctxB.close().catch(() => {}); ctxB = null; }
     }
   } catch (e) {
-    rec.result.tests.push({ device: 'emulator', name: 'setup', status: 'FAIL', error: String(e && e.stack || e).slice(0, 1500) });
+    rec.result.tests.push({ device: 'emulator', id: 'setup', name: 'setup', status: 'FAIL', error: String(e && e.stack || e).slice(0, 1500) });
     console.error('emulator setup failed:', String(e));
   } finally {
     try { sh('wm size reset'); sh('wm density reset'); sh('cmd uimode night no'); sh('settings put system font_scale 1.0'); } catch (e) {}
     srv.close();
-    rec.skip('emulator', 'Gemini consent checks', 'need https on the page; covered in the simulated layer and by tests/inbox-safety.playwright.js');
-    const r = rec.finish({ geminiCalls: st.gemCalls });
+    rec.finish({ geminiCalls: st.gemCalls });
     if (device) await device.close().catch(() => {});
-    // the Android connection can keep Node running: end explicitly once the results are written
-    process.exit(r.summary.failed || r.summary.blocked ? 1 : 0);
+    // the Android connection can keep Node running: end explicitly once the results are written. Test failures are the
+    // report's to judge; a broken runner shows up as a setup failure or missing results there
+    process.exit(0);
   }
 })();

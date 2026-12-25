@@ -33,35 +33,68 @@ async function startServer({ page, api, secure = true, port = 0 }) {
   return { url, port: srv.address().port, close: () => { srv.close(); if (certDir) fs.rmSync(certDir, { recursive: true, force: true }); } };
 }
 
-// results: one entry per test, with its layer and device; a failure keeps its screenshot; BLOCKED when a needed test failed
+// The identity every results file carries, so the report can refuse results from another commit, page or run.
+// Env: CANDIDATE_SHA (commit), CANDIDATE_TREE, EXPECT_VERSION, QA_RUN_ID (the GitHub run; 'local' otherwise).
+function identity(indexSha256, version) {
+  return { commit: process.env.CANDIDATE_SHA || 'local', tree: process.env.CANDIDATE_TREE || 'local', indexSha256, version, runId: process.env.QA_RUN_ID || 'local' };
+}
+
+// results: one entry per test (stable id, readable name, device); a failure keeps its screenshot; BLOCKED when a needed
+// test failed. mark() adds facts to the test that is running, e.g. {direct: 'Gemini switch'} when a tap had to be
+// dispatched straight to the element: such a test proves the app's function, not that a finger's tap reaches it.
 function recorder({ app, layer, out, meta }) {
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }); // no stale evidence from an earlier run
   const result = { app, layer, startedAt: new Date().toISOString(), meta: meta || {}, tests: [] };
   const failed = new Set();
-  async function run(dev, page, name, fn, needs = []) {
-    const key = dev + '|' + name, miss = needs.filter(n => failed.has(dev + '|' + n));
-    if (miss.length) { failed.add(key); result.tests.push({ device: dev, name, status: 'BLOCKED', error: 'needs: ' + miss.join(', ') }); console.error('BLOCKED', dev, name); return false; }
-    const t0 = Date.now();
-    try { await fn(); result.tests.push({ device: dev, name, status: 'PASS', ms: Date.now() - t0 }); console.log('PASS', dev, name); return true; }
+  let cur = null;
+  const mark = m => { if (!cur) return; for (const [k, v] of Object.entries(m)) (cur[k] = cur[k] || []).push(v); };
+  const entry = (dev, id, name, status, more) => {
+    const e = { device: dev, id, name, status, ...more };
+    if (cur && cur.direct) { e.input = 'direct'; e.directTaps = cur.direct; }
+    result.tests.push(e); return e;
+  };
+  async function run(dev, page, id, name, fn, needs = []) {
+    const miss = needs.filter(n => failed.has(dev + '|' + n));
+    if (miss.length) { failed.add(dev + '|' + id); entry(dev, id, name, 'BLOCKED', { error: 'needs: ' + miss.join(', ') }); console.error('BLOCKED', dev, id); return false; }
+    const t0 = Date.now(); cur = {};
+    try { await fn(); entry(dev, id, name, 'PASS', { ms: Date.now() - t0 }); console.log('PASS', dev, id, cur.direct ? '(functional: direct tap)' : ''); return true; }
     catch (e) {
-      failed.add(key);
-      const shot = (dev + '-FAIL-' + name).replace(/[^a-z0-9.-]+/gi, '-').slice(0, 70) + '.png';
-      if (page) await page.screenshot({ path: path.join(out, shot), fullPage: true }).catch(() => {});
-      result.tests.push({ device: dev, name, status: 'FAIL', error: String(e && e.stack || e).slice(0, 1500), screenshot: shot, ms: Date.now() - t0 });
-      console.error('FAIL', dev, name, String(e).split('\n')[0]);
+      failed.add(dev + '|' + id);
+      const shot = (dev + '-FAIL-' + id).replace(/[^a-z0-9.-]+/gi, '-').slice(0, 70) + '.png';
+      let kept = false;
+      if (page) kept = await page.screenshot({ path: path.join(out, shot), fullPage: true }).then(() => true, () => false);
+      entry(dev, id, name, 'FAIL', { error: String(e && e.stack || e).slice(0, 1500), screenshot: kept ? shot : null, ms: Date.now() - t0 });
+      console.error('FAIL', dev, id, String(e).split('\n')[0]);
       return false;
-    }
+    } finally { cur = null; }
   }
   function finish(extra) {
     Object.assign(result, extra || {});
     const by = s => result.tests.filter(t => t.status === s).length;
-    result.summary = { passed: by('PASS'), failed: by('FAIL'), blocked: by('BLOCKED'), notRun: by('NOT RUN') };
+    result.summary = { passed: by('PASS'), failed: by('FAIL'), blocked: by('BLOCKED'), notRun: by('NOT RUN'), directTaps: result.tests.filter(t => t.input === 'direct').length };
     result.finishedAt = new Date().toISOString();
     fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result.summary));
     return result;
   }
-  return { result, run, finish, skip: (dev, name, why) => result.tests.push({ device: dev, name, status: 'NOT RUN', error: why }) };
+  return { result, run, mark, finish, skip: (dev, id, name, why) => result.tests.push({ device: dev, id, name, status: 'NOT RUN', error: why }) };
+}
+
+// Probes that must be refused from inside the page before any test runs (fail closed): a harmless public address, the
+// live app's public manifest (a static file) and Gemini's host with no key. Only 'refused' counts as isolated: a probe
+// that reached its host, or timed out (it may have been sent), fails the check. The backup API is never probed.
+const NET_PROBES = ['https://example.com/', 'https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest', 'https://generativelanguage.googleapis.com/'];
+async function netProbe(p) {
+  return p.evaluate(async urls => {
+    const r = {};
+    for (const u of urls) {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+      try { await fetch(u, { mode: 'no-cors', cache: 'no-store', signal: c.signal }); r[u] = 'reached'; }
+      catch (e) { r[u] = c.signal.aborted ? 'timed out' : 'refused'; }
+      clearTimeout(t);
+    }
+    return r;
+  }, NET_PROBES);
 }
 
 // page helpers that wait for the page instead of reading it too early
@@ -87,4 +120,4 @@ const H = {
   sha256: buf => crypto.createHash('sha256').update(buf).digest('hex'),
 };
 
-module.exports = { startServer, recorder, H, assert };
+module.exports = { startServer, recorder, identity, netProbe, NET_PROBES, H, assert };

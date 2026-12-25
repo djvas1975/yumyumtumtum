@@ -1,17 +1,65 @@
 {
-  "app": "YumYum",
+  "app": "yumyum",
+  "appName": "YumYum",
   "version": "2.9.3",
   "commit": "89176c069782431bf9efde7ae89941e62145f76f",
   "tree": "e3b9c73a2942e48fded3c8e963a9480c59f9ce4a",
   "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+
+  "layers": {
+    "simulated": {
+      "label": "Simulated (desktop Chromium, phone and tablet sizes)",
+      "devices": {
+        "phone-light": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "gemini", "mefits", "errors"],
+        "phone-dark": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "mefits", "errors"],
+        "tablet": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "rail", "mefits", "errors"]
+      },
+      "advisoryDevices": {
+        "phone-zoom-130": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "mefits", "errors"]
+      },
+      "evidence": ["results.json", "phone-light-standard.pdf", "phone-light-large.pdf", "phone-dark-standard.pdf", "phone-dark-large.pdf", "tablet-standard.pdf", "tablet-large.pdf", "phone-light-scaled.png", "phone-dark-scaled.png", "tablet-scaled.png", "tablet-landscape.png", "tablet-home.png"]
+    },
+    "emulator": {
+      "label": "Android emulator (Chrome for Android)",
+      "devices": {
+        "emu-phone-light": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "gemini", "mefits", "errors"],
+        "emu-phone-dark": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "mefits", "errors"],
+        "emu-tablet": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "rail", "mefits", "errors"]
+      },
+      "advisoryDevices": {
+        "emu-phone-zoom-130": ["network", "preview", "paste", "scale", "temps", "print", "cards", "cooking", "mefits", "errors"]
+      },
+      "evidence": ["results.json", "emu-phone-light-print-standard.png", "emu-phone-light-print-large.png", "emu-phone-dark-print-standard.png", "emu-tablet-print-standard.png", "emu-phone-light-scaled.png", "emu-tablet-home.png"]
+    }
+  },
+
+  "advisoryWhy": "The 130% zoom devices were added on Dec 25, 2026, after 2.9.3 was frozen and conditionally approved. They are reported in full but do not decide this candidate's verdict; they become required from Batch 4, after M-3 (preview tool buttons) and M-4 (narrow screens) are fixed. The width probe compares each finding with the live 2.8.1, so a new problem can't hide as an old one.",
+
+  "notRunApproved": [],
+
+  "selfcheck": {
+    "version": "2.9.2",
+    "commit": "75bc22809696deedc7073527dd019f5c9f9d8ba4",
+    "indexSha256": "aeb34542de2d8d4c4a8975b452235c8ab6ed30e34c27d201fd6a499a7ccd7919",
+    "devices": ["phone-light", "phone-dark", "tablet"],
+    "mustFail": ["scale", "print", "cards"]
+  },
+
+  "baseline": {
+    "version": "2.8.1",
+    "commit": "96613b60be74cd353abd5bbb6a709b49cd9c616f",
+    "indexSha256": "088d3129068e05de7a2382d5c0e8a89c35aebf5e5c88c5127c855cb4de343217"
+  },
+
   "reused": [
-    { "what": "Full regression, GitHub Actions run 6 (same commit)", "result": "PASS", "detail": "31 offline suites, 2,319 checks; 31 browser suites, 1,169 checks; 100-run sync soak; no new layout findings. https://github.com/djvas1975/yumyumtumtum/actions/runs/51826395058" }
+    { "what": "Full regression, GitHub Actions run 6 (same commit)", "commit": "89176c069782431bf9efde7ae89941e62145f76f", "result": "PASS", "detail": "31 offline suites, 2,319 checks; 31 browser suites, 1,169 checks; 100-run sync soak; no new layout findings. https://github.com/djvas1975/yumyumtumtum/actions/runs/51826395058" }
   ],
+
   "physicalOnly": [
     "Share > YumYum from TikTok, Instagram, Chrome and the gallery (the installed app's share target; previews are not installable on purpose)",
     "The installed app updating itself from 2.8.1 to 2.9.3 with your real recipes, photos and sync",
     "Samsung's own print screen and Save as PDF from the installed app",
     "Real Gemini reading a real screenshot (tests use a pretend answer)",
-    "Your tablet's own screen and One UI settings (font size, display zoom)"
+    "Your tablet's own screen and One UI settings (font size, screen zoom)"
   ]
 }

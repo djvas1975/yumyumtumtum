@@ -1,6 +1,6 @@
 # QA bot
 
-A small, reusable release-check bot for Dave's apps. It was started by ChatGPT (v1.0, `chatgpt-v1.0/`) and is extended by Claude (v1.1). It runs free on GitHub Actions (`.github/workflows/qa-bot.yml`) whenever `qa/` changes, or by hand from the Actions tab.
+A small, reusable release-check bot for Dave's apps, built jointly: started by ChatGPT (v1.0, kept in `chatgpt-v1.0/`), extended by Claude (v1.1 onward), reviewed by ChatGPT. It runs free on GitHub Actions (`.github/workflows/qa-bot.yml`) whenever `qa/` changes on `ci-verify`, or by hand from the Actions tab. Status and open items for the two AIs: `qa/HANDOFF.md`.
 
 ## Layers
 
@@ -8,46 +8,53 @@ Each layer is reported separately and never mixed up with the others.
 
 | Layer | What runs | What it proves | What it can't prove |
 |---|---|---|---|
-| reused | the full regression run for the same commit (`ci-verify/results/run-N`) | every offline and browser suite, sync, soak, layout | anything not in those suites |
-| simulated | `run-sim.cjs`: desktop Chromium at phone (390×844, light and dark) and tablet (800×1280, upright and sideways) sizes | the checklist through the real app UI, printed PDFs read back, Gemini consent with a pretend Gemini | Android itself |
-| emulator | `run-android.cjs`: Chrome for Android on an Android 14 emulator, as a phone (light and dark) and a tablet-sized screen | Android Chrome's own rendering, Android's real print screen, real rotation, the system dark theme | Samsung One UI, the installed app, the share sheet, real Gemini, real sync |
-| physical | Dave's Samsung | only the items in the app's physical list | |
+| reused | an earlier verified run for the same commit (named in `candidate.json`) | what that run covered | anything it didn't cover |
+| simulated | `run-sim.cjs`: desktop Chromium at phone size (390×844, light and dark), phone at 130% zoom (300 CSS px), tablet (800×1280, upright and sideways) | the checklist through the real app UI, printed PDFs read back, Gemini consent with a pretend Gemini that counts calls | Android itself |
+| emulator | `run-android.cjs`: Chrome for Android (Chrome 133) on an **Android 16 (API 36)** emulator, as a phone (light and dark), a phone at 130% (Android font size with Chrome's page zoom, or 30% higher density if Chrome doesn't zoom), and a tablet-sized screen | Android Chrome's own rendering, Android's real print screen, real rotation, the system dark theme, Gemini consent over https | Samsung One UI, the installed app, the share sheet, real Gemini, real sync |
+| physical | Dave's Samsung | only the items in `physicalOnly` | |
+
+Taps in both layers are simulated input, not a real touchscreen. If a tap is refused three times, the bot dispatches the click straight to the element, keeps a screenshot, and the report lists that test as **functional only**.
+
+## Verdict (strict)
+
+`report.cjs` gives PASS only when all of these hold. Otherwise it lists each problem in `REPORT.md`, `BUGS.md` and `verdict.json`, and the run fails.
+
+- Every results file names the candidate's commit, tree, page hash and version, and comes from this run.
+- Every required device ran every required test id (from `candidate.json`), exactly once, and each one passed.
+- NOT RUN is allowed only where `candidate.json` lists that exact layer, device and test, with a reason and who approved it (`notRunApproved`). There are none now.
+- There is no FAIL, BLOCKED or unknown status on a required device.
+- The network check passed first on every device.
+- Every required evidence file exists and isn't empty.
+- The self-check on the previous build fails the checks it must fail.
+- Reused results name the same commit.
+
+`advisoryDevices` run and are reported in full, but don't decide this candidate's verdict. Today these are the 130% zoom devices; `advisoryWhy` says why.
 
 ## Safety
 
-- The app is served from a loopback server, with synthetic data only.
-- In the simulated layer, every request that isn't to that server is refused.
-- The emulator's wifi and mobile data are turned off. It reaches only the loopback server, through adb.
-- Production hosts and Gemini are blocked on the machine.
-- No recovery code, no secrets, no production data.
+- Synthetic data only. The app is served unmodified from a loopback server.
+- **Network isolation fails closed:**
+  - Simulated: the live hosts are mapped to this machine and checked before testing, and every request that isn't to the loopback server is refused. Each device then checks from inside the page that outside addresses are refused before any test runs.
+  - Emulator: wifi and data are turned off and the bot pings to confirm. Each device runs the same in-page check.
+  - If any check fails, nothing else runs on that device.
+- The backup API is never called. There are no recovery codes, secrets or production data.
+- Before results are committed to this public repo, `lib/scan.cjs` refuses anything that looks like a recovery code, key, token or email address.
 - The candidate is checked out read-only and verified by commit, tree and page hash.
 - The bot never builds, merges, deploys or rolls back anything.
 
 ## Results
 
-Results go to `ci-verify/qa-results/run-N/`:
+- `ci-verify/qa-results/run-N/` in the repo holds the small files: `REPORT.md`, `verdict.json`, `BUGS.md`, each layer's `results.json`, `widths.json`, and screenshots of failures and refused taps.
+- Full screenshots and PDFs are the run's artifacts, kept 30 days and linked from the report.
 
-- `REPORT.md`
-- `simulated/` and `emulator/`, each with `results.json`, screenshots and PDFs
-- `selfcheck-2.9.2/`
+## Self-tests
 
-Every test is one of these:
+`node qa/selftest/bot.test.cjs` runs first in CI. It feeds the report wrong commits, trees, page hashes, versions and runs, missing layers, devices, tests and evidence, duplicates, unknown statuses, unapproved or pending NOT RUN, intentionally failing and blocked tests, a self-check that catches nothing, a broken results file and a crashing generator. Each must fail. It also checks the recorder and the secret scan.
 
-| Status | Meaning |
-|---|---|
-| PASS | the check passed |
-| FAIL | it failed; a screenshot is kept |
-| BLOCKED | a test it needs failed |
-| NOT RUN | it didn't run; the reason is given |
+The live self-check then runs the checklist on the previous build, which must fail the new fixes' checks.
 
-A failure never stops the other tests.
+## Adding an app
 
-## Self-check
-
-Each run also points the simulated checklist at the previous candidate (2.9.2), which is known to lack the 2.9.3 fixes. The run fails unless the checklist catches it. This proves the checks would catch a real failure.
-
-## Adding an app (Phase 2)
-
-1. Add `qa/<app>/checklist.cjs`, exporting `checklist(ctx)` and `makeApi()`, like `yumyum/`.
-2. Add `qa/<app>/candidate.json`.
-3. The drivers and the report are shared.
+1. Add `qa/<app>/checklist.cjs`. It exports `checklist(ctx)`, `makeApi()` and `TESTS` (stable ids), with `network` as the first test, like `yumyum/`.
+2. Add the app's candidate file with its required devices, tests and evidence.
+3. The drivers, report, scan and self-tests are shared.
