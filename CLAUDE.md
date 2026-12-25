@@ -8,9 +8,9 @@ Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them,
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
 Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
-sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.2**, on top of
+sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
 2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
-patches from ChatGPT's QA of 2.9 and 2.9.1; see "Batch 3" and the two "Batch 3 corrective patch" sections below.
+patches from ChatGPT's QA of 2.9, 2.9.1 and 2.9.2; see "Batch 3" and the two "Batch 3 corrective patch" sections below.
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -246,7 +246,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.2` on `batch-3`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.3` on `batch-3`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -597,7 +597,7 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   M3b and M4 were found while fixing M3. The layout pass didn't catch them: messages and the timer pill come and go,
   and a missing rail has nothing under it to flag.
 - `tests/lib/devices.js` HOOK_NEW also exposes `window.__t.ui = {toast, tmStart}`.
-- `APP_VER` is **2.9.2** on the candidate (2.9, then 2.9.1 and 2.9.2 after the corrective patches; a fresh sw.js VERSION, so phones pick up the update).
+- `APP_VER` is **2.9.3** on the candidate (2.9, then 2.9.1, 2.9.2 and 2.9.3 after the corrective patches; a fresh sw.js VERSION, so phones pick up the update).
 - **Dave's five decisions (Dec 24, 2026, 7:20 PM, "Go with recommend"; *Batch 3 Implementation Plan v1.0* section 8):**
   1. shares go to the Inbox first, with **Open now** in the message;
   2. cups <-> grams only for the short cited staples list, shown with "about";
@@ -691,6 +691,44 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
     and is the same), tests/inbox.playwright.js (a second copy of a saved recipe is marked "Looks like one you have").
   - **Not checked yet:** Dave's phone (share to the Inbox, the Gemini question, Read aloud, the screen staying on, a real
     Gemini read from the Inbox) and the tablet.
+
+## Batch 3 corrective patch (2.9.3, Dec 25, 2026; after ChatGPT's QA of 2.9.2, approved for Samsung testing; NOT merged)
+Small, conservative fallbacks only (commit `c7f05e1`):
+- **Tiny amounts** (lib/qty.js): exact teaspoon fractions go down to 1/256 (`tinyTsp`, `exactTiny`), so 1/128 tsp halved is
+  1/256 tsp. Anything under 1/128 that isn't exactly 1/256, or anything that would show as 0, keeps the whole line as
+  written with `why: 'tiny'`. The page says "Too small to measure at this size. Use a tiny pinch, less than this".
+  (2.9.2 showed "about 1/128 tsp", twice the amount.)
+- **Lines with more than one amount** (lib/convert.js `otherAmounts`):
+  - Covers "1/2 cup flour plus 2 tbsp cornstarch", "1 tsp salt and 1/2 tsp pepper", "3 eggs plus 1 yolk", "1/2 cup sugar,
+    divided (1/4 cup for the sauce)" and "2 chicken breasts (about 1 1/2 lb)".
+  - At another size such a line is kept as written with `why: 'multi'`, and the page says "It has more than one amount,
+    so it isn't changed. Use 2× each".
+  - With the Units switch it's kept when anything in it would change.
+  - Not counted as a second amount:
+    - what the amount reader took (the amounts, a can's size, the counted word)
+    - a size in brackets right after the amount or the counted word ("1 package (8 oz)")
+    - sizes and cuts ("into 8 wedges", "1 inch")
+    - temperatures, times and percents
+    - ratios ("80/20")
+    - shrimp grades ("31-40 count")
+- **Step names** (`ENDS_FOOD`): an ingredient's name in a step counts only when what follows can't be more of a food name.
+  - Counts as ending the name: a stop word, punctuation, an adjective (melted…), an article, an "-ly" adverb or an "-ed" word.
+  - So "butter beans", "chicken broth", "milk chocolate chips", "cream cheese", "rice vinegar" and "flour mixture" aren't
+    "butter", "chicken", "milk", "cream", "rice" or "flour"; they stay as written and marked.
+- **Recipe page and print:** `viewLine` returns `why`, and `keptWhy()` words it. The printout adds "(as written)" to a
+  kept ingredient line (printOpts `amount`).
+- **Thawing card:** "It's also safe to cook food from frozen; it takes about 50% longer. The one exception is a slow cooker:
+  thaw all the ingredients before they go in, and never put frozen meat or poultry in one."
+  - A matching mistake line was added.
+  - The FSIS slow cooker page is now a source.
+  - No cooking methods were added: the Big Thaw page names none.
+- **Tests:**
+  - qty (149), convert (210), techniques (+4).
+  - step-amounts.playwright (68: the real page, the warnings, and print at 2× and ½×).
+  - 47 of the new offline checks fail on 2.9.2's libraries.
+- **Store measured** (connector, read only, Dec 25): 96 files, 12.2 MB, production only, quota not exceeded. The store id
+  is `store_PHw9Ya8QzZ3gwvlc`, from the env var's metadata. The value was never read.
+- The Batch 4 capacity plan (shared free tier, guardrails G1-G8, gates C0-C3) was delivered as a separate document.
 
 ## Batch 3 corrective patch (2.9.2, Dec 25, 2026; after ChatGPT's QA of 2.9.1 at `ca92a00`; NOT merged or released)
 ChatGPT accepted the Inbox durability, the end of the eviction, the Gemini consent and the sugar and butter values, and
