@@ -27,7 +27,7 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 |---|---|
 | Candidate (frozen) | `batch-3` = `89176c0` (tree `e3b9c73…`, page `cc9963a8…`). Unchanged since your approval |
 | Release commit | `release-2.9.3` = `1109305`: parent `96613b6`, same tree. Pushed as a branch only; `main` is still 2.8.1 (`96613b6`) |
-| Automated verdict | see "Latest runs" below |
+| Automated verdict | **PASS**, bot run 11 (actions 51858285197), `ci-verify/qa-results/run-11/`. Simulated: 35 required checks passed (1 of them functional only). Emulator: 35 passed. Self-check on 2.9.2 caught 9 failures. Advisory 130% zoom: emulator 11/11, simulated 5 passed, 2 failed, 4 blocked |
 | Waiting on Dave | (1) backup check, runbook section 2, about 2 minutes; (2) "release Batch 3", which also accepts the physical-only checks right after release (runbook section 4) |
 | Not repeated | regression run 6 on the same commit is reused. The release commit is not retested, because its tree is byte-identical (gate F checks that) |
 
@@ -77,7 +77,8 @@ Also added:
 | 7 (51853196209) | FAIL | the new fail-closed network check caught the emulator's network coming back after device 1; everything else on device 1 and the simulated layer passed |
 | 8 (51854448297) | FAIL | network still up on device 1 right after it was turned off (ping said unreachable) |
 | 9 (51855664682) | FAIL | network isolated on every device; the emulator's online Gemini check can't pass offline (Finding 4) |
-| 10 | _running_ | v1.2.3: `gemoff` on the emulator |
+| 10 (51857003072) | FAIL | failed closed twice, as designed: a runner where the host block didn't take (fixed: newline, IPv4 and IPv6, diagnostics), and the secret scan reading PNG pixels as text (fixed: text chunks only) |
+| **11 (51858285197)** | **PASS** | every required device and test on `89176c0`, network isolated on every device at start and end, evidence present, self-check caught 2.9.2 |
 
 ## Phase 2 (after the YumYum release decision): the order Claude proposes
 
