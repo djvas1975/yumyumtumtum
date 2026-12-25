@@ -31,6 +31,14 @@ const DEVICES = [
 ];
 const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
 
+async function netOff() {
+  for (const c of ['settings put global wifi_wakeup_enabled 0', 'settings put global wifi_scan_always_enabled 0', 'settings put global ble_scan_always_enabled 0', 'cmd connectivity airplane-mode enable', 'svc wifi disable', 'svc data disable'])
+    try { sh(c); } catch (e) { if (/svc/.test(c)) throw new Error('could not run "' + c + '": ' + e.message); }
+  await sleep(2500);
+  const ping = sh('ping -c 1 -W 3 8.8.8.8 2>&1; echo "rc=$?"');
+  if (/ 1 received|bytes from/.test(ping)) throw new Error('the emulator can still reach the internet with the network off: ' + ping.split('\n')[1]);
+  return 'airplane mode on, wifi and mobile data off, wifi auto-on and scanning off (redone and pinged before every device); ping 8.8.8.8 ' + (/not permitted|not found|inaccessible/i.test(ping) ? 'not available, so the in-page checks count' : 'unreachable') + '; every device checks from inside the page at its start (network) and end (netend); only adb reverse reaches the loopback server';
+}
 async function focus() { try { return (sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -2') || ''); } catch (e) { return ''; } }
 function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20, timeout: 30000 })); return true; } catch (e) { return false; } }
 
@@ -48,11 +56,10 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
     if (!/\d/.test(rec.result.meta.chrome)) throw new Error('Chrome is not installed on this emulator image');
     // no internet for the emulator: only the loopback server (through adb) can be reached, so nothing reaches Vercel,
     // Gemini or any site even if preview isolation broke
-    // fail closed: if the network can't be turned off, or the emulator can still reach the internet, nothing runs
-    sh('svc wifi disable'); sh('svc data disable'); await sleep(3000);
-    const ping = sh('ping -c 1 -W 3 8.8.8.8 2>&1; echo "rc=$?"');
-    if (/ 1 received|bytes from/.test(ping)) throw new Error('the emulator can still reach the internet after turning wifi and data off: ' + ping.split('\n')[1]);
-    rec.result.meta.network = 'wifi and mobile data off; ping 8.8.8.8 ' + (/not permitted|not found|inaccessible/i.test(ping) ? 'not available (' + ping.split('\n')[0].slice(0, 60) + '), so only the in-page check below counts' : 'unreachable') + '; every device also checks from inside the page before testing; only adb reverse reaches the loopback server';
+    // fail closed: airplane mode, wifi and data off, and Android's "turn wifi back on automatically" and background
+    // scanning off (run 7 found wifi back on by the second device when only wifi and data were turned off). Done again
+    // before every device and confirmed with a ping; each device also checks from inside the page at its start and end.
+    rec.result.meta.network = await netOff();
     adb('reverse', 'tcp:' + PORT, 'tcp:' + PORT); // the emulator's localhost:8790 is this machine's loopback server
     sh('am set-debug-app --persistent com.android.chrome'); // lets Chrome read the test's command-line flags (no first-run screens)
     [device] = await _android.devices();
@@ -61,6 +68,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
     for (const D of DEVICES) {
       if (ONLY && !ONLY.includes(D.dev)) continue;
       const setup = async (density) => {
+        await netOff(); // throws if the internet is reachable: nothing runs on an open network
         sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
         sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(density ? 'wm density ' + density : D.size ? 'wm density ' + D.size[1] : 'wm density reset');
         sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));

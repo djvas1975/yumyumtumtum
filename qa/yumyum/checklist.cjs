@@ -90,6 +90,7 @@ const scale = (p, f) => p.locator('[data-act="svset"][data-sv="' + f + '"]').cli
 // The tests by stable id (the report requires these ids per device, from the candidate file). Names are for people.
 const TESTS = {
   network: 'network isolation verified before testing',
+  netend: 'network still isolated at the end',
   preview: 'isolated preview and version',
   paste: 'paste and save test recipe via UI',
   scale: '2x and half scale; ambiguous lines retained',
@@ -206,6 +207,8 @@ async function checklist(ctx) {
     await fitsReal(p, 'Me page (after the Inbox was used)');
   }, ['preview']);
   await R('errors', async () => assert.deepEqual(errors, []));
+  // the same check at the end: a network that came back during the device's tests fails it
+  await R('netend', async () => { const r = await netProbe(p); const open = Object.entries(r).filter(([, v]) => v !== 'refused'); assert.deepEqual(open, [], 'outside addresses were reachable by the end: ' + JSON.stringify(r)); });
   if (NOTES.length) ctx.notes = (ctx.notes || []).concat(NOTES.splice(0).map(n => ctx.dev + ': ' + n));
 }
 
