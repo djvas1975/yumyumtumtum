@@ -226,6 +226,8 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .rplan{margin:0 0 8px;padding-left:20px}
 .pvtools{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
 .pvtools h3{margin:0 0 4px;font-size:15px}
+/* M-3: the preview-only tool buttons wrap their long labels instead of widening the page (bigger text, narrow screens) */
+.pvtools .btn{white-space:normal;height:auto;min-height:38px;padding-block:8px;text-align:left;line-height:1.25;max-width:100%}
 .acts.wrapacts{flex-wrap:wrap}
 .crrow.on{border-color:var(--chili)}
 .crrow.on .crdot{border:6px solid var(--chili)}
@@ -295,7 +297,9 @@ body[data-route="recipe"] .tabbar{display:none}
 .star{width:40px;height:44px;display:grid;place-items:center;color:var(--line)}
 .star .ic{width:27px;height:27px}
 .star.on{color:var(--saffron)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+/* M-4: on narrow screens (about 320 CSS px and less, e.g. 130% zoom) the two buttons wrap their label instead of widening the page */
+.duo .btn{min-width:0;white-space:normal;line-height:1.2;text-align:center;padding-inline:12px}
 .block{margin-top:26px}
 .block h2{font:700 19px/1.2 var(--display);letter-spacing:-.015em;margin-bottom:10px;display:flex;align-items:baseline;gap:8px}
 .block h2 .muted{font:700 14px var(--body)}
