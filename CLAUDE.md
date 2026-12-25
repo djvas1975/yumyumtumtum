@@ -603,7 +603,15 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   4. read steps aloud in cooking mode (the phone's own speech), no voice commands;
   5. shared screenshots and videos are read by Gemini automatically (links never are).
 
-  Next: the design boards (B3.0) for Dave's sign-off, then the app work.
+- **Design boards (B3.0, Dec 24, 2026; waiting on Dave's sign-off):** the design canvas "YumYum redesign previews v0.2"
+  (slug 990b7774-7448-483f-8e8e-fbe460089f58), page **"Batch 3 · for sign-off"** (id `b3`, boards under `project/b3/`,
+  made by a script kept outside the repo). 14 boards: servings and units on the recipe (light, dark), Units: US from a Spanish
+  screenshot ("about" on staples, yeast stays in grams, 350°F (180°C)), Inbox at the top of Yums (Ready, Reading with Gemini,
+  Needs a look, Looks like one you have, Couldn't read; Yums tab badge; "Added to your Inbox · Open now"), Inbox on a
+  tablet (rail place, list + detail), Looks like one you have (sheet), Compare, Before you start, Cooking mode (light, dark;
+  step ingredients at the chosen servings, time chips, Read aloud, tip button, Show all ingredients, screen stays on),
+  Finished (Made it counted once, rating, note), Cooking mode on a tablet, tips on steps with a card sheet (sample wording),
+  Me > My kitchen. The app work starts after Dave's OK.
 
 ## Batch 3 prep (Dec 24, 2026; branch `batch-3-prep`, from the frozen Batch 2 candidate `310ddf6`; lib only, merged into `batch-3`)
 Batch 2 was frozen at `310ddf6` on Dec 24 (ChatGPT approved v1.1 for device testing; Dave has no tablet with him, so the
