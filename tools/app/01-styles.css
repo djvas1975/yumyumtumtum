@@ -1024,3 +1024,22 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 #modal .dupdlg p{margin-bottom:0}
 #modal .dupdlg .cmphead,#modal .dupdlg .duptwo{margin-top:12px}
 #modal .dupdlg .ibhint{margin:12px 0 0}
+/* Batch 3: technique and troubleshooting tips (only checked cards show) */
+.tips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tipchip{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;font:700 14px/1.3 var(--body);text-align:left;width:100%}
+.tipchip .ic{width:18px;height:18px;flex:none}
+.tipchip.ok{background:var(--basil-soft);color:var(--basil)}
+.tipchip.warn{background:var(--saffron-soft);color:var(--saffron-ink)}
+.tipchip.sm{min-height:36px;margin-top:6px;font-size:13px;width:auto;align-self:flex-start}
+.step .tips{position:relative;z-index:1}
+.cmtips{flex:1 1 100%}
+.tipt{font:800 22px/1.2 var(--display);margin:4px 0 6px}
+.tipl{display:block;margin-top:14px}
+.tiplist{margin:6px 0 0;padding-left:22px;line-height:1.5}
+.tiplist li{margin:4px 0}
+.tipsafe{display:flex;gap:10px;margin-top:16px;padding:12px;border-radius:12px;background:var(--saffron-soft);color:var(--ink)}
+.tipsafe .ic{color:var(--saffron-ink);flex:none;width:20px;height:20px;margin-top:2px}
+.tipsafe p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+.tipsrc{margin-top:16px;padding:12px;border-radius:12px;background:var(--sunk);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.tipsrc a{display:block;margin-top:6px;font-weight:700;color:var(--chili);min-height:24px}
+.tipsrc p{margin-top:8px}

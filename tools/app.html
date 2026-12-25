@@ -1045,6 +1045,25 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 #modal .dupdlg p{margin-bottom:0}
 #modal .dupdlg .cmphead,#modal .dupdlg .duptwo{margin-top:12px}
 #modal .dupdlg .ibhint{margin:12px 0 0}
+/* Batch 3: technique and troubleshooting tips (only checked cards show) */
+.tips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tipchip{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;font:700 14px/1.3 var(--body);text-align:left;width:100%}
+.tipchip .ic{width:18px;height:18px;flex:none}
+.tipchip.ok{background:var(--basil-soft);color:var(--basil)}
+.tipchip.warn{background:var(--saffron-soft);color:var(--saffron-ink)}
+.tipchip.sm{min-height:36px;margin-top:6px;font-size:13px;width:auto;align-self:flex-start}
+.step .tips{position:relative;z-index:1}
+.cmtips{flex:1 1 100%}
+.tipt{font:800 22px/1.2 var(--display);margin:4px 0 6px}
+.tipl{display:block;margin-top:14px}
+.tiplist{margin:6px 0 0;padding-left:22px;line-height:1.5}
+.tiplist li{margin:4px 0}
+.tipsafe{display:flex;gap:10px;margin-top:16px;padding:12px;border-radius:12px;background:var(--saffron-soft);color:var(--ink)}
+.tipsafe .ic{color:var(--saffron-ink);flex:none;width:20px;height:20px;margin-top:2px}
+.tipsafe p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+.tipsrc{margin-top:16px;padding:12px;border-radius:12px;background:var(--sunk);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.tipsrc a{display:block;margin-top:6px;font-weight:700;color:var(--chili);min-height:24px}
+.tipsrc p{margin-top:8px}
 </style>
 
 <div id="app"><main id="view"></main></div>
@@ -1735,10 +1754,11 @@ V.recipe = (rt) => {
     h += '<div class="block" id="sec-steps"><h2>Directions <span class="muted">' + nSteps + ' steps</span></h2>'
       + (!nIng ? aiNoteHTML(r) : '')
       + (sf ? '<div class="fromnote"><span>These steps are from a similar recipe, <a href="' + esc(sf.url) + '" target="_blank" rel="noopener noreferrer">' + esc(sf.title) + '</a>' + (sf.sourceName ? ' on ' + esc(sf.sourceName) : '') + ', not ' + (isVideo(r) ? 'this video' : 'the original') + '.</span><button class="linkbtn sm" data-act="unsimilar" data-id="' + esc(r.id) + '">Take them out</button></div>' : '')
+      + stepTipsHTML(r, -1, 'page')
       + '<ol class="steps">'
       + steps.map((x, i) => { if (isHead(x)) return '<li class="shead">' + esc(x.slice(3)) + '</li>'; const k = ++n;
         const tt = stepTimes(x).map(o => '<button class="tchip" data-tstart="' + o.ms + '" data-tname="Step ' + k + '" data-tsub="' + esc(r.title || '') + '" data-trid="' + esc(r.id) + '" aria-label="Start a ' + esc(o.label) + ' timer">' + icon('timer') + esc(o.label) + '</button>').join('');
-        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(viewStep(x, unitsSys())) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + '</div></li>'; }).join('')
+        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(viewStep(x, unitsSys())) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + stepTipsHTML(r, i, 'page') + '</div></li>'; }).join('')
       + '</ol><p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
       + '<button class="btn ghost printrow" data-act="print" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print recipe</span></button></div>';
   } else {
@@ -9334,6 +9354,47 @@ Object.assign(B3_ACTS, {
   },
   dupnot: t => { dupAnswerPair(t.dataset.a, t.dataset.b, 'both'); toast('Got it. Both stay as they are.'); }
 });
+/* ---------- technique and troubleshooting tips on steps (Batch 3, B3.7) ---------- */
+// Cards from lib/techniques.js (YTech), matched to steps by words in the step or cookware the step uses, never the
+// recipe's title; at most 2 on a step. Decision 3: only cards whose sources ChatGPT confirmed against the live official
+// page (status 'checked') ever show; drafts never do. They're labeled "Technique tip" or "If something goes wrong" and
+// kept apart from the recipe's own words. With My kitchen set, cards for equipment you have come first. A card opens in
+// a sheet with its steps, cues, common mistakes, safety lines (as written by the source), sources and the day checked.
+const TIP_CACHE = new Map(); // recipe id -> {sig, by}
+function tipCard(id){ try { return (YTech.CARDS || []).find(c => c.id === id && c.status === 'checked') || null; } catch (e) { return null; } }
+function tipsFor(r){
+  if (typeof YTech === 'undefined' || !r) return {};
+  const sig = JSON.stringify([r.steps || [], r.equipment || [], (Store.settings && Store.settings.gear) || null, (YTech.CARDS || []).map(c => c.status).join()]);
+  const hit = TIP_CACHE.get(r.id); if (hit && hit.sig === sig) return hit.by;
+  let by = {};
+  try { by = YTech.match(r, gearFor(r)) || {}; } catch (e) { by = {}; }
+  // equipment you have first
+  const mine = typeof gearList === 'function' ? (gearList() || []) : [], own = c => ((c && c.match && c.match.gear) || []).some(g => mine.some(k => (KITCHEN_GEAR[k] || []).indexOf(g) >= 0));
+  Object.keys(by).forEach(k => { by[k] = by[k].filter(id => tipCard(id)).sort((a, b) => own(tipCard(b)) - own(tipCard(a))); if (!by[k].length) delete by[k]; });
+  TIP_CACHE.set(r.id, {sig: sig, by: by});
+  return by;
+}
+const tipLabel = c => c.kind === 'trouble' ? 'If something goes wrong' : 'Technique tip';
+function tipChip(c, cls){ return '<button class="tipchip ' + (c.kind === 'trouble' ? 'warn' : 'ok') + (cls ? ' ' + cls : '') + '" data-act="tipopen" data-tip="' + esc(c.id) + '">' + icon(c.kind === 'trouble' ? 'alert' : 'bulb') + '<span>' + tipLabel(c) + ' · ' + esc(c.title) + '</span></button>'; }
+// stepIdx: the step's index in r.steps (headings counted, as YTech numbers them); -1 = before the steps
+function stepTipsHTML(r, stepIdx, where){
+  const by = tipsFor(r), ids = by[String(stepIdx + 1)] || [];
+  if (!ids.length) return '';
+  return '<div class="tips' + (where === 'cook' ? ' cmtips' : '') + '">' + ids.map(id => tipChip(tipCard(id))).join('') + '</div>';
+}
+function prepTipHTML(item){ const c = item && item.card && tipCard(item.card); return c ? tipChip(c, 'sm') : ''; }
+function tipSheet(id){
+  const c = tipCard(id); if (!c) return;
+  const L = (t, a, ord) => a && a.length ? '<p class="lbl2 tipl">' + t + '</p><' + (ord ? 'ol' : 'ul') + ' class="tiplist">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</' + (ord ? 'ol' : 'ul') + '>' : '';
+  const day = c.reviewed ? new Date(c.reviewed + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+  openSheet(sheetHead(tipLabel(c)) + '<div class="sh-body tipbody"><h3 class="tipt">' + esc(c.title) + '</h3>'
+    + L('What to do', c.steps, true) + L('How to tell', c.cues) + L('Common mistakes', c.mistakes)
+    + (c.safety && c.safety.length ? '<div class="tipsafe">' + icon('alert') + '<div><b>Food safety</b>' + c.safety.map(x => '<p>' + esc(x) + '</p>').join('') + '</div></div>' : '')
+    + '<div class="tipsrc"><b>Sources</b>' + (c.sources || []).map(s => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.org + ': ' + s.title) + '</a>').join('')
+    + '<p>Written ahead of time in plain words, not made up by AI' + (day ? ', and checked against these pages on ' + esc(day) : '') + '.</p></div></div>'
+    + '<div class="sh-foot"><button class="btn primary wide" data-act="closesheet">Got it</button></div>', {full: true, label: tipLabel(c)});
+}
+Object.assign(B3_ACTS, { tipopen: t => tipSheet(t.dataset.tip) });
 /* ---------- backup ---------- */
 async function exportBackup(){
   toast('Putting your backup together…');
