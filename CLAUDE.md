@@ -596,6 +596,14 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   and a missing rail has nothing under it to flag.
 - `tests/lib/devices.js` HOOK_NEW also exposes `window.__t.ui = {toast, tmStart}`.
 - `APP_VER` stays 2.8.1 until the Batch 3 candidate.
+- **Dave's five decisions (Dec 24, 2026, 7:20 PM, "Go with recommend"; *Batch 3 Implementation Plan v1.0* section 8):**
+  1. shares go to the Inbox first, with **Open now** in the message;
+  2. cups <-> grams only for the short cited staples list, shown with "about";
+  3. ChatGPT confirms each technique card against the live official page; only `checked` cards ship;
+  4. read steps aloud in cooking mode (the phone's own speech), no voice commands;
+  5. shared screenshots and videos are read by Gemini automatically (links never are).
+
+  Next: the design boards (B3.0) for Dave's sign-off, then the app work.
 
 ## Batch 3 prep (Dec 24, 2026; branch `batch-3-prep`, from the frozen Batch 2 candidate `310ddf6`; lib only, merged into `batch-3`)
 Batch 2 was frozen at `310ddf6` on Dec 24 (ChatGPT approved v1.1 for device testing; Dave has no tablet with him, so the
