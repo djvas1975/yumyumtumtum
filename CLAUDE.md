@@ -8,8 +8,9 @@ Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them,
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
 Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
-sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9**, on top of
-2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips; see "Batch 3" below.
+sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.1**, on top of
+2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
+patch from ChatGPT's QA of 2.9; see "Batch 3" and "Batch 3 corrective patch (2.9.1)" below.
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -239,13 +240,13 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
-   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tablet-bars.playwright.js` (Batch 3's layout fixes M1-M4 on a phone and two tablet sizes), Batch 3: `tests/servings.playwright.js`, `tests/kitchen-gear.playwright.js`, `tests/cookmode.playwright.js`, `tests/inbox.playwright.js` (its own server with the real sw.js and a pretend Gemini), `tests/dupes.playwright.js`, `tests/tips.playwright.js`, `tests/batch3-compat.playwright.js` (this build and the live 2.8.1 build on one sync, and a rollback), `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tablet-bars.playwright.js` (Batch 3's layout fixes M1-M4 on a phone and two tablet sizes), Batch 3: `tests/servings.playwright.js`, `tests/kitchen-gear.playwright.js`, `tests/cookmode.playwright.js`, `tests/inbox.playwright.js` (its own server with the real sw.js and a pretend Gemini), `tests/inbox-safety.playwright.js` (2.9.1: interrupted imports, saves and deletes, no item limit, the Gemini first-use choice), `tests/step-amounts.playwright.js` (2.9.1: amounts in steps on the recipe page, in cooking mode and on the printout), `tests/dupes.playwright.js`, `tests/tips.playwright.js`, `tests/batch3-compat.playwright.js` (this build and the live 2.8.1 build on one sync, and a rollback), `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
    (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9` on `batch-3`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.1` on `batch-3`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -596,13 +597,14 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   M3b and M4 were found while fixing M3. The layout pass didn't catch them: messages and the timer pill come and go,
   and a missing rail has nothing under it to flag.
 - `tests/lib/devices.js` HOOK_NEW also exposes `window.__t.ui = {toast, tmStart}`.
-- `APP_VER` is **2.9** on the candidate (fresh sw.js VERSION, so phones pick up the update).
+- `APP_VER` is **2.9.1** on the candidate (2.9 before the corrective patch; a fresh sw.js VERSION, so phones pick up the update).
 - **Dave's five decisions (Dec 24, 2026, 7:20 PM, "Go with recommend"; *Batch 3 Implementation Plan v1.0* section 8):**
   1. shares go to the Inbox first, with **Open now** in the message;
   2. cups <-> grams only for the short cited staples list, shown with "about";
   3. ChatGPT confirms each technique card against the live official page; only `checked` cards ship;
   4. read steps aloud in cooking mode (the phone's own speech), no voice commands;
-  5. shared screenshots and videos are read by Gemini automatically (links never are).
+  5. shared screenshots and videos are read by Gemini automatically (links never are). Since 2.9.1 only after the
+     first-use choice on each phone (ChatGPT's QA); see the corrective patch.
 
 - **Design boards (B3.0, Dec 24, 2026; Dave signed off 7:31 PM, "Start building"):** the design canvas "YumYum redesign previews v0.2"
   (slug 990b7774-7448-483f-8e8e-fbe460089f58), page **"Batch 3 · for sign-off"** (id `b3`, boards under `project/b3/`,
@@ -626,8 +628,8 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
     the printout use the same amounts (`scaledLines`; printOpts `scale`, `servings`, `units`, `amount`, `stepText`).
   - **Decision 2 staples** (lib/convert.js `STAPLES`, Dec 24): cups <-> grams only for flour 125 g a cup (FDC 169761) and
     powdered sugar 120 g unsifted (FDC 169656), both read from the FoodData Central API; granulated sugar 200 g (FDC
-    169655) and salted butter 227 g (FDC 173410), from FDC's records as republished with their FDC ids (to confirm on
-    FDC itself, the API refused this session); water 240 g. Always shown with "about". Grams -> cups always for these; cups
+    169655) and regular butter 227 g (FDC 173410), approved by ChatGPT's QA (Dec 24) from official USDA publications
+    (the FDC records themselves couldn't be opened directly); water 240 g. Always shown with "about". Grams -> cups always for these; cups
     -> grams only in Metric with a kitchen scale ticked in My kitchen (else metric keeps a volume). Brown sugar, rice,
     oats, cocoa, honey and milk stay drafts and never cross. Test: tests/convert.test.js (41).
   - **B3.3 My kitchen** (48-my-kitchen.js; tests/kitchen-gear.playwright.js, 44): Me > My kitchen, 20 items in three
@@ -651,11 +653,11 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
     video that an unsaved form is waiting for (the 2.4.1 screenshot rescue, `draftJoins`) still goes into that form, and
     previews, the + shortcut, timers and the carnitas link are unchanged. Reading runs in the background while the app is
     open, one item at a time, 4 s apart (`inboxPump`): links with the recipe reader (never Gemini), screenshots and
-    videos with Gemini (Decision 5; the same prepPics, `op=image`, video upload and dish-photo crop as the form). "Gemini
+    videos with Gemini (Decision 5, after the 2.9.1 first-use choice; the same prepPics, `op=image`, video upload and dish-photo crop as the form). "Gemini
     is busy", "free limit" and "slow right now" wait 20, 40 and 60 s and try up to 3 times, then say so. States: Reading,
     Ready (Save saves it in one tap), Needs a look (says what's missing; Edit opens the usual form, with Paste recipe text
     and Use my screenshot), Link only (read when back online), Couldn't read. Skip keeps it 30 days under Skipped. The
-    list is IndexedDB meta `inbox` (at most 60), the shared files stay in the `share-in` cache as `inbox-<id>-<n>` until
+    list is IndexedDB meta `inbox` (no limit since 2.9.1; it was 60), the shared files stay in the `share-in` cache as `inbox-<id>-<n>` until
     the item is saved, deleted or its skipped days are up. Nothing in the Inbox syncs or uses Blob: it stays on the phone
     that got the share. Places: the top of Yums with a number on the Yums tab (phones), its own place in the tablet rail.
   - **B3.5 Duplicate check** (65-dupes-ui.js; tests/dupes.playwright.js, 24; lib tests/dupes.test.js, 51): before a new
@@ -672,9 +674,8 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   - **B3.7 Tips** (66-tips.js; tests/tips.playwright.js, 14): technique and troubleshooting cards (lib/techniques.js) on
     the steps they match (words in the step or cookware it uses, never the title; at most 2 on a step), as "Technique
     tip" or "If something goes wrong" chips that open a sheet with steps, cues, common mistakes, food safety lines, sources
-    and the day checked. **Decision 3: only `status: 'checked'` cards show, and all cards are drafts today, so nothing
-    shows in the app until ChatGPT confirms each card against the live official page** (the test turns a card to checked
-    in its own copy).
+    and the day checked. **Decision 3: only `status: 'checked'` cards show.** In 2.9 all three were drafts (nothing
+    showed); since 2.9.1 all three are checked, rebuilt from the sources ChatGPT verified (see the corrective patch).
   - **Preview only: "Preview: try the Inbox"** (`pvInboxHTML` in 64-inbox.js; tests/app-preview.playwright.js): a preview
     has no manifest, so Android can't share to it. In a preview, Yums shows a card to paste a link or pick a screenshot or
     video, which goes in the Inbox exactly as a share would (the files through the `share-in` cache, `inboxAddShare`), read
@@ -688,8 +689,59 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
     Inbox first), tests/home.playwright.js (the Inbox's rail place on tablets; a hidden badge's text doesn't count),
     tests/sw-preview.playwright.js (a shared link lands in the Inbox; the worker's own part is still compared with 2.6's
     and is the same), tests/inbox.playwright.js (a second copy of a saved recipe is marked "Looks like one you have").
-  - **Not checked yet:** Dave's phone (share to the Inbox, Read aloud, the screen staying on, a real Gemini read from the
-    Inbox), the tablet, and the technique cards' sources (Decision 3).
+  - **Not checked yet:** Dave's phone (share to the Inbox, the Gemini question, Read aloud, the screen staying on, a real
+    Gemini read from the Inbox) and the tablet.
+
+## Batch 3 corrective patch (2.9.1, Dec 24, 2026; after ChatGPT's QA of the 2.9 candidate; NOT merged or released)
+ChatGPT accepted the 2.9 automated results (CI run 2) and asked for one consolidated patch with a regression test for each
+finding. Production stays blocked until it's verified. Commits on `batch-3`: `c0565af` (items 3, 4, 5, 7) and `4984deb`
+(items 1, 2, 6), then the notes. Nothing else changed.
+1. **The Inbox never loses a share** (64-inbox.js; IndexedDB `putStrict` in 10-base.js; boot in 90-install-boot.js).
+   - No item limit: the 60-item eviction is gone. Only items Dave skipped leave by themselves, after their 30 days.
+   - A shared screenshot or video: the item is written first (state `importing`, with the share slots), with strict
+     durability and read back (`inboxPersistNow`); each file is copied to `inbox-<id>-<n>` and read back at the same
+     size (`ibCopyFile`, `ibImport`); the item says so on the phone; only then are the shared originals deleted.
+   - If any step fails (phone full, an empty copy, the list can't be written) the share opens Save a recipe as before
+     ("Couldn't keep that in your Inbox…") and nothing half-made stays in the Inbox.
+   - Saving from the Inbox writes `x.saving = <recipe id>` durably, then the recipe with strict durability, read back
+     (`ibRecipeStored`); only then do the item and its files go (`inboxRemove`: `deleting` mark, files, item). A recipe
+     that can't be confirmed keeps the item ("…so it's still in your Inbox too"). The form's save does the same.
+   - On opening, `inboxRecover` finishes or undoes each mark: `importing` copies again from the slots (unless this
+     opening brings a new shared file, which owns the slots), or becomes Couldn't read "…the file is gone. Please share
+     it again." (kept, with Delete); `saving` with the recipe there finishes the clean-up (no second copy), without it is
+     undone; `deleting` finishes. `ibAskPersist` asks Chrome to keep the storage (at most daily, `yyt-persist-ask`).
+   - Test: tests/inbox-safety.playwright.js part A (the app killed mid-import, mid-save before and after the recipe is
+     written, failed and empty copies, a failed list write, 70+ items, cut-off deletes and skips).
+2. **Gemini first-use choice** (64-inbox.js `gemChoice`/`gemSet`, 62/63 for the form, 20-views.js `geminiPanel`).
+   localStorage `yyt-gemini-v1` = `auto` | `ask` (this phone only, not synced). Until it's `auto`, a shared screenshot or
+   video waits in the Inbox as **Not read yet** with **Read with Gemini** (that one only, `x.go`); the first time, the
+   Inbox asks "Read shared screenshots and videos with Gemini?" (what is sent to whom; Yes, read them for me / Ask me each
+   time). Me > **Gemini and your shares** has the switch; the Inbox page says how it's set. A shared screenshot or video
+   that joins a waiting form (or that the Inbox couldn't keep) waits in the form with "Read it with Gemini" (and, before
+   any answer, "Always read shared ones"). Links never use Gemini. Picking a file with Fill in from a screenshot / video
+   is itself the tap, as before. Test: tests/inbox-safety.playwright.js part B; tests/inbox.playwright.js and
+   tests/video.playwright.js now set `auto` first (they test automatic reading).
+3. **Amounts in steps follow servings and units** (`YConv.step` in lib/convert.js; `stepHTML`/`stepParts` in
+   47-servings-units.js; recipe page, cooking mode and the printout). A number with a unit and one of the recipe's own
+   ingredient words is scaled and converted like the ingredient line; a number it can't tie to an ingredient stays as
+   written and is marked "as written" (with a note under the steps); times, temperatures, pan and piece sizes, step
+   numbers and shares ("1/2 of the sauce") never change. Test: tests/step-amounts.playwright.js (51).
+4. **Small amounts and staples** (lib/qty.js, lib/convert.js): under 1/8 tsp the 1/16 and 1/32 spoons (never rounded up
+   or to 0); a scaled amount no kitchen measure shows closely says "about"; pinches and dashes plural. Staples cross cups
+   and grams only when the ingredient's name is exactly a staple's (`nameOf`, `names`): butter beans, water chestnuts,
+   peanut butter and the like never do, nor does a line that says "sift". Tests: tests/qty.test.js (120),
+   tests/convert.test.js (104).
+5. **Safe temperatures**: a converted minimum is never rounded down and a maximum never up (oven heat keeps 25 °F / 5 °C
+   steps); the recipe's own value stays in brackets (160 °F -> 72 °C, 74 °C -> 166 °F).
+6. **Technique cards** (lib/techniques.js): thawing (USDA FSIS The Big Thaw and Turkey Basics, USDA, MSU Extension E3259),
+   slow cooker (MSU Extension E3255, FoodSafety.gov, USDA, USDA FSIS) and Instant Pot "Food Burn" (Instant Brands' Duo
+   manual, 2021: pp. 11, 32, 41) rebuilt line by line from those sources, `reviewed: '2026-12-24'`, `status: 'checked'`
+   (so they show). What wasn't in the sources or fits only some models is listed in each card's `hidden` and never shown
+   (the "no ice crystals" cue, "heat until steaming", power-outage advice, minimum liquid amounts, Sealing and restart,
+   sauce on top, other models' messages, America's Test Kitchen). Tests: tests/techniques.test.js (54),
+   tests/tips.playwright.js, tests/cookmode.test.js.
+7. **Sugar 200 g and butter 227 g a cup**: approved by ChatGPT's QA from official USDA publications; the source text in
+   `STAPLES` says so.
 
 ## Batch 3 prep (Dec 24, 2026; branch `batch-3-prep`, from the frozen Batch 2 candidate `310ddf6`; lib only, merged into `batch-3`)
 Batch 2 was frozen at `310ddf6` on Dec 24 (ChatGPT approved v1.1 for device testing; Dave has no tablet with him, so the

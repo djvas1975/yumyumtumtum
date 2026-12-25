@@ -275,6 +275,7 @@ const FAIL_RECIPE_CHECK = "{ const ps = IDB.putStrict; IDB.putStrict = (s, v, k)
   await p.click('.ibitem[data-ibid="' + it[0].id + '"] [data-act="ibopen"]'); await p.waitForTimeout(900);
   let vf = await p.evaluate(() => { const F = window.__t.getF(); return F && F.vf ? { st: F.vf.stage, n: (F.vf.images || []).length } : null; });
   ok(vf && vf.st === 'ask' && vf.n === 1 && G.image === g0 + 1, 'B3: Edit opens the form with the screenshot, waiting for a tap -> ' + JSON.stringify(vf));
+  await p.$eval('#f-vf', e => e.scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(SP, 'b3-form-ask.png') });
   ok(/Read this screenshot with Gemini\?/.test(await p.$eval('#f-vf', e => e.textContent)) && !!(await p.$('[data-act="vf-askgo"]')) && !!(await p.$('[data-act="vf-askalways"]')), 'B3: the form asks, with Read it with Gemini and Always read shared ones');
   await p.click('[data-act="vf-askgo"]'); await p.waitForTimeout(1500);
   ok(G.image === g0 + 2 && await p.inputValue('#f-title') === 'Crack Chicken Penne', 'B3: Read it with Gemini fills the form (one call)');
@@ -293,7 +294,9 @@ const FAIL_RECIPE_CHECK = "{ const ps = IDB.putStrict; IDB.putStrict = (s, v, k)
   await p.evaluate(() => window.__t.go({ name: 'me' })); await p.waitForTimeout(500);
   const me = await p.$eval('.gempanel', e => e.textContent);
   ok(/Gemini and your shares/.test(me) && /Read shared screenshots and videos automatically/.test(me) && /Google may use/.test(me) && !(await p.$eval('input[data-gemauto]', e => e.checked)), 'B5: Me has Gemini and your shares, the reason, and the switch (off)');
-  await p.screenshot({ path: path.join(SP, 'b5-me.png'), fullPage: false });
+  await p.$eval('.gempanel', e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); await p.screenshot({ path: path.join(SP, 'b5-me.png'), fullPage: false });
+  const sw = await p.$eval('.gemsw', e => e.getBoundingClientRect().height);
+  ok(sw >= 44, 'B5: the switch row is at least 44 px tall -> ' + sw);
   const waiting = (await items(p)).filter(x => x.state === 'ask').length;
   await p.check('input[data-gemauto]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => window.__t.gemChoice()) === 'auto', 'B5: turning it on saves auto');
@@ -330,6 +333,23 @@ const FAIL_RECIPE_CHECK = "{ const ps = IDB.putStrict; IDB.putStrict = (s, v, k)
   await p.click('[data-act="vf-askalways"]'); await p.waitForTimeout(1500);
   ok(G.image === g10 + 1 && await p.evaluate(() => window.__t.gemChoice()) === 'auto' && await p.inputValue('#f-title') === 'Crack Chicken Penne', 'B10: Always read shared ones reads it and turns automatic reading on');
   await c.close();
+
+  // ---- B11. dark mode: the question, a waiting item and the Me switch ----
+  {
+    const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+    await c2.route(/yumyumtumtum\.vercel\.app\/api\/video/, serveVideo); await c2.route(/yumyumtumtum\.vercel\.app\/api\/recipe/, serveReader);
+    await c2.route(/fonts\.g|vercel\.app\/api\/(discover|cook|image|similar|backup)/, r => J(r, { ok: true, items: [] }));
+    const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.goto(HOME); await q.waitForTimeout(500); await q.evaluate(() => navigator.serviceWorker.ready.then(() => true)); await q.reload(); await q.waitForTimeout(800);
+    await q.evaluate(() => window.__t.putSettings({ name: 'Dave' }));
+    await share(q, {}, SHOT);
+    await q.screenshot({ path: path.join(SP, 'b11-dark-yums.png') });
+    const bg = await q.$eval('.gemask', e => getComputedStyle(e).backgroundColor), fg = await q.$eval('.gemask p', e => getComputedStyle(e).color);
+    ok(bg !== fg && !/255, 255, 255/.test(bg), 'B11: dark mode: the question card is dark with light text -> ' + bg + ' / ' + fg);
+    await q.evaluate(() => window.__t.go({ name: 'me' })); await q.waitForTimeout(400);
+    await q.$eval('.gempanel', e => e.scrollIntoView({ block: 'center' })); await q.screenshot({ path: path.join(SP, 'b11-dark-me.png') });
+    await c2.close();
+  }
 
   ok(!errs.length, 'no page errors -> ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();

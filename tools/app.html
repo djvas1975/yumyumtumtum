@@ -9108,7 +9108,7 @@ function gemAskHTML(){
 function geminiPanel(){
   return '<section class="panel gempanel"><h2>Gemini and your shares</h2><p>' + esc(GEM_WHY) + '</p>'
     + '<label class="gemsw"><input type="checkbox" data-gemauto' + (gemAuto() ? ' checked' : '') + '><span>Read shared screenshots and videos automatically</span></label>'
-    + '<p class="hint">' + (gemAuto() ? 'On: they’re read in your Inbox as soon as they come in.' : 'Off: they wait in your Inbox (or the form) until you tap Read with Gemini.') + ' This phone only. Fill in from a screenshot or a video in Save a recipe always waits for your tap.</p></section>';
+    + '<p class="hint">' + (gemAuto() ? 'On: they’re read in your Inbox as soon as they come in.' : 'Off: they wait in your Inbox (or the form) until you tap Read with Gemini.') + ' This phone only. Fill in from a screenshot or a video in Save a recipe reads only what you pick there.</p></section>';
 }
 
 const ibKey = (id, i) => new URL('./inbox-' + id + '-' + i, location.href).href;
