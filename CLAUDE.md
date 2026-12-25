@@ -675,6 +675,10 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
     and the day checked. **Decision 3: only `status: 'checked'` cards show, and all cards are drafts today, so nothing
     shows in the app until ChatGPT confirms each card against the live official page** (the test turns a card to checked
     in its own copy).
+  - **Preview only: "Preview: try the Inbox"** (`pvInboxHTML` in 64-inbox.js; tests/app-preview.playwright.js): a preview
+    has no manifest, so Android can't share to it. In a preview, Yums shows a card to paste a link or pick a screenshot or
+    video, which goes in the Inbox exactly as a share would (the files through the `share-in` cache, `inboxAddShare`), read
+    by the preview's own reader and Gemini. The real app never shows it. The preview banner no longer names 0.5b.
   - **Mixed versions and rollback** (tests/batch3-compat.playwright.js, 18; `setup({rel:true})` in tests/lib/devices.js
     serves the 2.8.1 build from commit 96613b6): a Batch 3 phone and a 2.8.1 tablet keep each other's Units and My kitchen
     settings, duplicate answers, cooking-mode notes, Made it and edits, the Inbox stays on the phone, rolling the phone

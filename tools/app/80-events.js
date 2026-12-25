@@ -193,6 +193,7 @@ document.addEventListener('change', e => {
   if (t.matches('input[data-chk]')) { const id = cur().id; (CHECKS[id] = CHECKS[id] || {})[t.dataset.chk] = t.checked; }
   else if (t.matches('input[data-gearck]')) gearToggle(t.dataset.gearck, t.checked);
   else if (t.matches('input[data-prep]')) prepChanged(t);
+  else if (t.matches('input[data-pvib]')) pvInboxFiles(t);
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }

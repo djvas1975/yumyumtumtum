@@ -55,6 +55,7 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     ok(reqs.some(r => /https:\/\/yumyumtumtum\.vercel\.app\/api\/discover/.test(r)), base + ': Just for you asks the real API as before');
     await gotoMe(p);
     ok(await p.$('[data-act="cloudon"]') !== null && await p.$('[data-act="shareapp"]') !== null, base + ': Sync & backup and Share the app as before');
+    if (base === REAL[0]) { await p.click('[data-tab="yums"]'); await p.waitForTimeout(500); ok(await p.$('.pvib') === null, base + ': no "Preview: try the Inbox" card in the real app (Batch 3)'); }
     ok(errs.length === 0, base + ': no page errors' + (errs.length ? ': ' + errs[0] : ''));
     await c.close();
   }
@@ -113,6 +114,19 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     const later = reqs.slice(n0).filter(r => !/^GET http:\/\/localhost|\/api\/(discover|cook|recipe|image|similar)/.test(r) && !/^GET [^ ]*\.(png|jpg|webmanifest)/.test(r));
     ok(/Synced/.test(pv1) && /1 thing to review/.test(pv2) && /2 things to review/.test(pv3) && /Waiting for your other devices to update/.test(pv4), base + ': pretend cloud: Synced, then a conflict to review, then held deletions, then the hold screen');
     ok(!reqs.slice(n0).some(r => /\/api\/backup|djvas1975\.github\.io|https:\/\/yumyumtumtum\.vercel\.app\//.test(r)), base + ': none of that made a request to the real API or the real app (' + later.length + ' other requests)');
+    // Batch 3: a preview can't take shares (no manifest), so Yums has a card that adds to the Inbox the way a share would
+    if (base === PREVIEWS[0]) {
+      await p.click('[data-tab="yums"]'); await p.waitForTimeout(500);
+      ok(!!(await p.$('.pvib')) && /Preview: try the Inbox/.test(await p.$eval('.pvib', e => e.textContent)), base + ': Yums shows "Preview: try the Inbox" (sharing is off in a preview)');
+      const n1 = reqs.length;
+      await p.fill('#pvib-url', 'https://www.example.com/pv-birria/'); await p.click('[data-act="pvibadd"]'); await p.waitForTimeout(1500);
+      ok(await p.$$eval('.ibitem', a => a.length) === 1 && /example\.com/.test(await p.$eval('.ibitem', e => e.textContent)), base + ': a pasted link goes in the Inbox');
+      const rd = reqs.slice(n1).filter(r => /\/api\/recipe/.test(r));
+      ok(rd.length > 0 && rd.every(r => r.split(' ')[1].indexOf(origin + '/api/recipe') === 0), base + ': and is read through the preview\'s own reader (' + rd.length + ')');
+      await p.setInputFiles('#pvib-image', path.join(R, 'tests/fixtures/caption-shot.jpg')); await p.waitForTimeout(1200);
+      ok(await p.$$eval('.ibitem', a => a.length) === 2 && /Screenshot/.test(await p.$eval('.ibitem', e => e.textContent)), base + ': a picked screenshot goes in the Inbox too');
+      ok(reqs.slice(n1).every(r => !/djvas1975\.github\.io|https:\/\/yumyumtumtum\.vercel\.app\//.test(r)), base + ': nothing from the card goes to the real app or API');
+    }
     ok(errs.length === 0, base + ': no page errors' + (errs.length ? ': ' + errs[0] : ''));
     await c.close();
   }

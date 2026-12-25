@@ -76,7 +76,7 @@
 html.locked,html.locked body{overflow:hidden}
 html[data-preview]{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
 html[data-preview] .topbar{top:calc(env(safe-area-inset-top,0px) + 22px)}
-html[data-preview] body::before{content:'PREVIEW 0.5b · pretend cloud · not your real YumYum';position:fixed;left:0;right:0;top:0;z-index:95;padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px;background:#3B1D5C;color:#fff;font:700 12px/14px system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none}
+html[data-preview] body::before{content:'PREVIEW · pretend cloud · not your real YumYum';position:fixed;left:0;right:0;top:0;z-index:95;padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px;background:#3B1D5C;color:#fff;font:700 12px/14px system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
 input,textarea,select{font:inherit;color:inherit}
@@ -996,6 +996,11 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .ibsec .sec-h h2{display:flex;align-items:center;gap:8px}
 .ibsec .sec-h h2 .ic{width:20px;height:20px}
 .ibn{color:var(--chili)}
+.pvib{border:1.5px dashed var(--saffron);border-radius:16px;padding:12px 14px;margin:0 0 12px;background:var(--surface)}
+.pvib p{margin:4px 0 8px}
+.pvib-row{display:flex;gap:8px;margin-top:8px}
+.pvib-row input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
+.pvib-row .btn{min-height:44px}
 .ibhint{margin:-2px 0 10px;font-size:13px;color:var(--ink-3);font-weight:600}
 .ibitem{margin-bottom:10px;padding:12px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
 .ibrow{display:flex;gap:12px;align-items:flex-start}
@@ -9162,10 +9167,27 @@ function ibItemHTML(x){
     + (msg ? '<p class="ibmsg">' + esc(msg) + '</p>' : '') + (x.state === 'reading' ? '<div class="ibbar"><span></span></div>' : '')
     + '<div class="ibacts">' + ibActs(x) + '</div></article>';
 }
+// a preview has no manifest, so Android can't share to it: this card stands in for Share > YumYum there (previews only)
+function pvInboxHTML(){
+  if (!PREVIEW) return '';
+  return '<div class="pvib"><b>Preview: try the Inbox</b><p class="hint">Sharing to YumYum is off in a preview. Paste a link, or pick a screenshot or a video, and it goes in the Inbox the way a share would.</p>'
+    + '<div class="pvib-row"><input id="pvib-url" type="url" inputmode="url" placeholder="Paste a recipe link" aria-label="Recipe link"><button class="btn sm primary" data-act="pvibadd">Add</button></div>'
+    + '<div class="pvib-row"><button class="btn sm ghost" data-act="pvibpick" data-k="image">' + icon('image') + 'Screenshot</button><button class="btn sm ghost" data-act="pvibpick" data-k="video">' + icon('play') + 'Video</button></div>'
+    + '<input type="file" id="pvib-image" accept="image/*" multiple hidden data-pvib="image"><input type="file" id="pvib-video" accept="video/*" hidden data-pvib="video"></div>';
+}
+async function pvInboxFiles(input){
+  const files = Array.from(input.files || []).slice(0, input.dataset.pvib === 'video' ? 1 : 4); input.value = '';
+  if (!PREVIEW || !files.length) return;
+  try {
+    const c = await caches.open('share-in');
+    for (let i = 0; i < files.length; i++) await c.put(new URL(input.dataset.pvib === 'video' ? './shared-video' : './shared-image-' + i, location.href).href, new Response(files[i], {headers: {'content-type': files[i].type || 'application/octet-stream'}}));
+  } catch (e) { toast("Couldn't keep that file here"); return; }
+  await inboxAddShare(input.dataset.pvib === 'video' ? {video: 1} : {image: files.length});
+}
 function inboxSecHTML(){
-  const live = ibLive(); if (!live.length) return '';
+  const live = ibLive(); if (!live.length) return PREVIEW ? '<section class="sec ibsec"><div class="sec-h"><h2>' + icon('inbox') + 'Inbox</h2></div>' + pvInboxHTML() + '</section>' : '';
   return '<section class="sec ibsec"><div class="sec-h"><h2>' + icon('inbox') + 'Inbox <span class="ibn">' + live.length + '</span></h2></div>'
-    + '<p class="ibhint">Things you shared. Nothing is saved until you say.</p>'
+    + '<p class="ibhint">Things you shared. Nothing is saved until you say.</p>' + pvInboxHTML()
     + live.slice(0, 3).map(ibItemHTML).join('') + (live.length > 3 ? '<button class="btn ghost wide" data-go="inbox">See all ' + live.length + '</button>' : '') + '</section>';
 }
 V.inbox = rt => {
@@ -9185,6 +9207,8 @@ Object.assign(B3_ACTS, {
   ibback: t => { const x = ibById(t.dataset.ib); if (x) ibSet(x, {skipped: 0}); },
   ibdel: async t => { const ok = await confirmBox({title: 'Delete this from the Inbox?', msg: 'The shared link or file goes. Nothing in your Yums changes.', ok: 'Delete'}); if (ok) inboxDone(t.dataset.ib); },
   ibshot: async t => { await inboxOpen(t.dataset.ib); const f = $('#f-ifile'); if (f) f.click(); },
+  pvibadd: async () => { const u = $('#pvib-url'), v = u ? u.value.trim() : ''; if (!PREVIEW) return; if (!/^https?:\/\//i.test(v)) { toast('Paste a link that starts with https://'); return; } await inboxAddShare({text: v}); },
+  pvibpick: t => { if (!PREVIEW) return; const f = $('#pvib-' + t.dataset.k); if (f) f.click(); },
   ibpaste: async t => { await inboxOpen(t.dataset.ib); const bx = $('#f-pastebox'); if (bx) bx.hidden = false; setTimeout(() => { const p = $('#f-paste'); if (p) { p.scrollIntoView({block: 'center'}); p.focus(); } }, 380); }
 });
 /* ---------- duplicate check (Batch 3, B3.5): ask before saving one that looks like a recipe you have ---------- */
@@ -10768,6 +10792,7 @@ document.addEventListener('change', e => {
   if (t.matches('input[data-chk]')) { const id = cur().id; (CHECKS[id] = CHECKS[id] || {})[t.dataset.chk] = t.checked; }
   else if (t.matches('input[data-gearck]')) gearToggle(t.dataset.gearck, t.checked);
   else if (t.matches('input[data-prep]')) prepChanged(t);
+  else if (t.matches('input[data-pvib]')) pvInboxFiles(t);
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }

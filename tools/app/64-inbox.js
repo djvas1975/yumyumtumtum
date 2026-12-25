@@ -285,10 +285,27 @@ function ibItemHTML(x){
     + (msg ? '<p class="ibmsg">' + esc(msg) + '</p>' : '') + (x.state === 'reading' ? '<div class="ibbar"><span></span></div>' : '')
     + '<div class="ibacts">' + ibActs(x) + '</div></article>';
 }
+// a preview has no manifest, so Android can't share to it: this card stands in for Share > YumYum there (previews only)
+function pvInboxHTML(){
+  if (!PREVIEW) return '';
+  return '<div class="pvib"><b>Preview: try the Inbox</b><p class="hint">Sharing to YumYum is off in a preview. Paste a link, or pick a screenshot or a video, and it goes in the Inbox the way a share would.</p>'
+    + '<div class="pvib-row"><input id="pvib-url" type="url" inputmode="url" placeholder="Paste a recipe link" aria-label="Recipe link"><button class="btn sm primary" data-act="pvibadd">Add</button></div>'
+    + '<div class="pvib-row"><button class="btn sm ghost" data-act="pvibpick" data-k="image">' + icon('image') + 'Screenshot</button><button class="btn sm ghost" data-act="pvibpick" data-k="video">' + icon('play') + 'Video</button></div>'
+    + '<input type="file" id="pvib-image" accept="image/*" multiple hidden data-pvib="image"><input type="file" id="pvib-video" accept="video/*" hidden data-pvib="video"></div>';
+}
+async function pvInboxFiles(input){
+  const files = Array.from(input.files || []).slice(0, input.dataset.pvib === 'video' ? 1 : 4); input.value = '';
+  if (!PREVIEW || !files.length) return;
+  try {
+    const c = await caches.open('share-in');
+    for (let i = 0; i < files.length; i++) await c.put(new URL(input.dataset.pvib === 'video' ? './shared-video' : './shared-image-' + i, location.href).href, new Response(files[i], {headers: {'content-type': files[i].type || 'application/octet-stream'}}));
+  } catch (e) { toast("Couldn't keep that file here"); return; }
+  await inboxAddShare(input.dataset.pvib === 'video' ? {video: 1} : {image: files.length});
+}
 function inboxSecHTML(){
-  const live = ibLive(); if (!live.length) return '';
+  const live = ibLive(); if (!live.length) return PREVIEW ? '<section class="sec ibsec"><div class="sec-h"><h2>' + icon('inbox') + 'Inbox</h2></div>' + pvInboxHTML() + '</section>' : '';
   return '<section class="sec ibsec"><div class="sec-h"><h2>' + icon('inbox') + 'Inbox <span class="ibn">' + live.length + '</span></h2></div>'
-    + '<p class="ibhint">Things you shared. Nothing is saved until you say.</p>'
+    + '<p class="ibhint">Things you shared. Nothing is saved until you say.</p>' + pvInboxHTML()
     + live.slice(0, 3).map(ibItemHTML).join('') + (live.length > 3 ? '<button class="btn ghost wide" data-go="inbox">See all ' + live.length + '</button>' : '') + '</section>';
 }
 V.inbox = rt => {
@@ -308,5 +325,7 @@ Object.assign(B3_ACTS, {
   ibback: t => { const x = ibById(t.dataset.ib); if (x) ibSet(x, {skipped: 0}); },
   ibdel: async t => { const ok = await confirmBox({title: 'Delete this from the Inbox?', msg: 'The shared link or file goes. Nothing in your Yums changes.', ok: 'Delete'}); if (ok) inboxDone(t.dataset.ib); },
   ibshot: async t => { await inboxOpen(t.dataset.ib); const f = $('#f-ifile'); if (f) f.click(); },
+  pvibadd: async () => { const u = $('#pvib-url'), v = u ? u.value.trim() : ''; if (!PREVIEW) return; if (!/^https?:\/\//i.test(v)) { toast('Paste a link that starts with https://'); return; } await inboxAddShare({text: v}); },
+  pvibpick: t => { if (!PREVIEW) return; const f = $('#pvib-' + t.dataset.k); if (f) f.click(); },
   ibpaste: async t => { await inboxOpen(t.dataset.ib); const bx = $('#f-pastebox'); if (bx) bx.hidden = false; setTimeout(() => { const p = $('#f-paste'); if (p) { p.scrollIntoView({block: 'center'}); p.focus(); } }, 380); }
 });
