@@ -1,0 +1,86 @@
+// Corrective patch (Dec 24, 2026, after ChatGPT's QA of Batch 3 v1.0): amounts in the directions follow the servings and
+// units chosen on the recipe page, in cooking mode and on the printout; an amount YumYum can't tie to one of the
+// recipe's ingredients stays as written and says so. The saved recipe is never changed.
+// node tests/step-amounts.playwright.js [scratch dir]
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const { setup, rec } = require('./lib/devices');
+const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-steps-'));
+const env = setup({ sp: SP });
+let fails = 0, n = 0;
+const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+const ING = ['2 cups chicken broth', '1 tbsp olive oil', '2 large eggs', '1/16 tsp cayenne', '1 (15 oz) can black beans, drained', '1 cup all-purpose flour'];
+const STEPS = ['Heat 1 tbsp olive oil in a 12-inch skillet for 2 minutes.', 'Add 2 cups of the chicken broth and 1/16 tsp cayenne.',
+  'Beat 2 eggs, then fill 12 muffin cups.', 'Stir in 1 (15 oz) can black beans and 1 cup water.', 'Bake at 350°F for 20 minutes, until it reaches 165°F.'];
+const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: STEPS });
+
+(async () => {
+  env.listen(8785, 'new');
+  const b = await chromium.launch();
+  for (const [w, h, dark] of [[390, 844, false], [800, 1280, false], [390, 844, true]]) {
+    const tag = w + 'x' + h + (dark ? ' dark' : '');
+    const c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', colorScheme: dark ? 'dark' : 'light' });
+    const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(() => { try { Object.defineProperty(navigator, 'wakeLock', { value: { request: () => Promise.resolve({ release: () => Promise.resolve(), addEventListener() {} }) }, configurable: true }); } catch (e) {} });
+    await p.route(/vercel\.app\/api\/backup/, env.apiRoute);
+    await p.route(/fonts\.g|vercel\.app\/api\//, r => r.fulfill({ status: 200, headers: J, body: '{"ok":true,"items":[]}' }));
+    await p.goto('http://localhost:8785/'); await p.waitForTimeout(900);
+    await p.evaluate(r => { localStorage.removeItem('yyt-cook-v1'); window.__t.putRecipe(r); window.__t.putSettings({ name: 'Dave', units: 'asis' }); }, R);
+    const go = async (r, t) => { await p.evaluate(x => window.__t.go(x), r); await p.waitForTimeout(t || 600); };
+    const tap = async (sel, t) => { await p.click(sel); await p.waitForTimeout(t || 400); };
+    const steps = () => p.$$eval('#sec-steps .steps li.step .stxt > p', a => a.map(e => e.textContent));
+
+    await go({ name: 'recipe', id: 'rs' });
+    let s = await steps();
+    ok(s.join('|') === STEPS.join('|') && !(await p.$('#sec-steps .qtag')) && !(await p.$('.qnote')), tag + ' 1×, as written: the steps are the recipe\'s own, nothing marked');
+
+    await tap('[data-act="svset"][data-sv="2"]');
+    s = await steps();
+    ok(s[0] === 'Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.', tag + ' 2×: the oil in a step doubles; the pan size and time stay -> ' + s[0]);
+    ok(s[1] === 'Add 4 cups of the chicken broth and 1/8 tsp cayenne.', tag + ' 2×: broth and a 1/16 tsp amount double -> ' + s[1]);
+    ok(s[2] === 'Beat 4 eggs, then fill 12 muffin cupsas written.', tag + ' 2×: eggs double; "12 muffin cups" isn\'t an ingredient, so it stays, tagged -> ' + s[2]);
+    ok(s[3] === 'Stir in 2 (15 oz) cans black beans and 1 cup wateras written.', tag + ' 2×: the can doubles; water isn\'t an ingredient, so it stays, tagged -> ' + s[3]);
+    ok(s[4] === STEPS[4], tag + ' 2×: oven heat, time and the safe temperature are untouched -> ' + s[4]);
+    ok((await p.$$('#sec-steps .qtag')).length === 2 && /can't tell what these amounts/.test(await p.$eval('.qnote', e => e.textContent)), tag + ' 2×: two "as written" tags and the note under the steps');
+    ok(await p.$eval('#sec-steps .qsc', e => e.getAttribute('title')) === 'Recipe says: 1 tbsp olive oil', tag + ' a changed amount keeps the recipe\'s own words (title)');
+    ok(await p.evaluate(() => window.__t.Store.recipes.get('rs').steps[1]) === STEPS[1], tag + ' the saved steps are unchanged');
+
+    // halved: small amounts don't round up
+    await tap('[data-act="svset"][data-sv="0.5"]');
+    s = await steps();
+    ok(s[1] === 'Add 1 cup of the chicken broth and 1/32 tsp cayenne.' && s[2].indexOf('Beat 1 egg,') === 0, tag + ' ½×: 1/16 tsp becomes 1/32 tsp, 2 eggs become 1 egg -> ' + s[1] + ' | ' + s[2]);
+
+    // Units: Metric at 1×: the broth converts; water (not an ingredient) is tagged; temperatures convert, safe minimum up
+    await tap('[data-act="svset"][data-sv="1"]');
+    await tap('[data-act="svunits"][data-units="metric"]');
+    s = await steps();
+    ok(s[1] === 'Add 480 ml of the chicken broth and 1/16 tsp cayenne.', tag + ' Metric: the broth in a step in ml -> ' + s[1]);
+    ok(s[3] === 'Stir in 1 (15 oz) can black beans and 1 cup wateras written.', tag + ' Metric: a cup of water it can\'t place stays, tagged -> ' + s[3]);
+    ok(s[4] === 'Bake at 175°C (350°F) for 20 minutes, until it reaches 74°C (165°F).', tag + ' Metric: temperatures with the recipe\'s own in brackets -> ' + s[4]);
+    await tap('[data-act="svunits"][data-units="asis"]');
+
+    // cooking mode at 2×: the step text and Before you start agree with the recipe page
+    await tap('[data-act="svset"][data-sv="2"]');
+    await go({ name: 'recipe', id: 'rs' });
+    await tap('.startcook', 800);
+    if (await p.$('.cm-prep')) await tap('.cm-foot .btn.primary', 600);
+    const cm1 = await p.$eval('.cm-text', e => e.textContent);
+    ok(cm1 === 'Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.', tag + ' cooking mode step 1 at 2× -> ' + cm1);
+    await tap('.cm-foot .btn.primary', 500); await tap('.cm-foot .btn.primary', 500);
+    const cm3 = await p.$eval('.cm-text', e => e.textContent), tag3 = await p.$$('.cm-text .qtag');
+    ok(cm3 === 'Beat 4 eggs, then fill 12 muffin cupsas written.' && tag3.length === 1, tag + ' cooking mode step 3: eggs doubled, muffin cups tagged -> ' + cm3);
+    await tap('[data-act="cookleave"]', 600);
+    await p.evaluate(() => { try { localStorage.removeItem('yyt-cook-v1'); } catch (e) {} });
+
+    // print: the same amounts, the unsure ones "(as written)"
+    const pr = await p.evaluate(() => { const t = window.__t, r = t.Store.recipes.get('rs'); return t.b3.printOpts(r, t.b3.printPrefs()).stepText(r.steps[2]) + ' || ' + t.b3.printOpts(r, t.b3.printPrefs()).stepText(r.steps[1]); });
+    ok(pr === 'Beat 4 eggs, then fill 12 muffin cups (as written). || Add 4 cups of the chicken broth and 1/8 tsp cayenne.', tag + ' print at 2×: scaled, unsure ones "(as written)" -> ' + pr);
+    if (w === 390 && !dark) { await go({ name: 'recipe', id: 'rs' }); await p.evaluate(() => { const e = document.getElementById('sec-steps'); if (e) e.scrollIntoView(); }); await p.waitForTimeout(250); await p.screenshot({ path: path.join(SP, 'steps-2x.png') }); }
+    ok(!errs.length, tag + ' no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
+    await c.close();
+  }
+  await b.close(); env.close();
+  console.log(fails ? '\n' + fails + ' failed' : '\n' + n + ' passed, 0 failed');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -26,7 +26,7 @@ function prepTick(id, key, on){
 // the recipe as cooking mode shows it: amounts at the chosen servings and units, step temperatures in the chosen system
 function cookView(r){
   const f = scaleOf(r.id), sys = unitsSys();
-  return Object.assign({}, r, {ingredients: (r.ingredients || []).map(x => viewLine(x, f, sys).text), steps: (r.steps || []).map(x => viewStep(x, sys))});
+  return Object.assign({}, r, {ingredients: (r.ingredients || []).map(x => viewLine(x, f, sys).text), steps: (r.steps || []).map(x => viewStep(x, sys, r, f))});
 }
 function realSteps(r){ const out = []; (r.steps || []).forEach((x, i) => { if (!isHead(x)) out.push(i); }); return out; }
 function cookPrep(r){ try { return YCook.prepList(cookView(r)); } catch (e) { return []; } }
@@ -175,7 +175,7 @@ V.cookmode = rt => {
   const allHTML = '<aside class="cm-all"><p class="lbl2">Ingredients' + (uses.length ? ' · the bold ones are for this step' : '') + '</p><ul class="ing">' + cmIngRows(r, all, j => uses.indexOf(j) >= 0 ? 'use' : '') + '</ul></aside>';
   return cmTop(r, 'Step ' + (k + 1) + ' of ' + steps.length)
     + '<div class="cm-body cm-step">' + allHTML + '<div class="cm-main">' + (head ? '<p class="cm-head">' + esc(head) + '</p>' : '')
-    + '<p class="cm-text">' + esc(v.steps[i]) + '</p>' + (tt ? '<div class="tchips cm-t">' + tt + '</div>' : '')
+    + '<p class="cm-text">' + stepHTML(r, r.steps[i]) + '</p>' + (tt ? '<div class="tchips cm-t">' + tt + '</div>' : '')
     + (uses.length ? '<div class="cm-uses"><p class="lbl2">For this step' + (cookServ(r) ? ' · ' + esc(cookServ(r)) : '') + '</p><ul class="ing">' + cmIngRows(r, uses) + '</ul></div>' : '')
     + '<div class="cm-more">' + cookTipsHTML(r, i) + '<button class="linkbtn cm-allbtn" data-act="cookall">Show all ingredients</button></div></div></div>'
     + '<div class="cm-foot"><button class="btn ghost" data-act="cookprev"' + (k === 0 && !cookPrep(r).length ? ' disabled' : '') + '>' + icon('back') + 'Back</button><button class="btn primary" data-act="cooknext">' + (k + 1 < steps.length ? 'Next step' : 'Finish') + icon('next') + '</button></div>';

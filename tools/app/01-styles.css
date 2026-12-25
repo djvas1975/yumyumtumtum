@@ -307,6 +307,11 @@ body[data-route="recipe"] .tabbar{display:none}
 .ing input:checked+span{text-decoration:line-through;color:var(--ink-3)}
 .ing small.orig{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--ink-3);text-decoration:none}
 .ing input:checked+span small.orig{text-decoration:none}
+.qsc{background:var(--saffron-soft);border-radius:4px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.qasis{text-decoration:underline dotted var(--ink-3);text-underline-offset:3px}
+.aswr.qtag{height:18px;padding:0 6px;margin:0 0 0 5px;font-size:10.5px;vertical-align:2px}
+.hint.qnote{display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.hint.qnote .aswr{flex:none;margin-top:1px}
 .aswr{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;background:var(--sunk);color:var(--ink-2);font:800 11.5px var(--body)}
 /* Batch 3: servings and units */
 .gown{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink-2);text-decoration:none}

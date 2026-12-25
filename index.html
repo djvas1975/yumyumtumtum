@@ -338,6 +338,11 @@ body[data-route="recipe"] .tabbar{display:none}
 .ing input:checked+span{text-decoration:line-through;color:var(--ink-3)}
 .ing small.orig{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--ink-3);text-decoration:none}
 .ing input:checked+span small.orig{text-decoration:none}
+.qsc{background:var(--saffron-soft);border-radius:4px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.qasis{text-decoration:underline dotted var(--ink-3);text-underline-offset:3px}
+.aswr.qtag{height:18px;padding:0 6px;margin:0 0 0 5px;font-size:10.5px;vertical-align:2px}
+.hint.qnote{display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.hint.qnote .aswr{flex:none;margin-top:1px}
 .aswr{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;background:var(--sunk);color:var(--ink-2);font:800 11.5px var(--body)}
 /* Batch 3: servings and units */
 .gown{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink-2);text-decoration:none}
@@ -1775,8 +1780,8 @@ V.recipe = (rt) => {
       + '<ol class="steps">'
       + steps.map((x, i) => { if (isHead(x)) return '<li class="shead">' + esc(x.slice(3)) + '</li>'; const k = ++n;
         const tt = stepTimes(x).map(o => '<button class="tchip" data-tstart="' + o.ms + '" data-tname="Step ' + k + '" data-tsub="' + esc(r.title || '') + '" data-trid="' + esc(r.id) + '" aria-label="Start a ' + esc(o.label) + ' timer">' + icon('timer') + esc(o.label) + '</button>').join('');
-        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(viewStep(x, unitsSys())) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + stepTipsHTML(r, i, 'page') + '</div></li>'; }).join('')
-      + '</ol><p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
+        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + stepHTML(r, x) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + stepTipsHTML(r, i, 'page') + '</div></li>'; }).join('')
+      + '</ol>' + (stepMarks(r) ? '<p class="hint qnote"><span class="aswr">as written</span><span>YumYum can\'t tell what these amounts in the steps are for, so they aren\'t changed. Check them against the ingredients.</span></p>' : '') + '<p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
       + '<button class="btn ghost printrow" data-act="print" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print recipe</span></button></div>';
   } else {
     if (r.caption && !nIng) h += '<div class="block"' + (wantsMore ? ' id="sec-steps"' : '') + '><h2>From the ' + (isVideo(r) ? 'video' : 'post') + '\'s caption</h2><p class="caption">' + esc(r.caption) + '</p>' + (r.captionCut ? cutNote(r) : '') + '</div>';
@@ -2089,7 +2094,7 @@ function printOpts(r, p){
     gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date(),
     // Batch 3: what the recipe page shows (servings and units) is what prints
     scale: scaleOf(r.id), servings: baseServings(r) ? +(baseServings(r) * scaleOf(r.id)).toFixed(2) : 0,
-    units: !!unitsSys(), amount: (x, f) => viewLine(x, f, unitsSys()).text, stepText: x => viewStep(x, unitsSys())
+    units: !!unitsSys(), amount: (x, f) => viewLine(x, f, unitsSys()).text, stepText: x => stepParts(r, x).text
   };
 }
 // Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and
@@ -4492,8 +4497,30 @@ function viewLine(x, f, sys){
   const mark = !r.ok ? 'as written' : (f !== 1 && r.kind === 'fuzzy' && !FUZZY_OK.test(x)) ? 'as written' : '';
   return {text: r.text, orig: r.text !== x ? x : '', mark: mark};
 }
-// a step as shown: only temperatures change (amounts in a step's own words stay as written)
-function viewStep(x, sys){ if (!sys || isHead(x)) return x; try { return YConv.temps(x, sys).text; } catch (e) { return x; } }
+// a step as shown (corrective patch, Dec 24, 2026): amounts of the recipe's own ingredients follow the servings and
+// units chosen (YConv.step); an amount YumYum can't tie to an ingredient stays as written and is marked; temperatures
+// change with Units. Recipe page, cooking mode and print all use it, so they agree.
+const STEP_ING = new Map(); // recipe id -> {sig, set}: the words of its ingredient names
+function stepIng(r){
+  const sig = JSON.stringify(r.ingredients || []), hit = STEP_ING.get(r.id);
+  if (hit && hit.sig === sig) return hit.set;
+  let set; try { set = YConv.ingWords(r.ingredients || []); } catch (e) { set = new Set(); }
+  STEP_ING.set(r.id, {sig: sig, set: set}); return set;
+}
+function stepParts(r, x, f, sys){
+  if (f == null) f = scaleOf(r.id); if (sys == null) sys = unitsSys();
+  if (isHead(x)) return {parts: [{t: x, k: 'p'}], text: x, plain: x, marks: 0};
+  try { return YConv.step(x, stepIng(r), {f: f, system: sys, scale: hasKitchenScale()}); } catch (e) { return {parts: [{t: x, k: 'p'}], text: x, plain: x, marks: 0}; }
+}
+function viewStep(x, sys, r, f){ if (r) return stepParts(r, x, f, sys).plain; if (!sys || isHead(x)) return x; try { return YConv.temps(x, sys).text; } catch (e) { return x; } }
+// a step's text as HTML: changed amounts lightly marked (the recipe's own words on a long press / hover), unsure ones
+// left as written with an "as written" tag
+function stepHTML(r, x, f, sys){
+  const sp = stepParts(r, x, f, sys);
+  return sp.parts.map(p => p.k === 's' ? '<span class="qsc" title="Recipe says: ' + esc(p.o || '') + '">' + esc(p.t) + '</span>'
+    : p.k === 'a' ? '<span class="qasis">' + esc(p.t) + '</span><span class="aswr qtag">as written</span>' : esc(p.t)).join('');
+}
+function stepMarks(r){ const f = scaleOf(r.id), sys = unitsSys(); if (f === 1 && !sys) return 0; return (r.steps || []).reduce((n, x) => n + (isHead(x) ? 0 : stepParts(r, x, f, sys).marks), 0); }
 // the lines to hand on (grocery list, cooking mode): scaled amounts in the recipe's own units
 function scaledLines(r, f){ const ing = r.ingredients || []; if (!(f > 0) || f === 1) return ing.slice(); return ing.map(x => viewLine(x, f, '').text); }
 function svFmt(n){ return (Math.round(n * 100) / 100).toString(); }
@@ -4641,7 +4668,7 @@ function prepTick(id, key, on){
 // the recipe as cooking mode shows it: amounts at the chosen servings and units, step temperatures in the chosen system
 function cookView(r){
   const f = scaleOf(r.id), sys = unitsSys();
-  return Object.assign({}, r, {ingredients: (r.ingredients || []).map(x => viewLine(x, f, sys).text), steps: (r.steps || []).map(x => viewStep(x, sys))});
+  return Object.assign({}, r, {ingredients: (r.ingredients || []).map(x => viewLine(x, f, sys).text), steps: (r.steps || []).map(x => viewStep(x, sys, r, f))});
 }
 function realSteps(r){ const out = []; (r.steps || []).forEach((x, i) => { if (!isHead(x)) out.push(i); }); return out; }
 function cookPrep(r){ try { return YCook.prepList(cookView(r)); } catch (e) { return []; } }
@@ -4790,7 +4817,7 @@ V.cookmode = rt => {
   const allHTML = '<aside class="cm-all"><p class="lbl2">Ingredients' + (uses.length ? ' · the bold ones are for this step' : '') + '</p><ul class="ing">' + cmIngRows(r, all, j => uses.indexOf(j) >= 0 ? 'use' : '') + '</ul></aside>';
   return cmTop(r, 'Step ' + (k + 1) + ' of ' + steps.length)
     + '<div class="cm-body cm-step">' + allHTML + '<div class="cm-main">' + (head ? '<p class="cm-head">' + esc(head) + '</p>' : '')
-    + '<p class="cm-text">' + esc(v.steps[i]) + '</p>' + (tt ? '<div class="tchips cm-t">' + tt + '</div>' : '')
+    + '<p class="cm-text">' + stepHTML(r, r.steps[i]) + '</p>' + (tt ? '<div class="tchips cm-t">' + tt + '</div>' : '')
     + (uses.length ? '<div class="cm-uses"><p class="lbl2">For this step' + (cookServ(r) ? ' · ' + esc(cookServ(r)) : '') + '</p><ul class="ing">' + cmIngRows(r, uses) + '</ul></div>' : '')
     + '<div class="cm-more">' + cookTipsHTML(r, i) + '<button class="linkbtn cm-allbtn" data-act="cookall">Show all ingredients</button></div></div></div>'
     + '<div class="cm-foot"><button class="btn ghost" data-act="cookprev"' + (k === 0 && !cookPrep(r).length ? ' disabled' : '') + '>' + icon('back') + 'Back</button><button class="btn primary" data-act="cooknext">' + (k + 1 < steps.length ? 'Next step' : 'Finish') + icon('next') + '</button></div>';
@@ -6779,7 +6806,8 @@ function holQueries(h, course){
 //                    returns the line with its amounts scaled; this file never changes amounts itself
 //       servings     servings to show when scaled (the original is shown beside it)
 //       units        true: amount() also changes units (the Units switch), so it's used even at scale 1
-//       stepText     a function for each step's text (the Units switch's temperatures); none: as written
+//       stepText     a function for each step's text (amounts at the servings and units chosen, unsure ones marked
+//                    "(as written)", temperatures in the chosen system); none: as written
 //       temps        [{name, temp}] safe temperatures from lib/kitchen.js (USDA / FoodSafety.gov), shown as written
 //       gear         ['Large skillet', '9x13 pan'] from the What you'll need list
 //       myNotes      true (default): Dave's own notes are printed; false leaves them out
@@ -7259,7 +7287,7 @@ const YQty = (function () {
     jalapeno: 'jalapenos', pepper: 'peppers', tortilla: 'tortillas', yolk: 'yolks', white: 'whites', cucumber: 'cucumbers',
     leaf: 'leaves', chile: 'chiles', bun: 'buns', zucchini: 'zucchini', pear: 'pears', peach: 'peaches', egg_: '' };
   const NOUN_OF = {}; Object.keys(NOUNS).forEach(k => { if (NOUNS[k]) { NOUN_OF[k] = k; NOUN_OF[NOUNS[k]] = k; } });
-  const COUNTERS = ['clove', 'slice', 'sprig', 'stalk', 'rib', 'head', 'bunch', 'piece', 'strip', 'fillet', 'filet', 'breast', 'thigh', 'drumstick', 'link', 'sheet', 'scoop', 'knob'];
+  const COUNTERS = ['clove', 'slice', 'sprig', 'stalk', 'rib', 'head', 'bunch', 'piece', 'strip', 'fillet', 'filet', 'breast', 'thigh', 'drumstick', 'link', 'sheet', 'scoop', 'knob', 'pinch', 'dash'];
   // containers whose size sits in brackets: "1 (14 oz) can". They count like items and get a plural.
   const CONTAINERS = ['can', 'jar', 'package', 'pkg', 'box', 'bag', 'bottle', 'packet', 'envelope', 'carton', 'container', 'block', 'stick', 'tub', 'pouch', 'tin', 'loaf', 'bar', 'sleeve'];
   const UNI = { '½': 1 / 2, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 1 / 4, '¾': 3 / 4, '⅕': 1 / 5, '⅖': 2 / 5, '⅗': 3 / 5, '⅘': 4 / 5, '⅙': 1 / 6, '⅚': 5 / 6, '⅛': 1 / 8, '⅜': 3 / 8, '⅝': 5 / 8, '⅞': 7 / 8 };
@@ -7295,7 +7323,8 @@ const YQty = (function () {
     let unit = unitOf(m[4]);
     let end = i + m[0].length;
     // a lone capital C or T needs to be followed by a space or the end ("1 T butter"), so "2 Tomatoes" isn't a tablespoon
-    if (m[4] && m[4].length === 1 && !/^(?:\s|$|\.)/.test(line.slice(end))) { unit = ''; end = i + m[0].length - m[4].length; while (end > i && /\s|-/.test(line[end - 1])) end--; }
+    // (a closing bracket or a comma counts too: "2 cups (250 g) flour")
+    if (m[4] && m[4].length === 1 && !/^(?:\s|$|\.|\)|,|;)/.test(line.slice(end))) { unit = ''; end = i + m[0].length - m[4].length; while (end > i && /\s|-/.test(line[end - 1])) end--; }
     return { start: i + (m[1] ? m[1].length : 0), end: end, lo: lo, hi: hi, unit: unit, fam: unit ? UNITS[unit][0] : 'count', qual: m[1] ? m[1].trim() : '', text: line.slice(i + (m[1] ? m[1].length : 0), end) };
   }
 
@@ -7395,7 +7424,7 @@ const YQty = (function () {
     }
     return hit;
   }
-  function singular(w) { const l = String(w).toLowerCase(); return /(box|pouch|bunch)es$/.test(l) ? l.slice(0, -2) : l.replace(/s$/, ''); }
+  function singular(w) { const l = String(w).toLowerCase(); return /(box|pouch|bunch|pinch|dash)es$/.test(l) ? l.slice(0, -2) : l.replace(/s$/, ''); }
   function isContainer(w) { return CONTAINERS.indexOf(singular(w)) >= 0; }
 
   // ---- numbers in kitchen style ----
@@ -7415,6 +7444,9 @@ const YQty = (function () {
     }
     if (unit === 'l' || unit === 'kg') return String(Math.round(n * 100) / 100);
     const dens = (typeof DENS !== 'undefined' && DENS[unit]) || (unit ? DENOMS.vol : DENOMS.count);
+    // under 1/8 teaspoon: the small measuring spoons (1/16, 1/32), never rounded up to 1/8 or down to 0
+    // (corrective patch, Dec 24, 2026: 1/16 tsp used to come out as 1/8 tsp)
+    if (unit === 'tsp' && n > 0 && n < 0.09375) return n >= 0.046875 ? '1/16' : '1/32';
     let whole = Math.floor(n), rest = n - whole, best = null;
     if (n >= 10 && !unit) return String(Math.round(n));
     for (const d of dens) {
@@ -7542,6 +7574,8 @@ const YQty = (function () {
       } else unit = chooseUnit(low, fam, sys, keep, tol);
       const v = base / UNITS[unit][1], vHi = baseHi != null ? baseHi / UNITS[unit][1] : null;
       if (unit !== a.unit && sysWanted && errOf(v, unit) > 0.03) about = true;
+      // a scaled amount that no kitchen measure shows closely (1/3 tsp halved is 1/6: "about 1/8 tsp")
+      if (f !== 1 && errOf(v, unit) > 0.1) about = true;
       let txt = fmt(v, { unit: unit, uni: uni });
       if (vHi != null) txt += (a.text.match(/\s*(?:-|–|—|\bto\b|\bor\b)\s*/) || ['-'])[0] + fmt(vHi, { unit: unit, uni: uni });
       const um = a.text.match(new RegExp('(\\s*-?\\s*)(' + UNIT_RE + ')$'));
@@ -7592,24 +7626,42 @@ const YConv = (function () {
   // ingredient weight chart where bakers' practice differs (flour: USDA about 125 g, King Arthur 120 g).
   // Drafts are never used by the app. Checked Dec 24, 2026: flour, powdered sugar (FDC API), sugar, butter (FDC records as
   // republished with their FDC ids; to confirm on FDC itself), water. Still drafts: brown sugar, rice, oats, cocoa, honey, milk.
+  // A staple is used only when the ingredient's name (after the amount, before any comma or bracket) is exactly one of
+  // its names: "water chestnuts", "butter beans", "butter lettuce", "peanut butter", "sugar snap peas", "self-rising
+  // flour" or "coconut water" are other foods and never cross (corrective patch, Dec 24, 2026, after ChatGPT's QA). A
+  // line that says "sift" anywhere doesn't cross either: sifted flour and sifted powdered sugar weigh less per cup, and
+  // which way the recipe measured isn't certain.
   const STAPLES = [
-    { id: 'flour', words: /\b(?:all[- ]purpose flour|ap flour|plain flour|flour|harina)\b/i, not: /\b(?:almond|coconut|rice|corn|masa|bread|cake|whole[- ]wheat|tortilla)\b/i, gPerCup: 125, source: 'USDA FoodData Central, SR Legacy FDC 169761 (wheat flour, white, all-purpose): 1 cup = 125 g; King Arthur Baking uses 120 g, so it is shown as about', via: 'FDC API, Dec 24, 2026', status: 'checked' },
-    { id: 'sugar', words: /\b(?:granulated sugar|white sugar|sugar|az[uú]car)\b/i, not: /\b(?:brown|powdered|confectioners|icing|coconut|moreno)\b/i, gPerCup: 200, source: 'USDA FoodData Central, SR Legacy FDC 169655 (sugars, granulated): 1 cup = 200 g', via: 'FDC record as republished with its FDC id (two sites agree), Dec 24, 2026; to confirm on FDC', status: 'checked' },
-    { id: 'brown-sugar', words: /\bbrown sugar\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, brown, 1 cup packed', status: 'draft' },
-    { id: 'powdered-sugar', words: /\b(?:powdered|confectioners'?|icing) sugar\b/i, gPerCup: 120, source: 'USDA FoodData Central, SR Legacy FDC 169656 (sugars, powdered): 1 cup unsifted = 120 g (sifted 100 g)', via: 'FDC API, Dec 24, 2026', status: 'checked' },
-    { id: 'butter', words: /\b(?:butter|mantequilla)\b/i, not: /\b(?:peanut|almond|apple|cookie)\b/i, gPerCup: 227, source: 'USDA FoodData Central, SR Legacy FDC 173410 (butter, salted): 1 cup = 227 g (1 stick 113 g)', via: 'FDC record as republished with its FDC id (two sites agree), Dec 24, 2026; to confirm on FDC', status: 'checked' },
-    { id: 'rice', words: /\b(?:white rice|long[- ]grain rice|rice|arroz)\b/i, not: /\b(?:cooked|vinegar|noodles|paper|flour|wine)\b/i, gPerCup: null, source: 'USDA FoodData Central: rice, white, long-grain, raw, 1 cup', status: 'draft' },
-    { id: 'oats', words: /\b(?:rolled oats|old[- ]fashioned oats|oats|avena)\b/i, gPerCup: null, source: 'USDA FoodData Central: oats, 1 cup', status: 'draft' },
-    { id: 'cocoa', words: /\bcocoa(?: powder)?\b/i, gPerCup: null, source: 'USDA FoodData Central: cocoa, dry powder, unsweetened, 1 cup', status: 'draft' },
-    { id: 'honey', words: /\b(?:honey|miel)\b/i, gPerCup: null, source: 'USDA FoodData Central: honey, 1 cup', status: 'draft' },
-    { id: 'milk', words: /\b(?:whole milk|milk|leche)\b/i, not: /\b(?:coconut|almond|oat|soy|condensed|evaporated|powder)\b/i, gPerCup: null, source: 'USDA FoodData Central: milk, whole, 1 cup', status: 'draft' },
-    { id: 'water', words: /\b(?:water|agua)\b/i, gPerCup: 240, source: 'water: 1 ml = 1 g (density of water); 1 cup = 240 ml (NIST metric kitchen chart)', via: 'physical constant', status: 'checked' },
+    { id: 'flour', names: ['flour', 'all purpose flour', 'ap flour', 'plain flour', 'unbleached all purpose flour', 'unbleached flour', 'white flour', 'harina', 'harina de trigo', 'harina comun', 'harina para todo uso'], gPerCup: 125, source: 'USDA FoodData Central, SR Legacy FDC 169761 (wheat flour, white, all-purpose): 1 cup = 125 g; King Arthur Baking uses 120 g, so it is shown as about', via: 'FDC API, Dec 24, 2026', status: 'checked' },
+    { id: 'sugar', names: ['sugar', 'granulated sugar', 'white sugar', 'white granulated sugar', 'granulated white sugar', 'azucar', 'azucar blanca', 'azucar granulada'], gPerCup: 200, source: 'USDA, granulated sugar: about 200 g per US cup (USDA FoodData Central SR Legacy FDC 169655)', via: 'approved by ChatGPT\'s QA (Dec 24, 2026) from official USDA publications; the FDC record itself could not be opened directly', status: 'checked' },
+    { id: 'brown-sugar', names: ['brown sugar', 'packed brown sugar', 'light brown sugar', 'dark brown sugar'], gPerCup: null, source: 'USDA FoodData Central: sugars, brown, 1 cup packed', status: 'draft' },
+    { id: 'powdered-sugar', names: ['powdered sugar', 'confectioners sugar', 'confectioner s sugar', 'confectioners sugar', 'icing sugar', 'azucar glass', 'azucar glas', 'azucar impalpable', 'azucar en polvo'], gPerCup: 120, source: 'USDA FoodData Central, SR Legacy FDC 169656 (sugars, powdered): 1 cup unsifted = 120 g', via: 'FDC API, Dec 24, 2026', status: 'checked' },
+    { id: 'butter', names: ['butter', 'unsalted butter', 'salted butter', 'cold butter', 'softened butter', 'cold unsalted butter', 'softened unsalted butter', 'mantequilla', 'mantequilla sin sal'], gPerCup: 227, source: 'USDA, butter: about 227 g per US cup (USDA FoodData Central SR Legacy FDC 173410)', via: 'approved by ChatGPT\'s QA (Dec 24, 2026) from official USDA publications; the FDC record itself could not be opened directly', status: 'checked' },
+    { id: 'rice', names: ['rice', 'white rice', 'long grain rice', 'long grain white rice', 'arroz'], gPerCup: null, source: 'USDA FoodData Central: rice, white, long-grain, raw, 1 cup', status: 'draft' },
+    { id: 'oats', names: ['oats', 'rolled oats', 'old fashioned oats', 'avena'], gPerCup: null, source: 'USDA FoodData Central: oats, 1 cup', status: 'draft' },
+    { id: 'cocoa', names: ['cocoa', 'cocoa powder', 'unsweetened cocoa powder'], gPerCup: null, source: 'USDA FoodData Central: cocoa, dry powder, unsweetened, 1 cup', status: 'draft' },
+    { id: 'honey', names: ['honey', 'miel'], gPerCup: null, source: 'USDA FoodData Central: honey, 1 cup', status: 'draft' },
+    { id: 'milk', names: ['milk', 'whole milk', 'leche'], gPerCup: null, source: 'USDA FoodData Central: milk, whole, 1 cup', status: 'draft' },
+    { id: 'water', names: ['water', 'cold water', 'warm water', 'hot water', 'boiling water', 'lukewarm water', 'ice cold water', 'tap water', 'filtered water', 'room temperature water', 'agua', 'agua tibia', 'agua fria', 'agua caliente'], gPerCup: 240, source: 'water: 1 ml = 1 g (density of water); 1 cup = 240 ml (NIST metric kitchen chart)', via: 'physical constant', status: 'checked' },
   ];
+  // lower case, no accents or apostrophes, hyphens as spaces: "Confectioners' Sugar" -> "confectioners sugar"
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019`]/g, ' ').replace(/[-\u2010-\u2014]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // the ingredient's own name: what follows the amount, without brackets, up to the first comma, dash, "or" or "plus"
+  function nameOf(text) {
+    const p = Q.parse(text);
+    if (p.kind !== 'amount' || !p.parts.length) return '';
+    let rest = p.line.slice(p.parts[p.parts.length - 1].end);
+    rest = rest.replace(/^[\s)\]]+/, '').replace(/\([^)]*\)/g, ' ').split(/[,;:]|\s[-\u2013\u2014]\s|\s(?:or|plus|and)\s/)[0];
+    return norm(rest).replace(/^(?:of|the)\s+/, '').replace(/^(?:of|the)\s+/, '').replace(/\s+/g, ' ').trim();
+  }
   function staple(text, list) {
     const t = String(text || '');
+    if (/\bsift/i.test(t)) return null;
+    const name = nameOf(t);
+    if (!name) return null;
     for (const s of (list || STAPLES)) {
       if (s.status !== 'checked' || !(s.gPerCup > 0)) continue;
-      if (s.words.test(t) && !(s.not && s.not.test(t))) return s;
+      if ((s.names || []).indexOf(name) >= 0) return s;
     }
     return null;
   }
@@ -7638,7 +7690,12 @@ const YConv = (function () {
 
   // temperatures: "350°F", "350 °F", "350 degrees F", "350F", "180 °C", "180ºC", "350-375°F"
   const T_RE = /(\d{2,3})(?:\s*(?:-|–|to)\s*(\d{2,3}))?\s*(?:°|º|˚|\s?degrees?|\s?deg\.?)?\s*(F|C)(?:ahrenheit|elsius)?\b(?!\s*\()/g;
-  function round(v, toC, oven) { const step = oven ? (toC ? 5 : 25) : 1; return Math.round(v / step) * step; }
+  // Oven heat is rounded the way recipes write it. Anything cooler (a safe internal temperature, holding food hot) is a
+  // limit, so it's never rounded the unsafe way: a minimum goes up to the next degree (160 °F = 71.1 °C -> 72 °C), and a
+  // maximum ("40 °F or below", "under 40 °F") goes down. The recipe's own number always stays in brackets.
+  function round(v, toC, oven, max) { if (oven) { const step = toC ? 5 : 25; return Math.round(v / step) * step; } const r = Math.round(v * 1e6) / 1e6; return max ? Math.floor(r) : Math.ceil(r); }
+  const MAX_BEFORE = /\b(?:below|under|less than|lower than|colder than|cooler than|no (?:higher|warmer|more) than|not (?:above|over|exceed(?:ing)?)|at most|max(?:imum)?(?: of)?)\s*$/i;
+  const MAX_AFTER = /^\s*(?:or|and) (?:below|lower|less|colder|cooler|under)\b/i;
   function temps(text, system) {
     const t = String(text || '');
     if (system !== 'us' && system !== 'metric') return { text: t, changed: false };
@@ -7651,14 +7708,120 @@ const YConv = (function () {
       if ((isF && system === 'us') || (!isF && system === 'metric')) return m;
       const conv = v => isF ? (v - 32) * 5 / 9 : v * 9 / 5 + 32;
       const oven = isF ? +a >= 250 : +a >= 120;
-      const x = round(conv(+a), isF, oven), y = b != null ? round(conv(+b), isF, oven) : null;
+      const max = !oven && (MAX_BEFORE.test(t.slice(Math.max(0, off - 30), off)) || MAX_AFTER.test(t.slice(off + m.length, off + m.length + 20)));
+      const x = round(conv(+a), isF, oven, max), y = b != null ? round(conv(+b), isF, oven, max) : null;
       changed = true;
       return x + (y != null ? '–' + y : '') + '°' + (isF ? 'C' : 'F') + ' (' + m.trim() + ')';
     });
     return { text: out, changed: changed };
   }
 
-  return { STAPLES, staple, line, temps };
+  // ---- amounts in a recipe's steps (corrective patch, Dec 24, 2026, after ChatGPT's QA) ----
+  // step(text, ingredients, {f, system, scale}) -> {parts: [{t, k}], text, plain, marks, changed}
+  //   k 'p' = plain text (temperatures converted, nothing else), 's' = an amount that was scaled or converted,
+  //   'a' = an amount YumYum can't tie to an ingredient, left as written (marked when it would have changed).
+  //   text: for print, with " (as written)" after each marked amount; plain: no marks (prep list, step ingredients).
+  // An amount is scaled only when it's identifiable: a measure or a count followed by a food that's in the recipe's
+  // ingredient list ("2 tablespoons of the butter", "2 eggs"). Times, temperatures, pan and piece sizes, oven settings,
+  // step numbers and proportions ("1/2 of the sauce") are never amounts. Anything else with a number and a word after it
+  // ("12 muffin cups", "1 cup water" when water isn't an ingredient) is ambiguous: it stays exactly as written and is
+  // marked "as written".
+  const FRAC_CH = '\u00bd\u2153\u2154\u00bc\u00be\u215b\u215c\u215d\u215e';
+  const NUM = '(?:\\d+\\s+\\d+\\/\\d+|\\d+-\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?[' + FRAC_CH + ']?|[' + FRAC_CH + '])';
+  const WORDNUM = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+  const AMT_RE = new RegExp('(?<![\\w\u00b0/.,\u00d7#-])(' + NUM + '(?:\\s*(?:-|\u2013|to)\\s*' + NUM + ')?|' + WORDNUM + ')(?![\\d/' + FRAC_CH + '])', 'gi');
+  const UNIT_WORDS = (function () {
+    const w = new Set();
+    Object.keys(Q.UNITS).forEach(id => Q.UNITS[id][4].forEach(n => { if (n.length > 1) w.add(n.toLowerCase().replace(/\.$/, '')); }));
+    Q.CONTAINERS.concat(Q.COUNTERS).forEach(n => { w.add(n); w.add(n + 's'); w.add(n + 'es'); });
+    ['pinches', 'dashes', 'boxes', 'pouches', 'bunches', 'handful', 'handfuls'].forEach(n => w.add(n));
+    return w;
+  })();
+  const TIME_AFTER = /^\s*(?:-\s*)?(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|times?|overnight)\b/i;
+  const TEMP_AFTER = /^\s*(?:\u00b0|\u00ba|\u02da|degrees?\b|deg\b)/i;
+  const SIZE_AFTER = /^\s*(?:-\s*|\s)?(?:inch(?:es)?\b|in\.(?!\w)|in\b(?=\s*(?:pieces?|cubes?|chunks?|thick|slices?|strips?|rounds?|squares?|balls?|long|wide|deep|apart|diameter|lengths?))|"|cm\b|mm\b|centimet|millimet|%|percent\b|x\s*\d|\u00d7\s*\d|-(?:cup|quart|qt|inch|in|ounce|oz|liter|litre|l)\b|(?:quart|qt\.?|liter|litre|l)\s+(?:slow|pot|dutch|baking|casserole|sauce|stock|instant|pressure|pan|dish|bowl|crock))/i;
+  const BEFORE_NOT = /(?:\bstep|\bsteps|\bsetting|\bspeed|\blevel|\bnumber|\bno\.|#|\bpage|\bmark|\bpower|\bhigh|\blow|\bmedium|\bposition|\bshelf|\brack)\s*$/i;
+  const STOP = /^(?:and|or|with|to|into|in|on|onto|until|over|for|at|then|while|so|if|plus|from|by|as|but|per|each|until|before|after|when|of)$/i;
+  const SKIP_LEAD = /^(?:of|the|your|reserved|remaining|additional|more|extra|another|a|an|about)$/i;
+  const ADJ = new Set('fresh large small medium big whole chopped minced diced sliced grated shredded melted softened cold warm hot packed heaping level ground crushed finely roughly thinly dried frozen cooked raw boneless skinless divided optional room temperature beaten peeled seeded halved quartered toasted unsalted salted plain extra virgin light dark lean good quality'.split(' '));
+  function sing(w) { w = w.toLowerCase(); if (/ies$/.test(w)) return w.slice(0, -3) + 'y'; if (/(oes|ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2); if (/ves$/.test(w)) return w.slice(0, -3) + 'f'; if (/[^s]s$/.test(w)) return w.slice(0, -1); return w; }
+  // the words of the recipe's ingredient names ("2 cups shredded cheddar cheese" -> cheddar, cheese)
+  function ingWords(ingredients) {
+    const set = new Set();
+    (ingredients || []).forEach(l => {
+      if (!l || /^##\s/.test(l)) return;
+      const p = Q.parse(l);
+      let rest = p.parts && p.parts.length ? p.line.slice(p.parts[p.parts.length - 1].end) : p.line;
+      rest = norm(rest.replace(/\([^)]*\)/g, ' ').split(/[,;:]/)[0]);
+      rest.split(/\s+/).forEach(w => { w = w.replace(/[^a-z]/g, ''); if (w.length >= 3 && !ADJ.has(w) && !UNIT_WORDS.has(w) && !STOP.test(w)) set.add(sing(w)); });
+    });
+    return set;
+  }
+  // words that follow an amount, up to the first stop: [{w, end}] (end = index in the step text after the word)
+  function wordsAfter(text, from) {
+    const out = [], re = /\s*([A-Za-z\u00c0-\u024f'\u2019-]+)|\s*([,.;:!?()]|$)/y;
+    re.lastIndex = from;
+    for (let n = 0; n < 6; n++) {
+      const m = re.exec(text);
+      if (!m || m[2] !== undefined) break;
+      out.push({ w: m[1], end: re.lastIndex });
+    }
+    return out;
+  }
+  function step(text, ingredients, o) {
+    o = o || {};
+    const t = String(text || ''), f = o.f == null ? 1 : +o.f;
+    const system = o.system === 'us' || o.system === 'metric' ? o.system : '';
+    const parts = [];
+    if (/^##\s/.test(t) || ((f === 1 || !(f > 0)) && !system)) return { parts: [{ t: t, k: 'p' }], text: t, plain: t, marks: 0, changed: false };
+    const ING = Array.isArray(ingredients) ? ingWords(ingredients) : (ingredients || new Set());
+    let last = 0, marks = 0;
+    const plain = s2 => { if (s2) parts.push({ t: system ? temps(s2, system).text : s2, k: 'p' }); };
+    AMT_RE.lastIndex = 0;
+    let m;
+    while ((m = AMT_RE.exec(t))) {
+      const start = m.index, numEnd = start + m[0].length, after = t.slice(numEnd);
+      if (start < last) continue; // inside an amount already taken ("1 (15 oz) can")
+      const isWord = /^[a-z]/i.test(m[0]);
+      if (TIME_AFTER.test(after) || TEMP_AFTER.test(after) || SIZE_AFTER.test(after) || BEFORE_NOT.test(t.slice(Math.max(0, start - 14), start))) continue;
+      if (/^\s*[FC]\b/.test(after) && +m[0] >= 32) continue; // 350F
+      // a bracketed size, then a measure or a container: "1 (14 oz) can"
+      let pos = numEnd; const br = after.match(/^\s*\([^)]{1,25}\)/); if (br) pos += br[0].length;
+      const ws = wordsAfter(t, pos);
+      let unit = '', i = 0;
+      if (ws.length && UNIT_WORDS.has(ws[0].w.toLowerCase().replace(/\.$/, ''))) { unit = ws[0].w; i = 1; }
+      if (!unit && ws.length && /^of$/i.test(ws[0].w)) continue; // "1/2 of the sauce": a share, not an amount
+      // the food: skip "of the", then words up to a stop; the last one is the food's name
+      let head = null, k = i;
+      while (k < ws.length && SKIP_LEAD.test(ws[k].w)) k++;
+      for (; k < ws.length && k < i + 5; k++) { if (STOP.test(ws[k].w)) break; head = ws[k]; }
+      const headW = head ? sing(head.w.replace(/['\u2019]s$/i, '').replace(/[^A-Za-z]/g, '')) : '';
+      if (!unit && !head) continue; // a lone number ("bake 20")
+      if (isWord && !(unit || (head && ING.has(headW)))) continue; // "one at a time", "two forks"
+      const end = head ? head.end : (ws[i - 1] ? ws[i - 1].end : pos);
+      const frag = t.slice(start, end);
+      plain(t.slice(last, start));
+      last = end; AMT_RE.lastIndex = end;
+      const known = head && ING.has(headW) && !ADJ.has(headW);
+      if (known) {
+        let r = null; try { r = line(frag, { f: f, system: system, scale: o.scale }); } catch (e) { r = null; }
+        if (r && r.ok !== false && r.text) { parts.push({ t: r.text, k: r.text === frag ? 'p' : 's', o: frag }); continue; }
+      }
+      // ambiguous: kept as written; marked when scaling, or when it has a measure the chosen system would change
+      const u = unit ? Q.unitOf(unit.toLowerCase().replace(/\.$/, '')) : '';
+      const metricU = u && /^(?:ml|l|g|kg)$/.test(u);
+      const wouldChange = f !== 1 || (system && u && ((system === 'metric') !== metricU) && !/^(?:tsp|tbsp)$/.test(u));
+      if (wouldChange) { parts.push({ t: frag, k: 'a' }); marks++; } else parts.push({ t: frag, k: 'p' });
+    }
+    plain(t.slice(last));
+    // join neighbouring plain parts
+    const out = [];
+    parts.forEach(p => { const prev = out[out.length - 1]; if (prev && prev.k === 'p' && p.k === 'p') prev.t += p.t; else out.push(Object.assign({}, p)); });
+    const plainText = out.map(p => p.t).join('');
+    return { parts: out, text: out.map(p => p.k === 'a' ? p.t + ' (as written)' : p.t).join(''), plain: plainText, marks: marks, changed: plainText !== t || marks > 0 };
+  }
+
+  return { STAPLES, staple, nameOf, line, temps, step, ingWords };
 })();
 /* ---- end convert ---- */
 

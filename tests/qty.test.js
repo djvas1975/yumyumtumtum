@@ -125,5 +125,18 @@ eq(Q.fmt(453.592, { unit: 'g' }), '455', 'grams to 5 over 50');
 eq(Q.fmt(12.4, { unit: 'g' }), '12', 'grams to 1 under 50');
 eq(Q.fmt(2.25, { unit: 'g' }), '2.3', 'grams to 0.1 under 10');
 
+// corrective patch, Dec 24, 2026: small spoons, "about" for a scaled amount no measure shows closely, pinches, "(250 g)"
+eq(Q.fmt(1 / 16, { unit: 'tsp' }), '1/16', '1/16 tsp shown as 1/16 (it was 1/8)');
+eq(Q.fmt(1 / 32, { unit: 'tsp' }), '1/32', '1/32 tsp');
+eq(Q.fmt(0.01, { unit: 'tsp' }), '1/32', 'a tiny amount is never 0');
+eq(cv('1/16 tsp salt', 'us'), '1/16 tsp salt', '1/16 tsp in US stays');
+eq(sc('1/16 tsp salt', 0.5), '1/32 tsp salt', '1/16 tsp halved');
+eq(sc('1/16 tsp salt', 1.5), 'about 1/8 tsp salt', '1/16 tsp x 1.5 (3/32): about 1/8');
+eq(sc('1/8 tsp nutmeg', 1.5), 'about 1/4 tsp nutmeg', '1/8 tsp x 1.5 (3/16): about 1/4');
+eq(sc('1/2 tsp vanilla', 1.5), '3/4 tsp vanilla', '1/2 tsp x 1.5 = 3/4, exact: no about');
+eq(sc('1 pinch salt', 2), '2 pinches salt', 'pinches');
+eq(sc('2 cups (250 g) flour', 2), '4 cups (500 g) flour', 'a bracketed gram amount is scaled too');
+eq(cv('2 cups (250 g) flour', 'metric'), '480 ml flour', 'and dropped when converting');
+eq(sc('2 Tomatoes', 2), '4 Tomatoes', 'a capital T before a word is still not a tablespoon');
 console.log(fails ? '\n' + fails + ' of ' + n + ' FAILED' : '\nAll ' + n + ' amount tests passed');
 process.exit(fails ? 1 : 0);

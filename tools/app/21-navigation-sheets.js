@@ -250,7 +250,7 @@ function printOpts(r, p){
     gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date(),
     // Batch 3: what the recipe page shows (servings and units) is what prints
     scale: scaleOf(r.id), servings: baseServings(r) ? +(baseServings(r) * scaleOf(r.id)).toFixed(2) : 0,
-    units: !!unitsSys(), amount: (x, f) => viewLine(x, f, unitsSys()).text, stepText: x => viewStep(x, unitsSys())
+    units: !!unitsSys(), amount: (x, f) => viewLine(x, f, unitsSys()).text, stepText: x => stepParts(r, x).text
   };
 }
 // Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and

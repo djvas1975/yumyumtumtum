@@ -22,8 +22,30 @@ function viewLine(x, f, sys){
   const mark = !r.ok ? 'as written' : (f !== 1 && r.kind === 'fuzzy' && !FUZZY_OK.test(x)) ? 'as written' : '';
   return {text: r.text, orig: r.text !== x ? x : '', mark: mark};
 }
-// a step as shown: only temperatures change (amounts in a step's own words stay as written)
-function viewStep(x, sys){ if (!sys || isHead(x)) return x; try { return YConv.temps(x, sys).text; } catch (e) { return x; } }
+// a step as shown (corrective patch, Dec 24, 2026): amounts of the recipe's own ingredients follow the servings and
+// units chosen (YConv.step); an amount YumYum can't tie to an ingredient stays as written and is marked; temperatures
+// change with Units. Recipe page, cooking mode and print all use it, so they agree.
+const STEP_ING = new Map(); // recipe id -> {sig, set}: the words of its ingredient names
+function stepIng(r){
+  const sig = JSON.stringify(r.ingredients || []), hit = STEP_ING.get(r.id);
+  if (hit && hit.sig === sig) return hit.set;
+  let set; try { set = YConv.ingWords(r.ingredients || []); } catch (e) { set = new Set(); }
+  STEP_ING.set(r.id, {sig: sig, set: set}); return set;
+}
+function stepParts(r, x, f, sys){
+  if (f == null) f = scaleOf(r.id); if (sys == null) sys = unitsSys();
+  if (isHead(x)) return {parts: [{t: x, k: 'p'}], text: x, plain: x, marks: 0};
+  try { return YConv.step(x, stepIng(r), {f: f, system: sys, scale: hasKitchenScale()}); } catch (e) { return {parts: [{t: x, k: 'p'}], text: x, plain: x, marks: 0}; }
+}
+function viewStep(x, sys, r, f){ if (r) return stepParts(r, x, f, sys).plain; if (!sys || isHead(x)) return x; try { return YConv.temps(x, sys).text; } catch (e) { return x; } }
+// a step's text as HTML: changed amounts lightly marked (the recipe's own words on a long press / hover), unsure ones
+// left as written with an "as written" tag
+function stepHTML(r, x, f, sys){
+  const sp = stepParts(r, x, f, sys);
+  return sp.parts.map(p => p.k === 's' ? '<span class="qsc" title="Recipe says: ' + esc(p.o || '') + '">' + esc(p.t) + '</span>'
+    : p.k === 'a' ? '<span class="qasis">' + esc(p.t) + '</span><span class="aswr qtag">as written</span>' : esc(p.t)).join('');
+}
+function stepMarks(r){ const f = scaleOf(r.id), sys = unitsSys(); if (f === 1 && !sys) return 0; return (r.steps || []).reduce((n, x) => n + (isHead(x) ? 0 : stepParts(r, x, f, sys).marks), 0); }
 // the lines to hand on (grocery list, cooking mode): scaled amounts in the recipe's own units
 function scaledLines(r, f){ const ing = r.ingredients || []; if (!(f > 0) || f === 1) return ing.slice(); return ing.map(x => viewLine(x, f, '').text); }
 function svFmt(n){ return (Math.round(n * 100) / 100).toString(); }
