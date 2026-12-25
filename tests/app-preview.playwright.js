@@ -100,7 +100,7 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     await p.evaluate(() => { const c = document.querySelector('[data-act="closesheet"]'); if (c) c.click(); }); await p.waitForTimeout(300);
     await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
     const pvD = await p.$eval('#cloudp', el => el.textContent);
-    ok(/1 thing to review/.test(pvC) && /deleted on your other device/i.test(rvTxt) && !!yes && /Synced/.test(pvD) && !/to review/.test(pvD), base + ': pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it\'s still asked about; Keep it settles it (Synced)');
+    ok(/1 thing to review/.test(pvC) && /only on this device until you answer in Review/.test(pvC) && !/Synced today/.test(pvC) && /deleted on your other device/i.test(rvTxt) && !!yes && /Synced/.test(pvD) && !/to review/.test(pvD), base + ': pretend cloud: an old app deletes a recipe changed here: after 3 Sync nows it\'s still asked about and Me says it\'s only on this device (not Synced); Keep it settles it (Synced)');
     await p.click('[data-act="pvconflict"]'); await p.waitForTimeout(600);
     await p.click('[data-act="cloudnow"]'); await p.waitForTimeout(1500);
     const pv2 = await p.$eval('#cloudp', el => el.textContent);

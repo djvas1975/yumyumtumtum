@@ -1,5 +1,8 @@
 """Builds the installable yumyumtumtum phone app from the same file the claude.ai version uses.
 
+The app's source is the parts in tools/app/ (see tools/app_parts.py). This script first joins them into
+tools/app.html (and stops if tools/app.html was edited by hand), then builds from it.
+
     python3 tools/make_icons.py   # only when the icon changes
     python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/
 
@@ -227,11 +230,22 @@ new phone. **Me > Download backup** saves a file you keep yourself.
 - `manifest.webmanifest` name, icon, share menu, and shortcut settings
 - `sw.js` offline support
 - `icons/` app icons
-- `tools/` the app source (`app.html`) and the scripts that build this folder from it
+- `tools/` the app source (the parts in `tools/app/`, joined into `app.html`) and the scripts that build this folder from it
 """
 
 
+def join_parts():
+    """tools/app.html = the parts in tools/app/ joined, byte for byte."""
+    sys.path.insert(0, HERE)
+    import app_parts
+    if app_parts.hand_edited():
+        sys.exit("tools/app.html was changed by hand. Move the change into the matching part in tools/app/ "
+                 "(python3 tools/app_parts.py split cuts the edited file into parts), then build again.")
+    app_parts.write_joined(app_parts.load())
+
+
 def main():
+    join_parts()
     os.makedirs(os.path.join(DIST, "icons"), exist_ok=True)
     with open(os.path.join(DIST, "index.html"), "w", encoding="utf-8") as f:
         f.write(build_index())

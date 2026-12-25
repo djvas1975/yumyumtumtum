@@ -31,10 +31,10 @@
 <style>
 :root{
   --bg:#FAF7FB; --surface:#FFFFFF; --sunk:#F0EAF2; --line:#E4DBE8;
-  --ink:#2A1B33; --ink-2:#5B4D66; --ink-3:#8A7D94;
+  --ink:#2A1B33; --ink-2:#5B4D66; --ink-3:#7D7088;
   --chili:#E0431F; --chili-press:#C73816; --chili-soft:#FDE4DC;
   --saffron:#F2A91E; --saffron-soft:#FFF0CC; --guess:#946000;
-  --basil:#23835A; --basil-soft:#DCF1E5;
+  --basil:#1F7A52; --basil-soft:#DCF1E5; --blue-soft:#E3ECFA; --blue-ink:#28487D; --saffron-ink:#7A4F00;
   --berry:#C2386E; --berry-soft:#FBE1EC;
   --danger:#C22A1A;
   --nav-bg:rgba(255,255,255,.9);
@@ -48,10 +48,10 @@
   :root:not([data-theme="light"]){
     color-scheme:dark;
     --bg:#140D19; --surface:#1F1627; --sunk:#2A1F33; --line:#382B42;
-    --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#978BA1;
+    --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#A99DB3;
     --chili:#E8502C; --chili-press:#F2633F; --chili-soft:#3B1D18;
     --saffron:#FFC24D; --saffron-soft:#35290F; --guess:#FFC24D;
-    --basil:#55C58F; --basil-soft:#15301F;
+    --basil:#55C58F; --basil-soft:#15301F; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
     --berry:#F06C9B; --berry-soft:#3A1727;
     --danger:#FF6B5E;
     --nav-bg:rgba(31,22,39,.9);
@@ -62,10 +62,10 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#140D19; --surface:#1F1627; --sunk:#2A1F33; --line:#382B42;
-  --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#978BA1;
+  --ink:#F5EFF7; --ink-2:#C9BDD1; --ink-3:#A99DB3;
   --chili:#E8502C; --chili-press:#F2633F; --chili-soft:#3B1D18;
   --saffron:#FFC24D; --saffron-soft:#35290F; --guess:#FFC24D;
-  --basil:#55C58F; --basil-soft:#15301F;
+  --basil:#55C58F; --basil-soft:#15301F; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
   --berry:#F06C9B; --berry-soft:#3A1727;
   --danger:#FF6B5E;
   --nav-bg:rgba(31,22,39,.9);
@@ -103,7 +103,7 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .pagehead{display:flex;align-items:center;gap:12px;min-height:44px}
 .ph-t{flex:1;min-width:0}
 .ph-sub{color:var(--ink-3);font-size:13px;font-weight:600}
-.iconbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none}
 
 /* home */
 .greet{font:800 clamp(26px,7.4vw,36px)/1.06 var(--display);letter-spacing:-.03em;margin-top:10px;text-wrap:balance}
@@ -111,13 +111,16 @@ body[data-route="recipe"] #view{padding-bottom:calc(112px + env(safe-area-inset-
 .searchpill{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink-3);box-shadow:var(--shadow);font-weight:600}
 .searchpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;gap:8px;padding-block:12px 2px}
-.scroll-x{overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.scroll-x{overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .scroll-x::-webkit-scrollbar{display:none}
 .scroll-x::after{content:"";flex:0 0 1px}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--ink-2);white-space:nowrap}
 .chip .ic{width:16px;height:16px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.dashed{border-style:dashed;background:transparent}
+.seg2{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--sunk);margin-top:10px}
+.seg2 button{flex:1;min-width:0;min-height:42px;padding:0 10px;text-align:center;justify-content:center;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(42,27,51,.14)}
 .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
 .sec{margin-top:28px}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -423,7 +426,7 @@ body[data-route="recipe"] .tabbar{display:none}
 .fromnote span{flex:1}
 .fromnote a{font-weight:800;color:inherit}
 /* timers */
-.brandbar .tbtn{margin-left:auto;width:40px;height:40px;color:var(--ink-2)}
+.brandbar .tbtn{margin-left:auto;width:44px;height:44px;color:var(--ink-2)}
 .stxt{flex:1;min-width:0}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;background:var(--saffron-soft);color:var(--ink);font-weight:800;font-size:14.5px;border:1px solid transparent}
@@ -581,8 +584,9 @@ ul.vf-list .vf-more,ol.vf-list .vf-more{list-style:none;margin-left:-20px;font-s
 .fromnote.ai .ic{width:15px;height:15px;flex:none;margin-top:3px;color:var(--chili)}
 
 /* discover */
-.dcard .dnope{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(20,12,26,.52);color:#fff;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dcard .dnope{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(20,12,26,.52);color:#fff;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dcard .dnope .ic{width:15px;height:15px;stroke-width:2.6}
+.dcard .dnope::before{content:"";position:absolute;inset:-5px}
 .srcbadge{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);height:24px;padding:0 9px;border-radius:999px;background:rgba(20,12,26,.66);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .meta.why{color:var(--basil);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .skel{pointer-events:none}
@@ -756,6 +760,75 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resi
 .tltag{flex:none;font-size:12px;font-weight:800;color:var(--ink-3);padding-top:3px}
 .tltag.ok{color:var(--basil)}
 .mi small{color:var(--ink-3);font-weight:600}
+.mi .msub{display:block;font-size:13px;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi>span:last-child{min-width:0}
+.holhero{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:112px;padding:16px;border-radius:20px;text-align:left;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));overflow:hidden}
+.holhero .hh-emo{font-size:46px;line-height:1;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.holhero .hh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.holhero .hh-t small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.holhero .hh-t b{font-size:22px;font-weight:800;line-height:1.15}
+.holhero .hh-t span{font-size:14px;font-weight:600;opacity:.92}
+.holhero .hh-when{flex:none;align-self:flex-start;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:800;white-space:nowrap}
+.wrap>.seg2{margin:4px 0 6px}
+.bigsearch{display:flex;align-items:center;gap:8px;height:56px;margin-top:6px;padding:0 6px 0 4px;border-radius:16px;border:2px solid var(--line);background:var(--surface)}
+.bigsearch .bs-main{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 6px 0 10px;color:var(--ink-3);font-size:15px;font-weight:600;text-align:left}
+.bigsearch .bs-main span{line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row.mini .card{flex:0 0 140px}
+.row.mini .card h3{font-size:14px}
+.bigsearch .bs-ing{flex:none;height:44px;padding:0 12px;border-radius:12px;background:var(--sunk);color:var(--ink-2);font-weight:700;font-size:13px}
+.qacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.qa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:92px;padding:12px 10px;border-radius:16px;text-align:left}
+.qa .ic{width:26px;height:26px}
+.qa b{font-size:14px;line-height:1.2;font-weight:700;color:var(--ink)}
+.qa-cook{background:var(--basil-soft);color:var(--basil)}
+.qa-add{background:var(--chili-soft);color:var(--chili)}
+.qa-list{background:var(--saffron-soft);color:var(--saffron-ink)}
+.sec-acts{display:flex;align-items:center;gap:8px}
+.iconbtn.sm{width:44px;height:44px;border-radius:13px}
+.fy-chips{margin-bottom:12px}
+/* chips look 36 px tall but take taps 4 px above and below (44 px), like the board */
+.chip{position:relative}
+.chip::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.chips.scroll-x{padding-block:4px;margin-block:-4px}
+.sec-h .link{min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+@media (max-width:719px){.fyp .card:nth-child(n+5){display:none}}
+.hscards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hsc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:100px;padding:14px;border-radius:16px;text-align:left}
+.hsc .ic{width:26px;height:26px}
+.hsc b{font-size:16px;font-weight:700;color:var(--ink)}
+.hsc span{font-size:13px;font-weight:600;line-height:1.35}
+.hsc-hol{background:var(--basil-soft);color:var(--basil)}
+.hsc-sea{background:var(--blue-soft);color:var(--blue-ink)}
+.wrapchips.browse{gap:8px}
+.fy-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
+.fy-count{margin:0;font-size:14px;font-weight:700;color:var(--ink-2)}
+.lane .sec-h h2 .muted{font-size:15px;font-weight:700;margin-left:4px}
+.lnote{margin:-4px 0 8px;font-size:13px;color:var(--ink-3);font-weight:600}
+.card .meta.tm{margin-top:1px;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uwopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:16px;border:1px dashed var(--line);background:var(--surface);text-align:left}
+.uwopen>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.uwopen b{font-size:16px;font-weight:700;color:var(--ink)}
+.uwopen small{font-size:13px;font-weight:600;color:var(--ink-3)}
+.uwopen .ic:first-child{color:var(--basil)}
+.pv-fb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.printrow{width:100%;margin-top:14px;min-height:48px}
+.fyn{font-weight:600;color:var(--ink-3);font-size:12.5px}
+.chip.on .fyn{color:inherit;opacity:.8}
+.fy-top .fy-count{flex:1;min-width:0}
+.fy-top .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fy-on{margin-bottom:8px}
+.htgs{display:flex;flex-direction:column;margin-top:6px}
+.htg{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;background:none}
+.htg:last-child{border-bottom:0}
+.htg .hbx{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;background:var(--surface)}
+.htg.on .hbx{background:var(--chili);border-color:var(--chili)}
+.htg.on .hbx::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+.htg .he{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--a),var(--b))}
+.htg .ht{flex:1;min-width:0;display:flex;flex-direction:column}
+.htg .ht b{font-size:16px;font-weight:700;color:var(--ink)}
+.htg .ht small{font-size:13px;font-weight:600;color:var(--ink-3)}
+.htg.on .ht small{color:var(--ink-2)}
+.htg.off .ht small{color:var(--guess)}
 .kmeta{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .khave span{min-width:0}
 .kq .ic{width:14px;height:14px;vertical-align:-2px;stroke-width:2.6}
@@ -786,6 +859,33 @@ body[data-route="recipe"] #toast{bottom:calc(96px + env(safe-area-inset-bottom,0
   .row .card{flex-basis:210px}
   .row .card.big{flex-basis:340px}
   .smartgrid{grid-template-columns:repeat(4,1fr)}
+}
+/* tablets: the side rail (Batch 2, AC-1.16) */
+.rail-only{display:none!important}
+.tabs [hidden]{display:none!important}
+@media (min-width:768px){
+  body{padding-left:88px}
+  .tabbar{top:0;right:auto;width:88px;border-top:0;border-right:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(12px + env(safe-area-inset-bottom,0px))}
+  .tabs{height:100%;max-width:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}
+  .tab{flex:none;height:auto;width:72px;min-height:58px;padding:6px 0;border-radius:14px}
+  .tab.on{background:var(--chili-soft)}
+  .rail-only{display:flex!important}
+  .tabs [hidden]{display:none!important}
+  .rail-logo{order:-2;width:48px;height:48px;align-items:center;justify-content:center;margin:2px 0 6px}
+  .rail-logo .logo{width:44px;height:44px;border-radius:12px}
+  .addbtn{order:-1;transform:none;margin:0 0 10px;width:56px;height:56px;border-radius:18px}
+  .rail-gap{flex:1}
+  #view,body[data-route="recipe"] #view{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  .cta-bar{left:88px}
+  #tpill{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  #toast,body[data-route="recipe"] #toast{bottom:calc(28px + env(safe-area-inset-bottom,0px));left:calc(50% + 44px)}
+  html.haspill #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body[data-route="home"] .brandbar{display:none}
+  .qa{flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:12px 16px}
+  .qa b{font-size:15px}
+  .fyp{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hsc{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;min-height:72px}
+  .hsc span{flex-basis:100%;padding-left:38px;margin-top:-6px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -840,6 +940,7 @@ const I = {
   folder:'<path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
   download:'<path d="M12 4v11M7 10.5l5 4.5 5-4.5M5 20h14"/>',
+  tree:'<path d="M12 3 6 11h3l-4 6h14l-4-6h3z"/><path d="M12 17v4"/>', snow:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/>', inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>', cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   upload:'<path d="M12 20V9M7 13.5 12 9l5 4.5M5 4h14"/>',
   sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   swap:'<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
@@ -1295,32 +1396,79 @@ const V = {};
 V.home = () => {
   const all = sorted(list(), 'new');
   const head = '<header class="topbar"><div class="wrap brandbar">' + LOGO + '<span class="wordmark"><span class="y">Yum</span>Yum</span><button class="iconbtn tbtn" data-act="timers" aria-label="Timers">' + icon('timer') + '</button></div></header>';
-  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1><p class="greet-sub">What are we cooking?</p>'
+  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1>'
     + (!(Store.settings.name || '').trim() && !Store.settings.nameSkip ? '<div class="namecard"><b>Welcome to YumYum!</b><span>What should we call you?</span><form id="nameform" class="namerow" autocomplete="off"><input class="inp" id="hname" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name"><button type="submit" class="btn primary sm">Save</button></form><button class="linkbtn sm" data-act="noname">Skip</button></div>' : '');
   if (!all.length) return head + '<div class="wrap">' + greet + kitchenCardHTML() + '<div class="empty">' + LOGO + '<h3>Your recipe box is empty</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-go="discover">' + icon('globe') + 'Find new recipes</button>' : '') + '</div></div>';
-  const vids = all.filter(isVideo).slice(0, 10);
-  const quick = all.filter(r => r.time && r.time <= 30).slice(0, 10);
-  const tryIt = all.filter(r => !r.madeCount).slice(0, 10);
-  const again = all.filter(r => r.madeCount && (r.rating || 0) >= 4).slice(0, 10);
-  const hq = [['meal:Dinner','Dinner'],['meal:Breakfast','Breakfast'],['meal:Dessert','Dessert'],['time:30','Under 30 min'],['kind:video','Videos'],['status:try','Want to try']];
+  // Batch 2 (A+, signed off Dec 23, 2026): search, three quick actions, Just for you, Holidays & seasons, Recently saved,
+  // Browse your Yums. The old rows (cuisine and category tiles, videos, quick fixes, want to try, cook it again) are in
+  // Yums and in Browse your Yums' chips.
+  const mine = all.filter(r => !r.sample), toBuy = groceryList().filter(x => !x.done).length;
   return head + '<div class="wrap">' + greet
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
-    + '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'recipe') + '</span></button>'
-    + '<div class="chips scroll-x" data-sx="hq">' + hq.map(x => '<button class="chip" data-hf="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
-    + kitchenCardHTML()
-    + homeDiscoverSec()
-    + holHomeSec(all)
-    + sec('Recently saved', rowHTML(all.slice(0, 8), true, 'recent'), {col:'_all'})
-    + sec('Browse by category', catRowHTML(all))
-    + sec('Browse by cuisine', cuisineRowHTML(all))
-    + (vids.length ? sec('Saved videos', rowHTML(vids, false, 'vids'), {hf:'kind:video'}) : '')
-    + (quick.length ? sec('Quick fixes', rowHTML(quick, false, 'quick'), {hf:'time:30'}) : '')
-    + (tryIt.length ? sec('Still want to try', rowHTML(tryIt, false, 'try'), {col:'_try'}) : '')
-    + (again.length ? sec('Cook it again', rowHTML(again, false, 'again'), {col:'_made'}) : '')
+    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'Yum') + (canRead() ? ' or find new ones' : '') + '</span></button>'
+    + '<button class="bs-ing" data-go="cook">Ingredients</button></div>'
+    + '<div class="qacts"><button class="qa qa-cook" data-go="cook">' + icon('pot') + '<b>What can I cook?</b></button>'
+    + '<button class="qa qa-add" data-act="add">' + icon('plus') + '<b>Save a recipe</b></button>'
+    + '<button class="qa qa-list" data-go="list">' + icon('cart') + '<b>Shopping list' + (toBuy ? ' · ' + toBuy : '') + '</b></button></div>'
+    + homeForYouSec()
+    + homeHolSec(mine)
+    + sec('Recently saved', rowHTML(all.slice(0, 8), false, 'recent').replace('class="row scroll-x"', 'class="row scroll-x mini"'), {col:'_all'})
+    + homeBrowseSec(all)
     + '</div>';
 };
+// Just for you on Home: the first lanes as chips, 4 ideas (8 on a tablet) from the one picked, Refresh and All
+let HOME_LANE = 'picked';
+function homeForYouSec(){
+  if (!canRead()) return '';
+  const f = DISC.feeds.foryou;
+  if (!f || !f.loading) setTimeout(() => loadFeed('foryou'), 0);
+  const items = feedItems('foryou');
+  if (!items.length && f && f.error) return '';
+  let chips = '', cards;
+  if (items.length) {
+    const L = YFor.buildLanes(items, forYouCtx()), lanes = L.lanes.filter(l => !l.lazy && l.items.length).slice(0, 4);
+    const lane = lanes.find(l => l.key === HOME_LANE) || lanes[0];
+    chips = '<div class="chips scroll-x fy-chips" data-sx="fyc">' + lanes.map(l => '<button class="chip' + (l === lane ? ' on' : '') + '" data-act="homelane" data-k="' + esc(l.key) + '" aria-pressed="' + (l === lane) + '">' + esc(l.label) + '</button>').join('') + '</div>';
+    cards = '<div class="grid fyp">' + (lane ? lane.items.slice(0, 8).map(it => dcard(it)).join('') : '') + '</div>';
+    // what Home shows (4 on a phone, 8 on a tablet): Refresh here moves these to the back
+    DISC.shownBy.home = lane ? lane.items.slice(0, innerWidth < 720 ? 4 : 8).map(it => normUrl(it.url)) : [];
+    return '<section class="sec"><div class="sec-h"><h2>Just for you</h2><span class="sec-acts"><button class="iconbtn sm" data-act="fyrefresh" data-s="home" aria-label="Refresh ideas">' + icon('swap') + '</button>'
+      + '<button class="link" data-go="discover">All ' + L.distinct + '</button></span></div>' + chips + cards + edamamNote(lane ? lane.items.slice(0, 8) : []) + '</section>';
+  }
+  return '<section class="sec"><div class="sec-h"><h2>Just for you</h2></div><div class="grid fyp">' + skelCards(4) + '</div></section>';
+}
+// one card for holidays (the next one and its countdown), one for the season; each opens its tab of Holidays & seasons
+function homeHolSec(all){
+  const now = new Date(), next = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => a.n.start - b.n.start)[0], se = holSeason(now);
+  let hl = 'Every holiday, by month';
+  if (next) {
+    const h = next.h, n = next.n, c = holCount(h, all), multi = +n.start !== +n.end;
+    hl = (n.days === 0 ? (holDay(now) > holDay(n.start) ? h.name + ' is going on now' : h.name + ' is today') : n.days === 1 ? h.name + (multi ? ' starts' : ' is') + ' tomorrow' : h.name + ' in ' + n.days + ' days')
+      + holAsk(h, n) + (c ? ' · ' + c + ' saved' : '');
+  }
+  const sc = holCount(se.season, all);
+  return '<section class="sec"><div class="sec-h"><h2>Holidays &amp; seasons</h2></div><div class="hscards">'
+    + '<button class="hsc hsc-hol" data-act="holhub" data-ht="holidays">' + icon('tree') + '<b>Holidays</b><span>' + esc(hl) + '</span></button>'
+    + '<button class="hsc hsc-sea" data-act="holhub" data-ht="seasons">' + icon('snow') + '<b>Seasonal</b><span>' + esc(se.season.name + ' · through ' + fmtMD(se.until) + (sc ? ' · ' + sc + ' saved' : '')) + '</span></button></div></section>';
+}
+// Browse your Yums: the biggest categories and cuisine, then the smart lists, then All categories
+function homeBrowseSec(all){
+  const mine = all.filter(r => !r.sample);
+  if (!mine.length) return '';
+  const cats = CATS.map(c => [c[0], c[1], colItems('cat:' + c[0]).length]).filter(c => c[2]).sort((a, b) => b[2] - a[2]).slice(0, 3);
+  // the cuisine with the most recipes, named the way Yums names it (Mexican, Middle Eastern...)
+  const topCu = CUISINE_TILES.map(t => t[0]).map(n => [n, mine.filter(r => inCuisine(r, n)).length]).sort((a, b) => b[1] - a[1])[0];
+  const chips = cats.map(c => ['cat:' + c[0], c[1], c[2]])
+    .concat(topCu && topCu[1] >= 2 ? [['cui:' + topCu[0], topCu[0], colItems('cui:' + topCu[0]).length]] : [])
+    .concat([['_try', 'Want to try', colItems('_try').length], ['_made', 'Cook it again', colItems('_made').length], ['_quick', 'Under 30 min', colItems('_quick').length]])
+    .filter(c => c[2]);
+  return '<section class="sec"><div class="sec-h"><h2>Browse your Yums</h2></div><div class="wrapchips browse">'
+    + chips.map(c => '<button class="chip" data-col="' + esc(c[0]) + '">' + esc(c[1]) + ' · ' + c[2] + '</button>').join('')
+    + '<button class="chip" data-tab="yums">All categories</button></div></section>';
+}
 V.search = () => '<header class="topbar"><div class="wrap"><h1 class="title">Search</h1>'
   + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
+  + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')
   + '<div class="chips scroll-x" id="schips"></div></div></header>'
   + '<div class="wrap"><div class="resbar"><span id="rescount"></span><button class="sortbtn" data-act="sort">' + icon('sort') + '<span id="sortlbl"></span></button></div><div class="grid" id="results"></div></div>';
 V.yums = () => {
@@ -1435,7 +1583,8 @@ V.recipe = (rt) => {
       + steps.map((x, i) => { if (isHead(x)) return '<li class="shead">' + esc(x.slice(3)) + '</li>'; const k = ++n;
         const tt = stepTimes(x).map(o => '<button class="tchip" data-tstart="' + o.ms + '" data-tname="Step ' + k + '" data-tsub="' + esc(r.title || '') + '" data-trid="' + esc(r.id) + '" aria-label="Start a ' + esc(o.label) + ' timer">' + icon('timer') + esc(o.label) + '</button>').join('');
         return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(x) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + '</div></li>'; }).join('')
-      + '</ol><p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p></div>';
+      + '</ol><p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
+      + '<button class="btn ghost printrow" data-act="print" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print recipe</span></button></div>';
   } else {
     if (r.caption && !nIng) h += '<div class="block"' + (wantsMore ? ' id="sec-steps"' : '') + '><h2>From the ' + (isVideo(r) ? 'video' : 'post') + '\'s caption</h2><p class="caption">' + esc(r.caption) + '</p>' + (r.captionCut ? cutNote(r) : '') + '</div>';
     if (!wantsMore) {
@@ -1521,6 +1670,7 @@ window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPE
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
+  try { stopForYou(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -1561,13 +1711,21 @@ function refresh(){
     if (sheetRefresh) sheetRefresh();
   });
 }
+// Phones: the same 7 places at the bottom as always. Tablets (768 px and wider, Batch 2): a side rail with the logo and
+// Save on top, then Home, Search, Yums, (Inbox, Plan: Batch 3 and 4, hidden until built), List, Cook, and Timers and
+// Me at the bottom. The rail-only parts are hidden on phones.
 function navHTML(){
-  return '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
+  return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
+    + '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
     + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
     + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span></button>'
+    + '<button class="tab rail-only" data-tab="inbox" hidden>' + icon('inbox') + '<span>Inbox</span></button>'
+    + '<button class="tab rail-only" data-tab="plan" hidden>' + icon('cal') + '<span>Plan</span></button>'
     + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
     + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
     + '<button class="tab" data-tab="cook">' + icon('pot') + '<span>Cook</span></button>'
+    + '<span class="rail-only rail-gap" aria-hidden="true"></span>'
+    + '<button class="tab rail-only rail-tm" data-act="timers">' + icon('timer') + '<span>Timers</span></button>'
     + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){
@@ -1589,6 +1747,7 @@ function renderResults(){
   const box = $('#results'); if (!box) return;
   const res = sorted(filterList(), S.sort);
   $('#rescount').textContent = plural(res.length, 'recipe');
+  const sm = $('#smine'); if (sm) sm.textContent = 'My Yums · ' + res.length;
   $('#sortlbl').textContent = SORTS[S.sort];
   const ch = $('#schips'); const sl = ch.scrollLeft; ch.innerHTML = quickChipsHTML(); ch.scrollLeft = sl;
   const findMore = (S.q.trim().length > 1 && canRead()) ? '<button class="addrow findmore" data-dfind="' + esc(S.q.trim()) + '">' + icon('globe') + 'Find new “' + esc(S.q.trim()) + '” recipes on Delish, Tasty, and more</button>' : '';
@@ -1673,7 +1832,107 @@ async function copyText(txt){
 }
 function openMore(id){
   const r = Store.recipes.get(id); if (!r) return;
-  menuSheet([mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
+  menuSheet([mi('print', 'print', 'Print this recipe', id), mi('holtags', 'cal', 'Holidays<small class="msub">' + esc(holMenuSub(r)) + '</small>', id), mi('edit', 'edit', 'Edit recipe', id), (r.url && canRead()) ? mi('getdetails', 'download', 'Fill in missing details from the link', id) : '', mi('addto', 'folder', 'Add to a collection', id), r.url ? mi('copylink', 'copy', 'Copy link', id) : '', mi('delete', 'trash', 'Delete recipe', id, 'danger')], 'Recipe options');
+}
+
+/* ---------- print one recipe (Batch 2; the page itself is lib/print.js, copied in as YPrint) ---------- */
+// The choices are kept on this device only (localStorage), so printing never touches sync.
+const PRINT_KEY = 'yyt-print-v1';
+let PRINT = null; // {id, p} while the Print sheet is open
+function printPrefs(){
+  let p = {}; try { p = JSON.parse(localStorage.getItem(PRINT_KEY) || '{}') || {}; } catch (e) {}
+  const us = /^(en-(US|CA|PH)|es-(US|MX)|fr-CA)$/i.test(navigator.language || 'en-US');
+  return {paper: p.paper === 'a4' || p.paper === 'letter' ? p.paper : (us ? 'letter' : 'a4'), size: ['auto', 'standard', 'compact', 'large'].indexOf(p.size) >= 0 ? p.size : 'auto',
+    photo: p.photo !== false, boxes: p.boxes !== false, notes: p.notes !== false, nutrition: p.nutrition === true};
+}
+function savePrintPrefs(p){ try { localStorage.setItem(PRINT_KEY, JSON.stringify(p)); } catch (e) {} }
+const printHasPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
+const hasNutrition = r => Array.isArray(r.nutrition) && r.nutrition.some(x => x && x.label && x.value);
+const PRINT_SIZES = [['auto', 'Automatic'], ['standard', 'Standard'], ['compact', 'Compact'], ['large', 'Large print']];
+function printSheetHTML(r, p){
+  const chip = (act, k, on, label) => '<button class="chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? icon('check') : '') + label + '</button>';
+  const sizeHint = {auto:'Automatic uses Compact when that saves a page, else Standard.', standard:'Standard: easy to read, the recipe\'s photo small.', compact:'Compact: smaller type and margins, so long recipes take fewer pages.', large:'Large print: big type and step numbers, easy to read at arm\'s length. It takes more pages.'}[p.size];
+  const serv = r.servings ? 'It prints the amounts for ' + esc(String(r.servings)) + ', as the recipe makes. Changing servings comes later.' : 'It prints the amounts as written.';
+  return sheetHead('Print') + '<div class="sh-body">'
+    + '<p class="gsub">Paper</p><div class="chips" style="padding-top:4px">' + chip('printpaper', 'letter', p.paper === 'letter', 'Letter') + chip('printpaper', 'a4', p.paper === 'a4', 'A4') + '</div>'
+    + '<p class="gsub" style="margin-top:14px">Layout</p><div class="chips" style="flex-wrap:wrap;padding-top:4px" role="group" aria-label="Layout">'
+    + PRINT_SIZES.map(z => chip('printsize', z[0], p.size === z[0], z[1])).join('') + '</div><p class="hint" id="printsizehint" style="margin-top:6px">' + sizeHint + '</p>'
+    + '<p class="gsub" style="margin-top:14px">On the page</p><div class="chips" style="flex-wrap:wrap;padding-top:4px">'
+    + (printHasPhoto(r) ? chip('printopt', 'photo', p.photo, 'Photo') : '') + chip('printopt', 'boxes', p.boxes, 'Boxes to check off') + (String(r.notes || '').trim() ? chip('printopt', 'notes', p.notes, 'My notes') : '')
+    + (hasNutrition(r) ? chip('printopt', 'nutrition', p.nutrition, 'Nutrition') : '') + '</div>'
+    + '<p class="hint" style="margin-top:14px">' + serv + ' Android\'s print screen opens next: pick a printer, or Save as PDF.</p></div>'
+    + '<div class="sh-foot"><button class="btn primary" data-act="printgo" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print or save as PDF</span></button></div>';
+}
+function openPrint(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  PRINT = {id: id, p: printPrefs()};
+  openSheet(printSheetHTML(r, PRINT.p), {label: 'Print', onClose: () => { PRINT = null; }});
+}
+function printSet(k, v){
+  if (!PRINT) return;
+  PRINT.p[k] = v; savePrintPrefs(PRINT.p);
+  const r = Store.recipes.get(PRINT.id), sh = $('#sheet .sheet'); if (r && sh) sh.innerHTML = printSheetHTML(r, PRINT.p);
+}
+async function printPhoto(r){
+  if (r.photoKey) {
+    const u = PHOTO_URLS.get(r.photoKey); if (u) return u;
+    try { const b = await IDB.get('photos', r.photoKey); if (b) { const nu = URL.createObjectURL(b); PHOTO_URLS.set(r.photoKey, nu); return nu; } } catch (e) {}
+  }
+  return printHasPhoto(r) ? (photoSrc(r) || '') : '';
+}
+function printOpts(r, p){
+  const KH = toolsFor(r), GE = gearFor(r), src = srcLabel(r);
+  return {
+    source: src.charAt(0) === '@' && r.platform !== 'none' ? src + ' on ' + plat(r).name : src,
+    photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes, nutrition: !!p.nutrition && hasNutrition(r),
+    temps: (KH.temps || []).map(t => { const i = t.indexOf(': '); return i > 0 ? {name: t.slice(0, i), temp: t.slice(i + 2)} : null; }).filter(Boolean),
+    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date()
+  };
+}
+// Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and
+// Compact takes fewer pages, use Compact. (An estimate: page breaks that keep a step or a box whole can add a little,
+// so 3% is allowed for that.) Large print is only used when picked. PRINT_LAST says what was used (for the tests).
+let PRINT_LAST = null;
+// the printable area in CSS px (96 a inch): the paper less lib/print.js's page margins (12/12/13 mm; compact 9/10/10 mm)
+const PRINT_AREA = {letter:{standard:[725, 961], compact:[740, 984]}, a4:{standard:[703, 1028], compact:[718, 1051]}};
+function printMeasure(r, o, paper, size){
+  // laid out in this page (so the app's own styles count, as they do when printing), off screen, then taken out again
+  const a = (PRINT_AREA[paper] || PRINT_AREA.letter)[size] || PRINT_AREA.letter.standard;
+  const st = document.createElement('style'), w = document.createElement('div');
+  st.textContent = YPrint.css({screen: true});
+  w.setAttribute('aria-hidden', 'true');
+  w.style.cssText = 'position:absolute;left:-10000px;top:0;width:' + a[0] + 'px;visibility:hidden;pointer-events:none';
+  w.innerHTML = YPrint.markup(r, Object.assign({}, o, {size: size}));
+  let h = 0;
+  try { document.head.appendChild(st); document.body.appendChild(w); const el = w.querySelector('#yprint'); h = el ? el.getBoundingClientRect().height : 0; }
+  catch (e) {}
+  w.remove(); st.remove();
+  return h * 1.03 / a[1];
+}
+function printAuto(r, o, paper){
+  const std = printMeasure(r, o, paper, 'standard');
+  if (!std || std <= 1) return 'standard';
+  const cmp = printMeasure(r, o, paper, 'compact');
+  return cmp && Math.ceil(cmp) < Math.ceil(std) ? 'compact' : 'standard';
+}
+// The printout is a hidden page at the end of <body> (lib/print.js's stylesheet shows it alone when printing). It's
+// left in place after printing, since Android may still be reading it; the next print replaces it.
+async function printGo(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  if (!window.YPrint) { toast('Printing isn\'t ready yet. Close YumYum and open it again.'); return; }
+  const p = (PRINT && PRINT.id === id && PRINT.p) || printPrefs(); savePrintPrefs(p);
+  closeSheet();
+  const o = printOpts(r, p); o.photo = p.photo ? await printPhoto(r) : '';
+  const old = document.getElementById('yprint'); if (old) old.remove();
+  o.size = p.size === 'auto' ? printAuto(r, o, p.paper) : p.size;
+  PRINT_LAST = {id: id, size: o.size};
+  let st = document.getElementById('yprint-css');
+  if (!st) { st = document.createElement('style'); st.id = 'yprint-css'; document.head.appendChild(st); }
+  st.textContent = YPrint.css({paper: p.paper, title: r.title, size: o.size});
+  document.body.insertAdjacentHTML('beforeend', YPrint.markup(r, o));
+  const img = document.querySelector('#yprint img');
+  if (img && !img.complete) await new Promise(res => { img.onload = img.onerror = res; setTimeout(res, 3000); });
+  setTimeout(() => { try { window.print(); } catch (e) { toast('This browser can\'t print from here.'); } }, 60);
 }
 async function deleteRecipe(id){
   closeSheet();
@@ -2674,7 +2933,7 @@ function forYouQueries(P){
   const pick = picks.length ? picks[new Date().getDate() % picks.length] : season[1][0];
   const out = q.filter((x, i) => q.indexOf(x) === i).slice(0, 3);
   if (!out.some(x => x.indexOf(pick) >= 0)) out.push(pick);
-  return {queries:out, seasonal:pick, season:season[0]};
+  return {queries:out, seasonal:pick, season:season[0], protein:prots[0] || ''};
 }
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const shortT = s => { s = String(s || ''); return s.length > 34 ? s.slice(0, 32).replace(/\s+\S*$/, '') + '…' : s; };
@@ -2737,14 +2996,15 @@ function rankItems(items, P, opts){
 }
 
 /* ---------- discover: free recipes from Delish, Tasty, and popular recipe blogs ---------- */
-const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map()};
+const DISC = {cache:new Map(), feeds:{}, byId:new Map(), read:new Map(), savedNow:new Map(), skip:new Set(), views:new Map(), shownBy:{}, uw:false, gen:0, fsel:{}, fshown:24};
 const DISC_LS = 'yyt-discover-v1';
 const discId = u => { let h = 0; for (let i = 0; i < u.length; i++) h = (h * 33 + u.charCodeAt(i)) | 0; return 'd' + (h >>> 0).toString(36); };
-async function fetchDiscover(q){
+async function fetchDiscover(q, outer){
   const key = (q || '').toLowerCase();
   const c = DISC.cache.get(key);
   if (c && Date.now() - c.t < 3 * 3600e3) return c.items;
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 25000);
+  if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
     const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
@@ -2753,7 +3013,7 @@ async function fetchDiscover(q){
     DISC.cache.set(key, {t:Date.now(), items:items});
     return items;
   } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('The recipe sites took too long to answer.');
+    if (e && e.name === 'AbortError') { if (outer && outer.aborted) throw Object.assign(new Error('Stopped'), {stopped:true}); throw new Error('The recipe sites took too long to answer.'); }
     if (e instanceof TypeError) throw new Error("Couldn't reach the recipe finder. Check your connection.");
     throw e;
   } finally { clearTimeout(tm); }
@@ -2762,7 +3022,7 @@ const CUISINE_Q = {'Asian':'asian', 'Middle Eastern':'middle eastern', 'BBQ':'bb
 async function buildFeed(key){
   const P = tasteProfile();
   let queries, opts = {};
-  if (key === 'foryou') { const f = forYouQueries(P); queries = [''].concat(f.queries); opts.seasonal = f.seasonal; opts.season = f.season; }
+  if (key === 'foryou') { const f = forYouQueries(P); queries = YFor.plan({taste:f.queries.filter(x => x !== f.seasonal), seasonal:f.seasonal, protein:f.protein}); opts.seasonal = f.seasonal; opts.season = f.season; }
   else if (key === 'new') queries = [''];
   else if (key.indexOf('c:') === 0) { const c = key.slice(2); queries = [CUISINE_Q[c] || c.toLowerCase()]; }
   else if (key.indexOf('k:') === 0) { opts.cat = key.slice(2); queries = catFeedQueries(opts.cat, P); }
@@ -2772,9 +3032,14 @@ async function buildFeed(key){
     queries = holQueries(h, parts[2] || ''); opts.hol = h.id; if (c && c[2]) opts.cat = c[2];
   }
   else { opts.q = key.slice(2); queries = [opts.q]; }
-  const res = await Promise.allSettled(queries.map(fetchDiscover));
+  // Just for You's searches stop when you leave Home and Discover (AC-1.9); they start again next time
+  let outer = null;
+  if (key === 'foryou') { if (DISC.fyCtrl) DISC.fyCtrl.abort(); DISC.fyCtrl = new AbortController(); outer = DISC.fyCtrl.signal; }
+  const res = await Promise.allSettled(queries.map(q => fetchDiscover(q, outer)));
+  if (outer && outer.aborted) throw Object.assign(new Error('Stopped'), {stopped:true});
   const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!ok.length) throw res[0].reason;
+  const failed = res.length - ok.length;
   const byUrl = new Map();
   ok.forEach(l => l.forEach(it => {
     const k = normUrl(it.url); const x = byUrl.get(k);
@@ -2785,6 +3050,7 @@ async function buildFeed(key){
   // a category's ideas: drop the ones whose name says they're something else
   const out = opts.cat ? ranked.filter(it => { const c = catsOf({title:it.title}); return !c.length || c.indexOf(opts.cat) >= 0; }) : ranked;
   if (opts.hol) out.forEach(it => { it.hol = opts.hol; }); // saving one files it under that holiday
+  out.failed = failed; // searches that didn't answer ("Some sites didn't answer")
   return out;
 }
 function remember(items){ items.forEach(it => { it.id = it.id || discId(it.url); DISC.byId.set(it.id, it); }); return items; }
@@ -2797,10 +3063,13 @@ function loadFeed(key, force){
   if (!force && f.error && f.sig === sig && Date.now() - (f.t || 0) < 60e3) return;
   DISC.feeds[key] = Object.assign({}, f, {loading:true, error:''});
   redrawDiscover();
+  const gen = key === 'foryou' ? ++DISC.gen : 0;
   buildFeed(key).then(items => {
-    DISC.feeds[key] = {items:remember(items), t:Date.now(), sig:sig, loading:false, error:''};
-    if (key === 'foryou') writeLS(DISC_LS, {t:Date.now(), sig:sig, items:items.slice(0, 60)});
+    if (key === 'foryou' && gen !== DISC.gen) return; // a newer refresh took over
+    DISC.feeds[key] = {items:remember(items), t:Date.now(), sig:sig, loading:false, error:'', failed:items.failed || 0};
+    if (key === 'foryou') writeLS(DISC_LS, {t:Date.now(), sig:sig, items:items.slice(0, 120)});
   }).catch(e => {
+    if (e && e.stopped) { DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false}); return; } // left the screen: no error, tries again next time
     DISC.feeds[key] = Object.assign({}, DISC.feeds[key], {loading:false, t:Date.now(), sig:sig, error:(e && e.message) || "Couldn't load recipes."});
   }).then(redrawDiscover);
 }
@@ -2813,7 +3082,7 @@ function feedItems(key){
   const f = DISC.feeds[key]; if (!f || !f.items) return [];
   const saved = new Set(list().map(r => r.url ? normUrl(r.url) : '').filter(Boolean));
   const hide = new Set(tasteStore().hide);
-  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title); });
+  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && !DISC.skip.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title); });
 }
 function redrawDiscover(){
   const r = cur();
@@ -2831,7 +3100,8 @@ function dcard(it, inRow){
     + '<div class="media">' + artHTML(ART._) + img + '<span class="srcbadge">' + esc(it.sourceName || hostOf(it.url)) + '</span></div>'
     + '<button class="heart' + (sid ? ' on' : '') + '" data-dsave="' + esc(it.id) + '" aria-label="' + (sid ? 'Saved. Open it' : 'Save to your Yums') + '">' + icon(sid ? 'heartf' : 'heart') + '</button>'
     + (sid ? '' : '<button class="dnope" data-dnope="' + esc(it.id) + '" aria-label="Not for me">' + icon('x') + '</button>')
-    + '<div class="card-body"><h3>' + esc(it.title) + '</h3><p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p></div></article>';
+    + '<div class="card-body"><h3>' + esc(it.title) + '</h3><p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p>'
+    + (it.timeText ? '<p class="meta tm">' + esc(it.method ? it.method : it.timeText) + '</p>' : '') + '</div></article>';
 }
 const skelCards = (n) => Array.from({length:n}, () => '<div class="card skel" aria-hidden="true"><div class="media"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
 function homeDiscoverSec(){
@@ -2854,6 +3124,7 @@ V.discover = (rt) => {
   const head = backBar('<div class="ph-t"><h1 class="title sm">Discover</h1><p class="ph-sub">Free recipes, picked for you</p></div>');
   if (!canRead()) return head + '<div class="wrap"><div class="empty"><h3>Open the app on your phone</h3><p>Discover finds new recipes from Delish, Tasty, and popular recipe blogs. It works in the YumYum app on your home screen.</p></div></div>';
   return head + '<div class="wrap">'
+    + (q ? '<div class="seg2" role="tablist" aria-label="Where to search" style="margin:0 0 10px"><button role="tab" aria-selected="false" data-act="smine" data-q="' + esc(q) + '">My Yums</button><button role="tab" aria-selected="true" class="on">New ideas</button></div>' : '')
     + '<div class="searchbox">' + icon('search') + '<input id="dq" type="search" enterkeyhint="search" placeholder="Search Delish, Tasty, and 30 more" autocomplete="off" aria-label="Search recipe sites" value="' + esc(q) + '"></div>'
     + '<div class="chips scroll-x" data-sx="dtabs">' + (q ? '<button class="chip on" data-dk="foryou" aria-label="Clear search">' + esc(q) + icon('x') + '</button>' : '')
     + DISC_TABS.map(t => '<button class="chip' + (!q && key === t[0] ? ' on' : '') + '" data-dk="' + esc(t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>'
@@ -2867,6 +3138,7 @@ function discFeedHTML(rt){
   const shown = rt.shown || 24;
   let h = '';
   if (key === 'foryou') h += '<p class="dhint">' + (list().some(r => !r.sample) ? 'Picked from what you save, cook, and rate. Tap ' + icon('x') + ' on anything that\'s not your thing and it learns. Foods you never eat go in Me.' : 'Save a few recipes you like and these picks get more personal.') + '</p>';
+  if (key === 'foryou' && items.length) return h + forYouHTML(f, items) + alsoTryHTML(q);
   if (f.loading && !items.length) h += '<div class="grid">' + skelCards(6) + '</div>';
   else if (f.error && !items.length) h += '<div class="empty small"><h3>Couldn\'t load recipes</h3><p>' + esc(f.error) + '</p><button class="btn ghost" data-act="dretry">Try again</button></div>';
   else if (!items.length) h += '<div class="empty small"><h3>Nothing found</h3><p>' + (q ? 'Try a shorter search, like one main ingredient or dish.' : 'Check back in a bit.') + '</p></div>';
@@ -2876,9 +3148,11 @@ function discFeedHTML(rt){
       + (items.length > shown ? '<div class="morebar"><button class="btn ghost" data-act="dmore">Show more</button></div>' : '')
       + edamamNote(items.slice(0, shown));
   }
-  h += '<div class="dnote"><b>Also try</b><span>These sites don\'t let outside apps search them, but you can search there and tap Share, then YumYum, to save a recipe.</span><div class="morelinks">'
+  return h + alsoTryHTML(q);
+}
+function alsoTryHTML(q){
+  return '<div class="dnote"><b>Also try</b><span>These sites don\'t let outside apps search them, but you can search there and tap Share, then YumYum, to save a recipe.</span><div class="morelinks">'
     + MORE_SITES.map(s => '<a class="chip" href="' + esc(q ? s[1](q) : s[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + icon('ext') + '</a>').join('') + '</div></div>';
-  return h;
 }
 function mountDiscover(r){
   const input = $('#dq'); if (!input) return;
@@ -2935,7 +3209,8 @@ function previewHTML(it){
     }
     if (!nI && !nS) body += '<p class="readst">No recipe card on that page. Open it on ' + esc(site) + ' to read it.</p>';
   }
-  if (!sid) body += '<button class="linkbtn sm pv-nope" data-dnope="' + esc(it.id) + '">Not for me</button>';
+  if (!sid) body += '<div class="pv-fb"><button class="chip" data-act="dmorel" data-id="' + esc(it.id) + '">More like this</button><button class="chip" data-act="dlessl" data-id="' + esc(it.id) + '">Less like this</button><button class="chip" data-act="dskip" data-id="' + esc(it.id) + '">Skip for now</button><button class="chip" data-dnope="' + esc(it.id) + '">Not for me</button></div>'
+    + (it.timeText ? '<p class="hint">' + esc(it.timeText + (it.method ? ' · ' + it.method : '')) + '</p>' : '');
   return '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>Recipe</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>'
     + '<div class="sh-body">' + body + '</div>'
     + '<div class="sh-foot"><a class="btn ghost" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + icon('ext') + '<span>' + esc(site.length > 14 ? 'Open the site' : 'Open on ' + site) + '</span></a>'
@@ -3011,6 +3286,123 @@ async function resetTaste(){
 
 restoreFeed();
 
+
+/* ---------- Just for You lanes (Batch 2; the rules are in lib/foryou.js, copied in as YFor) ---------- */
+// Built from the For you searches already loaded (at most 6 a refresh, cached 3 hours, no polling). Refresh shuffles
+// what's shown first from the same ideas (no new searches unless the cache is old); ideas shown last time go last.
+function forYouCtx(){
+  const P = tasteProfile(), mine = list().filter(r => !r.sample), fam = {};
+  mine.forEach(r => { const k = YFor.family(r.title || ''); if (k) fam[k] = (fam[k] || 0) + 1; });
+  const se = holSeason(new Date()).season;
+  return {
+    // Refresh: ideas shown fewer times come first (taste order otherwise), so each Refresh brings the next ones round
+    rank: items => items.slice().sort((a, b) => (DISC.views.get(normUrl(a.url)) || 0) - (DISC.views.get(normUrl(b.url)) || 0)),
+    url: normUrl, cuisineOf: it => guessCuisine({title:it.title}), catsOf: it => catsOf({title:it.title}),
+    liked: {cuisines:new Set(topCuisines(P).map(k => k.slice(8))), families:new Set(Object.keys(fam).filter(k => fam[k] >= 2))},
+    gear: YFor.gearFromSaved(mine.map(r => r.title || ''), (Store.settings && Store.settings.gear) || []),
+    season: {name:se.name.toLowerCase(), kw:se.kw}, holidayWords: new Set([].concat.apply([], HOLIDAYS.map(h => h.kw))),
+    kitchen: hasKitchen()
+  };
+}
+function forYouHTML(f, items){
+  const F = YFor.filterIdeas(items, DISC.fsel, fyCtx());
+  const L = F.active ? null : YFor.buildLanes(items, forYouCtx());
+  const shownNow = [];
+  let h = '<div class="fy-top"><p class="fy-count">' + (L ? plural(L.distinct, 'idea') + ' in ' + plural(L.lanes.filter(l => !l.lazy).length, 'lane') : plural(F.items.length, 'idea') + ' match') + '</p>'
+    + '<button class="btn ghost sm' + (F.active ? ' on' : '') + '" data-act="fyfilter" aria-label="Filter ideas' + (F.active ? ', ' + F.active + ' on' : '') + '">' + icon('sliders') + 'Filter' + (F.active ? ' · ' + F.active : '') + '</button>'
+    + '<button class="btn ghost sm" data-act="fyrefresh" data-s="discover">' + icon('swap') + 'Refresh</button></div>';
+  if (f.stale && !f.loading) h += '<p class="readst">Saved from ' + esc(fmtAgo(f.t)) + '. ' + (navigator.onLine === false ? 'You\'re offline.' : '') + '</p>';
+  if (f.loading) h += '<p class="readst"><span class="spin sm"></span>Finding more…</p>';
+  if (f.failed) h += '<p class="readst">Some sites didn\'t answer. These are the ones that did.</p>';
+  if (!L) {
+    // filtered: one grid of the ideas that match, newest picks first in taste order
+    h += '<div class="chips scroll-x fy-on" data-sx="fyon">' + YFor.FGROUPS.map(x => (DISC.fsel[x[0]] || []).map(v => '<button class="chip on" data-act="fyfx" data-g="' + x[0] + '" data-v="' + esc(v) + '" aria-label="Remove ' + esc(fyLabel(x[0], v)) + '">' + esc(fyLabel(x[0], v)) + icon('x') + '</button>').join('')).join('')
+      + '<button class="chip" data-act="fyfclear">Clear all</button></div>';
+    const show = F.items.slice(0, DISC.fshown);
+    show.forEach(it => shownNow.push(normUrl(it.url)));
+    h += show.length ? '<div class="grid">' + show.map(it => dcard(it)).join('') + '</div>' + (F.items.length > show.length ? '<button class="btn ghost big" data-act="fymore" style="margin-top:12px">Show ' + Math.min(24, F.items.length - show.length) + ' more</button>' : '')
+      : '<div class="empty small"><h3>No ideas match all of these</h3><p>Take one off, or tap Refresh later for new ideas.</p></div>';
+    DISC.shownBy.discover = shownNow;
+    return h + edamamNote(items.slice(0, 60));
+  }
+  L.lanes.forEach(l => {
+    if (l.lazy) { h += useWhatLaneHTML(); return; }
+    l.items.forEach(it => shownNow.push(normUrl(it.url)));
+    h += '<section class="sec lane"><div class="sec-h"><h2>' + esc(l.label) + ' <span class="muted">' + l.items.length + '</span></h2></div>' + (l.note ? '<p class="lnote">' + esc(l.note) + '</p>' : '')
+      + '<div class="row scroll-x" data-sx="ln-' + esc(l.key) + '">' + l.items.map(it => dcard(it, true)).join('') + '</div></section>';
+  });
+  DISC.shownBy.discover = shownNow;
+  return h + edamamNote(items.slice(0, 60));
+}
+// filters (Batch 2 corrective patch): what each idea's name or card says (lib/foryou.js filterIdeas). Kept while YumYum is
+// open; not saved or synced.
+function fyCtx(){
+  const c = forYouCtx();
+  c.mainOf = it => { const n = String(it.title || '').toLowerCase(); return TASTE_TERMS.filter(t => t[2] === 'p' && t[1].test(n)).map(t => t[0]); };
+  return c;
+}
+const FY_MAIN = {beans:'Beans & lentils', eggs:'Eggs', steak:'Steak'};
+function fyLabel(g, v){
+  if (g === 'course') { const c = CATS.find(x => x[0] === v); return c ? c[1] : v; }
+  if (g === 'time') return YFor.timeLabel(v);
+  const w = g === 'method' ? YFor.methodLabel(v) : g === 'main' ? (FY_MAIN[v] || v) : v;
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+function fyFilterSheetHTML(){
+  const sel = DISC.fsel, F = YFor.filterIdeas(feedItems('foryou'), sel, fyCtx());
+  const groups = YFor.FGROUPS.map(x => {
+    const g = x[0], on = sel[g] || [], c = F.counts[g];
+    let vals = Array.from(new Set(Object.keys(c).concat(on)));
+    vals = g === 'time' ? vals.sort() : vals.sort((a, b) => (c[b] || 0) - (c[a] || 0) || fyLabel(g, a).localeCompare(fyLabel(g, b)));
+    const chips = vals.map(v => { const p = on.indexOf(v) >= 0; return '<button class="chip' + (p ? ' on' : '') + '" data-act="fyfpick" data-g="' + g + '" data-v="' + esc(v) + '" aria-pressed="' + p + '">' + (p ? icon('check') : '') + esc(fyLabel(g, v)) + ' <span class="fyn">' + (c[v] || 0) + '</span></button>'; }).join('');
+    return '<p class="gsub" style="margin-top:14px">' + esc(x[1]) + '</p>' + (chips ? '<div class="chips" style="flex-wrap:wrap;padding-top:4px">' + chips + '</div>' : '<p class="hint">None of these ideas say.</p>');
+  }).join('');
+  return sheetHead('Filter ideas') + '<div class="sh-body"><p class="hint">Only what each idea\'s name or recipe card says. An idea that doesn\'t say isn\'t counted.</p>' + groups + '</div>'
+    + '<div class="sh-foot"><button class="btn ghost" data-act="fyfclear"' + (F.active ? '' : ' disabled') + '>Clear</button><button class="btn primary" data-act="closesheet">Show ' + plural(F.items.length, 'idea') + '</button></div>';
+}
+function openFyFilter(){ openSheet(fyFilterSheetHTML(), {label:'Filter ideas'}); }
+function fySet(g, v, on){
+  const a = (DISC.fsel[g] || []).filter(x => x !== v); if (on) a.push(v);
+  if (a.length) DISC.fsel[g] = a; else delete DISC.fsel[g];
+  DISC.fshown = 24;
+  const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML();
+  redrawDiscover();
+}
+function fyClear(){ DISC.fsel = {}; DISC.fshown = 24; const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML(); redrawDiscover(); }
+const fmtAgo = t => { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 60 ? plural(Math.max(1, m), 'minute') + ' ago' : m < 1440 ? plural(Math.round(m / 60), 'hour') + ' ago' : new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
+// "Use what you have": nothing is searched until it's opened; then it's What can I cook's own search and 6-hour cache
+function useWhatLaneHTML(){
+  let b;
+  if (!DISC.uw) b = '<button class="uwopen" data-act="uwopen">' + icon('pot') + '<span><b>See what you can make</b><small>From what\'s in your kitchen, using What can I cook</small></span>' + icon('back', 'flip') + '</button>';
+  else if (COOK.loading && !COOK.items) b = '<div class="row scroll-x">' + skelCards(3) + '</div>';
+  else if (COOK.error && !COOK.items) b = '<p class="readst bad">' + esc(COOK.error) + ' <button class="linkbtn sm" data-act="uwopen">Try again</button></p>';
+  else { const m = webMatches('').slice(0, 8); b = m.length ? '<div class="row scroll-x" data-sx="ln-uw">' + m.map(kcardWeb).join('') + '</div>' : '<p class="dhint">Nothing yet that uses what you have. Add a few more foods in What can I cook.</p>'; }
+  return '<section class="sec lane"><div class="sec-h"><h2>Use what you have</h2><button class="link" data-go="cook">Your kitchen</button></div>' + b + '</section>';
+}
+// Refresh on Home or Discover: what that screen shows now counts as seen once more, so the next ideas come up. No new
+// searches unless the copy is over 3 hours old (then at most 6, as always).
+function forYouRefresh(where){
+  const shown = DISC.shownBy[where === 'home' ? 'home' : 'discover'] || [];
+  shown.forEach(k => DISC.views.set(k, (DISC.views.get(k) || 0) + 1));
+  const f = DISC.feeds.foryou || {};
+  if (Date.now() - (f.t || 0) > 3 * 3600e3) loadFeed('foryou', true);
+  redrawDiscover();
+  if (where !== 'home') window.scrollTo(0, 0);
+  toast(shown.length ? 'New picks. The ones you just saw go to the back.' : 'These are all the ideas for now.');
+}
+function moreLike(id, more){
+  const it = DISC.byId.get(id); if (!it) return;
+  learn(it, more ? 0.8 : -0.8);
+  closeSheet(); redrawDiscover();
+  toast(more ? 'You\'ll see more like that.' : 'You\'ll see less like that.', {label:'Undo', fn:() => { learn(it, more ? -0.8 : 0.8); redrawDiscover(); }});
+}
+function skipIdea(id){
+  const it = DISC.byId.get(id); if (!it) return; const k = normUrl(it.url);
+  DISC.skip.add(k); closeSheet(); redrawDiscover();
+  toast('Skipped for now.', {label:'Undo', fn:() => { DISC.skip.delete(k); redrawDiscover(); }});
+}
+// leaving Home and Discover stops Just for You's searches that are still out
+function stopForYou(r){ if (DISC.fyCtrl && (DISC.feeds.foryou || {}).loading && r.name !== 'home' && r.name !== 'discover') DISC.fyCtrl.abort(); }
 /* ---------- what can I cook: your kitchen, checked against your recipes and the recipe sites ---------- */
 const pantryStore = () => { const p = Store.settings.pantry || {}; return {items:Array.isArray(p.items) ? p.items.filter(x => x && x.id) : [], basics:Array.isArray(p.basics) ? p.basics : DEFAULT_BASICS.slice()}; };
 const pantrySig = () => { const p = pantryStore(); return p.items.map(x => x.id).sort().join(',') + '|' + p.basics.slice().sort().join(','); };
@@ -3258,6 +3650,7 @@ function redrawCook(){
   const r = cur();
   if (r.name === 'cook') { const k = $('#pkit'), c = $('#cookres'), cc = $('#ccats'); if (k) k.innerHTML = kitchenHTML(r); if (cc) cc.innerHTML = cookCatsHTML(r); if (c) c.innerHTML = cookResultsHTML(r); return; }
   if (r.name === 'home') refresh();
+  if (r.name === 'discover' && DISC.uw) redrawDiscover();
 }
 
 /* what you can make */
@@ -3493,8 +3886,10 @@ const seasonStart = (h, now) => { const t = new Date(now.getFullYear(), now.getM
 // what a tile or row says under the name
 function holSub(h, now){
   if (h.start) { const se = holSeason(now); return se.season.id === h.id ? 'Now through ' + fmtMD(se.until) : 'Starts ' + fmtMD(seasonStart(h, now)); }
-  const n = holNext(h, now); return n ? holWhen(n, now) : 'No date yet';
+  const n = holNext(h, now); return n ? holWhen(n, now) + holAsk(h, n) : 'No date yet';
 }
+// the Super Bowl until its year is checked with the NFL (lib/holidays.js HOL_CHECKED)
+const holAsk = (h, n) => holToConfirm(h, n) ? ' · date to confirm' : '';
 const holCount = (h, all) => all.filter(r => holMatch(r, h)).length;
 // next to a full date: "Today", "Tomorrow", "In 5 days" (not the weekday again)
 const holSoon = (n, now) => n.days <= 1 ? holWhen(n, now) : 'In ' + n.days + ' days';
@@ -3513,22 +3908,56 @@ function holHomeSec(all){
 }
 function holRowsHTML(hs, now, all){
   return '<div class="holrows">' + hs.map(h => '<button class="holrow" data-holgo="' + h.id + '"><span class="he" style="--a:' + h.a + ';--b:' + h.b + '" aria-hidden="true">' + h.emoji + '</span>'
-    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'recipe') + ' saved' : '') + '</small></span>'
+    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) + holAsk(h, n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'recipe') + ' saved' : '') + '</small></span>'
     + (h.start ? '' : (() => { const n = holNext(h, now); return n ? '<span class="hw">' + esc(holSoon(n, now)) + '</span>' : ''; })()) + icon('back', 'flip') + '</button>').join('') + '</div>';
 }
-// every holiday, soonest first, then the seasons
-function holAllHTML(){
-  const now = new Date(), all = list();
-  const hs = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).sort((a, b) => (a.n ? +a.n.start : 9e15) - (b.n ? +b.n.start : 9e15)).map(x => x.h);
+// Holidays & seasons (Batch 2, AC-1.12/1.13): two tabs. Holidays: the next one big with its countdown, "Also coming up",
+// then all 17 by month starting with this month. Seasons: the one it is now first, then the rest in order.
+const HOL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function holHeroHTML(h, n, now, all){
+  const c = holCount(h, all), soon = n.days === 0 ? holWhen(n, now) : n.days === 1 ? 'Tomorrow' : 'In ' + n.days + ' days';
+  return '<button class="holhero" data-holgo="' + h.id + '" style="--a:' + h.a + ';--b:' + h.b + '" aria-label="' + esc(h.name + ', ' + soon + ', ' + holDateText(n)) + '">'
+    + '<span class="hh-emo" aria-hidden="true">' + h.emoji + '</span><span class="hh-t"><small>Next up</small><b>' + esc(h.name) + '</b>'
+    + '<span>' + esc(holDateText(n) + holAsk(h, n)) + (c ? ' · ' + plural(c, 'recipe') + ' saved' : '') + '</span></span>'
+    + '<span class="hh-when">' + esc(soon) + '</span></button>';
+}
+function holSeasonOrder(now){
+  const se = holSeason(now), i = HOL_SEASONS.indexOf(se.season);
+  return HOL_SEASONS.slice(i).concat(HOL_SEASONS.slice(0, i));
+}
+function holAllHTML(rt){
+  // (the route's `ht`, not `tab`: go() treats a route with `tab` as a bottom-bar place, with no way back)
+  const now = new Date(), all = list(), tab = rt && rt.ht === 'seasons' ? 'seasons' : 'holidays';
+  let body = '';
+  if (tab === 'holidays') {
+    const dated = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => (a.n.start - b.n.start) || (a.h.id < b.h.id ? -1 : 1));
+    const first = dated[0], also = dated.slice(1).filter(x => x.n.days <= 60).slice(0, 3);
+    if (first) body += '<section class="sec">' + holHeroHTML(first.h, first.n, now, all) + '</section>';
+    if (also.length) body += '<section class="sec"><div class="sec-h"><h2>Also coming up</h2></div>' + holRowsHTML(also.map(x => x.h), now, all) + '</section>';
+    // by month, this month first (December, then January, ...), soonest first inside a month; one that already went by
+    // this month (Christmas on Dec 26) comes at the end, under next year's December
+    const ahead = x => (x.n.start.getFullYear() - now.getFullYear()) * 12 + x.n.start.getMonth() - now.getMonth();
+    for (let k = 0; k <= 12; k++) {
+      const hs = dated.filter(x => ahead(x) === k).map(x => x.h);
+      if (hs.length) body += '<section class="sec"><div class="sec-h"><h2>' + HOL_MONTHS[(now.getMonth() + k) % 12] + (k === 12 ? ' ' + (now.getFullYear() + 1) : '') + '</h2></div>' + holRowsHTML(hs, now, all) + '</section>';
+    }
+    const none = HOLIDAYS.filter(h => !holNext(h, now));
+    if (none.length) body += '<section class="sec"><div class="sec-h"><h2>No date yet</h2></div>' + holRowsHTML(none, now, all) + '</section>';
+  } else {
+    const se = holSeason(now);
+    body += '<section class="sec">' + '<button class="holhero" data-holgo="' + se.season.id + '" style="--a:' + se.season.a + ';--b:' + se.season.b + '"><span class="hh-emo" aria-hidden="true">' + se.season.emoji + '</span><span class="hh-t"><small>Now</small><b>' + esc(se.season.name) + '</b><span>' + esc('Now through ' + fmtMD(se.until)) + (holCount(se.season, all) ? ' · ' + plural(holCount(se.season, all), 'recipe') + ' saved' : '') + '</span></span></button></section>'
+      + '<section class="sec"><div class="sec-h"><h2>Coming seasons</h2></div>' + holRowsHTML(holSeasonOrder(now).slice(1), now, all)
+      + '<p class="dhint" style="margin-top:14px">Seasonal ideas use what\'s in season (soups and stews in winter, grilling in summer), not holiday words.</p></section>';
+  }
   return backBar('<div class="ph-t"><h1 class="title sm">Holidays &amp; seasons</h1><p class="ph-sub">Ideas for every one, and your recipes for it</p></div>') + '<div class="wrap">'
-    + '<section class="sec"><div class="sec-h"><h2>Holidays</h2></div>' + holRowsHTML(hs, now, all) + '</section>'
-    + '<section class="sec"><div class="sec-h"><h2>Seasons</h2></div>' + holRowsHTML(HOL_SEASONS, now, all) + '</section></div>';
+    + '<div class="seg2" role="tablist" aria-label="Holidays or seasons">' + [['holidays', 'Holidays'], ['seasons', 'Seasons']].map(t => '<button role="tab" aria-selected="' + (t[0] === tab) + '"' + (t[0] === tab ? ' class="on"' : '') + ' data-act="holtab" data-ht="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'
+    + body + '</div>';
 }
 V.hol = (rt) => {
-  if (rt.key === '_all') return holAllHTML();
+  if (rt.key === '_all') return holAllHTML(rt);
   const h = holById(rt.key); if (!h) return missingHTML('That holiday wasn\'t found.');
   const now = new Date(), all = list(), n = h.start ? null : holNext(h, now);
-  const sub = h.start ? holSub(h, now) : n ? holDateText(n) + ' · ' + holSoon(n, now) : 'No date for this one yet';
+  const sub = h.start ? holSub(h, now) : n ? holDateText(n) + ' · ' + holSoon(n, now) + holAsk(h, n) : 'No date for this one yet';
   const mine = sorted(all.filter(r => holMatch(r, h)), 'new'), ms = rt.mshown || 12, course = rt.course || '';
   let html = backBar('<div class="ph-t"><h1 class="title sm">' + h.emoji + ' ' + esc(h.name) + '</h1><p class="ph-sub">' + esc(sub) + '</p></div>') + '<div class="wrap">'
     + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(h.name) + ' recipes</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
@@ -3553,6 +3982,53 @@ function holFeedHTML(rt){
 // Edamam's free plan asks for "Powered by Edamam" with the results it finds (api/discover.js)
 const edamamNote = items => items.some(it => it.by === 'edamam') ? '<p class="ednote">Some ideas found with <a href="https://developer.edamam.com" target="_blank" rel="noopener noreferrer">Powered by Edamam</a></p>' : '';
 
+
+/* ---------- a recipe's holidays, chosen by hand (Batch 2) ---------- */
+// Each tap is saved right away (r.hols = added, r.holsOff = taken off though its name matches), so closing the sheet
+// any way keeps what was chosen. Both lists sync item by item (lib/sync.js SETS). Seasons aren't listed: they're matched
+// loosely by words and only shown as a season.
+let HS = null; // {id, order} while the Holidays sheet is open
+const holOn = r => HOLIDAYS.filter(h => holMatch(r, h));
+function holMenuSub(r){
+  const on = holOn(r).map(h => h.name);
+  return on.length ? on.slice(0, 3).join(', ') + (on.length > 3 ? ' +' + (on.length - 3) + ' more' : '') : 'None yet · add some';
+}
+function openHolSheet(id){
+  const r = Store.recipes.get(id); if (!r) return;
+  const now = new Date(), when = h => { const n = holNext(h, now); return n ? +n.start : 9e15; };
+  // the ones it's on first, then the rest soonest first; the order stays put while the sheet is open
+  HS = {id: id, order: HOLIDAYS.slice().sort((a, b) => (holMatch(r, b) - holMatch(r, a)) || (when(a) - when(b))).map(h => h.id)};
+  openSheet(holSheetHTML(), {label: 'Holidays'});
+}
+function holSheetHTML(){
+  const r = Store.recipes.get(HS.id) || {};
+  const rows = HS.order.map(k => HOLIDAYS.find(h => h.id === k)).filter(Boolean).map(h => {
+    const why = holWhy(r, h), on = holMatch(r, h);
+    const sub = why === 'added' ? 'You added it' : why === 'auto' ? 'Its name or tags say so' : why === 'off' ? 'Taken off · tap to put it back' : '';
+    return '<button class="htg' + (on ? ' on' : '') + (why === 'off' ? ' off' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="holpick" data-hol="' + h.id + '">'
+      + '<span class="hbx" aria-hidden="true"></span><span class="he" style="--a:' + h.a + ';--b:' + h.b + '" aria-hidden="true">' + h.emoji + '</span>'
+      + '<span class="ht"><b>' + esc(h.name) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>';
+  }).join('');
+  const mine = (r.hols && r.hols.length) || (r.holsOff && r.holsOff.length);
+  return sheetHead('Which holidays is it for?') + '<div class="sh-body"><p class="dhint">YumYum matches some by the name. Add or take off any. <b>' + esc(r.title || 'This recipe')
+    + '</b> shows on those holidays\' pages, on all your devices.</p><div class="htgs">' + rows + '</div></div>'
+    + '<div class="sh-foot">' + (mine ? '<button class="linkbtn sm" data-act="holauto">Let YumYum pick again</button>' : '<span></span>')
+    + '<button class="btn primary" data-act="closesheet">Done</button></div>';
+}
+function holSave(change){
+  const r = HS && Store.recipes.get(HS.id); if (!r) return;
+  const next = Object.assign({}, r, change);
+  ['hols', 'holsOff'].forEach(k => { if (!next[k] || !next[k].length) delete next[k]; });
+  putRecipe(next);
+  const b = $('#sheet .sheet'); if (b) { const y = (b.querySelector('.sh-body') || {}).scrollTop || 0; b.innerHTML = holSheetHTML(); const sb = b.querySelector('.sh-body'); if (sb) sb.scrollTop = y; }
+}
+function holPick(k){
+  const r = HS && Store.recipes.get(HS.id), h = HOLIDAYS.find(x => x.id === k); if (!r || !h) return;
+  // a holiday taken off though its name matches goes back to matching; anything else flips
+  if (holWhy(r, h) === 'off') holSave({holsOff: (r.holsOff || []).filter(x => x !== k)});
+  else holSave(holSet(r, h, !holMatch(r, h)));
+}
+function holAutoAgain(){ holSave({hols: undefined, holsOff: undefined}); toast('YumYum picks its holidays by the name again'); }
 /* ---------- recipe categories: Main dishes, Sides, Soups, Desserts, and so on ---------- */
 const CAT_Q = {main:['easy dinner', 'dinner'], sides:['side dish', 'easy side dish'], apps:['appetizer', 'dip'], soups:['soup', 'stew'], salads:['salad'],
   breakfast:['breakfast', 'brunch'], desserts:['dessert', 'cookies'], baking:['cookies', 'muffins', 'cake'], bread:['bread', 'rolls', 'biscuits'], drinks:['drinks', 'smoothie', 'agua fresca'],
@@ -5010,7 +5486,7 @@ const HOLIDAYS = [
   {id:'newyear', name:'New Year’s', emoji:'🎆', a:'#4E5BD6', b:'#1C1E5A', date:y => new Date(y, 11, 31), days:2,
     kw:['new year', 'new years', 'nye', 'black eyed peas', 'hoppin john', 'champagne'],
     courses:[['apps', 'Party food', 'apps', ['party appetizers', 'dip', 'sliders']], ['main', 'Traditions', '', ['pozole', 'black eyed peas', 'menudo']], ['drinks', 'Drinks', 'drinks', ['champagne cocktail', 'party punch']]]},
-  {id:'gameday', name:'Super Bowl', emoji:'🏈', a:'#3E8E4E', b:'#163A20', date:y => HOL_NTH(y, 1, 0, 2), days:1,
+  {id:'gameday', name:'Super Bowl', emoji:'🏈', a:'#3E8E4E', b:'#163A20', date:y => HOL_NTH(y, 1, 0, 2), days:1, ask:true,
     kw:['super bowl', 'game day', 'gameday', 'tailgate', 'tailgating'],
     courses:[['apps', 'Snacks', 'apps', ['game day wings', 'game day dip', 'nachos', 'sliders']], ['main', 'Mains', 'main', ['chili', 'pulled pork']], ['desserts', 'Desserts', 'desserts', ['brownies', 'cookie bars']]]},
   {id:'valentines', name:'Valentine’s Day', emoji:'💘', a:'#E8507A', b:'#7A1438', date:y => new Date(y, 1, 14), days:1,
@@ -5070,6 +5546,12 @@ const HOL_SEASONS = [
   {id:'winter', name:'Winter', emoji:'❄️', a:'#6FA8DC', b:'#1E3A6A', start:[11, 21], kw:['winter', 'soup', 'stew', 'chili', 'pozole', 'menudo', 'pot pie', 'hot chocolate', 'hot cocoa', 'casserole', 'slow cooker', 'crock pot', 'champurrado', 'caldo'],
     courses:[['all', 'Winter', '', ['soup', 'chili', 'stew', 'pot pie']]]}
 ];
+// years whose date was checked with the one who sets it (a holiday with `ask` shows "date to confirm" for other years)
+// gameday 2027: NFL.com "Super Bowl LXI - Event Info Overview": Sunday, February 14, 2027, SoFi Stadium (read Dec 23, 2026)
+const HOL_CHECKED = {gameday:[2027]};
+const holToConfirm = (h, n) => !!(h && h.ask && n && (HOL_CHECKED[h.id] || []).indexOf(n.start.getFullYear()) < 0);
+// the month a holiday comes around next, for "by month" lists: 0-11, or -1 when it has no date
+const holMonth = (h, now) => { const n = holNext(h, now); return n ? n.start.getMonth() : -1; };
 const holById = id => HOLIDAYS.find(h => h.id === id) || HOL_SEASONS.find(s => s.id === id) || null;
 const holDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 // the next time it comes around: {start, end, days} (days = 0 while it's on), or null when there's no date for it
@@ -5108,11 +5590,32 @@ function holText(r){
     .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ');
 }
 const holKw = k => ' ' + k.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
-// does a saved recipe belong to this holiday or season? (saved from that holiday's ideas (r.hols), or its name or tags say so)
-function holMatch(r, h){
-  if (Array.isArray(r.hols) && r.hols.indexOf(h.id) >= 0) return true;
+// does the recipe's name or tags say this holiday or season?
+function holAuto(r, h){
   const T = holText(r);
   return h.kw.some(k => { const w = holKw(k); return T.indexOf(w) >= 0 || T.indexOf(w.replace(/ $/, 's ')) >= 0; });
+}
+// does a saved recipe belong to this holiday or season? Added by hand or saved from that holiday's ideas (r.hols) wins;
+// then one taken off by hand (r.holsOff, Batch 2) stays off; then its name or tags. A holiday in both (added on one device
+// while taken off on the other) counts as added.
+function holMatch(r, h){
+  if (Array.isArray(r.hols) && r.hols.indexOf(h.id) >= 0) return true;
+  if (Array.isArray(r.holsOff) && r.holsOff.indexOf(h.id) >= 0) return false;
+  return holAuto(r, h);
+}
+// why it's there (or not): 'added' (by hand or saved from its ideas), 'auto' (name or tags), 'off' (taken off by hand), ''
+function holWhy(r, h){
+  if (Array.isArray(r.hols) && r.hols.indexOf(h.id) >= 0) return 'added';
+  if (Array.isArray(r.holsOff) && r.holsOff.indexOf(h.id) >= 0) return 'off';
+  return holAuto(r, h) ? 'auto' : '';
+}
+// put a recipe on a holiday by hand, or take it off: returns the new {hols, holsOff} (an empty list becomes undefined);
+// taking off one its name matches remembers that, so it isn't matched again
+function holSet(r, h, on){
+  const hols = (Array.isArray(r.hols) ? r.hols : []).filter(x => x !== h.id);
+  const off = (Array.isArray(r.holsOff) ? r.holsOff : []).filter(x => x !== h.id);
+  if (on) hols.push(h.id); else if (holAuto(r, h)) off.push(h.id);
+  return {hols: hols.length ? hols : undefined, holsOff: off.length ? off : undefined};
 }
 // searches for a holiday's ideas: one from each course for All, else that course's
 function holQueries(h, course){
@@ -5140,7 +5643,7 @@ function holQueries(h, course){
   // fields people edit as text or ordered lists: a change on both devices goes to review (the other value kept in alt)
   const REVIEW = ['title', 'ingredients', 'steps', 'notes', 'srcNotes', 'description', 'servings', 'time', 'totalTime', 'prepTime', 'cookTime', 'url', 'source', 'equipment', 'yieldText'];
   // lists merged as sets (added on either side stays, taken off on either side stays off): never a conflict
-  const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols'];
+  const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols', 'holsOff']; // holsOff: holidays taken off by hand (Batch 2)
   // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key)
   const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData'];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -5678,6 +6181,462 @@ function holQueries(h, course){
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);
 /* ---- end sync engine ---- */
+
+/* ---- print: one recipe on paper ---- */
+// One recipe on paper (Batch 2 of the Design A+ plan): plain functions with no screen and no network, so the app
+// (copied in later by tools/sync_caption.py) and the tests use the same code. Goals: looks like a cookbook page,
+// one page for a typical recipe, little ink (black text, thin rules, a small photo or none), easy to read at arm's
+// length in a kitchen, nothing cut off between pages.
+//
+//   YPrint.markup(recipe, opts)  -> '<article id="yprint">…</article>'  (the app puts it in the page and calls print())
+//   YPrint.css(opts)             -> the stylesheet: hidden on screen, shown alone when printing
+//   YPrint.doc(recipe, opts)     -> a whole HTML page (tests and sample PDFs)
+//   YPrint.layout(recipe, opts)  -> 'side' (ingredients beside the steps) or 'stack' (long lists: across, steps below)
+//
+// opts: source       what the recipe page shows as the source ("Delish", "@mamawgailcooks on TikTok")
+//       photo        an image address (data:, blob: or https:) or '' for none; photoSize 'small' (default) or 'none'
+//       scale        1 = as written. Batch 3 passes another number with amount(line, scale) (lib/qty.js), which
+//                    returns the line with its amounts scaled; this file never changes amounts itself
+//       servings     servings to show when scaled (the original is shown beside it)
+//       temps        [{name, temp}] safe temperatures from lib/kitchen.js (USDA / FoodSafety.gov), shown as written
+//       gear         ['Large skillet', '9x13 pan'] from the What you'll need list
+//       myNotes      true (default): Dave's own notes are printed; false leaves them out
+//       boxes        true (default): a box to check off beside each ingredient; false: none
+//       paper        css() only: 'letter' or 'a4' sets the page size the print screen starts with (none: the phone's)
+//       size         'standard' (default), 'compact' (smaller type and spacing, narrower margins: fewer pages) or
+//                    'large' (large print: 14 pt text, one column of steps, bigger boxes). The app's "Automatic" picks
+//                    standard or compact by measuring (fewer pages); this file never guesses. Pass it to css() too.
+//       nutrition    true: the recipe's nutrition per serving (as listed by the recipe); default false
+//       title        css() only: the recipe's name, printed small at the top of page 2 and on ("… (continued)"), so a
+//                    loose second page still says what it belongs to (CSS page margin boxes, Chrome 131+; older ones skip it)
+//       printedAt    a Date for the footer (tests pass a fixed one)
+//       screen       true: also show it on screen (sample pages, tests)
+(function (root) {
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // text inside a CSS string: quotes and backslashes escaped, < written as \3c so it can't end a <style>, one line, kept short
+  const cssStr = s => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); if (s.length > 70) s = s.slice(0, 68).replace(/\s+\S*$/, '') + '…'; return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/</g, '\\3c '); };
+  const isHead = s => /^##\s/.test(s || '');
+  const headText = s => String(s).replace(/^##\s+/, '');
+  const list = v => (Array.isArray(v) ? v : (typeof v === 'string' && v.trim() ? v.split('\n') : [])).map(x => String(x == null ? '' : x).trim()).filter(Boolean);
+  const count = a => a.filter(x => !isHead(x)).length;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function minutes(m) {
+    m = Math.round(+m);
+    if (!m || m < 0) return '';
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60), r = m % 60;
+    return r ? h + ' hr ' + r + ' min' : h + (h === 1 ? ' hr' : ' hrs');
+  }
+  // "www.delish.com/cooking/recipe-ideas/a123/chicken/" -> "delish.com/cooking/recipe-ideas/a123/chicken"
+  function shortUrl(u, max) {
+    max = max || 64;
+    let s = String(u || '').trim();
+    if (!/^https?:\/\//i.test(s)) return '';
+    s = s.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  }
+  function dateText(d) {
+    d = d instanceof Date && !isNaN(d) ? d : new Date();
+    return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+
+  // ingredients beside the steps fit a typical recipe on one page; a long list goes across the page in two
+  // columns with the steps under it, so it doesn't run down a narrow column onto a second page
+  function layout(r, size) {
+    const ing = list(r && r.ingredients);
+    const lines = ing.length, longest = ing.reduce((m, x) => Math.max(m, x.length), 0);
+    if (size === 'large') return 'stack';
+    if (size === 'compact') return lines > 24 || (lines > 16 && longest > 70) ? 'stack' : 'side';
+    return lines > 18 || (lines > 12 && longest > 70) ? 'stack' : 'side';
+  }
+  const SIZES = ['standard', 'compact', 'large'];
+  const sizeOf = o => SIZES.indexOf(o && o.size) >= 0 ? o.size : 'standard';
+
+  function meta(r, o) {
+    const out = [];
+    const total = minutes(r.time || r.totalTime);
+    if (total) out.push(['Total', total]);
+    const prep = minutes(r.prepTime), cook = minutes(r.cookTime);
+    if (prep) out.push(['Prep', prep]);
+    if (cook) out.push(['Cook', cook]);
+    const scaled = o.scale && o.scale !== 1;
+    if (scaled && o.servings) out.push(['Serves', o.servings + (r.servings ? ' (recipe: ' + r.servings + ')' : '')]);
+    else if (r.servings) out.push(['Serves', String(r.servings)]);
+    if (r.yieldText && !/^\d+$/.test(String(r.yieldText))) out.push(['Makes', String(r.yieldText).replace(/^(makes|yield|yields)\s*:?\s*/i, '')]);
+    if (r.cuisine) out.push(['Cuisine', String(r.cuisine)]);
+    return out;
+  }
+
+  function ingHTML(ing, o) {
+    const amt = typeof o.amount === 'function' && o.scale && o.scale !== 1 ? x => o.amount(x, o.scale) : x => x;
+    let h = '', open = false;
+    const close = () => { if (open) { h += '</ul>'; open = false; } };
+    ing.forEach(x => {
+      if (isHead(x)) { close(); h += '<h4 class="yp-sub">' + esc(headText(x)) + '</h4>'; return; }
+      if (!open) { h += '<ul class="yp-ing">'; open = true; }
+      h += '<li>' + esc(amt(x)) + '</li>';
+    });
+    close();
+    return h;
+  }
+
+  function stepsHTML(steps) {
+    let h = '', n = 0, open = false;
+    const close = () => { if (open) { h += '</ol>'; open = false; } };
+    steps.forEach(x => {
+      if (isHead(x)) { close(); h += '<h4 class="yp-sub">' + esc(headText(x)) + '</h4>'; return; }
+      if (!open) { h += '<ol class="yp-steps" start="' + (n + 1) + '">'; open = true; }
+      n++;
+      h += '<li><span class="yp-n">' + n + '</span><p>' + esc(x) + '</p></li>';
+    });
+    close();
+    return h;
+  }
+
+  function markup(r, o) {
+    r = r || {}; o = o || {};
+    const ing = list(r.ingredients), steps = list(r.steps), tips = list(r.srcNotes), gear = list(o.gear || r.equipment);
+    const notes = o.myNotes === false ? '' : String(r.notes || '').trim();
+    const nut = o.nutrition && Array.isArray(r.nutrition) ? r.nutrition.filter(x => x && x.label && x.value) : [];
+    const temps = (o.temps || []).filter(t => t && t.name && t.temp);
+    const photo = o.photoSize === 'none' ? '' : String(o.photo || '');
+    const size = sizeOf(o), lay = layout(r, size);
+    // large print: one column of ingredients when the lines are long
+    const oneCol = size === 'large' && ing.some(x => x.length > 42);
+    const url = shortUrl(r.url);
+    const source = String(o.source || r.source || r.siteName || '').trim();
+    const scaled = o.scale && o.scale !== 1;
+    let h = '<article id="yprint" class="yp yp-' + lay + ' yp-' + size + (oneCol ? ' yp-onecol' : '') + (photo ? ' yp-hasphoto' : '') + (o.boxes === false ? ' yp-nobox' : '') + '" lang="en">';
+    h += '<header class="yp-head">';
+    if (photo) h += '<img class="yp-photo" src="' + esc(photo) + '" alt="">';
+    h += '<div class="yp-titles"><h1>' + esc(r.title || 'Untitled recipe') + '</h1>';
+    const by = [source, r.author && !source.includes(String(r.author)) ? 'By ' + String(r.author).replace(/^by\s+/i, '') : ''].filter(Boolean);
+    if (by.length) h += '<p class="yp-src">' + esc(by.join(' · ')) + '</p>';
+    if (r.description) h += '<p class="yp-desc">' + esc(String(r.description).slice(0, 300)) + '</p>';
+    h += '</div></header>';
+    const m = meta(r, o);
+    if (m.length) h += '<dl class="yp-meta">' + m.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>';
+    if (scaled) h += '<p class="yp-scaled">Amounts scaled ×' + esc(+(+o.scale).toFixed(2)) + '. Cook times, pan sizes and pressure-cooker times are as written; check them for the new amount.</p>';
+    h += '<div class="yp-body">';
+    h += '<section class="yp-col-ing"><h2>Ingredients <span>' + count(ing) + '</span></h2>' + (ing.length ? ingHTML(ing, o) : '<p class="yp-none">No ingredients saved.</p>') + '</section>';
+    h += '<section class="yp-col-steps"><h2>Directions</h2>' + (steps.length ? stepsHTML(steps) : '<p class="yp-none">No written steps saved' + (url ? ': see the original at ' + esc(url) : '') + '.</p>') + '</section>';
+    h += '</div>';
+    const extra = [];
+    if (tips.length) extra.push('<section class="yp-box"><h3>Notes &amp; tips</h3><ul>' + tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>');
+    if (notes) extra.push('<section class="yp-box yp-mine"><h3>My notes</h3><p>' + esc(notes).replace(/\n/g, '<br>') + '</p></section>');
+    if (gear.length) extra.push('<section class="yp-box"><h3>You\'ll need</h3><p>' + gear.map(esc).join(' · ') + '</p></section>');
+    if (temps.length) extra.push('<section class="yp-box yp-safe"><h3>Safe temperatures</h3><p>' + temps.map(t => esc(t.name) + ' ' + esc(t.temp)).join(' · ') + '</p><p class="yp-fine">USDA / FoodSafety.gov, measured with a food thermometer.</p></section>');
+    if (nut.length) extra.push('<section class="yp-box"><h3>Nutrition per serving</h3><p>' + nut.map(x => esc(x.label) + ' ' + esc(x.value)).join(' · ') + '</p><p class="yp-fine">As listed by the recipe.</p></section>');
+    if (extra.length) h += '<div class="yp-extra">' + extra.join('') + '</div>';
+    h += '<footer class="yp-foot"><span>' + (url ? esc(url) : esc(source || 'My recipe')) + '</span><span>YumYum · printed ' + esc(dateText(o.printedAt)) + '</span></footer>';
+    h += '</article>';
+    return h;
+  }
+
+  // Sizes are in points so they print the same on Letter and A4. The page margin is set here; the phone's print
+  // screen picks the paper. Fonts: the app's heading font when it's loaded, else the phone's own.
+  function css(o) {
+    o = o || {};
+    const show = o.screen ? '#yprint{display:block}' : '#yprint{display:none}';
+    return show + `
+@page{${o.paper === 'a4' ? 'size:A4;' : o.paper === 'letter' ? 'size:letter;' : ''}margin:${sizeOf(o) === 'compact' ? '9mm 10mm 10mm' : '12mm 12mm 13mm'}}
+${o.title ? '@page{@top-left{content:"' + cssStr(o.title) + ' (continued)";font:600 8.5pt/1.2 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#555;vertical-align:bottom;padding-bottom:2.5mm}}@page:first{@top-left{content:none}}' : ''}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#yprint){display:none!important}
+  #yprint{display:block!important}
+}
+#yprint{color:#111;background:#fff;font:10.5pt/1.38 Roboto,"Segoe UI",Arial,Helvetica,sans-serif;max-width:7.6in;margin:0 auto;
+  -webkit-print-color-adjust:economy;print-color-adjust:economy}
+#yprint *{box-sizing:border-box}
+#yprint h1,#yprint h2,#yprint h3,#yprint h4{font-family:"Bricolage Grotesque",Roboto,"Segoe UI",Arial,sans-serif;margin:0;color:#111}
+.yp-head{display:flex;gap:12pt;align-items:flex-start;border-bottom:1.5pt solid #E0431F;padding-bottom:7pt;break-after:avoid}
+.yp-titles{flex:1;min-width:0}
+.yp h1{font-size:20pt;line-height:1.12;font-weight:800;letter-spacing:-.01em}
+.yp-src{margin:3pt 0 0;color:#444;font-size:9.5pt}
+.yp-desc{margin:4pt 0 0;color:#333;font-size:9.5pt;font-style:italic}
+.yp-photo{width:1.25in;height:1.25in;object-fit:cover;border-radius:4pt;flex:none;order:2}
+.yp-meta{display:flex;flex-wrap:wrap;gap:3pt 16pt;margin:6pt 0 0;padding:0 0 6pt;border-bottom:.5pt solid #bbb}
+.yp-meta div{display:flex;gap:4pt;align-items:baseline}
+.yp-meta dt{font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#555;font-weight:700}
+.yp-meta dd{margin:0;font-size:10pt;font-weight:600}
+.yp-scaled{margin:5pt 0 0;font-size:8.5pt;color:#333;border-left:2pt solid #E0431F;padding-left:6pt}
+.yp-body{margin-top:9pt}
+.yp-side .yp-body{display:grid;grid-template-columns:34% 1fr;gap:0 18pt}
+.yp-stack .yp-col-ing ul{columns:2;column-gap:18pt}
+.yp-stack .yp-col-steps{margin-top:10pt}
+.yp h2{font-size:12pt;font-weight:800;margin:0 0 5pt;break-after:avoid}
+.yp h2 span{font:600 8.5pt Roboto,Arial,sans-serif;color:#666;margin-left:3pt}
+.yp-sub{font-size:9pt;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#333;margin:7pt 0 3pt!important;break-after:avoid}
+.yp-ing{list-style:none;margin:0;padding:0}
+.yp-ing li{position:relative;padding:1.5pt 0 1.5pt 13pt;break-inside:avoid;font-size:10pt;line-height:1.3}
+.yp-ing li::before{content:"";position:absolute;left:0;top:4.5pt;width:6.5pt;height:6.5pt;border:.75pt solid #555;border-radius:1.5pt}
+.yp-nobox .yp-ing li{padding-left:0}
+.yp-nobox .yp-ing li::before{display:none}
+.yp-steps{list-style:none;margin:0;padding:0}
+.yp-steps li{display:flex;gap:7pt;margin:0 0 6pt;break-inside:avoid}
+.yp-n{flex:none;width:15pt;height:15pt;border-radius:50%;border:1pt solid #111;font:700 8.5pt/13pt Roboto,Arial,sans-serif;text-align:center}
+.yp-steps p{margin:0;flex:1;orphans:2;widows:2}
+.yp-none{color:#555;font-style:italic;margin:0}
+.yp-extra{margin-top:10pt;display:grid;grid-template-columns:1fr 1fr;gap:6pt 14pt;border-top:.5pt solid #bbb;padding-top:7pt}
+.yp-box{break-inside:avoid}
+.yp-box h3{font-size:9.5pt;font-weight:800;margin:0 0 2pt}
+.yp-box p,.yp-box ul{margin:0;font-size:9pt;line-height:1.32}
+.yp-box ul{padding-left:12pt}
+.yp-mine{grid-column:1/-1}
+.yp-fine{color:#555;font-size:7.5pt!important;margin-top:1pt!important}
+.yp-foot{display:flex;justify-content:space-between;gap:12pt;margin-top:10pt;padding-top:4pt;border-top:.5pt solid #bbb;color:#555;font-size:7.5pt;overflow-wrap:anywhere}
+/* compact: smaller type and spacing, the photo smaller, the extras in three columns. Safe temperatures keep their size. */
+#yprint.yp-compact{font-size:9.5pt;line-height:1.3;max-width:7.8in}
+.yp-compact h1{font-size:16pt}
+.yp-compact .yp-head{padding-bottom:5pt;gap:10pt}
+.yp-compact .yp-photo{width:.85in;height:.85in}
+.yp-compact .yp-desc{display:none}
+.yp-compact .yp-meta{margin-top:4pt;padding-bottom:4pt}
+.yp-compact .yp-body{margin-top:6pt}
+.yp-compact.yp-side .yp-body{grid-template-columns:33% 1fr;gap:0 14pt}
+.yp-compact h2{font-size:11pt;margin-bottom:3pt}
+.yp-compact .yp-ing li{font-size:9.25pt;padding-top:1pt;padding-bottom:1pt;line-height:1.25}
+.yp-compact .yp-ing li::before{top:3.5pt}
+.yp-compact .yp-steps li{margin-bottom:3.5pt;gap:6pt}
+.yp-compact .yp-steps p{font-size:9.5pt;line-height:1.3}
+.yp-compact .yp-n{width:13pt;height:13pt;font-size:8pt;line-height:11pt}
+.yp-compact.yp-stack .yp-col-ing ul{columns:3;column-gap:14pt}
+.yp-compact.yp-stack .yp-col-steps{margin-top:7pt}
+.yp-compact .yp-extra{grid-template-columns:1fr 1fr 1fr;margin-top:7pt;padding-top:5pt;gap:5pt 12pt}
+.yp-compact .yp-box p,.yp-compact .yp-box ul{font-size:8.5pt}
+.yp-compact .yp-safe p{font-size:9pt}
+.yp-compact .yp-foot{margin-top:6pt}
+/* large print: 14 pt text, steps across the page, bigger boxes and numbers, no description */
+#yprint.yp-large{font-size:14pt;line-height:1.45}
+.yp-large h1{font-size:24pt}
+.yp-large .yp-src{font-size:12pt}
+.yp-large .yp-desc{display:none}
+.yp-large .yp-meta dt{font-size:10pt}
+.yp-large .yp-meta dd{font-size:14pt}
+.yp-large h2{font-size:17pt;margin-bottom:7pt}
+.yp-large h2 span{font-size:12pt}
+.yp-large .yp-sub{font-size:12pt}
+.yp-large .yp-ing li{font-size:14pt;line-height:1.4;padding:3pt 0 3pt 20pt}
+.yp-large .yp-ing li::before{width:11pt;height:11pt;top:6pt;border-width:1.2pt}
+.yp-large.yp-onecol .yp-col-ing ul{columns:auto}
+.yp-large .yp-col-steps{margin-top:14pt}
+.yp-large .yp-steps li{gap:10pt;margin-bottom:10pt}
+.yp-large .yp-steps p{font-size:14pt;line-height:1.45}
+.yp-large .yp-n{width:22pt;height:22pt;font-size:12pt;line-height:20pt;border-width:1.5pt}
+.yp-large .yp-extra{grid-template-columns:1fr;gap:8pt}
+.yp-large .yp-box h3{font-size:13pt}
+.yp-large .yp-box p,.yp-large .yp-box ul{font-size:12.5pt;line-height:1.4}
+.yp-large .yp-safe p{font-size:14pt}
+.yp-large .yp-fine{font-size:10pt!important}
+.yp-large .yp-foot{font-size:10pt}
+`;
+  }
+
+  function doc(r, o) {
+    o = Object.assign({ screen: true }, o || {});
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc((r && r.title) || 'Recipe') + '</title><style>' + css(Object.assign({ title: r && r.title }, o)) + '</style></head><body>' + markup(r, o) + '</body></html>';
+  }
+
+  const YPrint = { markup, css, doc, layout, shortUrl, minutes, SIZES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = YPrint;
+  else root.YPrint = YPrint;
+})(typeof window !== 'undefined' ? window : this);
+/* ---- end print ---- */
+
+/* ---- for you: Just for You lanes ---- */
+const YFor = (function () {
+  const FILL = new Set(['the', 'a', 'an', 'best', 'easy', 'easiest', 'simple', 'homemade', 'recipe', 'recipes', 'perfect', 'ultimate', 'authentic',
+    'classic', 'my', 'our', 'favorite', 'favourite', 'amazing', 'delicious', 'healthy', 'copycat', 'style', 'how', 'to', 'make', 'and', 'with',
+    'of', 'for', 'in', 'on', 'from', 'scratch', 'way', 'ever', 'really', 'super', 'traditional', 'restaurant', 'famous']);
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  const sing = w => w.length > 4 && /ies$/.test(w) ? w.slice(0, -3) + 'y' : w.length > 3 && /[^s]s$/.test(w) && !/(ss|us|is)$/.test(w) ? w.slice(0, -1) : w;
+  // the name with the filler taken out: "The BEST Easy Carnitas!" and "Carnitas Recipe" are both "carnita"
+  const titleKey = t => norm(t).split(' ').filter(w => w && !FILL.has(w)).map(sing).join(' ');
+
+  // dish families, longest first; the one that ends latest in the name wins ("Carnitas Tacos" are tacos)
+  const FAM = ['mac and cheese', 'pot roast', 'pot pie', 'stir fry', 'fried rice', 'sheet pan dinner', 'shepherd pie', 'chicken and dumpling',
+    'carnita', 'taco', 'enchilada', 'burrito', 'quesadilla', 'tamale', 'pozole', 'posole', 'birria', 'fajita', 'nacho', 'tostada', 'chilaquile',
+    'flauta', 'empanada', 'soup', 'stew', 'chili', 'curry', 'casserole', 'lasagna', 'pasta', 'spaghetti', 'alfredo', 'salad', 'sandwich', 'slider',
+    'burger', 'pizza', 'wing', 'meatball', 'meatloaf', 'roast', 'noodle', 'ramen', 'pho', 'dumpling', 'pie', 'cake', 'cupcake', 'cookie', 'brownie',
+    'bar', 'bread', 'muffin', 'pancake', 'waffle', 'smoothie', 'dip', 'salsa', 'guacamole', 'skewer', 'kabob', 'bowl', 'wrap', 'frittata', 'quiche',
+    'omelet', 'cheesecake', 'cobbler', 'crisp', 'pudding', 'rice', 'bean', 'potato', 'chop', 'steak', 'thigh', 'breast', 'tender', 'nugget',
+    'shrimp', 'salmon', 'fish', 'egg', 'biscuit', 'roll', 'gravy', 'sauce', 'marinade', 'lemonade', 'agua fresca', 'tea', 'cocktail', 'margarita']
+    .map(titleKey).sort((a, b) => b.length - a.length);
+  function family(title) {
+    const k = ' ' + titleKey(title) + ' ';
+    let best = '', end = -1;
+    FAM.forEach(f => { const i = k.lastIndexOf(' ' + f + ' '); if (i >= 0 && (i + f.length > end || (i + f.length === end && f.length > best.length))) { best = f; end = i + f.length; } });
+    if (best) return best;
+    const w = k.trim().split(' ');
+    return w[w.length - 1] || '';
+  }
+
+  // a time only when the recipe card or the name says it
+  function timeOf(it) {
+    const t = +(it && (it.totalTime || it.time));
+    if (t > 0) return { min: Math.round(t), src: 'card' };
+    const n = norm(it && it.title);
+    let m = n.match(/\b(\d{1,3}) ?(?:minute|minutes|min|mins)\b/);
+    if (m && +m[1] > 0) return { min: +m[1], src: 'title' };
+    m = n.match(/\b(?:1|one) ?hour\b/);
+    if (m) return { min: 60, src: 'title' };
+    return null;
+  }
+  const timeText = t => !t ? 'Time not listed' : (t.min < 60 ? t.min + ' min' : Math.floor(t.min / 60) + ' hr' + (t.min % 60 ? ' ' + (t.min % 60) + ' min' : ''))
+    + ' · ' + (t.src === 'card' ? 'recipe card' : 'from the name');
+
+  const METHODS = [['instant pot', 'Instant Pot', ['instant pot', 'pressure cooker', 'instapot']], ['slow cooker', 'slow cooker', ['slow cooker', 'crock pot', 'crockpot']],
+    ['air fryer', 'air fryer', ['air fryer', 'air fried', 'air fry']], ['sheet pan', 'sheet pan', ['sheet pan']], ['one pot', 'one pot', ['one pot', 'one pan', 'one skillet']],
+    ['grill', 'grill', ['grilled', 'grill', 'bbq', 'barbecue']]];
+  // a method only when the name (or the card's category or keywords) says it
+  function methodOf(it) {
+    const look = (text, src) => { const n = (' ' + norm(text) + ' ').replace(/ grilled cheese /g, ' '); const m = METHODS.find(x => x[2].some(w => n.indexOf(' ' + w + ' ') >= 0)); return m ? { m: m[0], label: m[1], src: src } : null; };
+    return look(it && it.title, 'title') || look(it && [it.category, it.keywords, it.method].filter(Boolean).join(' '), 'card');
+  }
+  const methodLabel = m => (METHODS.find(x => x[0] === m) || [m, m])[1];
+
+  // up to 6 searches for a whole refresh: newest, Dave's taste searches (with the seasonal one), then a quick and a side
+  function plan(o) {
+    o = o || {};
+    const q = [''].concat(o.taste || []);
+    if (o.seasonal) q.push(o.seasonal);
+    q.push('30 minute ' + (o.protein || 'dinner'));
+    q.push(o.side || 'side dish'); // only when there's room: the Sides lane also takes them from the other searches
+    return q.filter((x, i) => q.indexOf(x) === i).slice(0, 6);
+  }
+
+  // Lanes, in the order they're shown. pool: the ideas (any order); ctx:
+  //   rank(items, laneKey) -> the same items, best first (the app's taste ranking)
+  //   skip(it)             -> true for saved, hidden, "Not for me" and foods Dave doesn't eat
+  //   url(u)               -> the address to compare (the app's normUrl)
+  //   cuisineOf(it)        -> 'mexican' or ''      catsOf(it) -> ['sides', ...]
+  //   liked                -> {cuisines:Set, families:Set} that Dave already saves a lot of (for New to you)
+  //   gear                 -> ['instant pot']: equipment lanes (set by Dave, or seen in 3+ of his saved names)
+  //   season               -> {name:'winter', kw:[...]}    holidayWords -> Set of every holiday's words
+  //   kitchen              -> true: show "Use what you have" (loaded only when opened)
+  //   size                 -> {picked:12, other:8}; first -> 24
+  function buildLanes(pool, ctx) {
+    ctx = ctx || {};
+    const rank = ctx.rank || (x => x), url = ctx.url || (u => String(u || '').toLowerCase()), cuisineOf = ctx.cuisineOf || (() => ''),
+      catsOf = ctx.catsOf || (() => []), skip = ctx.skip || (() => false);
+    const liked = ctx.liked || { cuisines: new Set(), families: new Set() };
+    const size = Object.assign({ picked: 12, other: 8 }, ctx.size || {}), FIRST = ctx.first || 24, CU_FIRST = Math.floor(FIRST * 0.4 - 1e-9);
+    // distinct pool: first copy of each address and each name
+    const seenU = new Set(), seenT = new Set(), items = [];
+    pool.forEach(it => {
+      if (!it || !it.url || !it.title || skip(it)) return;
+      const u = url(it.url), t = titleKey(it.title);
+      if (!t || seenU.has(u) || seenT.has(t)) return;
+      seenU.add(u); seenT.add(t);
+      items.push(Object.assign({}, it, { _u: u, _t: t, _fam: family(it.title), _cu: (cuisineOf(it) || '').toLowerCase(), _site: it.source || it.sourceName || hostOf(it.url), _time: timeOf(it), _m: methodOf(it) }));
+    });
+    const holW = ctx.holidayWords || new Set();
+    const hasWord = (it, words) => { const n = ' ' + norm(it.title) + ' '; return (words || []).some(w => n.indexOf(' ' + norm(w) + ' ') >= 0); };
+    const season = ctx.season || null, gear = (ctx.gear || []).slice(0, 2);
+    const DEFS = [
+      { key: 'picked', label: 'Picked for you', size: size.picked, test: () => true },
+      { key: 'quick', label: 'Quick', note: '30 minutes or less, by the recipe card or the name', size: size.other, test: it => it._time && it._time.min <= 30 },
+      ctx.kitchen ? { key: 'usewhat', label: 'Use what you have', lazy: true } : null,
+      { key: 'newto', label: 'New to you', size: size.other, test: it => !liked.families.has(it._fam) && !(it._cu && liked.cuisines.has(it._cu)) },
+    ].concat(gear.map(g => ({ key: 'gear:' + g, label: 'Your ' + methodLabel(g), size: size.other, test: it => it._m && it._m.m === g })))
+      .concat([
+        { key: 'sides', label: 'Sides, desserts & drinks', size: size.other, test: it => catsOf(it).some(c => c === 'sides' || c === 'desserts' || c === 'drinks') },
+        season ? { key: 'seasonal', label: 'Good for ' + season.name, size: size.other, test: it => hasWord(it, season.kw) && !Array.from(holW).some(w => hasWord(it, [w])) } : null,
+      ]).filter(Boolean);
+    // the specialty lanes keep their best ideas for themselves, the scarcest lane first (equipment, Quick, the season,
+    // sides, then New to you), so Picked for you or an earlier lane doesn't take them all
+    const reserved = new Map(), ORDER = ['gear:', 'quick', 'seasonal', 'sides', 'newto'];
+    DEFS.filter(d => d.key !== 'picked' && !d.lazy).sort((a, b) => ORDER.findIndex(k => a.key.indexOf(k) === 0) - ORDER.findIndex(k => b.key.indexOf(k) === 0))
+      .forEach(d => rank(items.filter(it => !reserved.has(it._u) && d.test(it)), d.key).slice(0, d.size).forEach(it => { if (reserved.size < items.length / 2) reserved.set(it._u, d.key); }));
+    // (at most half the ideas are kept back this way, so Picked for you always has some)
+    // when every idea is the same cuisine (only one search answered), there's nothing to balance with: up to half a lane
+    const cus = new Set(items.map(it => it._cu || '?')), mono = cus.size === 1 && !cus.has('?');
+    const used = new Set(), siteN = {}, famN = {}, cuN = {};
+    let pos = 0;
+    const lanes = [];
+    DEFS.forEach(d => {
+      if (d.lazy) { lanes.push({ key: d.key, label: d.label, lazy: true, items: [] }); return; }
+      const cands = rank(items.filter(it => !used.has(it._u) && d.test(it) && (!reserved.has(it._u) || reserved.get(it._u) === d.key)), d.key);
+      const out = [], laneCu = {};
+      const take = it => {
+        if (out.length >= d.size) return false;
+        if (it._cu && (laneCu[it._cu] || 0) + 1 > Math.floor(d.size / 2)) return false;
+        if (pos < FIRST) {
+          if ((siteN[it._site] || 0) >= 2 || (famN[it._fam] || 0) >= 2 || (it._cu && (cuN[it._cu] || 0) >= CU_FIRST)) return false;
+          siteN[it._site] = (siteN[it._site] || 0) + 1; famN[it._fam] = (famN[it._fam] || 0) + 1; if (it._cu) cuN[it._cu] = (cuN[it._cu] || 0) + 1;
+        }
+        out.push(it); used.add(it._u); if (it._cu) laneCu[it._cu] = (laneCu[it._cu] || 0) + 1; pos++;
+        return true;
+      };
+      for (const it of cands) { if (out.length >= d.size) break; take(it); }
+      // one cuisine over half: first try to balance it with ideas New to you was keeping (or nobody was)
+      const over = () => Object.keys(laneCu).find(c => laneCu[c] > out.length / 2);
+      if (!mono && over()) {
+        const extra = rank(items.filter(it => !used.has(it._u) && d.test(it) && it._cu !== over() && (!reserved.has(it._u) || reserved.get(it._u) === 'newto')), d.key);
+        for (const it of extra) { if (!over() || out.length >= d.size) break; take(it); }
+      }
+      // a short lane: one cuisine still at most half of it (the last ones of it go back)
+      if (!mono) Object.keys(laneCu).forEach(c => {
+        while (laneCu[c] > out.length / 2) {
+          let i = out.length - 1; while (i >= 0 && out[i]._cu !== c) i--;
+          if (i < 0) break;
+          const x = out.splice(i, 1)[0]; used.delete(x._u); laneCu[c]--;
+        }
+      });
+      if (out.length) lanes.push({ key: d.key, label: d.label, note: d.note || '', items: out.map(clean) });
+    });
+    return { lanes: lanes, distinct: lanes.reduce((n, l) => n + l.items.length, 0), pool: items.length };
+  }
+  function clean(it) {
+    const o = Object.assign({}, it, { timeText: timeText(it._time), method: it._m ? methodLabel(it._m.m) + ' · ' + (it._m.src === 'card' ? 'recipe card' : 'from the name') : '' });
+    ['_u', '_t', '_fam', '_cu', '_site', '_time', '_m'].forEach(k => { delete o[k]; });
+    return o;
+  }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+
+  // equipment Dave uses: set by him, or seen in the names of 3 or more of his saved recipes
+  function gearFromSaved(titles, set) {
+    if (set && set.length) return set.slice(0, 2);
+    const n = {};
+    (titles || []).forEach(t => { const m = methodOf({ title: t }); if (m && m.m !== 'grill' && m.m !== 'one pot') n[m.m] = (n[m.m] || 0) + 1; });
+    return Object.keys(n).filter(k => n[k] >= 3).sort((a, b) => n[b] - n[a]).slice(0, 2);
+  }
+
+  // Filters on the For you page (Batch 2 corrective patch): cuisine, meal & course, time, method and main ingredient, each
+  // only from what the idea itself says: its name, or its recipe card's cuisine, category, keywords and time. Nothing is
+  // guessed from a photo or a site. One group: any picked value matches; across groups: all of them must. Each chip's
+  // count is the true number of ideas that match it with the other groups' picks.
+  //   ctx: cuisineOf(it) -> 'Mexican' or '', catsOf(it) -> ['main', ...], mainOf(it) -> ['chicken', ...]
+  const FGROUPS = [['cuisine', 'Cuisine'], ['course', 'Meal & course'], ['time', 'Time'], ['method', 'Method'], ['main', 'Main ingredient']];
+  function facetsOf(it, ctx) {
+    ctx = ctx || {};
+    const t = timeOf(it), m = methodOf(it), cu = String((ctx.cuisineOf && ctx.cuisineOf(it)) || it.cuisine || '').trim();
+    return {
+      cuisine: cu ? [cu.charAt(0).toUpperCase() + cu.slice(1).toLowerCase()] : [],
+      course: ((ctx.catsOf && ctx.catsOf(it)) || []).slice(),
+      time: t ? (t.min <= 30 ? ['30', '60'] : t.min <= 60 ? ['60'] : []) : [],
+      method: m ? [m.m] : [],
+      main: ((ctx.mainOf && ctx.mainOf(it)) || []).slice()
+    };
+  }
+  function filterIdeas(items, sel, ctx) {
+    sel = sel || {};
+    const F = (items || []).map(it => [it, facetsOf(it, ctx)]);
+    const on = g => sel[g] && sel[g].length;
+    const match = (f, skip) => FGROUPS.every(x => x[0] === skip || !on(x[0]) || sel[x[0]].some(v => f[x[0]].indexOf(v) >= 0));
+    const counts = {};
+    FGROUPS.forEach(x => { const g = x[0], c = counts[g] = {}; F.forEach(y => { if (match(y[1], g)) y[1][g].forEach(v => { c[v] = (c[v] || 0) + 1; }); }); });
+    return { items: F.filter(y => match(y[1])).map(y => y[0]), counts, active: FGROUPS.reduce((n, x) => n + (on(x[0]) ? sel[x[0]].length : 0), 0) };
+  }
+  const timeLabel = v => v === '30' ? '30 min or less' : v === '60' ? '1 hour or less' : v;
+
+  return { norm, titleKey, family, timeOf, timeText, methodOf, methodLabel, plan, buildLanes, gearFromSaved, FGROUPS, facetsOf, filterIdeas, timeLabel };
+})();
+/* ---- end for you ---- */
 
 /* ---------- add / edit ---------- */
 let F = null;
@@ -6557,7 +7516,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '2.7.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '2.8.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -6580,9 +7539,9 @@ function saveSync(){
   writeLS(SYNC_LS, {etag:SYNC.etag, sig:'', gone:SYNC.gone, keyT:SYNC.keyT, miss:SYNC.miss, pendMajor:SYNC.pendMajor, pendMinorAt:SYNC.pendMinorAt, lastPull:SYNC.lastPull, lastPush:SYNC.lastPush});
 }
 // 0.5b's own state (IndexedDB meta 'syncState'; the confirmed cloud copies in 'syncBase' and 'syncPrev')
-const SY = {ready:false, dev:'', hlc:{dev:'', w:0, c:0, off:0}, base:null, prev:null, lastWid:'', sentWid:'', known:[], held:{}, keep:{}, rv:{}, log:[], photos:{},
+const SY = {ready:false, dev:'', hlc:{dev:'', w:0, c:0, off:0}, base:null, prev:null, lastWid:'', sentWid:'', known:[], knownBy:{}, held:{}, keep:{}, rv:{}, log:[], photos:{},
   gonev:{}, keyH:{}, hold:false, migrated:false, okAt:'', okRev:-1, err:'', fails:0, nextAt:0, neverSynced:true, allowShrink:[], downMiss:{}};
-const SY_SAVE = ['oldServer', 'dev', 'hlc', 'lastWid', 'sentWid', 'known', 'held', 'keep', 'rv', 'log', 'photos', 'gonev', 'keyH', 'hold', 'migrated', 'okAt', 'okRev', 'err', 'fails', 'nextAt', 'neverSynced', 'allowShrink', 'downMiss'];
+const SY_SAVE = ['oldServer', 'dev', 'hlc', 'lastWid', 'sentWid', 'known', 'knownBy', 'held', 'keep', 'rv', 'log', 'photos', 'gonev', 'keyH', 'hold', 'migrated', 'okAt', 'okRev', 'err', 'fails', 'nextAt', 'neverSynced', 'allowShrink', 'downMiss'];
 let syT = 0;
 function saveSY(now){
   clearTimeout(syT);
@@ -6605,7 +7564,7 @@ async function syncLoad(){
 function syncLog(t){ SY.log = (SY.log || []).concat([{at:Date.now(), t:String(t).slice(0, 300)}]).slice(-200); saveSY(); }
 function syncResetFor(){
   // a different code: nothing from the old one counts for the new one (this device's own recipes stay)
-  Object.assign(SY, {base:null, prev:null, lastWid:'', sentWid:'', known:[], held:{}, keep:{}, rv:{}, photos:{}, hold:false, migrated:false, okAt:'', okRev:-1, err:'', fails:0, nextAt:0, neverSynced:true, allowShrink:[], downMiss:{}});
+  Object.assign(SY, {base:null, prev:null, lastWid:'', sentWid:'', known:[], knownBy:{}, held:{}, keep:{}, rv:{}, photos:{}, hold:false, migrated:false, okAt:'', okRev:-1, err:'', fails:0, nextAt:0, neverSynced:true, allowShrink:[], downMiss:{}});
   SYNC.etag = ''; CLOUD.sent = {}; saveCloud(); saveSync(); saveSY(true); saveBase();
   if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
 }
@@ -6851,7 +7810,7 @@ function syncFail(e){
 }
 async function syncRounds(manual, bg){
   const lp0 = SYNC.lastPull || 0; // the last pull before this run (the no-base rule needs it)
-  let fresh = false;
+  let fresh = false, contended = false;
   for (let round = 0; round < 4; round++) {
     const rev0 = localRev();
     // 1. the cloud copy (after a conflict or an unclear answer: a full pull, never the one this device thinks it has)
@@ -6875,11 +7834,17 @@ async function syncRounds(manual, bg){
       }
       SY.sentWid = ''; if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
     }
+    // recipes this device counted as "in the cloud" only because of its own saves: settled once the cloud has the recipe
+    // or the save's write id (Batch 2 fix, T-W2)
+    knownSettle(cloud);
     // a confirmed write that isn't in the cloud's history anymore was lost: merge again from the copy before it
     if (cloud && SY.lastWid && !YSync.hasWid(cloud, SY.lastWid)) {
       lost = true; base = SY.prev && SY.prev.wid && YSync.hasWid(cloud, SY.prev.wid) ? syncBaseBox(SY.prev) : null;
       syncLog('The cloud copy doesn\'t have this device\'s last save. Its changes are being sent again.');
       SY.lastWid = '';
+      // a recipe that was only "in the cloud" through that lost save never really got there: it's new from this device
+      // and goes up again, not into Review as "only on this device" (that was T-W2's false Synced)
+      knownForget(cloud);
     } else if (!cloud && (SY.lastWid || SY.base)) {
       lost = true; base = null;
       syncLog('The cloud copy was missing. This device\'s recipes are being sent up again.');
@@ -6951,12 +7916,20 @@ async function syncRounds(manual, bg){
     try {
       a = await cloudJSON('op=save&if=' + encodeURIComponent(cloud ? etag : 'none') + '&day=' + day + (CLOUD.lastDay !== day ? '&daily=1' : ''), {method:'POST', body:body, headers:{'content-type':'application/json'}});
     } catch (e) {
-      if (e.conflict) { syncLog('Your other device saved at the same moment. Getting its copy and trying again.'); fresh = true; continue; }
+      if (e.conflict) { syncLog('Your other device saved at the same moment. Getting its copy and trying again.'); fresh = true; contended = true; continue; }
       if (e.unknown || e.network) { fresh = true; if (round < 3) { await sleep(800); continue; } throw Object.assign(new Error('The cloud didn\'t confirm the save. Nothing is marked synced; it\'ll try again.'), {unknown:true}); }
       throw e;
     }
     syncConfirmed(sent, {etag:a.etag, at:a.at}, t0);
     SY.sentWid = ''; if (IDB.db) IDB.del('meta', 'syncSent').catch(() => {});
+    // the first save of a code, or one right after a conflict: read it back once before saying Synced. (Vercel Blob's
+    // conditional writes are atomic, so the other device's save at the same moment is refused and retried; this covers a
+    // store that doesn't keep that promise: the lost save goes again now, not on the next sync. T-W2.) One extra read,
+    // only in those two cases; if it can't be read, the save stands as confirmed.
+    if ((!cloud || contended) && round < 3) {
+      let v = null; try { v = await cloudJSON('op=pull&have=' + encodeURIComponent(a.etag || '')); } catch (e) {}
+      if (v && v.backup && !YSync.hasWid(v.backup, wid)) { syncLog('Another device\'s save landed over this one. Sending again.'); fresh = true; contended = true; continue; }
+    }
     syncDone(rev0, a.at, pfail);
     await syncPhotosDown(manual);
     return !pfail;
@@ -6971,13 +7944,28 @@ function syncMergedAgain(m){
 function syncConfirmed(s, ans, t0){
   SY.prev = SY.base; SY.base = {etag:ans.etag || '', wid:s.wid, at:ans.at || '', o:s.o}; saveBase();
   SY.lastWid = s.wid; SY.migrated = true; SY.neverSynced = false;
-  const sentIds = cloudIds(s.o);
+  const sentIds = cloudIds(s.o), before = new Set(SY.known || []);
+  SY.knownBy = SY.knownBy || {};
+  sentIds.forEach(id => { if (!before.has(id)) SY.knownBy[id] = s.wid; });
   SY.known = Array.from(new Set((SY.known || []).concat(sentIds)));
   sentIds.forEach(id => { delete SY.keep[id]; });
   SY.allowShrink = [];
   SYNC.etag = ans.etag || ''; SYNC.lastPush = Date.now(); saveSync();
   CLOUD.lastDay = s.day || CLOUD.lastDay;
   if (t0 && YSync.clockFix(SY.hlc, ans.at, t0, Date.now())) syncLog('This device\'s clock is off by ' + Math.round(Math.abs(SY.hlc.off) / 60e3) + ' minutes. Syncing uses the cloud\'s time instead.');
+}
+// SY.knownBy = {recipe id: write id of this device's save that first put it in SY.known}. Settled (dropped) when the cloud
+// has the recipe or the save, or the recipe isn't here anymore. After a lost save, the recipes it brought in are forgotten.
+function knownSettle(cloud){
+  const by = SY.knownBy || (SY.knownBy = {}); if (!cloud) return;
+  const ids = new Set(cloudIds(cloud)), here = new Set(list().map(r => String(r.id)));
+  Object.keys(by).forEach(id => { if (ids.has(id) || YSync.hasWid(cloud, by[id]) || !here.has(id)) delete by[id]; });
+}
+function knownForget(cloud){
+  const by = SY.knownBy || {}, ids = new Set(cloudIds(cloud));
+  const drop = Object.keys(by).filter(id => !ids.has(id));
+  if (drop.length) SY.known = (SY.known || []).filter(id => !drop.includes(String(id)));
+  SY.knownBy = {};
 }
 // the box differs from the cloud's only in small settings (taste learning, list view)
 function minorOnly(o, cloud){
@@ -7020,7 +8008,12 @@ function syncCounts(){
   const photosDown = refs.length - photosMissing;
   const fields = recs.reduce((n, r) => n + (r._y && r._y.alt ? Object.keys(r._y.alt).length : 0), 0);
   const review = fields + Object.keys(SY.rv).length;
-  return {changes:changes, photosUp:photosWaiting + photosFailed, photosWaiting:photosWaiting, photosFailed:photosFailed, photosOk:photosOk, photosUnverified:photosUnverified, photosDown:photosDown, photosMissing:photosMissing, review:review, fields:fields};
+  // recipes here that the cloud doesn't have until Dave answers in Review: only on this device, kept here over a delete
+  // from the other device, or held from a big delete. While any wait, this device doesn't say Synced (T-W2).
+  const here = new Set(recs.map(r => String(r.id)));
+  const onlyHere = new Set(Object.keys(SY.rv).map(k => { const x = SY.rv[k] || {}; return (x.kind === 'only' || (x.kind === 'del' && x.where === 'there')) && x.id ? String(x.id) : ''; })
+    .concat(Object.keys(SY.held || {}).map(String)).filter(id => id && here.has(id))).size;
+  return {onlyHere:onlyHere, changes:changes, photosUp:photosWaiting + photosFailed, photosWaiting:photosWaiting, photosFailed:photosFailed, photosOk:photosOk, photosUnverified:photosUnverified, photosDown:photosDown, photosMissing:photosMissing, review:review, fields:fields};
 }
 function syncStatus(){
   if (!CLOUD.on) return {k:'off'};
@@ -7032,6 +8025,7 @@ function syncStatus(){
   // Synced only when nothing waits: no changes, and every photo confirmed both ways (none waiting, failed, unchecked,
   // coming down or missing)
   if (c.changes || c.photosUp || c.photosUnverified || c.photosDown || c.photosMissing || !SY.okAt) return Object.assign({k:'pend'}, c);
+  if (c.onlyHere) return Object.assign({k:'ask'}, c);
   return Object.assign({k:'ok'}, c);
 }
 const timeText = ms => new Date(ms).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
@@ -7048,6 +8042,7 @@ function syncReport(s){
   if (s.k === 'fail') return 'Couldn\'t sync: ' + SY.err;
   if (s.k === 'busy') return 'Still syncing. Check Me › Sync & backup in a moment.';
   if (s.k === 'off') return 'Sync is off on this device.';
+  if (s.k === 'ask') return 'Not synced yet: ' + plural(s.onlyHere, 'recipe') + (s.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review.';
   const w = [];
   if (s.changes) w.push(plural(s.changes, 'change') + ' waiting to send');
   if (s.photosWaiting) w.push(plural(s.photosWaiting, 'photo') + ' waiting to send');
@@ -7178,6 +8173,14 @@ function recipeReviewHTML(r){
 
 /* ---------- Sync health: the numbers Dave can compare with a downloaded backup file ---------- */
 function healthOf(o){ return YSync.health(o); }
+// Batch 2: how big the last cloud copy this device confirmed is (read only; one send can be at most 3.9 MB). Photos are
+// separate files and aren't counted.
+function cloudSizeText(){
+  if (!CLOUD.on || !SY.base || !SY.base.o) return '—';
+  let n = 0; try { n = new Blob([JSON.stringify(SY.base.o)]).size; } catch (e) { return '—'; }
+  const t = n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  return t + ' of 3.9 MB';
+}
 function openHealth(fileH, fileName){
   const c = syncCounts(), h = healthOf({recipes:list(), collections:Array.from(Store.cols.values()), settings:Store.settings});
   const rows = [['Recipes', h.recipes, 'recipes'], ['With notes', h.notes, 'notes'], ['Rated', h.ratings, 'ratings'], ['Times made (all recipes)', h.made, 'made'], ['Tags', h.tags, 'tags'], ['Collections', h.collections, 'collections'], ['Grocery list items', h.list, 'list'], ['Kitchen items', h.kitchen, 'kitchen'], ['With a photo', h.photos, 'photos']];
@@ -7186,6 +8189,7 @@ function openHealth(fileH, fileName){
     + rows.map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td>' + cell(x[2], x[1]) + '</tr>').join('')
     + [['Photos confirmed in the cloud', c.photosOk], ['Photos sent, not checked yet', c.photosUnverified], ['Photos waiting to send', c.photosWaiting], ['Photos that couldn\'t be sent yet', c.photosFailed], ['Photos coming down', c.photosDown], ['Photos missing from the cloud', c.photosMissing]]
       .map(x => '<tr><td>' + x[0] + '</td><td>' + (CLOUD.on ? x[1] : '—') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>').join('')
+    + '<tr><td>Cloud copy size</td><td>' + cloudSizeText() + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
     + '<tr><td>To review</td><td>' + c.review + '</td>' + (fileH ? '<td>' + (fileH.review || 0) + '</td>' : '') + '</tr>'
     + '<tr><td>App version</td><td>' + APP_VER + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr>'
     + '<tr><td>Sync version</td><td>' + YSync.SYNCV + (SY.hold ? ' (holding)' : '') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr></table>';
@@ -7267,6 +8271,7 @@ function cloudPanel(){
       : c.photosMissing ? 'Waiting for ' + plural(c.photosMissing, 'photo') + ' your other device hasn\'t sent yet' : c.photosUnverified ? plural(c.photosUnverified, 'photo') + ' sent, not checked yet' : 'On. The first sync is coming up.';
     st = '<p class="cstat warn">' + (navigator.onLine === false ? 'Offline · ' : '') + esc(head) + esc(next) + '</p>' + (SY.okAt ? '<p class="hint">Last synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
   }
+  else if (s.k === 'ask') st = '<p class="cstat warn">' + esc(plural(c.onlyHere, 'recipe') + (c.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review') + '</p>' + (SY.okAt ? '<p class="hint">Everything else synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
   else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'recipe') + '</span></p>' + how;
   if (s.k !== 'off') {
     if (c.photosFailed) st += '<p class="hint">' + plural(c.photosFailed, 'photo') + ' couldn\'t be sent yet. YumYum tries again by itself.</p>';
@@ -7645,10 +8650,22 @@ const A = {
   'delete': t => deleteRecipe(t.dataset.id || cur().id),
   addto: t => openAddTo(t.dataset.id || cur().id),
   made: () => markMade(cur().id),
+  print: t => { const id = t.dataset.id || cur().id; closeSheet(); setTimeout(() => openPrint(id), 300); },
+  printpaper: t => printSet('paper', t.dataset.k),
+  holtags: t => { const id = t.dataset.id || cur().id; closeSheet(); setTimeout(() => openHolSheet(id), 300); },
+  holpick: t => holPick(t.dataset.hol),
+  holtab: t => { const r = cur(); if ((r.ht || 'holidays') === t.dataset.ht) return; r.ht = t.dataset.ht; refresh(); },
+  holauto: () => holAutoAgain(),
+  printopt: t => printSet(t.dataset.k, !(PRINT && PRINT.p[t.dataset.k])),
+  printsize: t => printSet('size', t.dataset.k),
+  printgo: t => printGo(t.dataset.id),
   copylink: t => { const r = Store.recipes.get(t.dataset.id || cur().id); closeSheet(); if (r && r.url) copyText(r.url); },
   filters: () => openFilters(),
   clearfilters: () => { S = Object.assign(SEARCH_DEFAULT(), {q:S.q}); drawFilters(); renderResults(); },
   clearall: () => { S = SEARCH_DEFAULT(); const q = $('#q'); if (q) q.value = ''; renderResults(); },
+  // Batch 2: Search's My Yums / New ideas switch (New ideas is Discover's search for the same words)
+  snew: () => { const v = (S.q || '').trim(); if (v.length < 2) { toast('Type what you\'re looking for first'); const q = $('#q'); if (q) q.focus(); return; } go({name:'discover', key:'q:' + v.slice(0, 80)}); },
+  smine: t => { S.q = t.dataset.q || S.q; const prev = stack[stack.length - 2]; if (prev && prev.name === 'search') back(); else go({name:'search'}); },
   qclear: () => { S.q = ''; const q = $('#q'); if (q) { q.value = ''; q.focus(); } renderResults(); },
   sort: () => openSort(),
   newcol: () => openNewCol(),
@@ -7705,6 +8722,18 @@ const A = {
   'f-addcol': () => fAddCol(),
   export: () => exportBackup(),
   rmexamples: () => removeExamples(),
+  fyrefresh: t => forYouRefresh(t.dataset.s),
+  fyfilter: () => openFyFilter(),
+  fyfpick: t => fySet(t.dataset.g, t.dataset.v, t.getAttribute('aria-pressed') !== 'true'),
+  fyfx: t => fySet(t.dataset.g, t.dataset.v, false),
+  fyfclear: () => fyClear(),
+  fymore: () => { DISC.fshown += 24; redrawDiscover(); },
+  homelane: t => { HOME_LANE = t.dataset.k; refresh(); },
+  holhub: t => go({name:'hol', key:'_all', ht:t.dataset.ht}),
+  uwopen: () => { DISC.uw = true; loadCook(COOK.error ? true : false); redrawDiscover(); },
+  dmorel: t => moreLike(t.dataset.id, true),
+  dlessl: t => moreLike(t.dataset.id, false),
+  dskip: t => skipIdea(t.dataset.id),
   dretry: () => { const r = cur(); loadFeed(r.key || 'foryou', true); },
   dmore: () => { const r = cur(); r.shown = (r.shown || 24) + 24; redrawDiscover(); },
   tastereset: () => resetTaste(),

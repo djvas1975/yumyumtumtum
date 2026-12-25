@@ -7,8 +7,8 @@ name on purpose, so nothing on other accounts had to change and old backups stil
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
 Current version: **2.7.1** (live, `main`, Dec 23, 2026): the new sync (Milestone 0.5b) was released that night; see
-"Release of 0.5b" below. Branch `batch-2` (not merged) holds the Batch 2 prep on top of 2.7.1 (its CLAUDE.md has the details,
-including tools/app/, the app split into parts, which `main` doesn't have yet).
+"Release of 0.5b" below. Branch `batch-2` (not merged) holds Batch 2 (Design A+, signed off Dec 23) on top of 2.7.1, plus the corrective patch
+from ChatGPT's QA (Dec 24, 2.8.1; see "Batch 2 corrective patch" below).
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -198,7 +198,9 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 ## How it's built
 | File | Purpose |
 |---|---|
-| `tools/app.html` | **The whole app, the one file to edit** (vanilla JS, CSS, views, storage, Discover, taste profile). |
+| `tools/app/` | **The app's source: edit these parts** (since Batch 2 prep, Dec 23, 2026). 34 files split along the old single file's section comments: `00-head.html`, `01-styles.css`, `02-body.html`, `10-base.js` … `90-install-boot.js`, `99-end.html`. Parts 50-54 are copies of `lib/` made by tools/sync_caption.py (edit the lib file). Joined end to end, byte for byte, they are `tools/app.html`. |
+| `tools/app.html` | The parts joined (vanilla JS, CSS, views, storage, Discover, taste profile). Kept in the repo as the built copy, like index.html; **don't edit it by hand**: build.py joins the parts first and stops if this file was changed directly (it compares with `tools/app/JOINED.sha256`). |
+| `tools/app_parts.py` | The split and join: `python3 tools/app_parts.py check [commit]` proves the parts join to tools/app.html (and to that commit's tools/app.html); `split` cuts an edited tools/app.html back into parts. A part starts at a marker line (`PARTS`); a marker that's missing or appears twice stops it. build.py, sync_caption.py and make_photo_icons.py use its `load()`/`save()`. |
 | `tools/build.py` | Wraps app.html into `index.html` and writes `manifest.webmanifest`, `sw.js` (new cache version each build), `README.md`, `.nojekyll`. |
 | `index.html`, `manifest.webmanifest`, `sw.js` | Built output. Don't edit by hand. |
 | `api/recipe.js` | Recipe reader: `GET /api/recipe?url=...` (add `&debug=1` for a trace). `POST /api/recipe` with `{url, html, ld, title, image, site}` sorts a WordPress post the phone read itself (`parseSent` -> `parsePage`, the same parser as websites, plus `cardLists` for cards with no structured data). |
@@ -229,19 +231,20 @@ so other websites can't use it as a free proxy. Direct requests with no browser 
 Claude's WebFetch checks) still work. It refuses private or internal addresses.
 
 ## Making a change (the routine)
-1. Edit `tools/app.html` for the app, or `api/` and `lib/` for the reader or Discover.
+1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js`
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
-   `tests/video.playwright.js`, `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
+   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
    (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.7.1` now; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.7.1` live, `2.8.1` on `batch-2`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -453,6 +456,104 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
   Vercel team can reach it. Still to be deleted before release.
 
+## Batch 2: Design A+ (built Dec 23, 2026 on `batch-2`, on top of 2.7.1, NOT merged or released)
+Boards: claude.ai design artifact "YumYum redesign previews v0.2" (slug 990b7774-7448-483f-8e8e-fbe460089f58), page
+"Batch 2 · final for sign-off". **Dave signed off Dec 23, 2026, 10:43 PM ("Approved")**, including no new phone tabs:
+the Inbox (Batch 3) goes at the top of Yums with a number on the Yums tab, the Meal plan (Batch 4) shares the List tab
+with a switch, and on tablets both get their own places in the side rail. Release needs Dave's separate OK.
+What's in it (acceptance criteria from the Implementation Plan v0.2, AC-1.x):
+- **Home** (AC-1.1, 1.2; `V.home`, `homeForYouSec`, `homeHolSec`, `homeBrowseSec` in 20-views.js): greeting; a big search
+  bar ("Search N Yums or find new ones", with Ingredients -> What can I cook); three quick actions (What can I cook?, Save
+  a recipe, Shopping list · N); Just for you (lane chips, 4 ideas on a phone, 8 on a tablet, Refresh, All N); Holidays &
+  seasons as two cards (the next holiday with its countdown; the season) opening the two tabs; Recently saved (smaller
+  cards); Browse your Yums chips (top 3 categories, top cuisine, Want to try, Cook it again = Made it, Under 30 min, All
+  categories). Gone from Home (still in Yums, Search and Discover): the holiday tile row, cuisine and category tiles,
+  saved videos, quick fixes, still want to try, cook it again rows, the What can I cook card, "What are we cooking?".
+- **Tablet side rail** (AC-1.16; `navHTML`, CSS `@media (min-width:768px)`): logo, Save, Home, Search, Yums, (Inbox and
+  Plan: `hidden` until built), List, Cook, then Timers and Me at the bottom; body `padding-left:88px`; the recipe page's
+  bottom bar, toasts and the timer pill moved to fit. Phones keep the same 7-place bottom bar.
+- **Colors**: the A+ tokens: light `--ink-3` #7D7088 and `--basil` #1F7A52 (more contrast), dark `--ink-3` #A99DB3, new
+  `--blue-soft`/`--blue-ink` and `--saffron-ink`. Tap targets 44 px: icon buttons 44, chips 36 tall that take taps 4 px
+  above and below (`.chip::before`), card Not for me 34 with a 44 px tap area. Rows: `scroll-padding-inline:16px`.
+- **Just for You lanes** (AC-1.3 to 1.11; lib/foryou.js = `YFor`, part 56): see "Just for You lanes: how they work".
+- **Holidays & seasons page** (AC-1.12, 1.13): two tabs (route `{name:'hol', key:'_all', ht:'holidays'|'seasons'}`; the
+  key is `ht`, because go() treats any route with `tab` as a bottom-bar place with no way back). Holidays: Next up (big,
+  countdown), Also coming up, all 17 by month from this month (one that went by this month is last, "December 2027").
+  Seasons: now first, then the next three. Super Bowl "date to confirm" unless the year is in `HOL_CHECKED` (2027: Feb 14,
+  NFL.com, checked Dec 23, 2026).
+- **Holidays by hand** (AC-1.14): recipe ⋯ menu > Holidays (shows which) > "Which holidays is it for?": each tap saved at
+  once as `r.hols` (added) / `r.holsOff` (taken off though the name matches), both synced item by item (lib/sync.js SETS),
+  "Let YumYum pick again" clears both. `holAuto`, `holMatch`, `holWhy`, `holSet` in lib/holidays.js.
+- **Search's My Yums / New ideas switch** (AC-1.15): My Yums is the old Search, New ideas is Discover's search for the
+  same words.
+- **Print** (one recipe, 1x): ⋯ > Print this recipe, or the **Print recipe** button under the directions > a sheet (paper
+  Letter/A4; layout Automatic/Standard/Compact/Large print; photo, boxes, my notes, nutrition; kept on this device only,
+  localStorage `yyt-print-v1`) > Print or save as PDF (Android's own print screen). Page 2 and on start with
+  "<name> (continued)" (CSS page margin boxes, Chrome 131+). Not checked on Dave's Samsung yet. See the corrective patch.
+- **Cloud copy size** line in Me > Sync & backup > More > Sync health (read only).
+- **Release candidate:** `APP_VER` 2.8 (2.8.1 after the corrective patch) with a fresh sw.js VERSION (phones pick up the update), so what's tested is what
+  ships. tests/batch2-compat.playwright.js runs this build and the live 2.7.1 build (`setup({prev:true})`, commit 616b986)
+  on one sync: mixed versions keep each other's edits and the holiday choices, a rollback to 2.7.1 keeps everything.
+- **Still open for Batch 2:** the restyle of the other screens beyond the colors and rail (they work on tablets, checked
+  at 800x1280), a
+  "My equipment" setting (today: `settings.gear` or 3+ saved names), checks on Dave's phone and tablet.
+  Deferred on purpose: printing a whole collection as a cookbook (the roadmap said only if it didn't delay release), and
+  scaling servings on the printout.
+
+## Batch 2 corrective patch (Dec 24, 2026, 2.8.1; after ChatGPT's QA of v1.0, 1,824 offline checks passed)
+One patch for the four items ChatGPT asked for. Nothing else changed; not merged or released.
+- **Refresh rotates** on Home and Discover: each screen records what it showed (`DISC.shownBy.home` / `.discover`);
+  Refresh counts those as seen once more (`DISC.views`, a count per idea), and `forYouCtx().rank` puts ideas seen fewer
+  times first, so every Refresh brings different ideas until the pool cycles round. No new searches unless the feed is
+  over 3 hours old. (Before, Home never recorded what it showed, so its Refresh changed nothing.)
+- **Print layouts** (lib/print.js `size`): `standard`; `compact` (9.5 pt text, narrower margins 9/10/10 mm, smaller photo,
+  three ingredient columns when stacked, extras in three columns; safe temperatures keep 9 pt); `large` (14 pt text and
+  safe temperatures, 22 pt step numbers, bigger boxes, steps across the page; a one-column ingredient list is plain, not a
+  one-column multicol box, which Chromium left mostly empty pages around). The app's **Automatic** (`printAuto`) lays the
+  recipe out off screen inside the app's own page at the paper's printable width (`PRINT_AREA`, +3% for page breaks) and
+  uses Compact only when that saves a page. `nutrition: true` prints the recipe's own nutrition (off by default; offered
+  only when the recipe has some). The long turkey sample: Standard 2 pages (95% + 25% on Letter), Automatic = Compact,
+  one page (94%); Large print 3 pages (92%, 90%, 44%). Checked from the app's real printed output (page.pdf of the app
+  page after Print) in tests/print-app.playwright.js, and per layout in tests/print.playwright.js
+  (`tests/lib/pagefill.js` measures how full each page is; samples in `tests/fixtures/print-samples.js`).
+- **T-W2 (sync)**: cause found with tests/tw2-soak.playwright.js (70 runs each: 2.7.1 failed 5, Batch 2 failed 1; same
+  sync code, so chance). Two devices make the first cloud copy at once on a store whose create-only check isn't atomic:
+  both are told "saved", one copy lands over the other. The device whose save was lost noticed it (lost-write path), but
+  its recipe was already in `SY.known` from its own save, so the merge filed it as "only on this device, but it was in the
+  cloud before" (Review) instead of sending it, and the status said Synced. Fix (71-sync.js): `SY.knownBy` = {recipe id:
+  write id of the save that first put it in `known`}; settled when the cloud has the recipe or the save
+  (`knownSettle`); after a lost save, those recipes are forgotten (`knownForget`) and go up again as new. A first save of
+  a code, or one right after a conflict, is read back once (`op=pull`) before Synced; if another save landed over it,
+  it goes again at once. New status `ask` (`syncCounts().onlyHere`): while a recipe is only here waiting for an answer in
+  Review (only here, kept over a delete, a held big delete), this device says "Not synced yet: N recipes are only on this
+  device until you answer in Review", not Synced. Production uses Vercel Blob's documented atomic conditional writes, so
+  the double first save is refused and retried there; 2.7.1 has the same weak spot only if a confirmed save is later lost.
+- **Just for You filters** (AC from the Implementation Plan v0.2 #7): Discover > For you > Filter: Cuisine, Meal &
+  course, Time (30 min or less, 1 hour or less), Method, Main ingredient. Only what the idea's name or recipe card says
+  (`YFor.facetsOf`; cuisine `guessCuisine` or the card's, course `catsOf`, time `timeOf`, method `methodOf`, main the
+  protein words of TASTE_TERMS). Any in one group, all across groups; each chip shows the true count with the other
+  groups' picks (`YFor.filterIdeas`). Filtered: one grid instead of the lanes, the picks above as removable chips, Clear
+  all. Kept while the app is open (`DISC.fsel`), not saved or synced. Not on Home.
+
+## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
+Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
+single-recipe printing first; collection cookbook printing only if it doesn't delay release), Batch 3 (recipe and cooking
+tools), Batch 4 (planning, grocery, pantry, bulk import after measuring storage). Independent prep started while 0.5b
+testing finishes. First built on `batch-2-prep` (from `e8e5f1d`); after the release it was redone on top of 2.7.1 as
+`batch-2` (the split regenerated from 2.7.1's tools/app.html: only 71-sync.js changed; the other commits cherry-picked).
+- **Byte-identical split** of tools/app.html into tools/app/ (see "How it's built"): on `batch-2` the parts join to
+  2.7.1's tools/app.html (SHA-256 76ddb841…0734; `python3 tools/app_parts.py check 616b986`). First verified on
+  `batch-2-prep` from a clean clone (e8e5f1d, 54d23580…16d7: deleting tools/app.html and index.html and building from the
+  parts gave both back exactly; all suites the same counts).
+- **lib/print.js** (not in the app yet): one recipe on paper. Letter and A4 PDFs of three sample recipes in
+  tests/print.playwright.js: typical ones fit 1 page, a 23-ingredient recipe 2 pages. Now in the app (see Batch 2 above).
+- **lib/techniques.js** (not in the app yet): the card format, 3 draft cards (thawing, slow cooker safety,
+  Instant Pot Burn) and a plan for 27 more. Drafts list what to confirm against the live official page (the live FSIS
+  pages couldn't be opened from a Claude session on Dec 23, 2026; archive copies and extension pages were used).
+- Storage measurement: Dave's cloud copy is about 197 KB for 66 recipes in the new format (server log, Dec 23, 10:05 PM);
+  the store had 94 files, 12 MB of 1 GB on Dec 20. A read-only "cloud copy size" line in Sync health (Batch 2) and Dave's
+  Vercel Usage page cover the rest.
+
 ## Magazine carnitas import (added Nov 7, 2026; documented Dec 20, 2026)
 Commits `833689f`, `fb778b3` and `71e97dc` (style `feat:`/`chore:`, a different author email than the usual routine, and
 they also edited the built index.html and sw.js by hand) added a one-tap import of a photographed magazine recipe:
@@ -621,6 +722,30 @@ tests/app-preview.playwright.js). It isn't the same as the carnitas recipe Dave 
   for 6 hours, and on Vercel for 6 hours.
 - Live check Sept 27, 2026 (v0.9 endpoint): 5 searches, 880 candidates, 40 recipes read, no
   errors, 8.6 seconds.
+
+## Just for You lanes: how they work (built Dec 23, 2026, Batch 2)
+- lib/foryou.js (`YFor`, copied into the app as tools/app/56-lib-foryou.js by tools/sync_caption.py; tests
+  tests/discover-lanes.test.js and tests/foryou.playwright.js). The app builds the lanes from `feedItems('foryou')` (taste
+  ranked, saved/hidden/skipped/never-eaten already out) with `forYouCtx()` in 41-discover.js.
+- Searches: `YFor.plan` = newest (''), the taste searches, the seasonal pick, "30 minute <top protein>", "side dish" when
+  there's room: at most 6. `fetchDiscover` caches each 3 hours; Home makes no search while the feed is under 6 hours old
+  and the taste hasn't changed (`tasteSig`).
+- Lanes in order: Picked for you (12), Quick (8; stated time <= 30), Use what you have (only with a kitchen list; loads
+  only when "See what you can make" is tapped: What can I cook's `loadCook`, its 6-hour cache, `webMatches('')`),
+  New to you (8; not a cuisine in `topCuisines`, not a dish family with 2+ saved), Your <equipment> (8; `settings.gear` or
+  equipment in 3+ saved names, up to 2), Sides, desserts & drinks (8), Good for <season> (8; season words, no holiday
+  words). Empty lanes aren't shown.
+- Specialty lanes keep their best ideas first (scarcest first: equipment, Quick, season, sides, New to you), at most half
+  the pool, so Picked for you always has some. Allocation in display order: first 24 cards at most 2 per site, 2 per dish
+  family (`YFor.family`: "Carnitas Tacos" are tacos, "Slow Cooker Carnitas" carnitas), 9 of one cuisine; any lane at most
+  half one cuisine (topped up with ideas New to you was keeping, else trimmed), except when the whole pool is one cuisine.
+- Names compare with `YFor.titleKey` (filler words and plurals out). Times: card `totalTime` or the name ("30-Minute");
+  methods from the name or the card's keywords; every one says where it came from ("20 min · from the name").
+- Leaving Home and Discover while Just for You is still searching stops its searches (`DISC.fyCtrl`, `stopForYou` from
+  `show()`); no error is kept, and the finished ones stay cached. AC-1.9.
+- Refresh (`forYouRefresh(where)`): what that screen just showed counts as seen once more (`DISC.views`), so ideas seen
+  fewer times come first; no new searches unless the feed is over 3 hours old. Idea sheet: More like this / Less like this (`learn` +-0.8, Undo), Skip for now (`DISC.skip`, this session, Undo),
+  Not for me (as before). A partial load says "Some sites didn't answer"; an old copy "Saved from <time>".
 
 ## Holidays & seasons: how it works (built Nov 21, 2026, v2.6)
 - Data in `lib/holidays.js` (synced into app.html; `HOL_SEASONS` because app.html already has a `SEASONS` for For you's

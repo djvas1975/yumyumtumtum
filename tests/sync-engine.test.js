@@ -27,6 +27,20 @@ const deep = v => JSON.parse(JSON.stringify(v));
 const base26 = (extra) => Object.assign({ id: 'r1', title: 'Chicken Tacos', ingredients: ['1 lb chicken', 'tortillas'], steps: ['Cook', 'Serve'], notes: 'Good', tags: ['easy'], rating: 4, madeCount: 8, createdAt: iso(T0 - 9e8), updatedAt: iso(T0 - 1e6) }, extra || {});
 function edit(rec, change, hlc, at) { return S.stampEdit(rec, Object.assign({}, rec, change, { updatedAt: iso(at) }), hlc, at); }
 
+// ---------- holidays by hand (Batch 2): holsOff merges item by item, like hols ----------
+{
+  const B = base26({ title: 'New Year Pozole', hols: ['christmas'] }), ph = clk('phone'), tb = clk('tablet');
+  const L = edit(B, { holsOff: ['newyear'] }, ph, T0);                       // phone takes New Year's off
+  const R = edit(B, { hols: ['christmas', 'mexindependence'] }, tb, T0 + 1000); // tablet adds Mexican Independence Day
+  const m = S.mergeRecord(B, L, R, { hlc: ph, now: T0 + 2000 }), m2 = S.mergeRecord(B, R, L, { hlc: tb, now: T0 + 2000 });
+  ok(S.same(m.rec.holsOff, ['newyear']) && S.same(m.rec.hols.slice().sort(), ['christmas', 'mexindependence']) && !m.reviews.length && S.sameRecord(m.rec, m2.rec),
+    'holidays by hand: taken off on the phone, added on the tablet: both kept, nothing to review, both devices the same');
+  const L2 = edit(B, { hols: [] }, ph, T0), R2 = edit(B, { holsOff: ['thanksgiving'] }, tb, T0 + 1);
+  const m3 = S.mergeRecord(B, L2, R2, { hlc: ph, now: T0 + 2 });
+  ok(S.same(m3.rec.hols, []) && S.same(m3.rec.holsOff, ['thanksgiving']), 'holidays by hand: Christmas removed on one, Thanksgiving taken off on the other: both stick');
+  ok(S.SETS.indexOf('holsOff') >= 0 && S.SETS.indexOf('hols') >= 0, 'holsOff is a set field, like hols');
+}
+
 // ---------- T-M1, T-M2: different fields, and clearing ----------
 {
   const B = base26(), ph = clk('phone'), tb = clk('tablet');

@@ -50,5 +50,47 @@ ok(H.holQueries(at('thanksgiving'), 'sides').join('|') === 'stuffing|mashed pota
 ok(H.holQueries(at('fall')).length === 4 && H.holQueries(at('fall'), 'all').join() === 'pumpkin,apple dessert,butternut squash,pot roast', 'a season\'s searches');
 ok(H.HOLIDAYS.every(h => h.courses.length && h.kw.length && h.emoji && h.a && h.b) && H.HOL_SEASONS.length === 4, H.HOLIDAYS.length + ' holidays, each with courses, words, colors');
 
+// holidays by hand (Batch 2): add, take off (an automatic match stays off), put back, and what each one shows
+{
+  const xmas = at('christmas'), ny = at('newyear'), tg = at('thanksgiving');
+  const pozole = { id: 'p', title: 'New Year Pozole', tags: ['soup'] };
+  ok(H.holWhy(pozole, ny) === 'auto' && H.holMatch(pozole, ny), 'a name that says New Year matches by itself (auto)');
+  let r = Object.assign({}, pozole, H.holSet(pozole, xmas, true));
+  ok(H.holWhy(r, xmas) === 'added' && H.holMatch(r, xmas) && r.hols.join() === 'christmas' && r.holsOff === undefined, 'added by hand: on Christmas, "You added it"');
+  r = Object.assign({}, r, H.holSet(r, ny, false));
+  ok(!H.holMatch(r, ny) && H.holWhy(r, ny) === 'off' && r.holsOff.join() === 'newyear', 'an automatic match taken off stays off, though the name still says New Year');
+  ok(H.holMatch(r, xmas), '...and Christmas is still on');
+  r = Object.assign({}, r, H.holSet(r, ny, true));
+  ok(H.holMatch(r, ny) && r.holsOff === undefined && r.hols.indexOf('newyear') >= 0, 'put back by hand: on again, nothing left in the taken-off list');
+  r = Object.assign({}, r, H.holSet(r, xmas, false));
+  ok(!H.holMatch(r, xmas) && r.holsOff === undefined, 'taking off one that was only added by hand just removes it (nothing to remember)');
+  const both = Object.assign({}, pozole, { hols: ['thanksgiving'], holsOff: ['thanksgiving'] });
+  ok(H.holMatch(both, tg), 'added on one device while taken off on the other: it counts as added');
+  const reset = Object.assign({}, r, { hols: undefined, holsOff: undefined });
+  ok(H.holWhy(reset, ny) === 'auto' && !H.holMatch(reset, xmas), 'Let YumYum pick again: only the automatic matches are left');
+  const saved = { id: 's', title: 'Roast Turkey', hols: ['thanksgiving'] };
+  ok(H.holWhy(saved, tg) === 'added' && H.HOLIDAYS.length === 17, 'saved from a holiday\'s ideas still counts (r.hols unchanged); still 17 holidays');
+}
+
+// the Super Bowl: the 2nd-Sunday rule, shown as "date to confirm" except in years checked with the NFL (AC-1.12)
+{
+  const sb = at('gameday'), d = s => new Date(s + 'T12:00:00');
+  const n27 = H.holNext(sb, d('2026-12-23')), n28 = H.holNext(sb, d('2027-03-01'));
+  ok(n27.start.getMonth() === 1 && n27.start.getDate() === 14 && n27.start.getFullYear() === 2027 && !H.holToConfirm(sb, n27), 'Super Bowl LXI: Sunday, Feb 14, 2027, checked with the NFL (no "date to confirm")');
+  ok(n28.start.getDate() === 13 && n28.start.getFullYear() === 2028 && H.holToConfirm(sb, n28), 'Super Bowl 2028: Feb 13 by the rule, "date to confirm" until checked');
+  ok(H.HOLIDAYS.filter(h => H.holToConfirm(h, H.holNext(h, d('2027-03-01')))).map(h => h.id).join() === 'gameday', 'only the Super Bowl ever asks for a date to confirm');
+  // same day: Valentine's and the Super Bowl both on Feb 14, 2027
+  const feb = H.holUpcoming(d('2027-02-01'), 30).map(x => x.h.id + ' ' + (x.n.start.getMonth() + 1) + '/' + x.n.start.getDate());
+  ok(feb.indexOf('valentines 2/14') >= 0 && feb.indexOf('gameday 2/14') >= 0, 'Valentine\'s Day and the Super Bowl are both on Feb 14, 2027 -> ' + feb.join(', '));
+  // by month, starting this month: on Dec 23, Christmas and New Year's (Dec 31) are December, then January's... none, February's
+  const months = H.HOLIDAYS.map(h => [h.id, H.holMonth(h, d('2026-12-23'))]);
+  ok(months.find(x => x[0] === 'newyear')[1] === 11 && months.find(x => x[0] === 'christmas')[1] === 11 && months.find(x => x[0] === 'gameday')[1] === 1, 'by month on Dec 23: New Year\'s and Christmas in December, the Super Bowl in February');
+  ok(H.holMonth(at('christmas'), d('2026-12-26')) === 11 && H.holNext(at('christmas'), d('2026-12-26')).start.getFullYear() === 2027, 'after Christmas it rolls over to next December');
+  // seasons never search for holiday words (AC-1.13)
+  const holWords = new Set([].concat.apply([], H.HOLIDAYS.map(h => h.kw)));
+  const bad = [].concat.apply([], H.HOL_SEASONS.map(s => H.holQueries(s, 'all'))).filter(q => holWords.has(q) || H.HOLIDAYS.some(h => q.toLowerCase().indexOf(h.name.toLowerCase()) >= 0));
+  ok(!bad.length && H.HOL_SEASONS.length === 4, 'the 4 seasons search no holiday words' + (bad.length ? ': ' + bad.join(', ') : ''));
+}
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nAll holiday tests passed');
 process.exit(fails ? 1 : 0);
