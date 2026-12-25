@@ -951,7 +951,7 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
   .cm-body{max-width:none;padding:16px 28px 0}
   .cm-step{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:32px;align-items:start}
   .cm-all{display:block;position:sticky;top:92px;border-right:1px solid var(--line);padding-right:22px}
-  .cm-all .ing label{padding:9px 2px;font-size:15px}
+  .cm-all .ing label{padding:9px 2px;font-size:15px;min-height:44px;box-sizing:border-box}
   .cm-all li:not(.use) label span{color:var(--ink-3);font-weight:500}
   .cm-all li.use label span{font-weight:800}
   .cm-step .cm-uses,.cm-step .cm-allbtn{display:none}
