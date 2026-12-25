@@ -992,6 +992,12 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .ibtag.grey{background:var(--sunk);color:var(--ink-2)}
 .ibtag.chili{background:var(--chili-soft);color:var(--chili)}
 .ibmsg{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.gemask{border:1.5px solid var(--blue-soft);background:var(--surface);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.gemask p{margin:6px 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.gemask .opt-b{display:flex;flex-wrap:wrap;gap:8px}.gemask .btn{min-height:44px}
+.gemsw{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
+.gemsw input{width:22px;height:22px;accent-color:var(--basil);flex:none}
+.ibgemline{margin:16px 0 0;font-size:13px;color:var(--ink-3)}.ibgemline .linkbtn{min-height:44px}
 .ibbar{height:6px;border-radius:3px;background:var(--sunk);margin-top:10px;overflow:hidden}
 .ibbar span{display:block;height:100%;width:35%;background:var(--blue-ink);border-radius:3px;animation:ibslide 1.4s ease-in-out infinite}
 @keyframes ibslide{from{transform:translateX(-100%)}to{transform:translateX(300%)}}

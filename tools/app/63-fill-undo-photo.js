@@ -166,6 +166,6 @@ async function vfShared(){
   } catch (e) { f = null; }
   if (!F) return;
   if (!f) { toast("Couldn't open the shared video. Tap Fill in from a video and pick it."); return; }
-  vfStart({file:f});
+  if (gemAuto()) vfStart({file:f}); else vfAsk({file:f});
 }
 

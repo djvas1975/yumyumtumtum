@@ -1013,6 +1013,12 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .ibtag.grey{background:var(--sunk);color:var(--ink-2)}
 .ibtag.chili{background:var(--chili-soft);color:var(--chili)}
 .ibmsg{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.gemask{border:1.5px solid var(--blue-soft);background:var(--surface);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.gemask p{margin:6px 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.gemask .opt-b{display:flex;flex-wrap:wrap;gap:8px}.gemask .btn{min-height:44px}
+.gemsw{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
+.gemsw input{width:22px;height:22px;accent-color:var(--basil);flex:none}
+.ibgemline{margin:16px 0 0;font-size:13px;color:var(--ink-3)}.ibgemline .linkbtn{min-height:44px}
 .ibbar{height:6px;border-radius:3px;background:var(--sunk);margin-top:10px;overflow:hidden}
 .ibbar span{display:block;height:100%;width:35%;background:var(--blue-ink);border-radius:3px;animation:ibslide 1.4s ease-in-out infinite}
 @keyframes ibslide{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
@@ -1299,9 +1305,9 @@ const IDB = {
       rq.onblocked = () => rej(new Error('blocked'));
     });
   },
-  req(store, mode, fn){
+  req(store, mode, fn, opts){
     return new Promise((res, rej) => {
-      const tx = IDB.db.transaction(store, mode); const r = fn(tx.objectStore(store));
+      const tx = opts ? IDB.db.transaction(store, mode, opts) : IDB.db.transaction(store, mode); const r = fn(tx.objectStore(store));
       tx.oncomplete = () => res(r ? r.result : undefined);
       tx.onerror = tx.onabort = () => rej(tx.error);
     });
@@ -1309,6 +1315,8 @@ const IDB = {
   all: s => IDB.req(s, 'readonly', st => st.getAll()).then(x => x || []),
   get: (s, k) => IDB.req(s, 'readonly', st => st.get(k)),
   put: (s, v, k) => IDB.req(s, 'readwrite', st => (k === undefined ? st.put(v) : st.put(v, k))),
+  // a write that's on disk when it resolves ('strict' durability where the browser offers it; others ignore the option)
+  putStrict: (s, v, k) => IDB.req(s, 'readwrite', st => (k === undefined ? st.put(v) : st.put(v, k)), {durability: 'strict'}),
   del: (s, k) => IDB.req(s, 'readwrite', st => st.delete(k))
 };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -1818,6 +1826,7 @@ V.me = () => {
     + (installEvt ? '<section class="panel"><h2>Put it on your home screen</h2><p>Installs YumYum as an app with its own icon. It also shows up when you tap Share in TikTok, Instagram, YouTube, or Chrome.</p><div class="acts"><button class="btn primary" data-act="install">' + icon('download') + 'Install app</button></div></section>' : '')
     + tastePanel()
     + kitchenPanel()
+    + geminiPanel()
     + sharePanel()
     + cloudPanel()
     + '<section class="panel"><h2>Backup file</h2><p>One file with every recipe, collection, and photo. Keep a copy somewhere safe, like Google Drive or iCloud.</p><div class="acts">'
@@ -8043,7 +8052,7 @@ const YCook = (function () {
 /* ---- techniques: cooking technique and troubleshooting cards ---- */
 // Technique and troubleshooting cards for the recipe page and cooking mode (Batch 3; AC-2.6 and AC-2.7 of
 // Implementation Plan v0.2). Curated by hand in plain words, never written by AI, each with its sources and the
-// day they were last checked. Not used by the app yet; this file is the content being prepared alongside the build.
+// day they were last checked. Copied into the app by tools/sync_caption.py; only `checked` cards show (Decision 3).
 //
 // A card:
 //   id        short name
@@ -8059,73 +8068,84 @@ const YCook = (function () {
 //   reviewed  the day the sources were last checked, 'YYYY-MM-DD'
 //   status    'draft' until the sources are confirmed against the live official page, then 'checked'
 //   note      what is still to confirm (drafts only)
+//   hidden    what was left out on purpose (not in the sources, or true only for some models); never shown
 (function (root) {
   'use strict';
+  // Corrective patch 2.9.1 (Dec 24, 2026): the three cards rewritten from the official sources ChatGPT's QA verified
+  // (USDA FSIS and USDA, FoodSafety.gov, Michigan State University Extension, and Instant Brands' own Duo manual).
+  // Every line below is in those sources; anything that wasn't (or that only fits some models) was taken out and is
+  // listed in `hidden`, which the app never shows.
   const CARDS = [
     {
       id: 'thaw-safely', kind: 'technique', title: 'Thawing meat and poultry safely',
       match: { words: ['thaw', 'thawed', 'thawing', 'defrost', 'defrosted', 'defrosting'] }, // not 'frozen' alone: "add the frozen peas" isn't thawing
       steps: [
-        'Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave.',
-        'Refrigerator: plan ahead, about a day for every 5 pounds; a big turkey takes several days.',
-        'Cold water: keep the meat in a leak-proof bag and cover it with cold tap water. A 1-pound package can take an hour or less, 3 to 4 pounds 2 to 3 hours, a whole turkey about 30 minutes a pound.',
-        'Microwave: use the defrost setting and cook the food right after it thaws.',
+        'Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave. It\'s also safe to cook food from frozen; it takes about 50% longer.',
+        'Refrigerator: plan ahead. Even a pound of ground meat needs a full day. A whole turkey needs about a day (24 hours) for every 4 to 5 pounds.',
+        'Cold water: put the food in a leak-proof bag and cover it with cold tap water. Change the water every 30 minutes. About 1 pound can thaw in an hour or less, 3 to 4 pounds in 2 to 3 hours, and a whole turkey takes about 30 minutes a pound. Cook it as soon as it\'s thawed.',
+        'Microwave: cook the food right after it thaws, because some parts may start to cook.',
       ],
-      cues: ['No ice crystals left in the middle before cooking.'],
-      mistakes: ['Thawing on the counter, outdoors or in hot water.', 'Leaving cold-water or microwave-thawed meat to cook later.'],
+      cues: [],
+      mistakes: [
+        'Thawing on the counter, in hot water, or anywhere but the refrigerator, cold water or the microwave (not in the garage, basement, car, dishwasher, a garbage bag, outdoors or on the porch).',
+        'Thawing in cold water or the microwave and leaving it to cook later.',
+      ],
       safety: [
-        'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood keep 1 to 2 more days; roasts, chops and steaks 3 to 5 days.',
-        'Food thawed in the refrigerator can be refrozen without cooking (some quality may be lost). Food thawed in cold water or the microwave should be cooked first.',
+        'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood should be cooked within a day or two; red meat cuts like roasts, steaks and chops within 3 to 5 days.',
+        'Food thawed in the refrigerator can be refrozen without cooking, though some quality may be lost. Food thawed in cold water or the microwave should be cooked before it\'s refrozen.',
       ],
       sources: [
         { org: 'USDA FSIS', title: 'The Big Thaw: Safe Defrosting Methods', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/big-thaw-safe-defrosting-methods' },
         { org: 'USDA FSIS', title: 'Turkey Basics: Safe Thawing', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/poultry/turkey-basics-safe-thawing' },
-        { org: 'Montana State University Extension', title: 'Safe Thawing Practices', url: 'https://www.montana.edu/extension/buyeatlivebetter/other_nep_resources/fact_sheets/safethawingpractices/index.html' },
+        { org: 'USDA', title: 'Cold water thawing a turkey (usda.gov blog)', url: 'https://www.usda.gov/node/17577' },
+        { org: 'Michigan State University Extension', title: 'Thawing Foods Safely (E3259)', url: 'https://www.canr.msu.edu/resources/thawing_foods_safely_e3259' },
       ],
-      reviewed: '2026-12-23', status: 'draft',
-      note: 'Read from FSIS archive copies and extension pages that quote FSIS; the live FSIS page could not be opened on Dec 23, 2026. Confirm every number against it before marking checked.',
+      reviewed: '2026-12-24', status: 'checked',
+      hidden: ['"No ice crystals left in the middle" as a sign it\'s thawed (not in the sources)', 'Microwave times by weight (depend on the microwave)'],
     },
     {
       id: 'slow-cooker-safety', kind: 'technique', title: 'Slow cooker food safety',
       match: { words: ['slow cooker', 'crock pot', 'crockpot'], gear: ['slow'] },
       steps: [
-        'Thaw meat and poultry in the refrigerator before it goes in; don\'t start with frozen meat.',
-        'Keep the lid on while it cooks.',
-        'To keep cooked food warm for serving, heat it until steaming on the stove or in the microwave first, then put it in a preheated slow cooker.',
+        'Thaw meat and poultry before it goes in; frozen meat may not thaw fast enough to stay safe. Frozen vegetables are fine.',
+        'Put fresh vegetables in first, at the bottom; they take longer to cook than meat and poultry.',
+        'Fill the cooker at least half full and no more than two-thirds full.',
+        'Keep the lid on. Take it off only to stir or to check if the food is done.',
+        'Check the food with a food thermometer: 145°F with a 3-minute rest for whole cuts of beef, pork, veal and lamb; 160°F for ground meat; 165°F for poultry.',
       ],
-      cues: ['Food kept warm in the cooker stays at 140°F or above (check with a food thermometer).'],
-      mistakes: ['Reheating leftovers in the slow cooker.', 'Starting with frozen meat.'],
+      cues: [],
+      mistakes: ['Starting with frozen meat or poultry.', 'Filling it too full or too little.', 'Lifting the lid often while it cooks.', 'Reheating leftovers in the slow cooker.'],
       safety: [
-        'Bacteria grow fastest between 40°F and 140°F (the "danger zone"); a slow cooker has to get food through it quickly.',
-        'Reheat leftovers on the stove or in the microwave, not in the slow cooker.',
+        'Bacteria grow fastest between 40°F and 140°F (the "danger zone").',
+        'Cooked food kept hot for serving should stay at 140°F or above in a preheated slow cooker.',
+        'Don\'t reheat leftovers in the slow cooker; reheat them on the stove or in the microwave. Refrigerate leftovers within 2 hours (1 hour if it\'s above 90°F).',
       ],
       sources: [
+        { org: 'Michigan State University Extension', title: 'Cooking Safely with a Slow Cooker (E3255, Oct 2022)', url: 'https://www.canr.msu.edu/resources/cooking_safely_with_a_slow_cooker_e3255' },
+        { org: 'FoodSafety.gov', title: 'Warm Up with a Safely Slow-Cooked Meal', url: 'https://www.foodsafety.gov/blog/warm-safely-slow-cooked-meal' },
+        { org: 'USDA', title: 'Cook Slow to Save Time: Four Important Slow Cooker Food Safety Tips', url: 'https://www.usda.gov/node/20466' },
         { org: 'USDA FSIS', title: 'Slow Cookers and Food Safety', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/slow-cookers-and-food-safety' },
-        { org: 'Michigan State University Extension', title: 'Cooking Safely with a Slow Cooker (E3255)', url: 'https://www.canr.msu.edu/resources/cooking_safely_with_a_slow_cooker_e3255' },
-        { org: 'Clemson Cooperative Extension (HGIC)', title: 'Slow Cooker Food Safety', url: 'https://hgic.clemson.edu/factsheet/slow-cooker-food-safety/' },
-        { org: 'Texas A&M AgriLife Extension', title: 'Slow Cooker Safety', url: 'https://dinnertonight.tamu.edu/?p=2160' },
       ],
-      reviewed: '2026-12-23', status: 'draft',
-      note: 'Fill level (lib/kitchen.js says 1/2 to 2/3 full) and the vegetables-on-the-bottom tip are already in the app from Clemson HGIC / USDA; confirm both against the live FSIS page, then add them here.',
+      reviewed: '2026-12-24', status: 'checked',
+      hidden: ['What to do after a power outage (the sources differ)', '"Heat it until steaming first" before keeping it warm (not in the sources checked)', 'How many degrees the cooker loses each time the lid comes off'],
     },
     {
-      id: 'pressure-cooker-burn', kind: 'trouble', title: 'Instant Pot says "Burn" (or "OvHt", "Food Burn")',
+      id: 'pressure-cooker-burn', kind: 'trouble', title: 'Instant Pot says "Food Burn"',
       match: { words: ['instant pot', 'pressure cook', 'pressure cooker', 'manual high', 'high pressure'], gear: ['pressure'] },
       steps: [
-        'Press Cancel. Let the pressure come down, then open the lid carefully, tilting it away from you.',
-        'Look at the bottom of the inner pot. Scrape up anything stuck (browned bits from sautéing are a common cause).',
-        'Add thin liquid (water or broth) if the recipe looks dry, and make sure thick sauces like tomato sauce sit on top instead of on the bottom.',
-        'Check that the steam release is set to Sealing, then start the program again.',
+        'It means the pot found a high temperature at the bottom of the inner pot and turned the heat down to keep from overheating. Starch stuck to the bottom of the inner pot can block the heat.',
+        'Turn the multicooker off, release the pressure the way the recipe says, and look at the bottom of the inner pot.',
+        'Loosen anything stuck to the bottom with a wooden or silicone scraper.',
       ],
-      cues: ['The pot comes up to pressure and the float valve pops up without the message coming back.'],
-      mistakes: ['Too little thin liquid.', 'Thick sauce or starch on the bottom of the pot.', 'Bits stuck to the pot after sautéing.', 'Steam release left on Venting.'],
-      safety: ['Never force the lid open while the float valve is still up.'],
+      cues: [],
+      mistakes: ['Starch or browned bits left stuck to the bottom. After sautéing, take the food out, add a thin liquid (like water, broth or wine) to the hot pot and scrape the bottom with a wooden or silicone scraper.'],
+      safety: ['Don\'t try to take the lid off while the float valve is up, and never force the lid open.'],
       sources: [
-        { org: 'America\'s Test Kitchen', title: 'Your Instant Pot Says "BURN." What Should You Do?', url: 'https://www.americastestkitchen.com/articles/3395-your-instant-pot-says-burn-what-should-you-do' },
-        { org: 'Instant Brands', title: 'Instant Pot user manual (model\'s own; safety section)', url: 'https://instanthome.com' },
+        { org: 'Instant Brands', title: 'Instant Pot Duo user manual (2021): Troubleshooting, Food burn (p. 41); Sauté, deglazing (p. 32); Important safeguards (p. 11)', url: 'https://m.media-amazon.com/images/I/A1WKFEQmtpL.pdf' },
+        { org: 'Instant Brands', title: 'Instant Pot Duo (model page named in the manual)', url: 'https://instantpot.co.uk/duo' },
       ],
-      reviewed: '2026-12-23', status: 'draft',
-      note: 'The burn steps come from a specialist publication; Instant Brands\' own support page for the message wasn\'t found on Dec 23, 2026. Confirm against the Instant Pot manual for Dave\'s model (minimum liquid, the lid rule) before marking checked.',
+      reviewed: '2026-12-24', status: 'checked',
+      hidden: ['Minimum liquid amounts (they differ by model and size: 250, 375 or 500 mL on the Duo)', 'Setting the steam release to Sealing and starting again', '"Keep thick sauces like tomato sauce on top"', 'The older "Burn" and "OvHt" messages of other models', 'America\'s Test Kitchen (a specialist source, not the maker\'s)'],
     },
   ];
 
@@ -8807,8 +8827,11 @@ async function vfSharedPics(n){
   } catch (e) {}
   if (!F) return;
   if (!fs.length) { toast("Couldn't open the shared picture. Tap Fill in from a screenshot and pick it."); return; }
-  vfStart({images:fs});
+  if (gemAuto()) vfStart({images:fs}); else vfAsk({images:fs});
 }
+// a shared screenshot or video in the form, waiting for a tap before Gemini reads it (Gemini first-use choice)
+function vfAsk(job){ if (!F) return; F.vf = {f:F, stage:'ask', src:job.file ? 'file' : 'image', images:job.images || [], file:job.file || null}; renderVF(); renderVFRow(); }
+function vfAskGo(always){ if (!F || !F.vf || F.vf.stage !== 'ask') return; const j = F.vf; if (always) { gemSetQuiet('auto'); setTimeout(() => { try { inboxPump(); } catch (e) {} }, 0); } F.vf = null; vfStart(j.src === 'file' ? {file:j.file} : {images:j.images}); }
 // length in seconds, and (when asked) a picture from about 40% in, for the recipe photo
 function videoMeta(file, wantFrame){
   return new Promise(resolve => {
@@ -8838,6 +8861,7 @@ function renderVF(){
   const cancel ='<button type="button" class="linkbtn sm" data-act="vf-cancel">Cancel</button>';
   if (j.stage === 'upload') { const p = Math.round(j.pct * 100); box.innerHTML = '<div class="vfcard"><div class="vf-h"><span class="spin sm"></span><b>Sending the video to Gemini</b><span class="vf-pct">' + p + '%</span></div><div class="vfbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div><div class="vf-row">' + (j.tries ? '<span class="vf-fine">Trying again…</span>' : '<span class="vf-fine">Keep YumYum open until it’s done.</span>') + cancel + '</div></div>'; return; }
   const pic = j.src === 'image', many = pic && j.images.length > 1;
+  if (j.stage === 'ask') { box.innerHTML = '<div class="vfcard"><div class="vf-h">' + icon(pic ? 'image' : 'play') + '<b>' + (pic ? (many ? 'Read these pictures' : 'Read this screenshot') : 'Read this video') + ' with Gemini?</b></div><p class="vf-fine">' + esc(GEM_WHY) + '</p><div class="opt-b"><button type="button" class="btn primary sm" data-act="vf-askgo">Read it with Gemini</button>' + (gemChoice() ? '' : '<button type="button" class="btn ghost sm" data-act="vf-askalways">Always read shared ones</button>') + cancel + '</div></div>'; return; }
   if (j.stage === 'shrink') { box.innerHTML = '<div class="vfcard"><div class="vf-h"><span class="spin sm"></span><b>Getting the ' + (many ? 'pictures' : 'picture') + ' ready</b></div><div class="vf-row"><span class="vf-fine">A second or two.</span>' + cancel + '</div></div>'; return; }
   if (j.stage === 'wait' || j.stage === 'write') { box.innerHTML = '<div class="vfcard"><div class="vf-h"><span class="spin sm"></span><b>' + (j.stage === 'wait' ? 'Gemini is getting the video ready' : j.photoOnly ? 'Gemini is finding the dish' : pic ? 'Gemini is reading the ' + (many ? 'pictures' : 'picture') : 'Gemini is watching it and writing the recipe') + '</b></div><div class="vf-row"><span class="vf-fine">' + (j.stage === 'wait' ? 'A few seconds.' : pic ? 'Usually 10 to 20 seconds.' : 'Usually under a minute.') + '</span>' + cancel + '</div></div>'; return; }
   if (j.stage === 'error') { box.innerHTML = '<div class="vfcard bad"><div class="vf-h">' + icon('x') + '<b>' + esc(j.msg) + '</b></div><div class="opt-b"><button type="button" class="btn primary sm" data-act="vf-retry">Try again</button><button type="button" class="btn ghost sm" data-act="vf-close">Close</button></div></div>'; return; }
@@ -9028,7 +9052,7 @@ async function vfShared(){
   } catch (e) { f = null; }
   if (!F) return;
   if (!f) { toast("Couldn't open the shared video. Tap Fill in from a video and pick it."); return; }
-  vfStart({file:f});
+  if (gemAuto()) vfStart({file:f}); else vfAsk({file:f});
 }
 
 /* ---------- recipe inbox (Batch 3, B3.4): every share lands here first ---------- */
@@ -9040,29 +9064,154 @@ async function vfShared(){
 // read. Edit opens the usual form; Skip keeps it 30 days. Nothing is saved twice. The Inbox stays on the phone that got
 // the share: the list is IndexedDB meta 'inbox', the shared files stay in the share-in cache (not cleared by updates)
 // as inbox-<id>-<n> until the item is saved, deleted or its 30 skipped days are up. Nothing here syncs or uses Blob.
+// Corrective patch (Dec 24, 2026, after ChatGPT's QA): no limit on how many items; nothing that hasn't been saved,
+// deleted or skipped for 30 days is ever removed by itself. A share's files are copied into the item's own keys and each
+// copy read back before the shared originals are deleted, and the list is written with strict durability and read back
+// first; a save writes the recipe the same way before the item and its files go. Each step leaves a mark on the item
+// (importing / saving / deleting), so a restart in the middle finishes or undoes it (inboxRecover) instead of losing it.
 // A shared screenshot or video that an unsaved form is waiting for (the screenshot rescue) still goes into that form.
 let INBOX = [];
 let IB_BUSY = false, IB_T = 0, IB_READY = false;
-const IB_SKIP_DAYS = 30, IB_MAX = 60, IB_GAP = 4000, IB_RETRY = [20e3, 40e3, 60e3];
+const IB_SKIP_DAYS = 30, IB_GAP = 4000, IB_RETRY = [20e3, 40e3, 60e3];
+// ---- Gemini first-use choice (corrective patch, Dec 24, 2026): shared screenshots and videos go to Gemini by themselves
+// only after Dave says so on this phone. Unanswered or "Ask me each time": they wait in the Inbox as 'ask' with Read with
+// Gemini. localStorage yyt-gemini-v1 = 'auto' | 'ask' (this device only; not synced). Links never use Gemini.
+const GEM_KEY = 'yyt-gemini-v1';
+function gemChoice(){ try { const v = localStorage.getItem(GEM_KEY); return v === 'auto' || v === 'ask' ? v : ''; } catch (e) { return ''; } }
+const gemAuto = () => gemChoice() === 'auto';
+const GEM_WHY = 'YumYum sends the screenshot or video to Google’s Gemini (free tier) to write out the recipe. Google may use what’s sent on the free tier to improve its products. Links never go to Gemini.';
+// an Inbox screenshot or video that may be read now: automatic reading is on, or you tapped Read with Gemini for it
+const ibMayRead = x => x.kind === 'link' || gemAuto() || !!x.go;
+const ibStartState = x => x.kind === 'link' || gemAuto() || x.go ? 'wait' : 'ask';
+function gemSetQuiet(v){
+  try { localStorage.setItem(GEM_KEY, v === 'auto' ? 'auto' : 'ask'); } catch (e) {}
+  let ch = false;
+  INBOX.forEach(x => {
+    if (v === 'auto' && x.state === 'ask') { x.state = 'wait'; ch = true; }
+    if (v !== 'auto' && x.kind !== 'link' && x.state === 'wait' && !x.go && !x.tries) { x.state = 'ask'; ch = true; }
+  });
+  if (ch) inboxPersist();
+}
+function gemSet(v){
+  gemSetQuiet(v);
+  refresh();
+  if (v === 'auto') { toast('Shared screenshots and videos are read by Gemini by themselves now. You can turn it off in Me.'); inboxPump(); }
+  else toast('They wait in your Inbox until you tap Read with Gemini. You can change it in Me.');
+}
+function inboxGem(id){ const x = ibById(id); if (!x) return; ibSet(x, {state: 'wait', go: true, tries: 0, nextAt: 0, msg: ''}); inboxPump(); }
+// the one-time question, shown above the Inbox while it hasn't been answered and something is waiting for it
+function gemAskHTML(){
+  if (gemChoice() || !INBOX.some(x => !x.skipped && x.state === 'ask')) return '';
+  return '<div class="gemask"><b>Read shared screenshots and videos with Gemini?</b><p>' + esc(GEM_WHY) + '</p>'
+    + '<div class="opt-b"><button class="btn sm primary" data-act="gemset" data-v="auto">Yes, read them for me</button><button class="btn sm ghost" data-act="gemset" data-v="ask">Ask me each time</button></div></div>';
+}
+function geminiPanel(){
+  return '<section class="panel gempanel"><h2>Gemini and your shares</h2><p>' + esc(GEM_WHY) + '</p>'
+    + '<label class="gemsw"><input type="checkbox" data-gemauto' + (gemAuto() ? ' checked' : '') + '><span>Read shared screenshots and videos automatically</span></label>'
+    + '<p class="hint">' + (gemAuto() ? 'On: they’re read in your Inbox as soon as they come in.' : 'Off: they wait in your Inbox (or the form) until you tap Read with Gemini.') + ' This phone only. Fill in from a screenshot or a video in Save a recipe always waits for your tap.</p></section>';
+}
+
 const ibKey = (id, i) => new URL('./inbox-' + id + '-' + i, location.href).href;
 const ibLive = () => INBOX.filter(x => !x.skipped);
 function inboxCount(){ return ibLive().length; }
-async function inboxLoad(){
+// incoming: this opening carries a new shared file, so the share slots belong to it (not to an earlier import)
+async function inboxLoad(incoming){
   try { const a = IDB.db ? await IDB.get('meta', 'inbox') : null; INBOX = Array.isArray(a) ? a : []; } catch (e) { INBOX = []; }
-  INBOX.forEach(x => { if (x.state === 'reading') x.state = 'wait'; }); // a read cut off by a restart starts again
+  INBOX.forEach(x => { if (x.state === 'reading') x.state = 'wait'; if (x.state === 'wait' && !ibMayRead(x) && !x.tries) x.state = 'ask'; }); // a read cut off by a restart starts again
   IB_READY = true;
+  try { await inboxRecover(!!incoming); } catch (e) {}
   await inboxTidy();
 }
 function inboxPersist(){ try { if (IDB.db) IDB.put('meta', clone(INBOX), 'inbox').catch(() => {}); } catch (e) {} updateNav(); }
+// the list written with strict durability and read back: true only when what's stored is what was meant
+async function inboxPersistNow(){
+  updateNav();
+  if (!IDB.db) return false;
+  const want = clone(INBOX);
+  try {
+    await IDB.putStrict('meta', want, 'inbox');
+    const back = await IDB.get('meta', 'inbox');
+    return Array.isArray(back) && back.length === want.length && back.every((y, i) => y.id === want[i].id && y.state === want[i].state && (y.n || 0) === (want[i].n || 0) && (y.saving || '') === (want[i].saving || '') && !!y.deleting === !!want[i].deleting);
+  } catch (e) { return false; }
+}
 async function ibDropFiles(x){
-  try { const c = await caches.open('share-in'); for (let i = 0; i < (x.n || 0); i++) await c.delete(ibKey(x.id, i)); } catch (e) {}
+  try { const c = await caches.open('share-in'); const k = Math.max(x.n || 0, (x.slots || []).length); for (let i = 0; i < k; i++) await c.delete(ibKey(x.id, i)); } catch (e) {}
+}
+// a recipe written with strict durability and read back
+async function ibRecipeStored(rid){
+  const r = Store.recipes.get(rid); if (!r) return false;
+  if (!IDB.db || Store.local !== 'idb') return true; // recipes kept the older way here (no IndexedDB): nothing to read back
+  try { await IDB.putStrict('recipes', clone(r)); const back = await IDB.get('recipes', rid); return !!back && back.id === rid; } catch (e) { return false; }
+}
+// a shared file copied into the item's own key and read back: the same size, or it doesn't count
+async function ibCopyFile(c, from, to){
+  const res = await c.match(from); if (!res) return false;
+  const blob = await res.blob();
+  const h = {'content-type': res.headers.get('content-type') || blob.type || 'application/octet-stream'};
+  const nm = res.headers.get('x-name'); if (nm) h['x-name'] = nm;
+  await c.put(to, new Response(blob, {headers: h}));
+  const back = await c.match(to); if (!back) return false;
+  return blob.size > 0 && (await back.blob()).size === blob.size;
+}
+const slotUrl = k => new URL(k, location.href).href;
+// copy each of the item's share slots that isn't copied yet into its own keys; how many are safely there
+async function ibImport(x, slotsOk){
+  const c = await caches.open('share-in');
+  let n = 0;
+  for (let i = 0; i < (x.slots || []).length; i++) {
+    const to = ibKey(x.id, i), have = await c.match(to);
+    if (have && (await have.blob()).size > 0) { n++; continue; }
+    if (!slotsOk) break;
+    let ok = false; try { ok = await ibCopyFile(c, slotUrl(x.slots[i]), to); } catch (e) { ok = false; }
+    if (!ok) break;
+    n++;
+  }
+  return n;
+}
+async function ibDropSlots(x){ try { const c = await caches.open('share-in'); for (const k of (x.slots || [])) await c.delete(slotUrl(k)); } catch (e) {} }
+// after a restart: finish or undo whatever an item was in the middle of; nothing unsaved is dropped
+async function inboxRecover(incoming){
+  let changed = false;
+  for (const x of INBOX.slice()) {
+    if (x.deleting) { await ibDropFiles(x); INBOX = INBOX.filter(y => y !== x); changed = true; continue; } // you deleted or saved it; only the clean-up was cut off
+    if (x.saving === true) { delete x.saving; changed = true; } // an older version's mark: nothing was half done
+    if (typeof x.saving === 'string') {
+      if (Store.recipes.get(x.saving)) { await ibDropFiles(x); INBOX = INBOX.filter(y => y !== x); changed = true; continue; } // saved; the clean-up was cut off
+      delete x.saving; changed = true; // the recipe never got written: the item stays as it was
+    }
+    if (x.state === 'importing') {
+      const n = await ibImport(x, !incoming);
+      if (n && n === (x.slots || []).length) { x.n = n; x.state = ibStartState(x); if (await inboxPersistNow()) { await ibDropSlots(x); delete x.slots; } }
+      else { x.n = n; x.state = 'failed'; x.msg = n ? 'YumYum closed while keeping this share, and part of it is gone. Share it again if something is missing.' : 'YumYum closed while keeping this share, and the file is gone. Please share it again.'; }
+      changed = true;
+    }
+  }
+  if (changed) await inboxPersistNow();
 }
 async function inboxTidy(){
-  const cut = Date.now() - IB_SKIP_DAYS * 864e5, old = INBOX.filter(x => x.skipped && x.skipped < cut);
-  if (!old.length) return;
-  INBOX = INBOX.filter(x => old.indexOf(x) < 0);
-  for (const x of old) { await ibDropFiles(x); if (x.photoKey) maybeDeletePhotoKey(x.photoKey, ''); }
-  inboxPersist();
+  // only items you skipped, after their 30 days (Skip says so); nothing you haven't decided on goes by itself
+  const cut = Date.now() - IB_SKIP_DAYS * 864e5, old = INBOX.filter(x => x.skipped && x.skipped < cut && x.state !== 'importing');
+  for (const x of old) await inboxRemove(x.id, false);
+}
+// take an item off for good: mark it, drop its files, then take it off the list (each step durable)
+async function inboxRemove(id, keepPhoto){
+  const x = ibById(id); if (!x) return false;
+  x.deleting = true; await inboxPersistNow();
+  await ibDropFiles(x);
+  if (x.photoKey && !keepPhoto) maybeDeletePhotoKey(x.photoKey, '');
+  INBOX = INBOX.filter(y => y !== x);
+  await inboxPersistNow();
+  return true;
+}
+// ask Chrome to keep this app's storage when space runs low (installed apps usually get it without a prompt); at most daily
+async function ibAskPersist(){
+  try {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    if (await navigator.storage.persisted()) return;
+    const t = +localStorage.getItem('yyt-persist-ask') || 0; if (Date.now() - t < 864e5) return;
+    localStorage.setItem('yyt-persist-ask', String(Date.now()));
+    await navigator.storage.persist();
+  } catch (e) {}
 }
 async function inboxFiles(x){
   const out = [];
@@ -9100,20 +9249,25 @@ async function inboxAddShare(pre){
   const link = shareLink(pre);
   if (!link && !pre.image && !pre.video) return false;
   const x = {id: 'ib' + uid(), at: Date.now(), kind: pre.video ? 'video' : pre.image ? 'image' : 'link', url: link ? (detect(link) || {}).url || link : '', title: shareTitle(pre, link), text: String(pre.text || '').slice(0, 2000), n: 0, state: 'wait', msg: '', tries: 0};
-  if (x.kind !== 'link') {
-    try {
-      const c = await caches.open('share-in');
-      const keys = pre.video ? ['./shared-video'] : Array.from({length: pre.image}, (_, i) => './shared-image-' + i);
-      for (const k of keys) { const kk = new URL(k, location.href).href, res = await c.match(kk); if (!res) continue; await c.put(ibKey(x.id, x.n), res); x.n++; await c.delete(kk); }
-    } catch (e) {}
-    if (!x.n) { toast(pre.video ? "Couldn't open the shared video. Tap + and Fill in from a video." : "Couldn't open the shared picture. Tap + and Fill in from a screenshot."); return true; }
-  }
   // the same link already waiting: keep one
   const same = x.kind === 'link' && INBOX.find(y => y.kind === 'link' && !y.skipped && normUrl(y.url) === normUrl(x.url));
   if (same) { toast('That link is already in your Inbox', {label: 'Open now', fn: () => inboxOpen(same.id)}); go({name: 'yums'}); return true; }
+  if (x.kind !== 'link') { x.state = 'importing'; x.slots = pre.video ? ['./shared-video'] : Array.from({length: Math.max(1, Math.min(4, +pre.image || 1))}, (_, i) => './shared-image-' + i); }
   INBOX.unshift(x);
-  if (INBOX.length > IB_MAX) { const gone = INBOX.splice(IB_MAX); gone.forEach(g => { ibDropFiles(g); if (g.photoKey) maybeDeletePhotoKey(g.photoKey, ''); }); }
-  inboxPersist();
+  // 1. the item is on the phone before anything else (a restart from here on finishes it or says what happened)
+  if (!(await inboxPersistNow())) { INBOX = INBOX.filter(y => y !== x); inboxPersist(); toast("Couldn't keep that in your Inbox (the phone may be low on space), so it opened in Save a recipe."); return false; } // Save a recipe opens instead
+  if (x.kind !== 'link') {
+    // 2. each shared file copied and read back; 3. the item says so on the phone; 4. only then the shared originals go
+    let n = 0; try { n = await ibImport(x, true); } catch (e) { n = 0; }
+    if (!n || n < x.slots.length) {
+      await ibDropFiles(x); INBOX = INBOX.filter(y => y !== x); await inboxPersistNow();
+      toast("Couldn't keep that in your Inbox (the phone may be low on space), so it opened in Save a recipe.");
+      return false;
+    }
+    x.n = n; x.state = ibStartState(x);
+    if (await inboxPersistNow()) { await ibDropSlots(x); delete x.slots; inboxPersist(); }
+  }
+  ibAskPersist();
   go({name: 'yums'});
   toast('Added to your Inbox', {label: 'Open now', fn: () => inboxOpen(x.id)});
   inboxPump();
@@ -9196,7 +9350,7 @@ async function inboxPump(){
     for (;;) {
       if (!canRead() || navigator.onLine === false) break;
       const t = Date.now();
-      const next = INBOX.slice().reverse().find(x => !x.skipped && x.state === 'wait' && (!x.nextAt || x.nextAt <= t) && !(F && F.inboxId === x.id)); // not one open in the form
+      const next = INBOX.slice().reverse().find(x => !x.skipped && x.state === 'wait' && ibMayRead(x) && (!x.nextAt || x.nextAt <= t) && !(F && F.inboxId === x.id)); // not one open in the form
       if (!next) break;
       await inboxRead(next);
       if (next.kind !== 'link') await sleep(IB_GAP);
@@ -9211,16 +9365,18 @@ window.addEventListener('offline', () => refresh());
 // remove an item (saved, or deleted): its files go, and its photo unless a recipe uses it
 async function inboxDone(id, keepPhoto){
   const x = ibById(id); if (!x) return;
-  INBOX = INBOX.filter(y => y !== x); inboxPersist();
-  await ibDropFiles(x);
-  if (x.photoKey && !keepPhoto) maybeDeletePhotoKey(x.photoKey, '');
+  await inboxRemove(id, keepPhoto);
   if (['yums', 'inbox'].indexOf(cur().name) >= 0) refresh();
 }
 // one tap: the item as a recipe, the way Discover saves one (reader answer) or the form saves a Gemini fill-in
 async function inboxSave(id, force){
-  const x = ibById(id); if (!x || x.saving) return;
+  const x = ibById(id); if (!x || x.saving || IB_SAVING.has(id)) return;
   if (typeof dupBeforeSave === 'function' && !force) { const stop = await dupBeforeSave(x); if (stop) return; }
-  x.saving = true;
+  IB_SAVING.add(id);
+  try { await inboxSaveNow(x, id); } finally { IB_SAVING.delete(id); }
+}
+const IB_SAVING = new Set();
+async function inboxSaveNow(x, id){
   const d = x.url ? detect(x.url) : null;
   const r0 = {id: uid(), title: '', url: d ? d.url : '', platform: d ? d.platform : 'none', source: d ? d.source : '', meal: [], time: 0, servings: 0, cuisine: '', tags: [], collections: [],
     ingredients: [], steps: [], srcNotes: [], equipment: [], notes: '', photoId: null, photoKey: null, photoData: null, photoUrl: null,
@@ -9238,8 +9394,13 @@ async function inboxSave(id, force){
   if (!r.title) r.title = (x.title || (d ? (d.title || (d.platform === 'web' ? d.host : PLAT[d.platform].name + ' recipe')) : 'Untitled')).slice(0, 140);
   if (x.state === 'failed' && x.hint === 'record' && d && d.platform === 'instagram') r.igLocked = true;
   if (x.dupAns && x.dupOther) r = dupMark(r, x.dupAns, x.dupOther);
+  // 1. the item says which recipe it's becoming (durable); 2. the recipe is written and read back; 3. only then the item
+  // and its files go. A restart in between finishes the clean-up or keeps the item (inboxRecover).
+  x.saving = r.id;
+  if (!(await inboxPersistNow())) { delete x.saving; toast("Couldn't save it on this phone right now. It's still in your Inbox."); return; }
   try { dupSeen(r.id); } catch (e) {}
   putRecipe(r);
+  if (!(await ibRecipeStored(r.id))) { delete x.saving; await inboxPersistNow(); refresh(); toast("Couldn't confirm it's saved on this phone, so it's still in your Inbox too."); return; }
   await inboxDone(id, !!x.photoKey);
   toast('Saved to your Yums', {label: 'Open', fn: () => go({name: 'recipe', id: r.id})});
   if (img) {
@@ -9265,10 +9426,18 @@ async function inboxOpen(id){
     vfUse(x.kind !== 'video');
     return;
   }
-  if (x.kind === 'video') vfStart({file: files[0]}); else vfStart({images: files});
+  const job = x.kind === 'video' ? {file: files[0]} : {images: files};
+  if (ibMayRead(x)) vfStart(job); else vfAsk(job);
 }
 // called by the form when it saves a recipe that came from the Inbox
-function inboxSavedFromForm(id, rid){ const x = ibById(id); if (!x) return; const used = !!(x.photoKey && list().some(r => r.photoKey === x.photoKey)); inboxDone(id, used); }
+// the form saved it: the item goes only once the recipe is safely on the phone
+async function inboxSavedFromForm(id, rid){
+  const x = ibById(id); if (!x) return;
+  x.saving = rid; await inboxPersistNow();
+  if (!(await ibRecipeStored(rid))) { delete x.saving; await inboxPersistNow(); return; }
+  const used = !!(x.photoKey && list().some(r => r.photoKey === x.photoKey));
+  await inboxDone(id, used);
+}
 function inboxSkip(id){
   const x = ibById(id); if (!x) return;
   ibSet(x, {skipped: Date.now()});
@@ -9284,6 +9453,7 @@ function ibTag(x){
   if (x.state === 'needs') return T('Needs a look', 'warn', 'alert');
   if (x.state === 'busy') return T('Gemini is busy', 'warn', 'alert');
   if (x.state === 'failed') return T("Couldn't read", 'grey');
+  if (x.state === 'ask') return T('Not read yet', 'grey', 'image');
   if (x.state === 'wait' && x.tries) return T('Waiting for Gemini', 'blue', 'clock');
   if (x.state === 'wait' && off) return x.kind === 'link' ? T('Link only', 'grey', 'link') : T('Waiting to read', 'grey', 'clock');
   return T('Waiting to read', 'blue', 'clock');
@@ -9308,14 +9478,15 @@ function ibActs(x){
   if (x.state === 'ready') return B('ibsave', 'Save', 'primary grow') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'needs') return B('ibopen', 'Edit', 'primary grow') + B('ibsave', 'Save anyway', 'ghost') + B('ibskip', 'Skip', 'soft');
   if (x.state === 'busy') return B('ibretry', 'Try again', 'primary grow') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');
-  if (x.state === 'failed') return (x.kind === 'link' ? B('ibshot', 'Screenshot', 'ghost grow', 'image') + B('ibpaste', 'Paste', 'ghost', 'copy') : B('ibretry', 'Try again', 'ghost grow')) + B('ibskip', 'Skip', 'soft');
+  if (x.state === 'ask') return B('ibgem', 'Read with Gemini', 'primary grow', 'bolt') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft');
+  if (x.state === 'failed') return (x.kind === 'link' ? B('ibshot', 'Screenshot', 'ghost grow', 'image') + B('ibpaste', 'Paste', 'ghost', 'copy') : x.n ? B('ibretry', 'Try again', 'ghost grow') : B('ibdel', 'Delete', 'ghost grow')) + B('ibskip', 'Skip', 'soft');
   return B('ibsave', 'Save link', 'primary grow') + B('ibopen', 'Edit', 'ghost') + B('ibskip', 'Skip', 'soft'); // link only
 }
 function ibItemHTML(x){
   const t = x.title || (x.url ? hostOf(x.url) : x.kind === 'video' ? 'Video from your gallery' : 'Screenshot');
   const msg = x.state === 'wait' && x.kind === 'link' && (!canRead() || navigator.onLine === false) ? 'Saved the link. YumYum reads it when you\'re online.' : x.state === 'wait' && !x.tries && x.kind !== 'link' && (!canRead() || navigator.onLine === false) ? 'Gemini reads it when you\'re online.' : x.msg;
   return '<article class="ibitem" data-ibid="' + esc(x.id) + '"><div class="ibrow">' + ibPic(x) + '<div class="ibt">' + ibTag(x) + '<b>' + esc(t) + '</b><small>' + esc(ibSub(x)) + '</small></div></div>'
-    + (msg ? '<p class="ibmsg">' + esc(msg) + '</p>' : '') + (x.state === 'reading' ? '<div class="ibbar"><span></span></div>' : '')
+    + (x.state === 'ask' && !msg ? '<p class="ibmsg">Tap Read with Gemini to fill it in from the ' + (x.kind === 'video' ? 'video' : 'screenshot') + ', or Edit to do it yourself.</p>' : msg ? '<p class="ibmsg">' + esc(msg) + '</p>' : '') + (x.state === 'reading' ? '<div class="ibbar"><span></span></div>' : '')
     + '<div class="ibacts">' + ibActs(x) + '</div></article>';
 }
 // a preview has no manifest, so Android can't share to it: this card stands in for Share > YumYum there (previews only)
@@ -9338,15 +9509,16 @@ async function pvInboxFiles(input){
 function inboxSecHTML(){
   const live = ibLive(); if (!live.length) return PREVIEW ? '<section class="sec ibsec"><div class="sec-h"><h2>' + icon('inbox') + 'Inbox</h2></div>' + pvInboxHTML() + '</section>' : '';
   return '<section class="sec ibsec"><div class="sec-h"><h2>' + icon('inbox') + 'Inbox <span class="ibn">' + live.length + '</span></h2></div>'
-    + '<p class="ibhint">Things you shared. Nothing is saved until you say.</p>' + pvInboxHTML()
+    + '<p class="ibhint">Things you shared. Nothing is saved until you say.</p>' + pvInboxHTML() + gemAskHTML()
     + live.slice(0, 3).map(ibItemHTML).join('') + (live.length > 3 ? '<button class="btn ghost wide" data-go="inbox">See all ' + live.length + '</button>' : '') + '</section>';
 }
 V.inbox = rt => {
   const live = ibLive(), sk = INBOX.filter(x => x.skipped);
   return backBar('<div class="ph-t"><h1 class="title sm">Inbox</h1><p class="ph-sub">' + (live.length ? plural(live.length, 'thing') + ' you shared' : 'Nothing waiting') + '</p></div>')
-    + '<div class="wrap"><p class="ibhint">Nothing is saved until you say. Skipped things stay 30 days. The Inbox stays on this phone; recipes you save sync as usual.</p>'
+    + '<div class="wrap"><p class="ibhint">Nothing is saved until you say. Skipped things stay 30 days. The Inbox stays on this phone; recipes you save sync as usual.</p>' + gemAskHTML()
     + (live.length ? live.map(ibItemHTML).join('') : '<div class="empty small"><h3>All caught up</h3><p>Share a recipe to YumYum from TikTok, Instagram, YouTube, a website or a screenshot, and it waits here.</p></div>')
     + (sk.length ? '<details class="ibskipped"' + (rt.sk ? ' open' : '') + '><summary>Skipped · ' + sk.length + '</summary>' + sk.map(ibItemHTML).join('') + '</details>' : '')
+    + '<p class="ibgemline">' + (gemAuto() ? 'Gemini reads shared screenshots and videos by itself.' : 'Shared screenshots and videos wait for your tap before Gemini reads them.') + ' <button class="linkbtn sm" data-go="me">Change in Me</button></p>'
     + '</div>';
 };
 Object.assign(B3_ACTS, {
@@ -9355,6 +9527,8 @@ Object.assign(B3_ACTS, {
   ibopen: t => inboxOpen(t.dataset.ib),
   ibskip: t => inboxSkip(t.dataset.ib),
   ibretry: t => inboxRetry(t.dataset.ib),
+  ibgem: t => inboxGem(t.dataset.ib),
+  gemset: t => gemSet(t.dataset.v),
   ibback: t => { const x = ibById(t.dataset.ib); if (x) ibSet(x, {skipped: 0}); },
   ibdel: async t => { const ok = await confirmBox({title: 'Delete this from the Inbox?', msg: 'The shared link or file goes. Nothing in your Yums changes.', ok: 'Delete'}); if (ok) inboxDone(t.dataset.ib); },
   ibshot: async t => { await inboxOpen(t.dataset.ib); const f = $('#f-ifile'); if (f) f.click(); },
@@ -9623,7 +9797,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '2.9', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '2.9.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -10819,6 +10993,8 @@ const A = {
   'vf-photo': () => { const j = F && F.vf; if (!j || !j.res) return; j.stage = 'write'; j.photoOnly = true; renderVF(); addDishPhoto(j, j.res).catch(() => false).then(ok => dishPhotoDone(j, ok)); },
   'vf-yt': () => { const id = vfYt(); if (id) vfStart({youtube:id}); },
   'vf-cancel': () => { vfCancel(); renderVF(); renderDet(); toast('Stopped.'); },
+  'vf-askgo': () => vfAskGo(false),
+  'vf-askalways': () => vfAskGo(true),
   'vf-close': () => { vfCancel(); renderVF(); renderDet(); },
   'vf-undo': () => vfUndo(),
   'clip-add': () => clipTry(false),
@@ -10944,6 +11120,7 @@ document.addEventListener('change', e => {
   else if (t.matches('input[data-gearck]')) gearToggle(t.dataset.gearck, t.checked);
   else if (t.matches('input[data-prep]')) prepChanged(t);
   else if (t.matches('input[data-pvib]')) pvInboxFiles(t);
+  else if (t.matches('input[data-gemauto]')) gemSet(t.checked ? 'auto' : 'ask');
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }
@@ -11039,7 +11216,7 @@ async function boot(){
     return;
   }
   await startLocal();
-  try { await inboxLoad(); } catch (e) {}
+  try { await inboxLoad(!!(share && (share.image || share.video))); } catch (e) {}
   try { dupScan(); } catch (e) {}
   show(true);
   if (share && share.importCarnitas) importMagazineCarnitas();
@@ -11048,7 +11225,8 @@ async function boot(){
   else if (share && share.go && !share.add) go({name:share.go});
   else if (share && share.cook && !share.add) go({name:'cook'});
   // Batch 3 (Decision 1): a shared link, screenshot or video goes to the Inbox first, unless an unsaved form is waiting for it
-  else if (share && !share.timers && !share.importCarnitas && !share.add && !PREVIEW && (shareLink(share) || share.image || share.video) && !draftJoins(share)) await inboxAddShare(share);
+  // (an Inbox that couldn't keep it safely says so, and the share opens Save a recipe as before)
+  else if (share && !share.timers && !share.importCarnitas && !share.add && !PREVIEW && (shareLink(share) || share.image || share.video) && !draftJoins(share) && await inboxAddShare(share)) { /* in the Inbox */ }
   else if (share && !share.timers && !share.importCarnitas) { if (!resumeDraft(share)) openEditor(null, (share.title || share.text || share.url || share.video || share.image) ? share : null); }
   else if (!share) resumeDraft(null);
   setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500);

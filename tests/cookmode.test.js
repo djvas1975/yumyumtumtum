@@ -57,7 +57,12 @@ ok(su[3].length === 0, 'a food that isn\'t in the list isn\'t made up');
 const roast = { title: 'Instant Pot Pot Roast', ingredients: ['3 lb chuck roast'], steps: ['Sear the roast in a large skillet.', 'Put the roast in the slow cooker and cook on low 8 hours.', 'Shred with two forks.'], equipment: [] };
 let m = T.match(roast, K.gearFor(roast), { drafts: true });
 ok(JSON.stringify(m) === JSON.stringify({ 2: ['slow-cooker-safety'] }), 'slow cooker card on step 2 only; "Instant Pot" and "Pot Roast" in the title match nothing -> ' + JSON.stringify(m));
-ok(JSON.stringify(T.match(roast, K.gearFor(roast))) === '{}', 'cards still being checked (drafts) are never shown in the app');
+{ // 2.9.1: the three cards are checked; a card set back to draft is never shown
+  ok(JSON.stringify(T.match(roast, K.gearFor(roast))) === JSON.stringify({ 2: ['slow-cooker-safety'] }), 'a checked card shows in the app');
+  const sc = T.CARDS.find(c => c.id === 'slow-cooker-safety'), st = sc.status; sc.status = 'draft';
+  ok(JSON.stringify(T.match(roast, K.gearFor(roast))) === '{}', 'cards still being checked (drafts) are never shown in the app');
+  sc.status = st;
+}
 const ip = { title: 'Chili', ingredients: [], steps: ['Thaw the beef first.', 'Brown the beef using Saute on the Instant Pot.', 'Pressure cook on high pressure 15 minutes.', 'If you see Burn, release and stir.', 'Serve.'], equipment: [] };
 m = T.match(ip, K.gearFor(ip), { drafts: true });
 ok(m[1] && m[1][0] === 'thaw-safely', 'thawing card on the step that says thaw');

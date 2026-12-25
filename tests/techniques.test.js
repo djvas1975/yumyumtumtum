@@ -24,6 +24,30 @@ T.CARDS.forEach(c => {
   ok(!/\b(always safe|never unsafe|guaranteed)\b/i.test(text), name + ': no absolute safety promises');
 });
 ok(T.PLAN.length >= 25 && T.PLAN.every(p => p.length === 4), 'plan lists the next cards with a source to start from');
+
+// ---- corrective patch 2.9.1 (Dec 24, 2026): the three cards rebuilt from the verified official sources ----
+const C = id => T.CARDS.find(c => c.id === id);
+const shown = c => [c.title].concat(c.steps, c.cues, c.mistakes, c.safety).join(' | ');
+['thaw-safely', 'slow-cooker-safety', 'pressure-cooker-burn'].forEach(id => {
+  const c = C(id);
+  ok(c && c.status === 'checked' && c.reviewed === '2026-12-24', id + ': checked against the verified sources on Dec 24, 2026');
+  ok(c && Array.isArray(c.hidden) && c.hidden.length >= 1, id + ': says what was left out on purpose (never shown)');
+});
+const thaw = shown(C('thaw-safely')), slow = shown(C('slow-cooker-safety')), burn = shown(C('pressure-cooker-burn'));
+ok(/three safe ways: in the refrigerator, in cold water, or in the microwave/.test(thaw) && /about 50% longer/.test(thaw), 'thawing: the three safe ways, and cooking from frozen takes about 50% longer (FSIS)');
+ok(/Change the water every 30 minutes/.test(thaw) && /1 pound can thaw in an hour or less, 3 to 4 pounds in 2 to 3 hours/.test(thaw) && /30 minutes a pound/.test(thaw), 'thawing: cold water changed every 30 minutes, with FSIS times');
+ok(/every 4 to 5 pounds/.test(thaw) && /pound of ground meat needs a full day/.test(thaw), 'thawing: refrigerator times from FSIS (turkey 24 hours per 4 to 5 pounds)');
+ok(/within a day or two/.test(thaw) && /within 3 to 5 days/.test(thaw) && /refrozen without cooking/.test(thaw) && /cooked before it's refrozen/.test(thaw), 'thawing: after-thaw days and refreezing as FSIS says');
+ok(!/ice crystals/i.test(thaw) && !/minutes per pound in the microwave/i.test(thaw), 'thawing: the unverified "no ice crystals" cue is gone');
+ok(/at least half full and no more than two-thirds full/.test(slow) && /vegetables in first/.test(slow) && /Thaw meat and poultry before/.test(slow), 'slow cooker: thaw first, vegetables first, half to two-thirds full (MSU, FoodSafety.gov)');
+ok(/145°F with a 3-minute rest/.test(slow) && /160°F for ground meat/.test(slow) && /165°F for poultry/.test(slow), 'slow cooker: thermometer temperatures exactly as FoodSafety.gov gives them');
+ok(/between 40°F and 140°F/.test(slow) && /140°F or above in a preheated slow cooker/.test(slow) && /Don't reheat leftovers in the slow cooker/.test(slow) && /within 2 hours \(1 hour if it's above 90°F\)/.test(slow), 'slow cooker: danger zone, 140°F hold, no reheating, 2-hour rule');
+ok(!/steaming/i.test(slow) && !/power/i.test(slow), 'slow cooker: the unverified "heat until steaming" step and power-outage advice are hidden');
+ok(/high temperature at the bottom of the inner pot/.test(burn) && /Starch stuck to the bottom/.test(burn) && /Turn the multicooker off, release the pressure the way the recipe says/.test(burn) && /wooden or silicone scraper/.test(burn), 'Instant Pot: Food burn steps as the Duo manual gives them');
+ok(/float valve is up, and never force the lid open/.test(burn), 'Instant Pot: the manual\'s lid rule');
+ok(!/\bmL\b|\bml\b|cups? of (thin )?liquid|Sealing|Venting|tomato sauce|OvHt/i.test(burn) && !C('pressure-cooker-burn').sources.some(s => /Test Kitchen/.test(s.org)), 'Instant Pot: no model-specific liquid amounts, Sealing restart, sauce-on-top tip or non-maker source');
+ok(C('pressure-cooker-burn').sources.every(s => s.org === 'Instant Brands'), 'Instant Pot: only the maker\'s own manual');
+
 ok(T.PLAN.every(p => !ids.has(p[0])), 'plan and written cards don\'t overlap');
 
 console.log(fails ? '\n' + fails + ' failed' : '\nall passed');

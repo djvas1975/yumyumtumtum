@@ -82,7 +82,7 @@ async function boot(){
     return;
   }
   await startLocal();
-  try { await inboxLoad(); } catch (e) {}
+  try { await inboxLoad(!!(share && (share.image || share.video))); } catch (e) {}
   try { dupScan(); } catch (e) {}
   show(true);
   if (share && share.importCarnitas) importMagazineCarnitas();
@@ -91,7 +91,8 @@ async function boot(){
   else if (share && share.go && !share.add) go({name:share.go});
   else if (share && share.cook && !share.add) go({name:'cook'});
   // Batch 3 (Decision 1): a shared link, screenshot or video goes to the Inbox first, unless an unsaved form is waiting for it
-  else if (share && !share.timers && !share.importCarnitas && !share.add && !PREVIEW && (shareLink(share) || share.image || share.video) && !draftJoins(share)) await inboxAddShare(share);
+  // (an Inbox that couldn't keep it safely says so, and the share opens Save a recipe as before)
+  else if (share && !share.timers && !share.importCarnitas && !share.add && !PREVIEW && (shareLink(share) || share.image || share.video) && !draftJoins(share) && await inboxAddShare(share)) { /* in the Inbox */ }
   else if (share && !share.timers && !share.importCarnitas) { if (!resumeDraft(share)) openEditor(null, (share.title || share.text || share.url || share.video || share.image) ? share : null); }
   else if (!share) resumeDraft(null);
   setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500);

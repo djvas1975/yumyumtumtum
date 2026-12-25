@@ -105,6 +105,7 @@ const shot = (p, n) => p.screenshot({ path: path.join(SP, n + '.png') });
   const errs = [];
   const page = async (scheme, ua) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme || 'light', serviceWorkers: 'block', userAgent: ua });
+    await c.addInitScript(() => { try { if (!localStorage.getItem('yyt-gemini-v1')) localStorage.setItem('yyt-gemini-v1', 'auto'); } catch (e) {} });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.route(/yumyumtumtum\.vercel\.app\/api\/video/, serveApi);
     await p.route(/generativelanguage\.googleapis\.com\/upload\//, serveUpload);
@@ -221,7 +222,9 @@ const shot = (p, n) => p.screenshot({ path: path.join(SP, n + '.png') });
   await shot(d, '8-preview-dark');
 
   // ---- 7. Share > YumYum through the real service worker: a video, and a plain link like before ----
+  // these phones said yes to reading shared screenshots and videos automatically (the first-use choice itself: inbox-safety.playwright.js)
   const sc = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await sc.addInitScript(() => { try { if (!localStorage.getItem('yyt-gemini-v1')) localStorage.setItem('yyt-gemini-v1', 'auto'); } catch (e) {} });
   await sc.route(/yumyumtumtum\.vercel\.app\/api\/video/, serveApi);
   await sc.route(/generativelanguage\.googleapis\.com\/upload\//, serveUpload);
   await sc.route(/fonts\.g|vercel\.app\/api\/(recipe|discover|cook|image|similar|backup)/, r => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":true,"items":[],"kind":"none"}' }));

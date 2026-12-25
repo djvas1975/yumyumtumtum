@@ -90,6 +90,7 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('http://localhost:8792/'); await p.waitForTimeout(500);
     await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await p.evaluate(() => localStorage.setItem('yyt-gemini-v1', 'auto')); // this phone said yes to automatic reading (the first-use choice is tested in inbox-safety.playwright.js)
     await p.reload(); await p.waitForTimeout(900);
     await p.evaluate(() => { window.__t.putSettings({ name: 'Dave' }); window.__t.IB_RETRY[0] = 400; window.__t.IB_RETRY[1] = 400; window.__t.IB_RETRY[2] = 400; });
     return { c, p };

@@ -69,6 +69,8 @@ const A = {
   'vf-photo': () => { const j = F && F.vf; if (!j || !j.res) return; j.stage = 'write'; j.photoOnly = true; renderVF(); addDishPhoto(j, j.res).catch(() => false).then(ok => dishPhotoDone(j, ok)); },
   'vf-yt': () => { const id = vfYt(); if (id) vfStart({youtube:id}); },
   'vf-cancel': () => { vfCancel(); renderVF(); renderDet(); toast('Stopped.'); },
+  'vf-askgo': () => vfAskGo(false),
+  'vf-askalways': () => vfAskGo(true),
   'vf-close': () => { vfCancel(); renderVF(); renderDet(); },
   'vf-undo': () => vfUndo(),
   'clip-add': () => clipTry(false),
@@ -194,6 +196,7 @@ document.addEventListener('change', e => {
   else if (t.matches('input[data-gearck]')) gearToggle(t.dataset.gearck, t.checked);
   else if (t.matches('input[data-prep]')) prepChanged(t);
   else if (t.matches('input[data-pvib]')) pvInboxFiles(t);
+  else if (t.matches('input[data-gemauto]')) gemSet(t.checked ? 'auto' : 'ask');
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }

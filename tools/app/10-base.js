@@ -214,9 +214,9 @@ const IDB = {
       rq.onblocked = () => rej(new Error('blocked'));
     });
   },
-  req(store, mode, fn){
+  req(store, mode, fn, opts){
     return new Promise((res, rej) => {
-      const tx = IDB.db.transaction(store, mode); const r = fn(tx.objectStore(store));
+      const tx = opts ? IDB.db.transaction(store, mode, opts) : IDB.db.transaction(store, mode); const r = fn(tx.objectStore(store));
       tx.oncomplete = () => res(r ? r.result : undefined);
       tx.onerror = tx.onabort = () => rej(tx.error);
     });
@@ -224,6 +224,8 @@ const IDB = {
   all: s => IDB.req(s, 'readonly', st => st.getAll()).then(x => x || []),
   get: (s, k) => IDB.req(s, 'readonly', st => st.get(k)),
   put: (s, v, k) => IDB.req(s, 'readwrite', st => (k === undefined ? st.put(v) : st.put(v, k))),
+  // a write that's on disk when it resolves ('strict' durability where the browser offers it; others ignore the option)
+  putStrict: (s, v, k) => IDB.req(s, 'readwrite', st => (k === undefined ? st.put(v) : st.put(v, k)), {durability: 'strict'}),
   del: (s, k) => IDB.req(s, 'readwrite', st => st.delete(k))
 };
 const clone = o => JSON.parse(JSON.stringify(o));

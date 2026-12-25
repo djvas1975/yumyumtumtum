@@ -24,7 +24,9 @@ const R2 = rec('r2', 'Thawed Berry Salad', { ingredients: ['2 cups berries'], st
   const go = async (r, t) => { await p.evaluate(x => window.__t.go(x), r); await p.waitForTimeout(t || 500); };
   const chips = () => p.$$eval('.tipchip', a => a.map(e => e.textContent.trim()));
 
-  ok(await p.evaluate(() => window.YTech.CARDS.every(c => c.status !== 'checked')), 'today every card is a draft');
+  // 2.9.1: the three cards are checked (ChatGPT's verified sources); a card set back to draft must vanish everywhere
+  ok(await p.evaluate(() => window.YTech.CARDS.length === 3 && window.YTech.CARDS.every(c => c.status === 'checked')), 'the three cards are checked');
+  await p.evaluate(() => { window.YTech.CARDS.forEach(c => { c._st = c.status; c.status = 'draft'; }); window.__t.refresh(); });
   await go({ name: 'recipe', id: 'r1' });
   ok((await chips()).length === 0, 'drafts never show on the recipe page');
   await p.click('.startcook'); await p.waitForTimeout(600);
@@ -34,8 +36,8 @@ const R2 = rec('r2', 'Thawed Berry Salad', { ingredients: ['2 cups berries'], st
   await p.click('[data-act="cookleave"]'); await p.waitForTimeout(500);
   await go({ name: 'home' }); await p.click('[data-act="cookend"]'); await p.waitForTimeout(300); await go({ name: 'recipe', id: 'r1' });
 
-  // once ChatGPT has checked a card (simulated here), it shows
-  await p.evaluate(() => { window.YTech.CARDS.find(c => c.id === 'thaw-safely').status = 'checked'; window.YTech.CARDS.find(c => c.id === 'pressure-cooker-burn').status = 'checked'; window.__t.refresh(); });
+  // checked cards show
+  await p.evaluate(() => { window.YTech.CARDS.forEach(c => { c.status = c._st; delete c._st; }); window.__t.refresh(); });
   await p.waitForTimeout(400);
   const steps = await p.$$eval('#sec-steps .step', a => a.map(e => Array.from(e.querySelectorAll('.tipchip')).map(x => x.textContent.trim())));
   ok(steps[0].length === 1 && /^Technique tip · Thawing meat and poultry safely$/.test(steps[0][0]), 'a checked card shows under the step it\'s for, labeled Technique tip -> ' + JSON.stringify(steps[0]));
@@ -44,6 +46,7 @@ const R2 = rec('r2', 'Thawed Berry Salad', { ingredients: ['2 cups berries'], st
   await p.click('#sec-steps .step .tipchip'); await p.waitForTimeout(500);
   const sh = await p.$eval('#sheet', e => e.textContent);
   ok(/Thawing meat and poultry safely/.test(sh) && /What to do/.test(sh) && /Food safety/.test(sh) && /USDA FSIS: The Big Thaw/.test(sh) && /not made up by AI/.test(sh) && /checked against these pages on/.test(sh), 'the card sheet: steps, food safety, sources and the day checked');
+  ok(/Dec 24, 2026/.test(sh) && /Change the water every 30 minutes/.test(sh) && !/ice crystals/i.test(sh), 'the corrected thawing card (checked Dec 24, 2026; no unverified "ice crystals" cue)');
   await p.screenshot({ path: path.join(SP, 'tip-sheet.png') });
   await p.evaluate(() => document.querySelector('#sheet [data-act="closesheet"]').click()); await p.waitForTimeout(400);
   // the title doesn't count
