@@ -1,0 +1,85 @@
+// Turns the downloaded artifacts of one verification run into ci-verify/results/run-N/: summary.md, every suite's log,
+// the layout findings (and the screenshots of any finding). Usage: node summarize.js <artifacts dir> <out dir> <sha> <run url>
+const fs = require('fs'), path = require('path');
+const [DL, OUT, SHA, RUN] = process.argv.slice(2);
+fs.mkdirSync(path.join(OUT, 'logs'), { recursive: true });
+const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } };
+
+// what each suite gave on the frozen candidate in Claude's own run (QA report v1.1, Dec 24, 2026)
+const OFFLINE = { 'backup.contract': 33, backup: 38, captions: 63, cook: 77, crafts: 40, 'discover-lanes': 41, discover: 10, 'holidays-yum': 40,
+  holidays: 31, kitchen: 83, list: 17, music: 71, practice: 24, preserve: 10, 'preview-isolation': 736, print: 50, 'qa-blockers': 42, 'qa-v10': 47,
+  'qa-v11': 35, reader: 50, similar: 17, supplies: 34, 'sw-preview': 63, 'sync-engine': 67, techniques: 35, timers: 17, video: 68 };
+const BROWSER = { sync: 60, 'legacy-harness': 37, 'compat-matrix': 9, 'qa-blockers': 19, 'qa-v10': 23, 'qa-v11': 11, 'tw2-lost': 9, 'tw2-soak': 5,
+  'batch2-compat': 13, 'app-preview': 68, 'sw-preview': 26, home: 60, foryou: 23, 'foryou-filters': 21, holidays: 18, 'holidays-hub': 12,
+  'holiday-tags': 19, 'search-switch': 8, print: 28, 'print-app': 33, video: 95 };
+const count = log => {
+  if (log == null) return { pass: 0, fail: 0, missing: true };
+  const m = log.match(/^(\d+) passed, (\d+) failed/m);
+  if (m) return { pass: +m[1], fail: +m[2] };
+  return { pass: (log.match(/^PASS /gm) || []).length, fail: (log.match(/^FAIL /gm) || []).length, note: (log.match(/^NOTE /gm) || []).length, info: (log.match(/^INFO /gm) || []).length };
+};
+const L = [], rows = [];
+let okSuites = 0, allSuites = 0, totalPass = 0, totalFail = 0;
+
+// offline
+const integ = read(path.join(DL, 'offline', 'integrity.txt')) || '(missing)';
+const exits = {}; (read(path.join(DL, 'offline', 'exit.txt')) || '').trim().split('\n').filter(Boolean).forEach(l => { const [n, e] = l.split(' '); exits[n] = +e; });
+let offPass = 0, offFail = 0, offOk = 0;
+const offRows = Object.keys(Object.assign({}, OFFLINE, exits)).sort().map(n => {
+  const log = read(path.join(DL, 'offline', n + '.log')); if (log != null) fs.writeFileSync(path.join(OUT, 'logs', 'offline-' + n + '.log'), log);
+  const c = count(log), want = OFFLINE[n], good = exits[n] === 0 && !c.fail && !c.missing && (want == null || c.pass === want);
+  offPass += c.pass; offFail += c.fail; if (good) offOk++;
+  return '| ' + n + ' | ' + (c.missing ? 'missing' : c.pass + (c.fail ? ' / **' + c.fail + ' failed**' : '')) + ' | ' + (want == null ? 'new' : want) + ' | ' + (exits[n] == null ? '?' : exits[n]) + ' | ' + (good ? 'pass' : '**CHECK**') + ' |';
+});
+
+// browser and layout
+let env = '';
+const brRows = Object.keys(BROWSER).concat(['layout-new', 'layout-prev']).map(n => {
+  const dir = path.join(DL, 'b-' + n), log = read(path.join(dir, 'log.txt')), ex = (read(path.join(dir, 'exit.txt')) || '').trim().split(' ');
+  if (log != null) fs.writeFileSync(path.join(OUT, 'logs', n + '.log'), log);
+  if (!env) env = read(path.join(dir, 'env.txt')) || '';
+  const wt = (read(path.join(dir, 'worktree-after.txt')) || '').trim();
+  const c = count(log), want = BROWSER[n], code = ex[1] === undefined ? '?' : ex[1], secs = ex[2] || '?';
+  let good;
+  if (n === 'layout-prev') good = code === '0';
+  else good = code === '0' && !c.fail && !c.missing && (want == null || c.pass === want);
+  if (!/^layout/.test(n)) { allSuites++; if (good) okSuites++; totalPass += c.pass; totalFail += c.fail; }
+  const extra = [c.info ? c.info + ' INFO' : '', c.note ? c.note + ' notes' : '', wt ? 'files changed: ' + wt.replace(/\n/g, ', ') : ''].filter(Boolean).join('; ');
+  const status = n === 'layout-prev' ? 'baseline only' : n === 'layout-new' ? (good ? 'no findings' : 'findings, see below') : good ? 'pass' : '**CHECK**';
+  return '| ' + n + ' | ' + (c.missing ? 'missing' : c.pass + (c.fail ? ' / ' + (/^layout/.test(n) ? '' : '**') + c.fail + (n === 'layout-new' ? ' with findings' : ' failed**') : '') + (c.note ? ' / ' + c.note + ' with findings' : '')) + ' | ' + (want == null ? (n === 'layout-prev' ? '2.7.1, for comparison' : 'new check') : want) + ' | ' + code + ' | ' + secs + ' s | ' + status + (extra ? ' (' + extra.replace(/\d+ notes;? ?/, '') + ')' : '') + ' |';
+});
+
+// layout findings, and the screenshots that go with them
+const lf = f => { try { return JSON.parse(read(f)); } catch (e) { return null; } };
+const LN = lf(path.join(DL, 'b-layout-new', 'layout', 'findings.json')), LP = lf(path.join(DL, 'b-layout-prev', 'layout', 'findings.json'));
+const keyOf = (x, p) => x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + p.replace(/ \d+x\d+.*$/, '');
+const prevKeys = new Set(); if (LP) LP.findings.forEach(x => (x.problems || []).forEach(p => p.split(/: |, /).forEach(q => prevKeys.add(x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + q.replace(/ \d+x\d+.*$/, '')))));
+const findRows = [];
+if (LN) {
+  fs.writeFileSync(path.join(OUT, 'layout-findings-new.json'), JSON.stringify(LN, null, 1));
+  if (LP) fs.writeFileSync(path.join(OUT, 'layout-findings-2.7.1.json'), JSON.stringify(LP, null, 1));
+  LN.findings.forEach(x => {
+    (x.problems || []).forEach(p => {
+      const items = p.replace(/^[^:]*: /, '').split(', ');
+      const before = items.filter(q => prevKeys.has(x.size + ' ' + x.screen.replace(/^\d+-/, '') + ' ' + q.replace(/ \d+x\d+.*$/, ''))).length;
+      findRows.push('| ' + x.size + ' | ' + x.screen + ' | ' + p.replace(/\|/g, '/') + ' | ' + (LP ? (before === items.length ? 'yes, all' : before ? before + ' of ' + items.length : 'no') : '?') + ' |');
+    });
+  });
+}
+
+L.push('# YumYum: independent browser verification on GitHub Actions', '');
+L.push('- **Commit checked:** `' + SHA + '` (read-only; nothing built, committed or deployed from it)');
+L.push('- **Run:** ' + RUN);
+L.push('- **Machines:** GitHub-hosted, a fresh one per suite. ' + env.trim().split('\n').join('; '));
+L.push('- **Network:** the live app, the live API and Gemini were blocked in /etc/hosts on every machine, so no test could reach Dave\'s data.', '');
+L.push('## Result', '');
+L.push('- Offline: ' + offOk + ' of ' + offRows.length + ' suites as expected, ' + offPass + ' checks passed, ' + offFail + ' failed (expected 1,839 passed).');
+L.push('- Browser: ' + okSuites + ' of ' + allSuites + ' suites as expected, ' + totalPass + ' checks passed, ' + totalFail + ' failed (expected 21 of 21, 597 passed).');
+L.push('- Layout pass findings on the candidate: ' + (LN ? LN.fails + ' of ' + LN.checks + ' looks' : 'missing') + (LP ? '; on 2.7.1 (for comparison): ' + LP.fails + ' of ' + LP.checks : '') + '.', '');
+L.push('## Integrity', '', '```', integ.trim(), '```', '');
+L.push('## Offline suites', '', '| Suite | Passed | Expected | Exit | Status |', '|---|---|---|---|---|'); L.push.apply(L, offRows); L.push('');
+L.push('## Browser suites', '', '| Suite | Passed | Expected | Exit | Time | Status |', '|---|---|---|---|---|---|'); L.push.apply(L, brRows); L.push('');
+L.push('## Layout findings on the candidate', '', 'Each look checks: nothing wider than the screen, nothing behind the bottom bar or under the side rail, tap areas of 44 px or more (a widened tap area counts), no page or console errors. "Also in 2.7.1" compares with the same look on the live build.', '');
+if (findRows.length) { L.push('| Size | Screen | Finding | Also in 2.7.1 |', '|---|---|---|---|'); L.push.apply(L, findRows); } else L.push(LN ? 'None.' : '(the layout pass gave no results)');
+L.push('', 'Contact sheets of every look (each size, light and dark) are in `sheets/`, every log in `logs/`.');
+fs.writeFileSync(path.join(OUT, 'summary.md'), L.join('\n') + '\n');
