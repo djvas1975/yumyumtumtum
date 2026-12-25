@@ -200,11 +200,15 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
   G.busy = 0;
   await p.click('.ibitem:first-of-type [data-act="ibretry"]');
   ok(await waitState(p, 'ready', 20000), 'Try again reads it');
-  // one tap Save of a screenshot item
-  const shotId = (await items(p))[0].id;
-  await p.click('.ibitem[data-ibid="' + shotId + '"] [data-act="ibsave"]'); await p.waitForTimeout(800);
+  // the same recipe as one already saved (B3.5): the item says so and offers Compare and Keep both instead of Save
+  const shotId = (await items(p))[0].id, shotSel = '.ibitem[data-ibid="' + shotId + '"]';
+  ok(/Looks like one you have/.test(await p.$eval(shotSel, e => e.textContent)) && !!(await p.$(shotSel + ' [data-act="ibcompare"]')) && !!(await p.$(shotSel + ' [data-act="ibsave1"]')) && !(await p.$(shotSel + ' [data-act="ibsave"]')),
+    'a screenshot of a recipe already saved says Looks like one you have, with Compare and Keep both (no plain Save)');
+  await p.click(shotSel + ' [data-act="ibsave1"]'); await p.waitForTimeout(800);
   rs = await recipes(p);
-  ok(rs.filter(r => r.title === 'Crack Chicken Penne' && r.ai === 'image' && r.src === '@tia_lupe').length === 2, 'one tap Save of a screenshot keeps Gemini\'s note and who posted it');
+  ok(rs.filter(r => r.title === 'Crack Chicken Penne' && r.ai === 'image' && r.src === '@tia_lupe').length === 2, 'Keep both saves it in one tap, with Gemini\'s note and who posted it');
+  ok(await p.evaluate(() => { const a = window.__t.list().filter(r => r.title === 'Crack Chicken Penne').sort((x, y) => (y.createdAt || '').localeCompare(x.createdAt || '')); return a.length === 2 && Array.isArray(a[0].notDup) && a[0].notDup.indexOf(a[1].id) >= 0 && !a[1].notDup; }),
+    'the new one remembers it isn\'t a duplicate of the first (notDup), and the first is unchanged');
   await p.click('.ibitem[data-ibid="' + busyOk + '"] [data-act="ibskip"]').catch(() => {}); await p.waitForTimeout(300);
 
   // ---- 6. Open now: straight to the usual form, as before; saving there empties the item ----
@@ -237,7 +241,10 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
   READS['https://example.com/birria-2/'] = READS['https://example.com/pozole/'];
   const offId = (await items(p))[1].id;
   await p.click('.ibitem[data-ibid="' + offId + '"] [data-act="ibsave"]'); await p.waitForTimeout(700);
-  ok((await recipes(p)).filter(r => r.url === 'https://www.tiktok.com/@cook/video/7404617088431557931').length === 2, 'Save link saves it as a link (Get it later on the recipe page)');
+  // the same link was saved earlier, so it asks first (B3.5): Already in My Yums, Open it / Save another copy / Skip
+  ok(/Already in My Yums/.test(await p.$eval('#modal', e => e.textContent).catch(() => '')) && !!(await p.$('#modal [data-dup="both"]')), 'the same link as a saved recipe asks first: Already in My Yums');
+  await p.click('#modal [data-dup="both"]'); await p.waitForTimeout(700);
+  ok((await recipes(p)).filter(r => r.url === 'https://www.tiktok.com/@cook/video/7404617088431557931').length === 2, 'Save another copy saves it as a link (Get it later on the recipe page)');
   await c.setOffline(false); await p.evaluate(() => window.dispatchEvent(new Event('online')));
   ok(await waitState(p, 'ready', 15000), 'back online, the waiting link is read by itself');
 
@@ -247,7 +254,9 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
   ok(it[0].kind === 'video' && it[0].n === 1, 'a shared video becomes an Inbox item');
   ok(await waitState(p, 'ready', 30000), 'Gemini gets the video and reads it -> Ready');
   const vid = (await items(p))[0].id;
-  await p.click('.ibitem[data-ibid="' + vid + '"] [data-act="ibsave"]'); await p.waitForTimeout(800);
+  // the pretend Gemini writes the same Crack Chicken Penne again, so it's marked as one you have: Keep both saves it
+  ok(/Looks like one you have/.test(await p.$eval('.ibitem[data-ibid="' + vid + '"]', e => e.textContent)), 'the video\'s recipe matches one saved earlier: Looks like one you have');
+  await p.click('.ibitem[data-ibid="' + vid + '"] [data-act="ibsave1"]'); await p.waitForTimeout(800);
   ok((await recipes(p)).some(r => r.ai === 'file'), 'Save keeps "Gemini wrote this from the video"');
 
   // ---- 10. the screenshot rescue: a form waiting for a screenshot still takes it ----

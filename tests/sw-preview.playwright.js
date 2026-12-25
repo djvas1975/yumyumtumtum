@@ -131,6 +131,10 @@ function server(port, pick) {
     await p.waitForTimeout(1500);
     r.shareUrl = p.url().replace(/^http:\/\/localhost:\d+/, '');
     r.form = await p.evaluate(() => { const e = document.querySelector('#f-url'), t = document.querySelector('#f-title'); return e ? e.value + ' | ' + (t ? t.value : '') : ''; });
+    // since Batch 3 (Decision 1) the page puts a shared link in the Inbox instead of opening the form; the worker's part
+    // (taking the post, redirecting to ./?title=&url=) is what's compared with 2.6
+    r.inbox = await p.evaluate(() => Array.from(document.querySelectorAll('.ibitem')).map(e => (e.querySelector('b') || {}).textContent + ' | ' + (e.querySelector('small') || {}).textContent).join());
+    r.toast = await p.evaluate(() => (document.querySelector('#toast') || {}).textContent || '');
     await c.setOffline(true); await p.goto('http://localhost:' + port + '/'); await p.waitForTimeout(1500);
     r.offline = await p.evaluate(() => !!document.querySelector('#tabs') && document.querySelector('#tabs').children.length > 0);
     r.errs = errs.length;
@@ -139,11 +143,14 @@ function server(port, pick) {
   for (const name of ['branch', '2.6']) {
     const r = real[name];
     ok(r.ctl && r.regs === '/' && r.yyt === 1, name + ': the worker takes over the page and saves one offline copy');
-    ok(r.shareUrl === '/' && r.form === 'https://www.example.com/shared-test/ | Shared test', name + ': a shared link (posted to ./share-in) opens Save a recipe with the link and name (' + r.form + ')');
+    ok(r.shareUrl === '/', name + ': a shared link (posted to ./share-in) is taken by the worker and the app opens (' + r.shareUrl + ')');
+    if (name === '2.6') ok(r.form === 'https://www.example.com/shared-test/ | Shared test', name + ': it opens Save a recipe with the link and name (' + r.form + ')');
+    else ok(/^Shared test \| example\.com/.test(r.inbox) && /Added to your Inbox/.test(r.toast) && !r.form, name + ': it lands in the Inbox with the link and name, "Added to your Inbox · Open now" (Batch 3, Decision 1) (' + r.inbox + ' / ' + r.toast + ')');
     ok(r.offline, name + ': opens with no connection');
   }
   ok(real.branch.pv === false, 'branch copy runs as the real app');
-  ok(JSON.stringify(Object.assign({}, real.branch, { pv: 0, errs: 0 })) === JSON.stringify(Object.assign({}, real['2.6'], { pv: 0, errs: 0 })), 'the real app\'s worker behaves exactly like 2.6\'s');
+  const W = r => Object.assign({}, r, { pv: 0, errs: 0, form: 0, inbox: 0, toast: 0 }); // the worker's part only
+  ok(JSON.stringify(W(real.branch)) === JSON.stringify(W(real['2.6'])), 'the real app\'s worker behaves exactly like 2.6\'s (takes over, one offline copy, takes the share, opens offline)');
   ok(real.branch.errs === 0 && real['2.6'].errs === 0, 'no page errors on either');
 
   await b.close(); [A, B, C].forEach(x => x.s.close());
