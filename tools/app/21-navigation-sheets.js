@@ -26,6 +26,8 @@ function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
   try { stopForYou(r); } catch (e) {}
+  try { svPrune(); } catch (e) {}
+  try { cookRoute(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -37,6 +39,7 @@ function mountView(r){
   if (r.name === 'discover') { mountDiscover(r); return; }
   if (r.name === 'cook') { mountCook(r); return; }
   if (r.name === 'list') { mountList(r); return; }
+  if (r.name === 'cookmode') { cookWakeOn(); return; }
   if (r.name === 'cat') { loadFeed('k:' + r.key); return; }
   if (r.name === 'hol') { if (r.key !== '_all' && holById(r.key)) loadFeed(holKey(r)); return; }
   if (r.name !== 'search') return;
@@ -54,7 +57,7 @@ function refresh(){
     rq = 0;
     const r = cur();
     if (r.name === 'search' && $('#results')) renderResults();
-    else if (!(document.activeElement && ['myname', 'dq', 'pq', 'neverin', 'gq', 'hname', 'simq'].indexOf(document.activeElement.id) >= 0)) {
+    else if (!(document.activeElement && ['myname', 'dq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote'].indexOf(document.activeElement.id) >= 0)) {
       const y = window.scrollY; const sx = {};
       $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
       $('#view').innerHTML = (V[r.name] || V.home)(r);
@@ -73,8 +76,8 @@ function navHTML(){
   return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
     + '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
     + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
-    + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span></button>'
-    + '<button class="tab rail-only" data-tab="inbox" hidden>' + icon('inbox') + '<span>Inbox</span></button>'
+    + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span><b class="tbadge" id="ybadge" hidden></b></button>'
+    + '<button class="tab rail-only" data-tab="inbox">' + icon('inbox') + '<span>Inbox</span><b class="tbadge" id="ibadge" hidden></b></button>'
     + '<button class="tab rail-only" data-tab="plan" hidden>' + icon('cal') + '<span>Plan</span></button>'
     + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
     + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
@@ -84,9 +87,12 @@ function navHTML(){
     + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){
-  const n = cur().name; const active = n === 'col' ? 'yums' : n;
+  const n = cur().name; const active = n === 'col' ? 'yums' : (n === 'inbox' && innerWidth < 768) ? 'yums' : n;
   $$('.tab').forEach(b => { const on = b.dataset.tab === active; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const lb = $('#lbadge'); if (lb) { const n = groceryList().filter(x => !x.done).length; lb.hidden = !n; lb.textContent = n > 99 ? '99+' : n; }
+  // Batch 3: the Inbox's count on the Yums tab (phones) and on the rail's Inbox (tablets)
+  const ni = typeof inboxCount === 'function' ? inboxCount() : 0;
+  ['#ybadge', '#ibadge'].forEach(s => { const b = $(s); if (b) { b.hidden = !ni; b.textContent = ni > 99 ? '99+' : ni; b.setAttribute('aria-label', ni + ' in the Inbox'); } });
 }
 
 /* ---------- search rendering ---------- */
@@ -241,7 +247,10 @@ function printOpts(r, p){
     source: src.charAt(0) === '@' && r.platform !== 'none' ? src + ' on ' + plat(r).name : src,
     photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes, nutrition: !!p.nutrition && hasNutrition(r),
     temps: (KH.temps || []).map(t => { const i = t.indexOf(': '); return i > 0 ? {name: t.slice(0, i), temp: t.slice(i + 2)} : null; }).filter(Boolean),
-    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date()
+    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date(),
+    // Batch 3: what the recipe page shows (servings and units) is what prints
+    scale: scaleOf(r.id), servings: baseServings(r) ? +(baseServings(r) * scaleOf(r.id)).toFixed(2) : 0,
+    units: !!unitsSys(), amount: (x, f) => { const v = viewLine(x, f, unitsSys()); return v.mark ? v.text + ' (as written)' : v.text; }, stepText: x => stepParts(r, x).text
   };
 }
 // Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and

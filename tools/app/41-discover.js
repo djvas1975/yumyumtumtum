@@ -225,6 +225,9 @@ async function saveDiscovered(id){
   if (have) { closeSheet(); go({name:'recipe', id:have}); return; }
   const d = detect(it.url); if (!d) return;
   const st = DISC.read.get(normUrl(it.url)) || {};
+  // Batch 3: looks like one you have? ask first (Keep both / Add as a version is kept on the new one)
+  const dd = typeof dupDiscover === 'function' ? await dupDiscover(it, st.j) : {go:true};
+  if (!dd.go) return;
   const r0 = {id:uid(), title:it.title.slice(0, 140), url:d.url, platform:d.platform, source:d.source, meal:[], time:0, servings:0, cuisine:'', tags:[], collections:[],
     ingredients:[], steps:[], srcNotes:[], equipment:[], notes:'', photoId:null, photoKey:null, photoData:null, photoUrl:null,
     rating:0, fav:false, madeCount:0, createdAt:now(), sample:false, found:'discover'};
@@ -232,6 +235,8 @@ async function saveDiscovered(id){
   if (it.hol) r0.hols = [it.hol];
   const r = st.j ? Object.assign(r0, importFields(r0, st.j)) : r0;
   if (!r.siteName) r.siteName = it.sourceName || '';
+  if (dd.ans) Object.assign(r, dupMark(r, dd.ans, dd.other));
+  try { dupSeen(r.id); } catch (e) {}
   DISC.savedNow.set(normUrl(it.url), r.id);
   putRecipe(r);
   learn(it, 0.5);
@@ -302,7 +307,7 @@ function forYouCtx(){
     rank: items => items.slice().sort((a, b) => (DISC.views.get(normUrl(a.url)) || 0) - (DISC.views.get(normUrl(b.url)) || 0)),
     url: normUrl, cuisineOf: it => guessCuisine({title:it.title}), catsOf: it => catsOf({title:it.title}),
     liked: {cuisines:new Set(topCuisines(P).map(k => k.slice(8))), families:new Set(Object.keys(fam).filter(k => fam[k] >= 2))},
-    gear: YFor.gearFromSaved(mine.map(r => r.title || ''), (Store.settings && Store.settings.gear) || []),
+    gear: gearLanes(mine.map(r => r.title || '')), // Batch 3: My kitchen decides once it's set
     season: {name:se.name.toLowerCase(), kw:se.kw}, holidayWords: new Set([].concat.apply([], HOLIDAYS.map(h => h.kw))),
     kitchen: hasKitchen()
   };

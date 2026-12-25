@@ -13,7 +13,7 @@
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '2.8.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '2.9.3', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -167,6 +167,7 @@ async function syncApplyBox(m){
     if (JSON.stringify(YSync.canon(next)) !== JSON.stringify(YSync.canon(Store.settings))) { Store.settings = next; persist('meta', 'settings', next); n++; }
     SYNC.gone = Object.assign({}, m.gone); SY.gonev = Object.assign({}, m.gonev); SYNC.keyT = Object.assign({}, m.keyT); SY.keyH = Object.assign({}, m.keyH); SY.held = Object.assign({}, m.held);
   } finally { SYNC_APPLY = false; saveSync(); saveSY(); }
+  if (n) { try { dupScan(); } catch (e) {} } // Batch 3: recipes from the other device that look like ones here
   if (n) refresh();
   return n;
 }

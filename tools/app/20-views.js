@@ -11,6 +11,7 @@ V.home = () => {
   // Yums and in Browse your Yums' chips.
   const mine = all.filter(r => !r.sample), toBuy = groceryList().filter(x => !x.done).length;
   return head + '<div class="wrap">' + greet
+    + continueCookHTML()
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
     + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'Yum') + (canRead() ? ' or find new ones' : '') + '</span></button>'
     + '<button class="bs-ing" data-go="cook">Ingredients</button></div>'
@@ -84,7 +85,7 @@ V.yums = () => {
   const cols = customCols();
   const made = all.filter(r => r.madeCount > 0).length;
   return '<header class="topbar"><div class="wrap headrow yhead"><div><h1 class="title">Your Yums</h1><p class="ph-sub">' + plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : '') + '</p></div><button class="btn ghost sm" data-act="newcol">' + icon('plus') + 'New</button></div></header>'
-    + '<div class="wrap">'
+    + '<div class="wrap">' + inboxSecHTML() + dupPairsHTML()
     + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'recipe') + '</span></button>' : '')
     + '<div class="smartgrid">' + smart + '</div>'
     + '<section class="sec"><div class="sec-h"><h2>Categories</h2></div>' + yumsCatsHTML(all) + '</section>'
@@ -157,6 +158,7 @@ V.recipe = (rt) => {
     + (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples from the Me tab.</p>' : '')
     + '<div class="stats">' + stat(timeShort(r.time), 'Total time') + stat(r.servings || '—', 'Servings') + stat(nIng || '—', 'Ingredients') + stat(r.madeCount || 0, 'Times made') + '</div>'
     + (times ? '<p class="subtimes">' + esc(times) + '</p>' : '')
+    + (nSteps ? '<button class="btn primary wide startcook" data-act="cookstart" data-id="' + esc(r.id) + '">' + icon('pot') + (cookState() && cookState().id === r.id ? 'Continue cooking' : 'Start cooking') + '</button>' : '')
     + recipeReviewHTML(r);
   if (wantsMore) {
     const vid = isVideo(r);
@@ -172,9 +174,8 @@ V.recipe = (rt) => {
   if (jumps.length > 1) h += '<div class="jumps scroll-x">' + jumps.map(x => '<button class="chip" data-jump="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   // ingredients
   const SW = nIng ? ingSwaps(ing) : [];
-  if (nIng) h += '<div class="block" id="sec-ing"><h2>Ingredients <span class="muted">' + nIng + '</span></h2>' + aiNoteHTML(r) + (hasKitchen() ? khaveHTML(kitchenMatch(r)) + swapNowHTML(SW) : '') + '<ul class="ing">'
-    + ing.map((x, i) => isHead(x) ? '<li class="ihead">' + esc(x.slice(3)) + '</li>' : '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'
-      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + 'Swap</button>' : '') + '</li>').join('') + '</ul>'
+  if (nIng) h += '<div class="block" id="sec-ing"><h2>Ingredients <span class="muted">' + nIng + '</span>' + (scaleOf(r.id) !== 1 ? '<button class="linkbtn sm svorig" data-act="svorig">Show original</button>' : '') + '</h2>' + svHTML(r) + aiNoteHTML(r) + (hasKitchen() ? khaveHTML(kitchenMatch(r)) + swapNowHTML(SW) : '') + '<ul class="ing">'
+    + ingRowsHTML(r, checked, SW) + '</ul>'
     + '<button class="btn ghost wide tolist" data-act="tolist" data-id="' + esc(r.id) + '">' + icon('cart') + 'Add to grocery list</button>'
     + onListHTML(r)
     + (r.captionCut ? cutNote(r) : '') + '</div>';
@@ -186,11 +187,12 @@ V.recipe = (rt) => {
     h += '<div class="block" id="sec-steps"><h2>Directions <span class="muted">' + nSteps + ' steps</span></h2>'
       + (!nIng ? aiNoteHTML(r) : '')
       + (sf ? '<div class="fromnote"><span>These steps are from a similar recipe, <a href="' + esc(sf.url) + '" target="_blank" rel="noopener noreferrer">' + esc(sf.title) + '</a>' + (sf.sourceName ? ' on ' + esc(sf.sourceName) : '') + ', not ' + (isVideo(r) ? 'this video' : 'the original') + '.</span><button class="linkbtn sm" data-act="unsimilar" data-id="' + esc(r.id) + '">Take them out</button></div>' : '')
+      + stepTipsHTML(r, -1, 'page')
       + '<ol class="steps">'
       + steps.map((x, i) => { if (isHead(x)) return '<li class="shead">' + esc(x.slice(3)) + '</li>'; const k = ++n;
         const tt = stepTimes(x).map(o => '<button class="tchip" data-tstart="' + o.ms + '" data-tname="Step ' + k + '" data-tsub="' + esc(r.title || '') + '" data-trid="' + esc(r.id) + '" aria-label="Start a ' + esc(o.label) + ' timer">' + icon('timer') + esc(o.label) + '</button>').join('');
-        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(x) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + '</div></li>'; }).join('')
-      + '</ol><p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
+        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + stepHTML(r, x) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + stepTipsHTML(r, i, 'page') + '</div></li>'; }).join('')
+      + '</ol>' + (stepMarks(r) ? '<p class="hint qnote"><span class="aswr">as written</span><span>YumYum can\'t tell what these amounts in the steps are for, so they aren\'t changed. Check them against the ingredients.</span></p>' : '') + '<p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
       + '<button class="btn ghost printrow" data-act="print" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print recipe</span></button></div>';
   } else {
     if (r.caption && !nIng) h += '<div class="block"' + (wantsMore ? ' id="sec-steps"' : '') + '><h2>From the ' + (isVideo(r) ? 'video' : 'post') + '\'s caption</h2><p class="caption">' + esc(r.caption) + '</p>' + (r.captionCut ? cutNote(r) : '') + '</div>';
@@ -238,6 +240,8 @@ V.me = () => {
     + '<div class="statrow">' + mini(all.length, 'Recipes') + mini(Store.cols.size, 'Collections') + mini(vids, 'Videos') + mini(cooked, 'Times cooked') + '</div>'
     + (installEvt ? '<section class="panel"><h2>Put it on your home screen</h2><p>Installs YumYum as an app with its own icon. It also shows up when you tap Share in TikTok, Instagram, YouTube, or Chrome.</p><div class="acts"><button class="btn primary" data-act="install">' + icon('download') + 'Install app</button></div></section>' : '')
     + tastePanel()
+    + kitchenPanel()
+    + geminiPanel()
     + sharePanel()
     + cloudPanel()
     + '<section class="panel"><h2>Backup file</h2><p>One file with every recipe, collection, and photo. Keep a copy somewhere safe, like Google Drive or iCloud.</p><div class="acts">'

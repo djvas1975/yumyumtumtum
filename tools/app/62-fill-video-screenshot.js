@@ -203,8 +203,11 @@ async function vfSharedPics(n){
   } catch (e) {}
   if (!F) return;
   if (!fs.length) { toast("Couldn't open the shared picture. Tap Fill in from a screenshot and pick it."); return; }
-  vfStart({images:fs});
+  if (gemAuto()) vfStart({images:fs}); else vfAsk({images:fs});
 }
+// a shared screenshot or video in the form, waiting for a tap before Gemini reads it (Gemini first-use choice)
+function vfAsk(job){ if (!F) return; F.vf = {f:F, stage:'ask', src:job.file ? 'file' : 'image', images:job.images || [], file:job.file || null}; renderVF(); renderVFRow(); }
+function vfAskGo(always){ if (!F || !F.vf || F.vf.stage !== 'ask') return; const j = F.vf; if (always) { gemSetQuiet('auto'); setTimeout(() => { try { inboxPump(); } catch (e) {} }, 0); } F.vf = null; vfStart(j.src === 'file' ? {file:j.file} : {images:j.images}); }
 // length in seconds, and (when asked) a picture from about 40% in, for the recipe photo
 function videoMeta(file, wantFrame){
   return new Promise(resolve => {
@@ -234,6 +237,7 @@ function renderVF(){
   const cancel ='<button type="button" class="linkbtn sm" data-act="vf-cancel">Cancel</button>';
   if (j.stage === 'upload') { const p = Math.round(j.pct * 100); box.innerHTML = '<div class="vfcard"><div class="vf-h"><span class="spin sm"></span><b>Sending the video to Gemini</b><span class="vf-pct">' + p + '%</span></div><div class="vfbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div><div class="vf-row">' + (j.tries ? '<span class="vf-fine">Trying again…</span>' : '<span class="vf-fine">Keep YumYum open until it’s done.</span>') + cancel + '</div></div>'; return; }
   const pic = j.src === 'image', many = pic && j.images.length > 1;
+  if (j.stage === 'ask') { box.innerHTML = '<div class="vfcard"><div class="vf-h">' + icon(pic ? 'image' : 'play') + '<b>' + (pic ? (many ? 'Read these pictures' : 'Read this screenshot') : 'Read this video') + ' with Gemini?</b></div><p class="vf-fine">' + esc(GEM_WHY) + '</p><div class="opt-b"><button type="button" class="btn primary sm" data-act="vf-askgo">Read it with Gemini</button>' + (gemChoice() ? '' : '<button type="button" class="btn ghost sm" data-act="vf-askalways">Always read shared ones</button>') + cancel + '</div></div>'; return; }
   if (j.stage === 'shrink') { box.innerHTML = '<div class="vfcard"><div class="vf-h"><span class="spin sm"></span><b>Getting the ' + (many ? 'pictures' : 'picture') + ' ready</b></div><div class="vf-row"><span class="vf-fine">A second or two.</span>' + cancel + '</div></div>'; return; }
   if (j.stage === 'wait' || j.stage === 'write') { box.innerHTML = '<div class="vfcard"><div class="vf-h"><span class="spin sm"></span><b>' + (j.stage === 'wait' ? 'Gemini is getting the video ready' : j.photoOnly ? 'Gemini is finding the dish' : pic ? 'Gemini is reading the ' + (many ? 'pictures' : 'picture') : 'Gemini is watching it and writing the recipe') + '</b></div><div class="vf-row"><span class="vf-fine">' + (j.stage === 'wait' ? 'A few seconds.' : pic ? 'Usually 10 to 20 seconds.' : 'Usually under a minute.') + '</span>' + cancel + '</div></div>'; return; }
   if (j.stage === 'error') { box.innerHTML = '<div class="vfcard bad"><div class="vf-h">' + icon('x') + '<b>' + esc(j.msg) + '</b></div><div class="opt-b"><button type="button" class="btn primary sm" data-act="vf-retry">Try again</button><button type="button" class="btn ghost sm" data-act="vf-close">Close</button></div></div>'; return; }

@@ -6,6 +6,8 @@
 - the food holidays and seasons from lib/holidays.js (the app's Holidays & seasons section)
 - the sync engine from lib/sync.js (0.5b: merging the phone's and the tablet's recipes; the app calls it as YSync)
 - one recipe on paper from lib/print.js (Batch 2: the recipe menu's Print; the app calls it as YPrint)
+- Batch 3: amounts and units (lib/qty.js, lib/convert.js: YQty, YConv), the duplicate check and cooking helpers
+  (lib/dupes.js, lib/cookmode.js: YDup, YCook) and the technique cards (lib/techniques.js: YTech)
 
 Run this after changing either one, then rebuild:
 
@@ -35,6 +37,15 @@ printer = print_js[print_js.index('/* ---- print: one recipe on paper ---- */'):
 fy_js = read('lib', 'foryou.js')
 foryou = fy_js[fy_js.index('/* ---- for you: Just for You lanes ---- */'):fy_js.index('/* ---- end for you ---- */')].rstrip() + '\n/* ---- end for you ---- */\n'
 
+def block(name, a, b):
+    t = read('lib', name)
+    return t[t.index(a):t.index(b)].rstrip() + '\n' + b + '\n'
+qty = block('qty.js', '/* ---- qty: ingredient amounts ---- */', '/* ---- end qty ---- */')
+conv = block('convert.js', '/* ---- convert: units and temperatures ---- */', '/* ---- end convert ---- */')
+dupes = block('dupes.js', '/* ---- duplicates: same link, or looks like one you have ---- */', '/* ---- end duplicates ---- */')
+cookm = block('cookmode.js', '/* ---- cook mode: prep list and step ingredients ---- */', '/* ---- end cook mode ---- */')
+tech = block('techniques.js', '/* ---- techniques: cooking technique and troubleshooting cards ---- */', '/* ---- end techniques ---- */')
+
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import app_parts
 app = app_parts.load()
@@ -42,6 +53,6 @@ start = '/* the same text reader the recipe reader uses, for pasted recipe text 
 end = '/* ---------- add / edit ---------- */'
 a = app.index(start) + len(start)
 b = app.index(end)
-app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + foryou + '\n' + app[b:]
+app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + foryou + '\n' + qty + '\n' + conv + '\n' + dupes + '\n' + cookm + '\n' + tech + '\n' + app[b:]
 app_parts.save(app)  # back into the parts (50-56 are these copies), and tools/app.html
-print('Caption reader, ingredient matcher, kitchen help, holidays, the sync engine, print and Just for You lanes copied into tools/app/ (and tools/app.html)')
+print('Caption reader, ingredient matcher, kitchen help, holidays, the sync engine, print, Just for You lanes and the Batch 3 libs (amounts, units, duplicates, cooking, tips) copied into tools/app/ (and tools/app.html)')

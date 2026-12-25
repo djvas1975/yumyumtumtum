@@ -43,7 +43,7 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
       heads: Array.from(document.querySelectorAll('#view .sec-h h2')).map(h => h.textContent),
       holTiles: document.querySelectorAll('#view [data-sx="hol"]').length, hsc: Array.from(document.querySelectorAll('#view .hsc')).map(x => x.innerText.replace(/\s+/g, ' ').trim()),
       tabbar: (() => { const t = document.querySelector('.tabbar').getBoundingClientRect(); return { x: Math.round(t.x), y: Math.round(t.y), w: Math.round(t.width), h: Math.round(t.height) }; })(),
-      railShown: Array.from(document.querySelectorAll('.tabbar .tab')).filter(x => x.getBoundingClientRect().width > 0).map(x => x.textContent.trim()) };
+      railShown: Array.from(document.querySelectorAll('.tabbar .tab')).filter(x => x.getBoundingClientRect().width > 0).map(x => { const k = x.cloneNode(true); k.querySelectorAll('[hidden]').forEach(e => e.remove()); return k.textContent.trim(); }) }; // a hidden badge's text doesn't count
   });
 
   for (const [w, h, dark] of [[360, 780, false], [390, 844, false], [412, 915, false], [430, 932, false], [390, 844, true], [800, 1280, false], [1280, 800, false], [800, 1280, true]]) {
@@ -54,7 +54,8 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
     ok(a.holTiles === 0 && a.hsc.length === 2 && /^Holidays Christmas starts tomorrow/.test(a.hsc[0]) && /^Seasonal Winter · through Mar 19/.test(a.hsc[1]), tag + ': no holiday tile row; one Holidays & seasons section with two cards -> ' + a.hsc.join(' / '));
     const rail = w >= 768;
     ok(rail ? a.tabbar.x === 0 && a.tabbar.y === 0 && a.tabbar.w === 88 && a.tabbar.h === h : a.tabbar.y + a.tabbar.h === h && a.tabbar.w === w, tag + ': ' + (rail ? 'side rail on the left' : 'bottom bar') + ' -> ' + JSON.stringify(a.tabbar));
-    ok(rail ? a.railShown.join() === 'Home,Search,Yums,List2,Cook,Timers,Me' : a.railShown.join() === 'Home,Search,Yums,List2,Cook,Me', tag + ': places shown (Inbox and Plan hidden until built) -> ' + a.railShown.join());
+    // Batch 3 built the Inbox: its own place in the tablet rail (on phones it's at the top of Yums); the Plan stays hidden until built
+    ok(rail ? a.railShown.join() === 'Home,Search,Yums,Inbox,List2,Cook,Timers,Me' : a.railShown.join() === 'Home,Search,Yums,List2,Cook,Me', tag + ': places shown (Inbox in the tablet rail since Batch 3, Plan hidden until built) -> ' + a.railShown.join());
     await p.screenshot({ path: path.join(env.SP, 'home-' + w + 'x' + h + (dark ? '-dark' : '') + '.png'), fullPage: true });
     await p.ctx.close();
   }

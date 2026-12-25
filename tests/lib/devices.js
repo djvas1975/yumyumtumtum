@@ -6,7 +6,7 @@ const path = require('path'), http = require('http'), fs = require('fs'), cp = r
 const { makeStore } = require('./blobstore');
 const R = path.join(__dirname, '..', '..');
 
-const HOOK_NEW = 'window.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, cur, putSettings, now, syncRun, cloudBackup, syncStatus, syncCounts, CLOUD, SYNC, SY, YSync, IDB, refresh, markMade, rvAnswer, rvField, restoreData, localRev, saveSY, syncLoad, openHealth, cloudPanel}; window.__t.b2 = typeof holSet === "function" ? {holSet, holById, YFor} : null; window.__t.fy = typeof fyCtx === "function" ? {feedItems, guessCuisine, catsOf, DISC, redrawDiscover} : null;';
+const HOOK_NEW = 'window.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, cur, putSettings, now, syncRun, cloudBackup, syncStatus, syncCounts, CLOUD, SYNC, SY, YSync, IDB, refresh, markMade, rvAnswer, rvField, restoreData, localRev, saveSY, syncLoad, openHealth, cloudPanel}; window.__t.b2 = typeof holSet === "function" ? {holSet, holById, YFor} : null; window.__t.fy = typeof fyCtx === "function" ? {feedItems, guessCuisine, catsOf, DISC, redrawDiscover} : null; window.__t.ui = {toast, tmStart}; window.__t.b3 = typeof B3_ACTS === "object" ? {SCALE, B3_ACTS, viewLine, unitsSys, printOpts, printPrefs, YPrint, gearLanes: typeof gearLanes === "function" ? gearLanes : null} : null; window.__ib = typeof INBOX !== "undefined" ? () => INBOX : null; window.__b3 = typeof dupScan === "function" ? {dupScan, dupInboxMark, YDup, YFor, dupHit} : null;';
 const HOOK_OLD = 'window.__t = {list, putRecipe, delRecipe, putCol, delCol, Store, go, putSettings, now, cloudBackup, CLOUD, SYNC, IDB, refresh, markMade};';
 function testCopy(src, hook, swapHost) {
   let s = src.split("location.protocol === 'https:'").join('true');
@@ -22,7 +22,7 @@ function loadBackup(src) {
 }
 const SRC = { new: fs.readFileSync(path.join(R, 'api', 'backup.js'), 'utf8'), old: fs.readFileSync(path.join(R, 'tests', 'fixtures', 'backup-2.6.js'), 'utf8') };
 
-// opts: { sp (scratch folder), old (true: also the 2.6 build), prev (true: also the 2.7.1 build), storeOpts }
+// opts: { sp (scratch folder), old (true: also the 2.6 build), prev (true: also the 2.7.1 build), rel (true: also the 2.8.1 build), storeOpts }
 function setup(opts) {
   opts = opts || {};
   const SP = opts.sp || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-dev-'));
@@ -33,6 +33,11 @@ function setup(opts) {
     dirs.prev = path.join(SP, 'prev'); fs.mkdirSync(dirs.prev, { recursive: true });
     const PREV = cp.execFileSync('git', ['-C', R, 'show', '616b986:index.html'], { encoding: 'utf8', maxBuffer: 1 << 26 });
     fs.writeFileSync(path.join(dirs.prev, 'index.html'), testCopy(PREV, HOOK_NEW, true));
+  }
+  if (opts.rel) { // the Batch 2 release live on main (2.8.1, commit 96613b6): Batch 3's mixed-version and rollback checks
+    dirs.rel = path.join(SP, 'rel'); fs.mkdirSync(dirs.rel, { recursive: true });
+    const REL = cp.execFileSync('git', ['-C', R, 'show', '96613b6:index.html'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    fs.writeFileSync(path.join(dirs.rel, 'index.html'), testCopy(REL, HOOK_NEW, true));
   }
   if (opts.old) {
     fs.mkdirSync(dirs.old, { recursive: true });

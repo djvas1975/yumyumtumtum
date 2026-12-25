@@ -6,9 +6,11 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.7.1** (live, `main`, Dec 23, 2026): the new sync (Milestone 0.5b) was released that night; see
-"Release of 0.5b" below. Branch `batch-2` (not merged) holds Batch 2 (Design A+, signed off Dec 23) on top of 2.7.1, plus the corrective patch
-from ChatGPT's QA (Dec 24, 2.8.1; see "Batch 2 corrective patch" below).
+Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
+Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
+sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
+2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
+patches from ChatGPT's QA of 2.9, 2.9.1 and 2.9.2; see "Batch 3" and the two "Batch 3 corrective patch" sections below.
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -234,17 +236,17 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 1. Edit the parts in `tools/app/` for the app (not tools/app.html, which build.py rewrites from them), or `api/` and `lib/` for the reader or Discover.
 2. If the caption section of `lib/parse.js`, or anything in `lib/pantry.js`, `lib/kitchen.js` or `lib/holidays.js`, changed, run `python3 tools/sync_caption.py`.
 3. Build: `python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/`
-4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js`
+4. Test: `node tests/reader.test.js && node tests/captions.test.js && node tests/cook.test.js && node tests/list.test.js && node tests/kitchen.test.js && node tests/backup.test.js && node tests/similar.test.js && node tests/timers.test.js && node tests/video.test.js && node tests/discover.test.js && node tests/holidays-yum.test.js && node tests/preview-isolation.test.js && node tests/backup.contract.test.js && node tests/preserve.test.js && node tests/sw-preview.test.js && node tests/sync-engine.test.js && node tests/print.test.js && node tests/techniques.test.js && node tests/discover-lanes.test.js && node tests/qty.test.js && node tests/convert.test.js && node tests/dupes.test.js && node tests/cookmode.test.js`
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
-   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tablet-bars.playwright.js` (Batch 3's layout fixes M1-M4 on a phone and two tablet sizes), Batch 3: `tests/servings.playwright.js`, `tests/kitchen-gear.playwright.js`, `tests/cookmode.playwright.js`, `tests/inbox.playwright.js` (its own server with the real sw.js and a pretend Gemini), `tests/inbox-safety.playwright.js` (2.9.1-2.9.2: interrupted imports, saves and deletes, no item limit, the Gemini first-use choice, retries paused when it's off), `tests/step-amounts.playwright.js` (2.9.1: amounts in steps on the recipe page, in cooking mode and on the printout), `tests/dupes.playwright.js`, `tests/tips.playwright.js`, `tests/batch3-compat.playwright.js` (this build and the live 2.8.1 build on one sync, and a rollback), `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
    (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.7.1` live, `2.8.1` on `batch-2`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.3` on `batch-3`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -313,6 +315,51 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   the real app still takes a shared screenshot, opens offline and syncs. Tablet tests skipped by Dave (to be checked
   if a problem shows up). Usage on Dec 20 (store page): 12 MB of 1 GB, 148 of 10,000 simple and 10 of 2,000 advanced
   operations, 9.17 MB of 10 GB transfer.
+
+## Release of Batch 2 (Dec 24, 2026): 2.8.1
+- **Approvals.** Dec 24, 7:35 AM: ChatGPT approved v1.1 for device testing. Batch 2 was frozen at `310ddf6` (tree
+  `f0a1b44c…`). 7:48 AM, Dave: "I don't have my tablet. move forward"; the tablet checks moved to after release.
+  9:34 AM: Dave's phone checks (Part B, 20 steps on the `batch-2` preview) all passed. 3:45 PM: Dave asked for the
+  independent browser checks on GitHub Actions. 6:57 PM: ChatGPT validated Dave's backup file and Sync health
+  screenshots (66 recipes, 64 photos, 13 tags, 16 kitchen items), and Dave wrote: "I authorize the release of Batch 2,
+  version 2.8.1, following the approved release runbook."
+- **Independent verification (GitHub Actions, run 1).** Branch `ci-verify`, workflow `.github/workflows/verify.yml`,
+  results in `ci-verify/results/run-1/`. It checks out the commit in `ci-verify/target.txt` read-only, one fresh GitHub
+  machine per suite (Ubuntu 26.04, Node 22, Chromium 153), with the live app, the API and Gemini blocked in `/etc/hosts`.
+  - All 27 offline suites passed (1,839 checks).
+  - 595 of 597 browser checks passed; the 2 that failed were the live 2.7.1 build in the T-W2 soak (8 of 100 runs false
+    "Synced"). The candidate was clean in 100 of 100 runs.
+  - Integrity: every fingerprint matched; a rebuild gave the same index.html.
+  - A new layout pass (`ci-verify/layout-pass.js`: 5 sizes, light and dark, 33 screens, overflow, bottom bar, side rail,
+    44 px tap areas, errors, compared with 2.7.1) found 3 Minor items new in Batch 2:
+    - M1: Discover's Filter and Refresh were 38 px tall.
+    - M2: the Holidays/Seasons tabs and the My Yums/New ideas switch were 42 px tall.
+    - M3: on tablets, a recipe's last line sat under its bottom bar.
+
+    Per the agreed severity rules they didn't hold the release. They're fixed first in Batch 3, along with two found
+    while fixing M3 (M3b, M4; see "Batch 3").
+- **Release.**
+  - Final checks on `310ddf6`: 27 offline suites (1,839 checks) and the 9 sync and print browser suites (214 checks)
+    passed.
+  - Prepared release commit `96613b6` on branch `release-2.8.1`: a merge of `310ddf6` into `9a2a695`, the candidate's
+    CLAUDE.md kept, tree identical to the candidate.
+  - At 7:04 PM PT (03:04 UTC Dec 25), `main` was fast-forwarded `9a2a695..96613b6`.
+  - **Rollback point `9a2a695` (2.7.1)**, only under gate RB.
+- **Checked live (read-only, 7:06-7:07 PM):**
+  - Vercel production `dpl_HQWY54LnSJ3mnkP4Hc4s8TiaLKxt` READY on `96613b6`, with the three production aliases. The
+    previous one, `dpl_7J6nQaygd31GBGBPWtx8HsFcm1vc` (2.7.1), is the instant-rollback candidate.
+  - GitHub Pages serves sw.js `VERSION 'yyt-20261224-011206'`.
+  - `/api/backup?op=info` without a code answers 400 "Missing the recovery code." from the new deployment, with its
+    `[backup]` log line.
+  - `/crafts/` (Artistry) loads.
+  - Dave's phone had been syncing on 2.7.1 just before the push (pulls answering 304).
+  - The log `region` field is the region that took the request (Dave's phone: sfo1); both deployments list `iad1` for
+    functions.
+- **The notes-only CLAUDE.md commit** for this release waits until Dave's phone check after release. A push to `main`
+  makes a new production deployment, and on Hobby the instant rollback reaches only the previous one; holding it keeps
+  2.7.1 one tap away during the check.
+- **Still to do:** Dave's post-release phone check (runbook section 5, phone-only steps for now), the tablet when he has
+  it, and Claude's read of the `[backup]` logs and store usage about a day later.
 
 ## Release of 0.5b (Dec 23, 2026): 2.7, then 2.7.1
 - **9:08 PM, Dave: "Release".** `815db3b` = `--no-ff` merge of `redesign-0.5b` (`e8e5f1d`, v1.1) into `main`; tree identical
@@ -456,7 +503,7 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
   Vercel team can reach it. Still to be deleted before release.
 
-## Batch 2: Design A+ (built Dec 23, 2026 on `batch-2`, on top of 2.7.1, NOT merged or released)
+## Batch 2: Design A+ (built Dec 23, 2026 on `batch-2`, on top of 2.7.1; released Dec 24, 2026 as 2.8.1)
 Boards: claude.ai design artifact "YumYum redesign previews v0.2" (slug 990b7774-7448-483f-8e8e-fbe460089f58), page
 "Batch 2 · final for sign-off". **Dave signed off Dec 23, 2026, 10:43 PM ("Approved")**, including no new phone tabs:
 the Inbox (Batch 3) goes at the top of Yums with a number on the Yums tab, the Meal plan (Batch 4) shares the List tab
@@ -534,6 +581,322 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   protein words of TASTE_TERMS). Any in one group, all across groups; each chip shows the true count with the other
   groups' picks (`YFor.filterIdeas`). Filtered: one grid instead of the lanes, the picks above as removable chips, Clear
   all. Kept while the app is open (`DISC.fsel`), not saved or synced. Not on Home.
+
+## Batch 3 (branch `batch-3`, cut Dec 24, 2026 from the 2.8.1 release `96613b6` with `batch-3-prep` merged in; NOT merged)
+- **First commit: the layout fixes** (tools/app/01-styles.css; test tests/tablet-bars.playwright.js, 27 checks on
+  390×844, 800×1280 and 1280×800):
+  - M1: `.fy-top .btn.sm` is 44 px tall.
+  - M2: `.seg2 button` has a 44 px minimum height.
+  - M3: on tablets the recipe page keeps 112 px at the end (`body[data-route="recipe"] #view`), so the last line clears
+    its bottom bar.
+  - M3b: on tablets the timer pill (86 px) and messages (96 px, or 146 px with the pill) sit above the recipe's bottom
+    bar. On phones, a message now sits above the timer pill on the recipe page; it sat over it, already so in 2.7.1.
+  - M4: on tablets the side rail stays on recipe pages. `body[data-route="recipe"] .tabbar{display:block}` in the
+    tablet media query; it was hidden by the phone rule, leaving an empty 88 px strip, against AC-1.16.
+
+  M3b and M4 were found while fixing M3. The layout pass didn't catch them: messages and the timer pill come and go,
+  and a missing rail has nothing under it to flag.
+- `tests/lib/devices.js` HOOK_NEW also exposes `window.__t.ui = {toast, tmStart}`.
+- `APP_VER` is **2.9.3** on the candidate (2.9, then 2.9.1, 2.9.2 and 2.9.3 after the corrective patches; a fresh sw.js VERSION, so phones pick up the update).
+- **Dave's five decisions (Dec 24, 2026, 7:20 PM, "Go with recommend"; *Batch 3 Implementation Plan v1.0* section 8):**
+  1. shares go to the Inbox first, with **Open now** in the message;
+  2. cups <-> grams only for the short cited staples list, shown with "about";
+  3. ChatGPT confirms each technique card against the live official page; only `checked` cards ship;
+  4. read steps aloud in cooking mode (the phone's own speech), no voice commands;
+  5. shared screenshots and videos are read by Gemini automatically (links never are). Since 2.9.1 only after the
+     first-use choice on each phone (ChatGPT's QA); see the corrective patch.
+
+- **Design boards (B3.0, Dec 24, 2026; Dave signed off 7:31 PM, "Start building"):** the design canvas "YumYum redesign previews v0.2"
+  (slug 990b7774-7448-483f-8e8e-fbe460089f58), page **"Batch 3 · for sign-off"** (id `b3`, boards under `project/b3/`,
+  made by a script kept outside the repo). 14 boards: servings and units on the recipe (light, dark), Units: US from a Spanish
+  screenshot ("about" on staples, yeast stays in grams, 350°F (180°C)), Inbox at the top of Yums (Ready, Reading with Gemini,
+  Needs a look, Looks like one you have, Couldn't read; Yums tab badge; "Added to your Inbox · Open now"), Inbox on a
+  tablet (rail place, list + detail), Looks like one you have (sheet), Compare, Before you start, Cooking mode (light, dark;
+  step ingredients at the chosen servings, time chips, Read aloud, tip button, Show all ingredients, screen stays on),
+  Finished (Made it counted once, rating, note), Cooking mode on a tablet, tips on steps with a card sheet (sample wording),
+  Me > My kitchen.
+- **What's built (Dec 24, 2026, all on `batch-3`, not released).** None of it changes a saved recipe unless the person
+  taps something that says so. Commits: `d26a1e8` B3.2, `21d06ac` B3.3, `955aaed` B3.6, `ed30de6` B3.4, `1631005` B3.5,
+  `d5519d1` B3.7, `91f8a63` Decision 2 staples, then the compat test and the 2.9 candidate.
+  - **B3.2 Servings and units** (tools/app/47-servings-units.js; test tests/servings.playwright.js, 96): a card above the
+    ingredients with ½×, 1×, 1½×, 2× and a stepper for any number when the recipe says how many it serves (`data-sv`,
+    `data-svd`; not `data-f`, which the click dispatcher reads as a Search filter). The factor (`SCALE[id]`) lasts while
+    that recipe or its cooking session is open (`svPrune` in `show()`), never saved or synced. **Units** (As written / US
+    / Metric, `data-units`) is one setting, `settings.units` ('us', 'metric' or unset), synced as one value. Lines go
+    through `YConv.line` (lib/convert.js, which uses lib/qty.js); a line it can't read shows as written with "as written";
+    "Show original" puts the recipe's own words back. Steps change only temperatures (`viewStep`). The grocery list and
+    the printout use the same amounts (`scaledLines`; printOpts `scale`, `servings`, `units`, `amount`, `stepText`).
+  - **Decision 2 staples** (lib/convert.js `STAPLES`, Dec 24): cups <-> grams only for flour 125 g a cup (FDC 169761) and
+    powdered sugar 120 g unsifted (FDC 169656), both read from the FoodData Central API; granulated sugar 200 g (FDC
+    169655) and regular butter 227 g (FDC 173410), approved by ChatGPT's QA (Dec 24) from official USDA publications
+    (the FDC records themselves couldn't be opened directly); water 240 g. Always shown with "about". Grams -> cups always for these; cups
+    -> grams only in Metric with a kitchen scale ticked in My kitchen (else metric keeps a volume). Brown sugar, rice,
+    oats, cocoa, honey and milk stay drafts and never cross. Test: tests/convert.test.js (41).
+  - **B3.3 My kitchen** (48-my-kitchen.js; tests/kitchen-gear.playwright.js, 44): Me > My kitchen, 20 items in three
+    groups (Appliances, Cooking, Tools), saved as `settings.gear` (ids), synced as one value. Once set: Just for You's
+    equipment lanes use it (`gearLanes`, no guessing from saved names), What you'll need says "You have it" or what to use
+    instead (`gearOwnHTML`), tips for your gear come first, and a ticked kitchen scale lets Metric show grams. Suggestions
+    (3+ saved names, e.g. "Air Fryer Wings") need a tap; Not now is kept in `settings.gearNo`.
+  - **B3.6 Cooking mode** (49-cook-mode.js; tests/cookmode.playwright.js, 126): Start cooking on the recipe page opens it
+    full screen (route `cookmode`). Before you start = `YCook.prepList` at the chosen servings and units, ticks kept on this
+    device (localStorage `yyt-prep-v1`, 30 days). Then one step at a time: large text, the ingredients that step uses
+    (`YCook.stepUses`), time chips that start timers, **Read aloud** (the phone's own speechSynthesis; no voice commands),
+    Show all ingredients (a sheet on phones, a side column on tablets), Back / Next or a 60 px swipe. Wake Lock while open,
+    with a plain line when the phone won't keep the screen on. The session `{id, step, f, at, made}` is kept in
+    localStorage `yyt-cook-v1` for 12 hours, so leaving the app or a reload comes back to the same step, and Home shows
+    Continue cooking. Finished: Made it (the usual log, counted once), a rating, and a note for next time added to My
+    notes as "Dec 24: …".
+  - **B3.4 Recipe Inbox** (64-inbox.js; tests/inbox.playwright.js, 59, its own server on port 8792 with the real sw.js and
+    api/video.js with a pretend Gemini). **This changes how sharing works (Decision 1):** Share > YumYum (a link, a
+    screenshot or a video) no longer opens Save a recipe. It adds an Inbox item at once, even offline, goes to Yums and
+    says "Added to your Inbox · Open now" (Open now opens Save a recipe as before). Exceptions kept: a shared screenshot or
+    video that an unsaved form is waiting for (the 2.4.1 screenshot rescue, `draftJoins`) still goes into that form, and
+    previews, the + shortcut, timers and the carnitas link are unchanged. Reading runs in the background while the app is
+    open, one item at a time, 4 s apart (`inboxPump`): links with the recipe reader (never Gemini), screenshots and
+    videos with Gemini (Decision 5, after the 2.9.1 first-use choice; the same prepPics, `op=image`, video upload and dish-photo crop as the form). "Gemini
+    is busy", "free limit" and "slow right now" wait 20, 40 and 60 s and try up to 3 times, then say so. States: Reading,
+    Ready (Save saves it in one tap), Needs a look (says what's missing; Edit opens the usual form, with Paste recipe text
+    and Use my screenshot), Link only (read when back online), Couldn't read. Skip keeps it 30 days under Skipped. The
+    list is IndexedDB meta `inbox` (no limit since 2.9.1; it was 60), the shared files stay in the `share-in` cache as `inbox-<id>-<n>` until
+    the item is saved, deleted or its skipped days are up. Nothing in the Inbox syncs or uses Blob: it stays on the phone
+    that got the share. Places: the top of Yums with a number on the Yums tab (phones), its own place in the tablet rail.
+  - **B3.5 Duplicate check** (65-dupes-ui.js; tests/dupes.playwright.js, 24; lib tests/dupes.test.js, 51): before a new
+    recipe is saved from the form, the Inbox or Discover (holiday ideas too), `YDup.check` looks for "Already in My Yums"
+    (the same link, tracking codes left out) or "Looks like one you have" (similar name in the same dish family, same main
+    ingredient, same method, 60%+ of the ingredients). The dialog says why ("Both are carnitas", "Same method: Instant
+    Pot") and offers Compare, Keep both, Add as a version, Skip. Nothing is merged, changed or deleted. The answer goes on
+    the new recipe (`notDup`: ids it isn't a duplicate of, now in lib/sync.js SETS, merged item by item; `versionOf`), so
+    each pair is asked once, on both devices. After a sync brings recipes from the other device, `dupScan` checks them
+    the same way and shows pairs at the top of Yums ("Check these") until answered (localStorage `yyt-dupseen`, ids
+    already looked at, seeded on the first run so old recipes aren't asked about; `yyt-duppairs`). lib/dupes.js also
+    leaves style words (crispy, easy, best…) and meat words out of the name rule, so "Crispy Instant Pot Carnitas" matches
+    "Instant Pot Carnitas".
+  - **B3.7 Tips** (66-tips.js; tests/tips.playwright.js, 14): technique and troubleshooting cards (lib/techniques.js) on
+    the steps they match (words in the step or cookware it uses, never the title; at most 2 on a step), as "Technique
+    tip" or "If something goes wrong" chips that open a sheet with steps, cues, common mistakes, food safety lines, sources
+    and the day checked. **Decision 3: only `status: 'checked'` cards show.** In 2.9 all three were drafts (nothing
+    showed); since 2.9.1 all three are checked, rebuilt from the sources ChatGPT verified (see the corrective patch).
+  - **Preview only: "Preview: try the Inbox"** (`pvInboxHTML` in 64-inbox.js; tests/app-preview.playwright.js): a preview
+    has no manifest, so Android can't share to it. In a preview, Yums shows a card to paste a link or pick a screenshot or
+    video, which goes in the Inbox exactly as a share would (the files through the `share-in` cache, `inboxAddShare`), read
+    by the preview's own reader and Gemini. The real app never shows it. The preview banner no longer names 0.5b.
+  - **Mixed versions and rollback** (tests/batch3-compat.playwright.js, 18; `setup({rel:true})` in tests/lib/devices.js
+    serves the 2.8.1 build from commit 96613b6): a Batch 3 phone and a 2.8.1 tablet keep each other's Units and My kitchen
+    settings, duplicate answers, cooking-mode notes, Made it and edits, the Inbox stays on the phone, rolling the phone
+    back to 2.8.1 keeps everything and says Synced, and forward again uses it all. 2.8.1 ignores the new fields; it never
+    drops them.
+  - **Older tests changed for the new behavior** (nothing else in them): tests/video.playwright.js (shares go to the
+    Inbox first), tests/home.playwright.js (the Inbox's rail place on tablets; a hidden badge's text doesn't count),
+    tests/sw-preview.playwright.js (a shared link lands in the Inbox; the worker's own part is still compared with 2.6's
+    and is the same), tests/inbox.playwright.js (a second copy of a saved recipe is marked "Looks like one you have").
+  - **Not checked yet:** Dave's phone (share to the Inbox, the Gemini question, Read aloud, the screen staying on, a real
+    Gemini read from the Inbox) and the tablet.
+
+## Batch 3 corrective patch (2.9.3, Dec 25, 2026; after ChatGPT's QA of 2.9.2, approved for Samsung testing; NOT merged)
+Small, conservative fallbacks only (commit `c7f05e1`):
+- **Tiny amounts** (lib/qty.js): exact teaspoon fractions go down to 1/256 (`tinyTsp`, `exactTiny`), so 1/128 tsp halved is
+  1/256 tsp. Anything under 1/128 that isn't exactly 1/256, or anything that would show as 0, keeps the whole line as
+  written with `why: 'tiny'`. The page says "Too small to measure at this size. Use a tiny pinch, less than this".
+  (2.9.2 showed "about 1/128 tsp", twice the amount.)
+- **Lines with more than one amount** (lib/convert.js `otherAmounts`):
+  - Covers "1/2 cup flour plus 2 tbsp cornstarch", "1 tsp salt and 1/2 tsp pepper", "3 eggs plus 1 yolk", "1/2 cup sugar,
+    divided (1/4 cup for the sauce)" and "2 chicken breasts (about 1 1/2 lb)".
+  - At another size such a line is kept as written with `why: 'multi'`, and the page says "It has more than one amount,
+    so it isn't changed. Use 2× each".
+  - With the Units switch it's kept when anything in it would change.
+  - Not counted as a second amount:
+    - what the amount reader took (the amounts, a can's size, the counted word)
+    - a size in brackets right after the amount or the counted word ("1 package (8 oz)")
+    - sizes and cuts ("into 8 wedges", "1 inch")
+    - temperatures, times and percents
+    - ratios ("80/20")
+    - shrimp grades ("31-40 count")
+- **Step names** (`ENDS_FOOD`): an ingredient's name in a step counts only when what follows can't be more of a food name.
+  - Counts as ending the name: a stop word, punctuation, an adjective (melted…), an article, an "-ly" adverb or an "-ed" word.
+  - So "butter beans", "chicken broth", "milk chocolate chips", "cream cheese", "rice vinegar" and "flour mixture" aren't
+    "butter", "chicken", "milk", "cream", "rice" or "flour"; they stay as written and marked.
+- **Recipe page and print:** `viewLine` returns `why`, and `keptWhy()` words it. The printout adds "(as written)" to a
+  kept ingredient line (printOpts `amount`).
+- **Thawing card:** "It's also safe to cook food from frozen; it takes about 50% longer. The one exception is a slow cooker:
+  thaw all the ingredients before they go in, and never put frozen meat or poultry in one."
+  - A matching mistake line was added.
+  - The FSIS slow cooker page is now a source.
+  - No cooking methods were added: the Big Thaw page names none.
+- **Tests:**
+  - qty (149), convert (210), techniques (+4).
+  - step-amounts.playwright (68: the real page, the warnings, and print at 2× and ½×).
+  - 47 of the new offline checks fail on 2.9.2's libraries.
+- **Store measured** (connector, read only, Dec 25): 96 files, 12.2 MB, production only, quota not exceeded. The store id
+  is `store_PHw9Ya8QzZ3gwvlc`, from the env var's metadata. The value was never read.
+- The Batch 4 capacity plan (shared free tier, guardrails G1-G8, gates C0-C3) was delivered as a separate document.
+
+## Batch 3 corrective patch (2.9.2, Dec 25, 2026; after ChatGPT's QA of 2.9.1 at `ca92a00`; NOT merged or released)
+ChatGPT accepted the Inbox durability, the end of the eviction, the Gemini consent and the sugar and butter values, and
+asked for one focused patch. Commit `178e4c3` on `batch-3`, then the notes. Nothing else changed.
+1. **Measurements** (lib/qty.js, lib/convert.js):
+   - Under 1/8 tsp an exact fraction stays exact, with denominators up to 128 (1/64, 1/128, 3/64; `tinyTsp`). Anything
+     else goes to the nearest small spoon, marked "about", never 0.
+   - At 1× an amount already in the chosen system is kept exactly as written: 1/3 tsp is no longer shown as 3/8, and
+     8 tbsp is no longer shown as 1/2 cup. In metric, spoons still become ml when they add up to cups.
+   - Any amount shown bigger than it really is says "about" (`shown(v) > v × 1.01`), and so does any scaled amount off
+     by more than 3%.
+   - A staple's density is never used on a mixture or a choice (`MIXED`: or, and, plus, with, mix, blend, substitute,
+     /, &): "butter or margarine" stays a volume.
+   - A line with both a volume and a weight (`dualOf`/`dualLine`: "1 cup (125 g)", "2 cups/250 g", "1 cup flour
+     (125 g)", "250 g flour (2 cups)"):
+     - In a chosen system it shows only the recipe's own figure for that system (no density).
+     - Scaling scales both together.
+     - If either part can't be read, it's left as written.
+2. **Steps:**
+   - An amount is tied to an ingredient only by its whole name (`ingNames`, `phraseKey`): "almond butter" isn't
+     "butter", "sugar" isn't "brown sugar", "broth" isn't "chicken broth".
+   - A short list of words only describes a food (`DESC`: all-purpose, kosher, sea, unbleached…), and the existing
+     `ADJ` words (chopped, melted…) are ignored.
+   - A paired amount after the measure or after the food is read with it (`PAIR_AFTER_UNIT`, `PAIR_AFTER_FOOD`).
+   - Anything not tied stays as written, marked.
+   - The app's `stepIng` uses `YConv.ingNames` (`ingWords` is kept as an alias).
+3. **Temperatures** (`tempParts`/`temps`):
+   - Signed and one-digit values are read ("-18 °C", "−18°C", "minus 18 °C", "0 °F"; a degree mark or word is
+     needed). -18 °C used to come out as -65 °F.
+   - How each is rounded depends on what it's for (`classOf`):
+
+     | Kind | Rounding | Example |
+     |---|---|---|
+     | Oven, 250 °F / 120 °C and up | 25 °F / 5 °C steps | |
+     | Cold limit: fridge, freezer, chill, cool to, "or below", or 41 °F and colder | down | 40 °F -> 4 °C, -18 °C -> -1 °F |
+     | Minimum: until, reaches, at least, internal, thermometer, reheat, hold, "to" with a hot value | up | |
+     | Warm liquid or the room | nearest degree | |
+     | Unclear, both ways, or "between X and Y" | kept as written; marked in steps | |
+4. **Gemini** (64-inbox.js):
+   - Turning automatic reading off moves every screenshot or video waiting to be read, or waiting to retry, to Not read
+     yet ("Paused: automatic reading is off…"). It clears `go`.
+   - A read already under way finishes that one call. If Gemini was busy, the item waits instead of retrying.
+   - Try again sets `go` for that one item only.
+   - After a restart, anything waiting that may not be read is Not read yet.
+   - Status and buttons never say Waiting for one that won't be read. The pump's timer counts only readable ones.
+5. **Cards** (lib/techniques.js; `reviewed: '2026-12-25'`):
+   - Thawing: the refrigerator at 40 °F (4 °C) or below (FoodSafety.gov cold storage chart).
+   - Slow cooker:
+     - Thaw every ingredient. Never frozen meat or poultry, because it can spend too long thawing (USDA FSIS Ask USDA,
+       usda.gov). "Frozen vegetables are fine" is now hidden: MSU says so, USDA says thaw everything.
+     - Reheat on the stove, in the microwave or in an oven at 325 °F+ to 165 °F, then hold at 140 °F+ (FSIS Ask USDA
+       reheating and hot-holding pages, read with the cloud browser because they're script-rendered).
+     - 165 °F for all poultry including ground; 160 °F for ground beef, pork, veal and lamb (FoodSafety.gov chart).
+   - Instant Pot:
+     - Open only when fully depressurized (float valve down).
+     - Natural release vs quick release, with hands, face and skin away and the steam release never covered. How you
+       switch it depends on the model, so follow its manual.
+     - Natural release for starchy, thick or fatty foods and foods that expand.
+     - "Some models show BRN" (Duo manual pp. 13-14, instantpot.com FAQ).
+6. **Tests:**
+   - tests/qty.test.js (134), tests/convert.test.js (149), tests/techniques.test.js (65).
+   - tests/inbox-safety.playwright.js (83): part C covers retries paused, Try again for one item, a busy read under way,
+     and a restart.
+   - tests/step-amounts.playwright.js (58): the 2.9.2 cases on the real recipe page.
+   - tests/tips.playwright.js (16).
+7. **Known test timing issue (maintenance, not a defect):** two sync browser checks depend on timing and fail now and
+   then:
+   - T-M12: the shrink check, when a background sync starts between the setup and the check.
+   - T-W2: "the lost write was noticed", which needs the two simulated first saves to really collide.
+
+   Evidence:
+   - 2.9.1: 1 failure in 9 runs (Claude's loaded machine and GitHub run 3).
+   - The CI-verified 2.9: 1 failure in 4.
+   - Every run passed its convergence and data checks (both recipes everywhere, no false Synced).
+
+   To do: make them deterministic. Wait for any running sync before T-M12, and force the collision in T-W2.
+
+## Batch 3 corrective patch (2.9.1, Dec 24, 2026; after ChatGPT's QA of the 2.9 candidate; NOT merged or released)
+ChatGPT accepted the 2.9 automated results (CI run 2) and asked for one consolidated patch with a regression test for each
+finding. Production stays blocked until it's verified. Commits on `batch-3`: `c0565af` (items 3, 4, 5, 7) and `4984deb`
+(items 1, 2, 6), then the notes. Nothing else changed.
+1. **The Inbox never loses a share** (64-inbox.js; IndexedDB `putStrict` in 10-base.js; boot in 90-install-boot.js).
+   - No item limit: the 60-item eviction is gone. Only items Dave skipped leave by themselves, after their 30 days.
+   - A shared screenshot or video: the item is written first (state `importing`, with the share slots), with strict
+     durability and read back (`inboxPersistNow`); each file is copied to `inbox-<id>-<n>` and read back at the same
+     size (`ibCopyFile`, `ibImport`); the item says so on the phone; only then are the shared originals deleted.
+   - If any step fails (phone full, an empty copy, the list can't be written) the share opens Save a recipe as before
+     ("Couldn't keep that in your Inbox…") and nothing half-made stays in the Inbox.
+   - Saving from the Inbox writes `x.saving = <recipe id>` durably, then the recipe with strict durability, read back
+     (`ibRecipeStored`); only then do the item and its files go (`inboxRemove`: `deleting` mark, files, item). A recipe
+     that can't be confirmed keeps the item ("…so it's still in your Inbox too"). The form's save does the same.
+   - On opening, `inboxRecover` finishes or undoes each mark: `importing` copies again from the slots (unless this
+     opening brings a new shared file, which owns the slots), or becomes Couldn't read "…the file is gone. Please share
+     it again." (kept, with Delete); `saving` with the recipe there finishes the clean-up (no second copy), without it is
+     undone; `deleting` finishes. `ibAskPersist` asks Chrome to keep the storage (at most daily, `yyt-persist-ask`).
+   - Test: tests/inbox-safety.playwright.js part A (the app killed mid-import, mid-save before and after the recipe is
+     written, failed and empty copies, a failed list write, 70+ items, cut-off deletes and skips).
+2. **Gemini first-use choice** (64-inbox.js `gemChoice`/`gemSet`, 62/63 for the form, 20-views.js `geminiPanel`).
+   localStorage `yyt-gemini-v1` = `auto` | `ask` (this phone only, not synced). Until it's `auto`, a shared screenshot or
+   video waits in the Inbox as **Not read yet** with **Read with Gemini** (that one only, `x.go`); the first time, the
+   Inbox asks "Read shared screenshots and videos with Gemini?" (what is sent to whom; Yes, read them for me / Ask me each
+   time). Me > **Gemini and your shares** has the switch; the Inbox page says how it's set. A shared screenshot or video
+   that joins a waiting form (or that the Inbox couldn't keep) waits in the form with "Read it with Gemini" (and, before
+   any answer, "Always read shared ones"). Links never use Gemini. Picking a file with Fill in from a screenshot / video
+   is itself the tap, as before. Test: tests/inbox-safety.playwright.js part B; tests/inbox.playwright.js and
+   tests/video.playwright.js now set `auto` first (they test automatic reading).
+3. **Amounts in steps follow servings and units** (`YConv.step` in lib/convert.js; `stepHTML`/`stepParts` in
+   47-servings-units.js; recipe page, cooking mode and the printout). A number with a unit and one of the recipe's own
+   ingredient words is scaled and converted like the ingredient line; a number it can't tie to an ingredient stays as
+   written and is marked "as written" (with a note under the steps); times, temperatures, pan and piece sizes, step
+   numbers and shares ("1/2 of the sauce") never change. Test: tests/step-amounts.playwright.js (51).
+4. **Small amounts and staples** (lib/qty.js, lib/convert.js): under 1/8 tsp the 1/16 and 1/32 spoons (never rounded up
+   or to 0); a scaled amount no kitchen measure shows closely says "about"; pinches and dashes plural. Staples cross cups
+   and grams only when the ingredient's name is exactly a staple's (`nameOf`, `names`): butter beans, water chestnuts,
+   peanut butter and the like never do, nor does a line that says "sift". Tests: tests/qty.test.js (120),
+   tests/convert.test.js (104).
+5. **Safe temperatures**: a converted minimum is never rounded down and a maximum never up (oven heat keeps 25 °F / 5 °C
+   steps); the recipe's own value stays in brackets (160 °F -> 72 °C, 74 °C -> 166 °F).
+6. **Technique cards** (lib/techniques.js): thawing (USDA FSIS The Big Thaw and Turkey Basics, USDA, MSU Extension E3259),
+   slow cooker (MSU Extension E3255, FoodSafety.gov, USDA, USDA FSIS) and Instant Pot "Food Burn" (Instant Brands' Duo
+   manual, 2021: pp. 11, 32, 41) rebuilt line by line from those sources, `reviewed: '2026-12-24'`, `status: 'checked'`
+   (so they show). What wasn't in the sources or fits only some models is listed in each card's `hidden` and never shown
+   (the "no ice crystals" cue, "heat until steaming", power-outage advice, minimum liquid amounts, Sealing and restart,
+   sauce on top, other models' messages, America's Test Kitchen). Tests: tests/techniques.test.js (54),
+   tests/tips.playwright.js (16), tests/cookmode.test.js. With the cards showing, CI run 3's layout pass found the prep
+   list's small tip chip 36 px tall on tablets; `.tipchip.sm` is now 44 px (checked in tests/tips.playwright.js).
+7. **Sugar 200 g and butter 227 g a cup**: approved by ChatGPT's QA from official USDA publications; the source text in
+   `STAPLES` says so.
+
+## Batch 3 prep (Dec 24, 2026; branch `batch-3-prep`, from the frozen Batch 2 candidate `310ddf6`; lib only, merged into `batch-3`)
+Batch 2 was frozen at `310ddf6` on Dec 24 (ChatGPT approved v1.1 for device testing; Dave has no tablet with him, so the
+tablet checks move to after release). The *Batch 3 Implementation Plan v1.0* (Claude, Dec 24) is waiting on Dave's 5
+decisions. As the roadmap allows during a review, the parts that only touch `lib/` started (not in the app yet):
+- **lib/qty.js** (`YQty`): reads the amount at the start of an ingredient line (whole, decimal, `1 1/2`, `1-1/2`, `½`,
+  `1½`, ranges, `500g`, word numbers, "half an onion", "a dozen", `1 (14 oz) can`, `2 14.5 oz cans`, `1 cup (240 ml)`,
+  `1 cup plus 2 tablespoons`, "juice of 1 lime", "Ground beef - 1 lb"). `rewrite(line, {f, system, density, cross})`
+  writes it again: only amounts, unit words (cup/cups, kept abbreviations), containers and counters (cans, cloves,
+  bunches), and a short list of counted foods (`NOUNS`: eggs, onions, limes…, only when the word ends the name: "2 lemon
+  wedges" stays) change. Units: kitchen fractions (spoons and cups to the eighth, tablespoons to the half, lb/oz to the
+  quarter, items to the half with "about"), metric to 5 over 50; a unit changes only when the old one reads badly
+  (1/3 tbsp -> 1 tsp, 8 tbsp -> 1/2 cup, 1/3 lb -> 5 1/4 oz, 1500 g -> 1.5 kg). A line it can't read is left exactly as
+  written and marked `ok:false, note:'as written'`. NIST kitchen values (1 cup 240 ml, 1 tbsp 15 ml, 1 tsp 5 ml);
+  weights exact. Tests: tests/qty.test.js (108).
+- **lib/convert.js** (`YConv`): the Units switch. `line(text, {system, f, scale})`: US <-> metric within volume and
+  weight (teaspoons and tablespoons stay in metric; cans, counts and sizes stay; the bracketed second amount goes),
+  `temps(text, system)`: °F <-> °C with the recipe's own value in brackets, oven heat rounded to 25 °F / 5 °C, cooler
+  temperatures to the degree (165 °F = 74 °C); a bare "350" or "2 C" is never touched. `STAPLES`: cups <-> grams for 11
+  staples, **all `draft` with no value** until each is confirmed against USDA FoodData Central (Decision 2), so nothing
+  crosses yet. Tests: tests/convert.test.js (34; the staples rule is tested with test-only values).
+- **lib/dupes.js** (`YDup`, B3.5): `linkKey` cleans a link (tracking codes `utm_*`, `igsh`, `si`, `fbclid`… dropped, www/m.,
+  the last slash, `#part` and `/amp` ignored; a `?p=101` kept) and compares TikTok by video id, Instagram by post code
+  (reel/p/tv), YouTube by video id (watch, Shorts, youtu.be, embed, live), Facebook by video/reel/post id, Pinterest by pin
+  id; a short link counts by the address the reader resolved (`finalUrl`, `mediaUrl`), never guessed. `looksAlike(a, b)`
+  needs all four: a similar name in the same dish family (`YFor.family`, method words left out), the same main
+  ingredient, the same method, and 60%+ of the needed foods the same (counted against the longer list). `check(cand,
+  list)` before saving (`same`/`like`), `afterSync(incomingIds, list)` (each pair once, the same way round on both
+  devices), `compare(a, b)` for the Compare screen; `notDup` and `versionOf` on either recipe skip a pair. Never changes,
+  merges or deletes anything. Tests: tests/dupes.test.js (47; "Carnitas" vs "Carnitas Tacos" don't match, the same
+  link with tracking codes does). `notDup` is in lib/sync.js SETS since
+  the app change (B3.5), with the mixed-version test.
+- **lib/cookmode.js** (`YCook`, B3.6): `prepList(r)` = Before you start: chop, dice, mince, juice, zest, thaw, soften,
+  heat the oven/air fryer, measure out, only where the recipe says so, in its own words and amounts ("Mince 2 cloves
+  garlic", "Zest the lemon (1 tsp zest)", "Thaw 1 lb shrimp (if frozen)" with the thawing card); canned or bought-ready
+  foods aren't prep; oven and thawing first. `stepUses(r)` = the ingredient lines each step uses (foods, food families,
+  plain names, "the sauce ingredients" -> that group, "the spices" -> the spice lines). Tests: tests/cookmode.test.js (33).
+- **lib/techniques.js** `match(recipe, gear, opts)`: cards on steps by whole words in a step or cookware the step uses
+  (`gearFor` ids), or the recipe's cookware list (step 0); never the title; at most 2 cards a step and 2 steps a card;
+  only `checked` cards unless `opts.drafts`. The thawing card no longer matches "frozen" alone ("add the frozen peas").
 
 ## Batch 2 prep (Dec 23, 2026; branch `batch-2`, on top of 2.7.1, NOT merged)
 Dave and ChatGPT approved the *Accelerated Roadmap v0.1* (Claude) on Dec 23, 2026: finish 0.5b, then Batch 2 (Design A+,
