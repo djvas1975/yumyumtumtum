@@ -739,7 +739,8 @@ finding. Production stays blocked until it's verified. Commits on `batch-3`: `c0
    (so they show). What wasn't in the sources or fits only some models is listed in each card's `hidden` and never shown
    (the "no ice crystals" cue, "heat until steaming", power-outage advice, minimum liquid amounts, Sealing and restart,
    sauce on top, other models' messages, America's Test Kitchen). Tests: tests/techniques.test.js (54),
-   tests/tips.playwright.js, tests/cookmode.test.js.
+   tests/tips.playwright.js (16), tests/cookmode.test.js. With the cards showing, CI run 3's layout pass found the prep
+   list's small tip chip 36 px tall on tablets; `.tipchip.sm` is now 44 px (checked in tests/tips.playwright.js).
 7. **Sugar 200 g and butter 227 g a cup**: approved by ChatGPT's QA from official USDA publications; the source text in
    `STAPLES` says so.
 

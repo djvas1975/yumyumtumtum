@@ -56,6 +56,8 @@ const R2 = rec('r2', 'Thawed Berry Salad', { ingredients: ['2 cups berries'], st
   await go({ name: 'recipe', id: 'r1' });
   await p.click('.startcook'); await p.waitForTimeout(600);
   ok(/Before you start/.test(await p.$eval('.cm-prog', e => e.textContent)) && (await chips()).some(x => /Thawing/.test(x)), 'the prep list\'s Thaw item has the thawing card');
+  const smallPrep = await p.$$eval('.tipchip', a => a.map(e => Math.round(e.getBoundingClientRect().height)));
+  ok(smallPrep.length && smallPrep.every(h => h >= 44), 'the prep list\'s small tip chip takes a 44 px tap (it was 36 px; CI run 3) -> ' + smallPrep.join(','));
   await p.click('.cm-foot .btn.primary'); await p.waitForTimeout(400);
   ok((await chips()).some(x => /Thawing/.test(x)), 'cooking mode step 1 has it too');
   await p.click('.cm-foot .btn.primary'); await p.click('.cm-foot .btn.primary'); await p.waitForTimeout(400);
