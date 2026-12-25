@@ -6,9 +6,9 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.7.1** (live, `main`, Dec 23, 2026): the new sync (Milestone 0.5b) was released that night; see
-"Release of 0.5b" below. Branch `batch-2` (not merged) holds Batch 2 (Design A+, signed off Dec 23) on top of 2.7.1, plus the corrective patch
-from ChatGPT's QA (Dec 24, 2.8.1; see "Batch 2 corrective patch" below).
+Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
+Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
+sync, Milestone 0.5b, Dec 23). Batch 3 work is on branch `batch-3` (not merged).
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -244,7 +244,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.7.1` live, `2.8.1` on `batch-2`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.8.1` live; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -313,6 +313,51 @@ second store). **Nothing merges to `main` or deploys to production without Dave'
   the real app still takes a shared screenshot, opens offline and syncs. Tablet tests skipped by Dave (to be checked
   if a problem shows up). Usage on Dec 20 (store page): 12 MB of 1 GB, 148 of 10,000 simple and 10 of 2,000 advanced
   operations, 9.17 MB of 10 GB transfer.
+
+## Release of Batch 2 (Dec 24, 2026): 2.8.1
+- **Approvals.** Dec 24, 7:35 AM: ChatGPT approved v1.1 for device testing. Batch 2 was frozen at `310ddf6` (tree
+  `f0a1b44c…`). 7:48 AM, Dave: "I don't have my tablet. move forward"; the tablet checks moved to after release.
+  9:34 AM: Dave's phone checks (Part B, 20 steps on the `batch-2` preview) all passed. 3:45 PM: Dave asked for the
+  independent browser checks on GitHub Actions. 6:57 PM: ChatGPT validated Dave's backup file and Sync health
+  screenshots (66 recipes, 64 photos, 13 tags, 16 kitchen items), and Dave wrote: "I authorize the release of Batch 2,
+  version 2.8.1, following the approved release runbook."
+- **Independent verification (GitHub Actions, run 1).** Branch `ci-verify`, workflow `.github/workflows/verify.yml`,
+  results in `ci-verify/results/run-1/`. It checks out the commit in `ci-verify/target.txt` read-only, one fresh GitHub
+  machine per suite (Ubuntu 26.04, Node 22, Chromium 153), with the live app, the API and Gemini blocked in `/etc/hosts`.
+  - All 27 offline suites passed (1,839 checks).
+  - 595 of 597 browser checks passed; the 2 that failed were the live 2.7.1 build in the T-W2 soak (8 of 100 runs false
+    "Synced"). The candidate was clean in 100 of 100 runs.
+  - Integrity: every fingerprint matched; a rebuild gave the same index.html.
+  - A new layout pass (`ci-verify/layout-pass.js`: 5 sizes, light and dark, 33 screens, overflow, bottom bar, side rail,
+    44 px tap areas, errors, compared with 2.7.1) found 3 Minor items new in Batch 2:
+    - M1: Discover's Filter and Refresh were 38 px tall.
+    - M2: the Holidays/Seasons tabs and the My Yums/New ideas switch were 42 px tall.
+    - M3: on tablets, a recipe's last line sat under its bottom bar.
+
+    Per the agreed severity rules they didn't hold the release. They're fixed first in Batch 3, along with two found
+    while fixing M3 (M3b, M4; see "Batch 3").
+- **Release.**
+  - Final checks on `310ddf6`: 27 offline suites (1,839 checks) and the 9 sync and print browser suites (214 checks)
+    passed.
+  - Prepared release commit `96613b6` on branch `release-2.8.1`: a merge of `310ddf6` into `9a2a695`, the candidate's
+    CLAUDE.md kept, tree identical to the candidate.
+  - At 7:04 PM PT (03:04 UTC Dec 25), `main` was fast-forwarded `9a2a695..96613b6`.
+  - **Rollback point `9a2a695` (2.7.1)**, only under gate RB.
+- **Checked live (read-only, 7:06-7:07 PM):**
+  - Vercel production `dpl_HQWY54LnSJ3mnkP4Hc4s8TiaLKxt` READY on `96613b6`, with the three production aliases. The
+    previous one, `dpl_7J6nQaygd31GBGBPWtx8HsFcm1vc` (2.7.1), is the instant-rollback candidate.
+  - GitHub Pages serves sw.js `VERSION 'yyt-20261224-011206'`.
+  - `/api/backup?op=info` without a code answers 400 "Missing the recovery code." from the new deployment, with its
+    `[backup]` log line.
+  - `/crafts/` (Artistry) loads.
+  - Dave's phone had been syncing on 2.7.1 just before the push (pulls answering 304).
+  - The log `region` field is the region that took the request (Dave's phone: sfo1); both deployments list `iad1` for
+    functions.
+- **The notes-only CLAUDE.md commit** for this release waits until Dave's phone check after release. A push to `main`
+  makes a new production deployment, and on Hobby the instant rollback reaches only the previous one; holding it keeps
+  2.7.1 one tap away during the check.
+- **Still to do:** Dave's post-release phone check (runbook section 5, phone-only steps for now), the tablet when he has
+  it, and Claude's read of the `[backup]` logs and store usage about a day later.
 
 ## Release of 0.5b (Dec 23, 2026): 2.7, then 2.7.1
 - **9:08 PM, Dave: "Release".** `815db3b` = `--no-ff` merge of `redesign-0.5b` (`e8e5f1d`, v1.1) into `main`; tree identical
@@ -456,7 +501,7 @@ unresolved conflicts). **Release needs Dave's separate OK and follows the releas
   fetch of it is turned away before the page (production answers the same request), so only someone signed in to Dave's
   Vercel team can reach it. Still to be deleted before release.
 
-## Batch 2: Design A+ (built Dec 23, 2026 on `batch-2`, on top of 2.7.1, NOT merged or released)
+## Batch 2: Design A+ (built Dec 23, 2026 on `batch-2`, on top of 2.7.1; released Dec 24, 2026 as 2.8.1)
 Boards: claude.ai design artifact "YumYum redesign previews v0.2" (slug 990b7774-7448-483f-8e8e-fbe460089f58), page
 "Batch 2 · final for sign-off". **Dave signed off Dec 23, 2026, 10:43 PM ("Approved")**, including no new phone tabs:
 the Inbox (Batch 3) goes at the top of Yums with a number on the Yums tab, the Meal plan (Batch 4) shares the List tab
