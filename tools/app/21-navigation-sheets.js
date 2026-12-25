@@ -76,8 +76,8 @@ function navHTML(){
   return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
     + '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
     + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
-    + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span></button>'
-    + '<button class="tab rail-only" data-tab="inbox" hidden>' + icon('inbox') + '<span>Inbox</span></button>'
+    + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span><b class="tbadge" id="ybadge" hidden></b></button>'
+    + '<button class="tab rail-only" data-tab="inbox">' + icon('inbox') + '<span>Inbox</span><b class="tbadge" id="ibadge" hidden></b></button>'
     + '<button class="tab rail-only" data-tab="plan" hidden>' + icon('cal') + '<span>Plan</span></button>'
     + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
     + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
@@ -87,9 +87,12 @@ function navHTML(){
     + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){
-  const n = cur().name; const active = n === 'col' ? 'yums' : n;
+  const n = cur().name; const active = n === 'col' ? 'yums' : (n === 'inbox' && innerWidth < 768) ? 'yums' : n;
   $$('.tab').forEach(b => { const on = b.dataset.tab === active; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const lb = $('#lbadge'); if (lb) { const n = groceryList().filter(x => !x.done).length; lb.hidden = !n; lb.textContent = n > 99 ? '99+' : n; }
+  // Batch 3: the Inbox's count on the Yums tab (phones) and on the rail's Inbox (tablets)
+  const ni = typeof inboxCount === 'function' ? inboxCount() : 0;
+  ['#ybadge', '#ibadge'].forEach(s => { const b = $(s); if (b) { b.hidden = !ni; b.textContent = ni > 99 ? '99+' : ni; b.setAttribute('aria-label', ni + ' in the Inbox'); } });
 }
 
 /* ---------- search rendering ---------- */

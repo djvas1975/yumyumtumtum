@@ -339,6 +339,7 @@ function saveEditor(){
   F.uploadedLocal.filter(k => k !== r.photoKey).forEach(delPhotoKey);
   const oldPhoto = base && base.photoId, oldKey = base && base.photoKey;
   putRecipe(r);
+  if (F.inboxId) { try { inboxSavedFromForm(F.inboxId, r.id); } catch (e) {} } // Batch 3: it came from the Inbox
   if (oldPhoto && oldPhoto !== r.photoId) maybeDeleteAsset(oldPhoto, r.id);
   if (oldKey && oldKey !== r.photoKey) maybeDeletePhotoKey(oldKey, r.id);
   closeSheet();

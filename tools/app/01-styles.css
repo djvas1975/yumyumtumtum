@@ -961,3 +961,34 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
   .cm-foot .btn{min-width:150px;padding:0 28px}
   .cm-foot .btn.primary{min-width:220px}
 }
+/* Batch 3: the Inbox (top of Yums, and its own page) */
+.ibsec .sec-h h2{display:flex;align-items:center;gap:8px}
+.ibsec .sec-h h2 .ic{width:20px;height:20px}
+.ibn{color:var(--chili)}
+.ibhint{margin:-2px 0 10px;font-size:13px;color:var(--ink-3);font-weight:600}
+.ibitem{margin-bottom:10px;padding:12px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.ibrow{display:flex;gap:12px;align-items:flex-start}
+.ibpic{flex:0 0 64px;width:64px;height:64px;border-radius:14px;overflow:hidden;position:relative}
+.ibpic.none{display:grid;place-items:center;background:var(--sunk);color:var(--ink-3)}
+.ibpic.none .ic{width:26px;height:26px}
+.ibt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ibt b{font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.ibt small{font-size:13px;color:var(--ink-3);font-weight:600}
+.ibtag{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font:800 12px var(--body)}
+.ibtag .ic{width:14px;height:14px}
+.ibtag.ok{background:var(--basil-soft);color:var(--basil)}
+.ibtag.warn{background:var(--saffron-soft);color:var(--saffron-ink)}
+.ibtag.blue{background:var(--blue-soft);color:var(--blue-ink)}
+.ibtag.grey{background:var(--sunk);color:var(--ink-2)}
+.ibtag.chili{background:var(--chili-soft);color:var(--chili)}
+.ibmsg{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.ibbar{height:6px;border-radius:3px;background:var(--sunk);margin-top:10px;overflow:hidden}
+.ibbar span{display:block;height:100%;width:35%;background:var(--blue-ink);border-radius:3px;animation:ibslide 1.4s ease-in-out infinite}
+@keyframes ibslide{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.ibacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ibacts .btn.sm{height:44px;font-size:15px;padding:0 14px}
+.ibacts .btn.grow{flex:1}
+.ibacts .btn.soft{background:var(--sunk);color:var(--ink)}
+.ibskipped{margin-top:14px}
+@media (min-width:768px){#ybadge{display:none!important}} /* tablets show the count on the rail's Inbox */
+.ibskipped summary{min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--ink-2);cursor:pointer}

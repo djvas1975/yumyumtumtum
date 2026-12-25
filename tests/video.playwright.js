@@ -13,7 +13,7 @@ const SRV = path.join(SP, 'srv'); fs.mkdirSync(SRV, { recursive: true });
   let s = fs.readFileSync(path.join(R, 'index.html'), 'utf8').split("location.protocol === 'https:'").join('true')
     .split("'__test_host__'").join("'localhost'"); // 0.5a: run the copy like the real app, not as a preview
   const i = s.lastIndexOf('boot();');
-  s = s.slice(0, i) + 'boot();\nwindow.__t = {getF: () => F, list, Store, go, refresh};' + s.slice(i + 7);
+  s = s.slice(0, i) + 'boot();\nwindow.__t = {getF: () => F, list, Store, go, refresh, ib: () => typeof INBOX !== "undefined" ? INBOX : []};' + s.slice(i + 7);
   fs.writeFileSync(path.join(SRV, 'index.html'), s);
   fs.writeFileSync(path.join(SRV, 'sw.js'), fs.readFileSync(path.join(R, 'sw.js'), 'utf8').split("'__test_host__'").join("'localhost'")); // 0.5a: run as the real app's worker
   fs.writeFileSync(path.join(SRV, 'manifest.webmanifest'), fs.readFileSync(path.join(R, 'manifest.webmanifest')));
@@ -223,6 +223,8 @@ const shot = (p, n) => p.screenshot({ path: path.join(SP, n + '.png') });
   // ---- 7. Share > YumYum through the real service worker: a video, and a plain link like before ----
   const sc = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await sc.route(/yumyumtumtum\.vercel\.app\/api\/video/, serveApi);
+  await sc.route(/generativelanguage\.googleapis\.com\/upload\//, serveUpload);
+  await sc.route(/fonts\.g|vercel\.app\/api\/(recipe|discover|cook|image|similar|backup)/, r => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":true,"items":[],"kind":"none"}' }));
   const s = await sc.newPage(); s.on('pageerror', e => errs.push(e.message));
   await s.goto('http://localhost:8791/'); await s.waitForTimeout(500);
   await s.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -241,26 +243,38 @@ const shot = (p, n) => p.screenshot({ path: path.join(SP, n + '.png') });
     await s.waitForTimeout(1200);
   };
   await share({ title: '', text: 'Loaded fries https://www.tiktok.com/@cook/video/7404617088431557931', url: '' });
-  ok(/^http:\/\/localhost:8791\/$/.test(s.url()) && await s.inputValue('#f-url') === 'https://www.tiktok.com/@cook/video/7404617088431557931' && await s.inputValue('#f-title') === 'Loaded fries', 'a shared link still opens Save a recipe with the link and name, like before');
+  // Batch 3 (Decision 1): a share goes to the Inbox first; Open now goes straight to Save a recipe, as before
+  const ibReady = (st) => s.waitForFunction(x => { const a = window.__t.ib(); return a.length && a[0].state === x; }, st || 'ready', { timeout: 20000 }).then(() => true, () => false);
+  const openNow = async () => { await s.click('.ibitem [data-act="ibopen"]'); await s.waitForTimeout(900); }; // the item's Open now / Edit (the message may have gone by now)
+  ok(/^http:\/\/localhost:8791\/$/.test(s.url()) && await s.evaluate(() => window.__t.ib().length === 1 && window.__t.ib()[0].kind === 'link') && /Added to your Inbox/.test(await s.textContent('#toast')), 'a shared link goes to the Inbox first');
+  await openNow();
+  ok(await s.inputValue('#f-url') === 'https://www.tiktok.com/@cook/video/7404617088431557931' && await s.inputValue('#f-title') === 'Loaded fries', 'Open now opens Save a recipe with the link and name, like before');
+  await s.evaluate(() => document.querySelector('[data-act="closesheet"]').click()); await s.waitForTimeout(400); // closed: no kept form waiting for the next share
   await s.goto('http://localhost:8791/'); await s.waitForTimeout(600);
   await share({ title: '', text: '', url: '' }, path.join(SP, 'clip.webm'));
-  const got = await s.evaluate(async () => { const F = window.__t.getF(); return { vf: !!(F && F.vf), name: F && F.vf && F.vf.file ? F.vf.file.name : '', size: F && F.vf && F.vf.file ? F.vf.file.size : 0, left: !!(await (await caches.open('share-in')).match(new URL('./shared-video', location.href).href)) }; });
-  ok(got.vf && got.name === 'clip.webm' && got.size === fs.statSync(path.join(SP, 'clip.webm')).size && !got.left, 'a video shared to YumYum opens Save a recipe and starts on that video (and isn’t left behind in storage)');
+  const got = await s.evaluate(async () => { const x = window.__t.ib()[0] || {}; const c = await caches.open('share-in'); const kept = x.id ? await c.match(new URL('./inbox-' + x.id + '-0', location.href).href) : null; return { kind: x.kind, size: kept ? (await kept.blob()).size : 0, left: !!(await c.match(new URL('./shared-video', location.href).href)) }; });
+  ok(got.kind === 'video' && got.size === fs.statSync(path.join(SP, 'clip.webm')).size && !got.left, 'a video shared to YumYum goes to the Inbox with that video (and isn’t left in the share slot)');
+  ok(await ibReady(), 'Gemini reads the shared video in the background');
+  await openNow();
+  ok(await s.evaluate(() => { const F = window.__t.getF(); return !!(F && F.ai && F.ai.src === 'file'); }) && (await s.inputValue('#f-ing')).split('\n').length === 6, 'Open now: Save a recipe with what Gemini wrote from the video');
   await shot(s, '9-shared-video');
+  await s.evaluate(() => document.querySelector('[data-act="closesheet"]').click()); await s.waitForTimeout(400);
 
   // a screenshot shared to YumYum (Share from the screenshot toolbar or the gallery; the 2.4 share menu calls the field "media")
   await s.goto('http://localhost:8791/'); await s.waitForTimeout(600);
   const gs = G.gen.length;
   await share({ title: '', text: '', url: '' }, path.join(R, 'tests/fixtures/caption-shot.jpg'), 'media');
+  ok(await ibReady(), 'a shared screenshot: Gemini reads it in the Inbox by itself');
+  await openNow();
   const sp = await s.waitForFunction(() => { const F = window.__t.getF(); return F && F.filled; }, null, { timeout: 15000 }).then(() => true, () => false);
   const gotP = await s.evaluate(async () => { const F = window.__t.getF(); return { n: F && F.filled ? F.filled.n : 0, ing: document.querySelector('#f-ing').value, left: !!(await (await caches.open('share-in')).match(new URL('./shared-image-0', location.href).href)) }; });
-  ok(sp && gotP.n === 1 && gotP.ing.split('\n').length === 6 && !gotP.left && G.gen.length === gs + 1, 'a screenshot shared to YumYum opens Save a recipe, Gemini reads it and the empty form fills in by itself, no extra tap (nothing left in storage)');
+  ok(sp && gotP.n === 1 && gotP.ing.split('\n').length === 6 && !gotP.left && G.gen.length === gs + 1, 'Open now: Save a recipe filled in from the screenshot, Gemini asked once (nothing left in the share slot)');
   await s.$eval('#f-vf', el => el.scrollIntoView({ block: 'start' }));
   await shot(s, '13-shared-screenshot');
   // the old share menu (before Chrome updates the installed app) names the field "video": a picture there still works
   await s.goto('http://localhost:8791/'); await s.waitForTimeout(600);
   await share({ title: '', text: '', url: '' }, path.join(R, 'tests/fixtures/caption-shot.jpg'));
-  ok(await s.waitForFunction(() => { const F = window.__t.getF(); return !!(F && ((F.vf && F.vf.src === 'image') || F.filled)); }, null, { timeout: 15000 }).then(() => true, () => false), 'a picture sent under the old field name is still read as a picture');
+  ok(await s.evaluate(() => (window.__t.ib()[0] || {}).kind === 'image') && await ibReady(), 'a picture sent under the old field name is still read as a picture');
 
   // ---- 8. Fill in from a screenshot (v2.4) ----
   const q = await page();
@@ -426,7 +440,10 @@ const shot = (p, n) => p.screenshot({ path: path.join(SP, n + '.png') });
   await s.goto('http://localhost:8791/'); await s.waitForTimeout(900);
   ok(await s.$('#edform') && await s.inputValue('#f-url') === REEL && await s.inputValue('#f-ing') === SPANISH.ingredients.join('\n'), 'opening YumYum again brings back the unsaved form with its recipe');
   await share({ title: '', text: '', url: '' }, path.join(R, 'tests/fixtures/caption-shot.jpg'), 'media');
-  ok(await waitFilled(s, 15000) && await s.inputValue('#f-url') === '' && await s.inputValue('#f-title') === 'Crack Chicken Penne', 'a screenshot shared when the kept form already has a recipe starts a fresh form (no wrong link)');
+  ok(!(await s.evaluate(() => !!window.__t.getF())) && await s.evaluate(() => (window.__t.ib()[0] || {}).kind === 'image'), 'a screenshot shared when the kept form already has a recipe goes to the Inbox (the kept form is left alone)');
+  await s.waitForFunction(() => { const a = window.__t.ib(); return a.length && a[0].state === 'ready'; }, null, { timeout: 20000 }).catch(() => {});
+  await s.evaluate(() => document.querySelector('.ibitem [data-act="ibopen"]').click()); await s.waitForTimeout(900);
+  ok(await waitFilled(s, 15000) && await s.inputValue('#f-url') === '' && await s.inputValue('#f-title') === 'Crack Chicken Penne', 'and Open now starts a fresh form from it (no wrong link)');
 
   // ---- 10. v2.5: screenshot recipes like the rest (copied link, dish photo, creator, Instagram app, similar steps) ----
   const SHOT = Object.assign({}, SPANISH, { title: 'Pork Adobo', creator: '@tia_lupe', app: 'instagram', photo: { pic: 1, box_2d: [0, 0, 400, 1000] } });
