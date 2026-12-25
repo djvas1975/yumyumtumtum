@@ -1,0 +1,90 @@
+{
+  "app": "yumyum",
+  "version": "2.9.3",
+  "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+  "tree": "e3b9c73a2942e48fded3c8e963a9480c59f9ce4a",
+  "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+  "runId": "51858285197",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/51858285197",
+  "verdict": "PASS",
+  "problems": [],
+  "advisories": [
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/paste",
+      "detail": "locator.click: Timeout 30000ms exceeded. (screenshot phone-zoom-130-FAIL-paste.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/scale",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/temps",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/print",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/cards",
+      "detail": "locator.click: Timeout 30000ms exceeded. (screenshot phone-zoom-130-FAIL-cards.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/cooking",
+      "detail": "needs: cards"
+    }
+  ],
+  "functionalOnly": [
+    {
+      "layer": "simulated",
+      "device": "phone-light",
+      "id": "gemini",
+      "taps": [
+        "tab \"yums\"",
+        "Gemini switch",
+        "tab \"yums\""
+      ]
+    }
+  ],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 35,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 1
+      },
+      "advisory": {
+        "passed": 5,
+        "failed": 2,
+        "blocked": 4,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    },
+    "emulator": {
+      "required": {
+        "passed": 35,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 11,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
