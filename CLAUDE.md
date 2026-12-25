@@ -8,9 +8,9 @@ Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them,
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
 Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
-sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.1**, on top of
+sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.2**, on top of
 2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
-patch from ChatGPT's QA of 2.9; see "Batch 3" and "Batch 3 corrective patch (2.9.1)" below.
+patches from ChatGPT's QA of 2.9 and 2.9.1; see "Batch 3" and the two "Batch 3 corrective patch" sections below.
 
 This file is the handoff for a fresh chat. A Claude session that has this GitHub repo reads
 it automatically. In any other chat, attach this file and say what you want changed.
@@ -240,13 +240,13 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    (since 0.5b also the sync engine; since 0.5a the three before it check the preview guard, the backup server against Vercel Blob's documented rules, and the
    field-by-field checker). Browser tests, not in the quick list: `tests/sync.playwright.js`, `tests/holidays.playwright.js`,
    `tests/video.playwright.js`, Batch 2: `tests/home.playwright.js`, `tests/foryou.playwright.js`, `tests/holidays-hub.playwright.js`,
-   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tablet-bars.playwright.js` (Batch 3's layout fixes M1-M4 on a phone and two tablet sizes), Batch 3: `tests/servings.playwright.js`, `tests/kitchen-gear.playwright.js`, `tests/cookmode.playwright.js`, `tests/inbox.playwright.js` (its own server with the real sw.js and a pretend Gemini), `tests/inbox-safety.playwright.js` (2.9.1: interrupted imports, saves and deletes, no item limit, the Gemini first-use choice), `tests/step-amounts.playwright.js` (2.9.1: amounts in steps on the recipe page, in cooking mode and on the printout), `tests/dupes.playwright.js`, `tests/tips.playwright.js`, `tests/batch3-compat.playwright.js` (this build and the live 2.8.1 build on one sync, and a rollback), `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
+   `tests/holiday-tags.playwright.js`, `tests/search-switch.playwright.js`, `tests/print-app.playwright.js` (the app's real printed PDFs, measured), `tests/foryou-filters.playwright.js`, `tests/tablet-bars.playwright.js` (Batch 3's layout fixes M1-M4 on a phone and two tablet sizes), Batch 3: `tests/servings.playwright.js`, `tests/kitchen-gear.playwright.js`, `tests/cookmode.playwright.js`, `tests/inbox.playwright.js` (its own server with the real sw.js and a pretend Gemini), `tests/inbox-safety.playwright.js` (2.9.1-2.9.2: interrupted imports, saves and deletes, no item limit, the Gemini first-use choice, retries paused when it's off), `tests/step-amounts.playwright.js` (2.9.1: amounts in steps on the recipe page, in cooking mode and on the printout), `tests/dupes.playwright.js`, `tests/tips.playwright.js`, `tests/batch3-compat.playwright.js` (this build and the live 2.8.1 build on one sync, and a rollback), `tests/tw2-soak.playwright.js` (many simultaneous first syncs on a non-atomic store, this build and 2.7.1; `node tests/tw2-soak.playwright.js <scratch> 100 new`), `tests/legacy-harness.playwright.js` (the real 2.6 build and this build syncing, every field
    checked), `tests/app-preview.playwright.js` (preview mode, the carnitas link, the manifest), `tests/sw-preview.playwright.js`
    (service workers on: a leftover 2.6 preview worker removed, the real app's worker the same as 2.6's). Since 0.5b:
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.1` on `batch-3`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.2` on `batch-3`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -597,7 +597,7 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
   M3b and M4 were found while fixing M3. The layout pass didn't catch them: messages and the timer pill come and go,
   and a missing rail has nothing under it to flag.
 - `tests/lib/devices.js` HOOK_NEW also exposes `window.__t.ui = {toast, tmStart}`.
-- `APP_VER` is **2.9.1** on the candidate (2.9 before the corrective patch; a fresh sw.js VERSION, so phones pick up the update).
+- `APP_VER` is **2.9.2** on the candidate (2.9, then 2.9.1 and 2.9.2 after the corrective patches; a fresh sw.js VERSION, so phones pick up the update).
 - **Dave's five decisions (Dec 24, 2026, 7:20 PM, "Go with recommend"; *Batch 3 Implementation Plan v1.0* section 8):**
   1. shares go to the Inbox first, with **Open now** in the message;
   2. cups <-> grams only for the short cited staples list, shown with "about";
@@ -691,6 +691,82 @@ One patch for the four items ChatGPT asked for. Nothing else changed; not merged
     and is the same), tests/inbox.playwright.js (a second copy of a saved recipe is marked "Looks like one you have").
   - **Not checked yet:** Dave's phone (share to the Inbox, the Gemini question, Read aloud, the screen staying on, a real
     Gemini read from the Inbox) and the tablet.
+
+## Batch 3 corrective patch (2.9.2, Dec 25, 2026; after ChatGPT's QA of 2.9.1 at `ca92a00`; NOT merged or released)
+ChatGPT accepted the Inbox durability, the end of the eviction, the Gemini consent and the sugar and butter values, and
+asked for one focused patch. Commit `178e4c3` on `batch-3`, then the notes. Nothing else changed.
+1. **Measurements** (lib/qty.js, lib/convert.js):
+   - Under 1/8 tsp an exact fraction stays exact, with denominators up to 128 (1/64, 1/128, 3/64; `tinyTsp`). Anything
+     else goes to the nearest small spoon, marked "about", never 0.
+   - At 1× an amount already in the chosen system is kept exactly as written: 1/3 tsp is no longer shown as 3/8, and
+     8 tbsp is no longer shown as 1/2 cup. In metric, spoons still become ml when they add up to cups.
+   - Any amount shown bigger than it really is says "about" (`shown(v) > v × 1.01`), and so does any scaled amount off
+     by more than 3%.
+   - A staple's density is never used on a mixture or a choice (`MIXED`: or, and, plus, with, mix, blend, substitute,
+     /, &): "butter or margarine" stays a volume.
+   - A line with both a volume and a weight (`dualOf`/`dualLine`: "1 cup (125 g)", "2 cups/250 g", "1 cup flour
+     (125 g)", "250 g flour (2 cups)"):
+     - In a chosen system it shows only the recipe's own figure for that system (no density).
+     - Scaling scales both together.
+     - If either part can't be read, it's left as written.
+2. **Steps:**
+   - An amount is tied to an ingredient only by its whole name (`ingNames`, `phraseKey`): "almond butter" isn't
+     "butter", "sugar" isn't "brown sugar", "broth" isn't "chicken broth".
+   - A short list of words only describes a food (`DESC`: all-purpose, kosher, sea, unbleached…), and the existing
+     `ADJ` words (chopped, melted…) are ignored.
+   - A paired amount after the measure or after the food is read with it (`PAIR_AFTER_UNIT`, `PAIR_AFTER_FOOD`).
+   - Anything not tied stays as written, marked.
+   - The app's `stepIng` uses `YConv.ingNames` (`ingWords` is kept as an alias).
+3. **Temperatures** (`tempParts`/`temps`):
+   - Signed and one-digit values are read ("-18 °C", "−18°C", "minus 18 °C", "0 °F"; a degree mark or word is
+     needed). -18 °C used to come out as -65 °F.
+   - How each is rounded depends on what it's for (`classOf`):
+
+     | Kind | Rounding | Example |
+     |---|---|---|
+     | Oven, 250 °F / 120 °C and up | 25 °F / 5 °C steps | |
+     | Cold limit: fridge, freezer, chill, cool to, "or below", or 41 °F and colder | down | 40 °F -> 4 °C, -18 °C -> -1 °F |
+     | Minimum: until, reaches, at least, internal, thermometer, reheat, hold, "to" with a hot value | up | |
+     | Warm liquid or the room | nearest degree | |
+     | Unclear, both ways, or "between X and Y" | kept as written; marked in steps | |
+4. **Gemini** (64-inbox.js):
+   - Turning automatic reading off moves every screenshot or video waiting to be read, or waiting to retry, to Not read
+     yet ("Paused: automatic reading is off…"). It clears `go`.
+   - A read already under way finishes that one call. If Gemini was busy, the item waits instead of retrying.
+   - Try again sets `go` for that one item only.
+   - After a restart, anything waiting that may not be read is Not read yet.
+   - Status and buttons never say Waiting for one that won't be read. The pump's timer counts only readable ones.
+5. **Cards** (lib/techniques.js; `reviewed: '2026-12-25'`):
+   - Thawing: the refrigerator at 40 °F (4 °C) or below (FoodSafety.gov cold storage chart).
+   - Slow cooker:
+     - Thaw every ingredient. Never frozen meat or poultry, because it can spend too long thawing (USDA FSIS Ask USDA,
+       usda.gov). "Frozen vegetables are fine" is now hidden: MSU says so, USDA says thaw everything.
+     - Reheat on the stove, in the microwave or in an oven at 325 °F+ to 165 °F, then hold at 140 °F+ (FSIS Ask USDA
+       reheating and hot-holding pages, read with the cloud browser because they're script-rendered).
+     - 165 °F for all poultry including ground; 160 °F for ground beef, pork, veal and lamb (FoodSafety.gov chart).
+   - Instant Pot:
+     - Open only when fully depressurized (float valve down).
+     - Natural release vs quick release, with hands, face and skin away and the steam release never covered. How you
+       switch it depends on the model, so follow its manual.
+     - Natural release for starchy, thick or fatty foods and foods that expand.
+     - "Some models show BRN" (Duo manual pp. 13-14, instantpot.com FAQ).
+6. **Tests:**
+   - tests/qty.test.js (134), tests/convert.test.js (149), tests/techniques.test.js (65).
+   - tests/inbox-safety.playwright.js (83): part C covers retries paused, Try again for one item, a busy read under way,
+     and a restart.
+   - tests/step-amounts.playwright.js (58): the 2.9.2 cases on the real recipe page.
+   - tests/tips.playwright.js (16).
+7. **Known test timing issue (maintenance, not a defect):** two sync browser checks depend on timing and fail now and
+   then:
+   - T-M12: the shrink check, when a background sync starts between the setup and the check.
+   - T-W2: "the lost write was noticed", which needs the two simulated first saves to really collide.
+
+   Evidence:
+   - 2.9.1: 1 failure in 9 runs (Claude's loaded machine and GitHub run 3).
+   - The CI-verified 2.9: 1 failure in 4.
+   - Every run passed its convergence and data checks (both recipes everywhere, no false Synced).
+
+   To do: make them deterministic. Wait for any running sync before T-M12, and force the collision in T-W2.
 
 ## Batch 3 corrective patch (2.9.1, Dec 24, 2026; after ChatGPT's QA of the 2.9 candidate; NOT merged or released)
 ChatGPT accepted the 2.9 automated results (CI run 2) and asked for one consolidated patch with a regression test for each
