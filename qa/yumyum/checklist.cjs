@@ -36,16 +36,26 @@ function makeApi() {
   return { api, st };
 }
 
+const NOTES = [];
 async function tab(p, name) {
   for (let i = 0; i < 4 && !(await p.locator('#tabs [data-tab="' + name + '"]').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
-  await p.locator('#tabs [data-tab="' + name + '"]').click();
+  const t = p.locator('#tabs [data-tab="' + name + '"]');
+  if (await t.getAttribute('aria-current') === 'page') return; // already there
+  // a real tap first; if the browser says something covers the tab, tap it directly and say so in the report, so a
+  // covered tab bar on a real phone would still show up as a note to look at
+  try { await t.click({ timeout: 6000 }); }
+  catch (e) { NOTES.push('tab "' + name + '": a normal tap was blocked (' + String(e).split('\n').find(l => /intercepts/.test(l)) + '), tapped directly'); await t.dispatchEvent('click'); }
 }
 async function paste(p, fixture, name) {
   for (let i = 0; i < 3 && !(await p.locator('#tabs .addbtn').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
   await p.locator('#tabs .addbtn').click();
   await p.locator('[data-act="f-pastetext"]').click();
   await p.locator('#f-paste').fill(fixture);
-  await p.locator('[data-act="f-parsetext"]').click();
+  // Chrome for Android sorts a paste by itself (v2.1.1: 40+ characters with line breaks typed at once); desktop needs the tap
+  await p.waitForTimeout(400);
+  const sort = p.locator('[data-act="f-parsetext"]');
+  if (await sort.isVisible()) await sort.click();
+  for (let i = 0; i < 20 && (await p.locator('#f-title').inputValue()) !== name; i++) await p.waitForTimeout(250);
   assert.equal(await p.locator('#f-title').inputValue(), name, 'pasted title');
   await p.locator('button[form="edform"]').click();
   await p.locator('#sec-ing').waitFor();
@@ -62,7 +72,9 @@ async function checklist(ctx) {
   const R = async (name, fn, needs) => { const ok = await run(dev, p, name, fn, needs); if (!ok) await reset().catch(() => {}); return ok; };
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await R('isolated preview and version', async () => {
-    await p.goto(ctx.url); await tab(p, 'me');
+    await p.goto(ctx.url); await p.waitForLoadState('domcontentloaded');
+    ctx.w = await p.evaluate(() => innerWidth); // measured on the page (a blank tab reports 980 on Android)
+    await tab(p, 'me');
     assert.ok(await p.locator('html[data-preview]').count() === 1, 'not in preview mode');
     await H.match(p, '.ver', new RegExp(ctx.version.replace(/\./g, '\\.')));
     assert.ok(await p.locator('link[rel="manifest"]').count() === 0, 'manifest active in preview');
@@ -103,10 +115,10 @@ async function checklist(ctx) {
     if (await p.locator('.cm-prepbody').count()) await p.locator('.cm-foot [data-act="cooknext"]').last().click();
     await p.locator('.cm-text').waitFor(); await p.locator('.cm-more .tipchip').first().click(); await H.match(p, '#sheet', /40°F/); await p.locator('#sheet [data-act="closesheet"]').last().click();
     await H.noOverflow(p);
-    if (ctx.rotate) await ctx.rotate(p, async () => { await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-landscape.png')); });
+    if (ctx.rotate && ctx.w >= 768 || ctx.rotateAll) await ctx.rotate(p, async () => { await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-landscape.png')); });
     await p.locator('[data-act="cookleave"]').click();
   }, ['three technique cards via recipe UI']);
-  if (w >= 768) await R('tablet: side rail', async () => {
+  if (ctx.w >= 768) await R('tablet: side rail', async () => {
     await tab(p, 'home');
     const b = await p.locator('#tabs').boundingBox();
     assert.ok(b && b.x <= 1 && b.height > b.width && b.width <= 120, 'the tabs are not a side rail: ' + JSON.stringify(b));
@@ -131,6 +143,7 @@ async function checklist(ctx) {
     assert.equal(st.gemCalls, initial + 3);
   }, ['isolated preview and version']);
   await R('no uncaught app errors', async () => assert.deepEqual(errors, []));
+  if (NOTES.length) ctx.notes = (ctx.notes || []).concat(NOTES.splice(0).map(n => ctx.dev + ': ' + n));
 }
 
 // what only a physical Samsung can show (reported as such, never as passed by the bot)

@@ -29,9 +29,11 @@ const STATES = [['phone-light', 390, 844, 'light'], ['phone-dark', 390, 844, 'da
       await c.addInitScript(() => { window.print = () => {}; });
       const p = await c.newPage();
       try {
-        await checklist({ page: p, dev, run: rec.run, out, w, h, url: srv.url, version, st, gemini: dev === 'phone-light',
+        const ctx = { page: p, dev, run: rec.run, out, w, h, url: srv.url, version, st, gemini: dev === 'phone-light',
           print: async (pg, d, layout) => { await pg.pdf({ path: path.join(out, d + '-' + layout + '.pdf'), preferCSSPageSize: true, printBackground: false }); await pg.keyboard.press('Escape').catch(() => {}); },
-          rotate: w >= 768 ? async (pg, look) => { await pg.setViewportSize({ width: h, height: w }); await look(); await pg.setViewportSize({ width: w, height: h }); } : null });
+          rotate: w >= 768 ? async (pg, look) => { await pg.setViewportSize({ width: h, height: w }); await look(); await pg.setViewportSize({ width: w, height: h }); } : null };
+        await checklist(ctx);
+        if (ctx.notes) rec.result.notes = (rec.result.notes || []).concat(ctx.notes);
       } finally { await c.close(); }
     }
   } catch (e) { rec.result.tests.push({ device: 'runner', name: 'launch', status: 'FAIL', error: String(e) }); }

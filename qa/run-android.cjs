@@ -32,7 +32,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
   const rec = recorder({ app: 'yumyum', layer: 'emulator', out, meta: { indexSha256: sha, commit: process.env.CANDIDATE_SHA || 'local', version } });
   const { api, st } = makeApi();
   const srv = await startServer({ page, api, secure: false, port: PORT });
-  let ctxB = null;
+  let ctxB = null, device = null;
   try {
     rec.result.meta.android = sh('getprop ro.build.version.release') + ' (API ' + sh('getprop ro.build.version.sdk') + '), ' + sh('getprop ro.product.model') + ', build ' + sh('getprop ro.build.type');
     const chrome = sh('dumpsys package com.android.chrome | grep -m1 versionName || true');
@@ -43,7 +43,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
     try { sh('svc wifi disable'); sh('svc data disable'); rec.result.meta.network = 'wifi and mobile data off; only adb reverse to the loopback server'; } catch (e) { rec.result.meta.network = 'could not turn the network off: ' + e.message; }
     adb('reverse', 'tcp:' + PORT, 'tcp:' + PORT); // the emulator's localhost:8790 is this machine's loopback server
     sh('am set-debug-app --persistent com.android.chrome'); // lets Chrome read the test's command-line flags (no first-run screens)
-    const [device] = await _android.devices();
+    [device] = await _android.devices();
     if (!device) throw new Error('no Android device found');
     for (const D of DEVICES) {
       sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
@@ -54,9 +54,8 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
       await device.shell('am force-stop com.android.chrome');
       ctxB = await device.launchBrowser();
       const p = ctxB.pages()[0] || await ctxB.newPage();
-      const vw = await p.evaluate(() => [innerWidth, innerHeight]).catch(() => [0, 0]);
       try {
-        await checklist({ page: p, dev: D.dev, run: rec.run, out, w: vw[0] || (D.size ? 800 : 400), h: vw[1], url: 'http://localhost:' + PORT + '/', version, st, gemini: false,
+        const ctx = { page: p, dev: D.dev, run: rec.run, out, url: 'http://localhost:' + PORT + '/', version, st, gemini: false, rotateAll: true,
           // the app's Print or save as PDF opens Android's own print screen: wait for it, keep a picture, go back
           print: async (pg, d, layout) => {
             let f = '';
@@ -68,7 +67,9 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
             assert.doesNotMatch(f, /printspooler/i, 'the print screen did not close');
             await sleep(800);
           },
-          rotate: async (pg, look) => { sh('settings put system user_rotation 1'); await sleep(2500); await look(); sh('settings put system user_rotation 0'); await sleep(2000); } });
+          rotate: async (pg, look) => { sh('settings put system user_rotation 1'); await sleep(2500); await look(); sh('settings put system user_rotation 0'); await sleep(2000); } };
+        await checklist(ctx);
+        if (ctx.notes) rec.result.notes = (rec.result.notes || []).concat(ctx.notes);
         screencap(path.join(out, D.dev + '-end.png'));
       } finally { await ctxB.close().catch(() => {}); ctxB = null; }
     }
@@ -80,6 +81,8 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
     srv.close();
     rec.skip('emulator', 'Gemini consent checks', 'need https on the page; covered in the simulated layer and by tests/inbox-safety.playwright.js');
     const r = rec.finish({ geminiCalls: st.gemCalls });
-    process.exitCode = r.summary.failed || r.summary.blocked ? 1 : 0;
+    if (device) await device.close().catch(() => {});
+    // the Android connection can keep Node running: end explicitly once the results are written
+    process.exit(r.summary.failed || r.summary.blocked ? 1 : 0);
   }
 })();

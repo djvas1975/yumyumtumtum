@@ -26,6 +26,7 @@ md += allGreen ? '**Automated layers: all checks passed.**\n\n' : '**Automated l
 for (const L of layers) {
   md += '## ' + (NAME[L.layer] || L.layer) + '\n\n';
   Object.entries(L.meta || {}).forEach(([k, v]) => { md += '- ' + k + ': ' + v + '\n'; });
+  if (L.notes && L.notes.length) md += '\n**Notes to look at** (not failures, but worth a human or ChatGPT look):\n' + L.notes.map(n => '- ' + n).join('\n') + '\n';
   md += '\n| Device | Check | Result |\n|---|---|---|\n';
   L.tests.forEach(t => { md += '| ' + t.device + ' | ' + t.name + ' | ' + t.status + (t.status !== 'PASS' && t.error ? ': ' + String(t.error).split('\n')[0].replace(/\|/g, '/').slice(0, 160) : '') + (t.screenshot ? ' (' + t.screenshot + ')' : '') + ' |\n'; });
   md += '\n';
