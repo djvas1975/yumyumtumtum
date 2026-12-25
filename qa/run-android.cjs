@@ -55,13 +55,18 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
       ctxB = await device.launchBrowser();
       const p = ctxB.pages()[0] || await ctxB.newPage();
       try {
-        const ctx = { page: p, dev: D.dev, run: rec.run, out, url: 'http://localhost:' + PORT + '/', version, st, gemini: false, rotateAll: true,
+        const ctx = { page: p, dev: D.dev, run: rec.run, out, url: 'http://localhost:' + PORT + '/', version, st, gemini: false, rotateAll: true, fullShots: false,
           // the app's Print or save as PDF opens Android's own print screen: wait for it, keep a picture, go back
           print: async (pg, d, layout) => {
             let f = '';
             for (let i = 0; i < 40 && !/printspooler/i.test(f); i++) { await sleep(500); f = await focus(); }
-            screencap(path.join(out, d + '-print-' + layout + '.png'));
             assert.match(f, /printspooler/i, 'Android\'s print screen did not open (focus: ' + f.split('\n')[0] + ')');
+            // wait for the print screen to finish loading (its "Save as PDF" choice appears) before keeping a picture
+            let ready = false;
+            for (let i = 0; i < 16 && !ready; i++) { await sleep(500); try { sh('uiautomator dump /sdcard/qa-ui.xml >/dev/null 2>&1'); ready = /PDF/i.test(sh('cat /sdcard/qa-ui.xml')); } catch (e) {} }
+            await sleep(1500);
+            screencap(path.join(out, d + '-print-' + layout + '.png'));
+            if (!ready) ctx.notes = (ctx.notes || []).concat(d + ': the print screen opened, but "Save as PDF" didn\'t show within 8 s (' + layout + ')');
             sh('input keyevent 4'); // back: close the print screen
             for (let i = 0; i < 20 && /printspooler/i.test(f); i++) { await sleep(500); f = await focus(); }
             assert.doesNotMatch(f, /printspooler/i, 'the print screen did not close');

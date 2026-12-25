@@ -37,13 +37,15 @@ function makeApi() {
 }
 
 const NOTES = [];
+// what sticks out past the screen's right edge (a page wider than the screen breaks taps on fixed bars)
+const OVERFLOW = () => { const iw = innerWidth, out = []; document.querySelectorAll('#app *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.right > iw + 1 && out.length < 3 && !out.some(o => o.el.contains(e))) out.push({ el: e, r }); }); return { scrollWidth: document.documentElement.scrollWidth, innerWidth: iw, panX: Math.round((visualViewport && visualViewport.offsetLeft) || 0), wider: out.map(o => (o.el.tagName.toLowerCase() + '.' + String(o.el.className).split(' ')[0] + (o.el.dataset && Object.keys(o.el.dataset).length ? '[data-' + Object.keys(o.el.dataset)[0] + ']' : '') + ' "' + (o.el.textContent || '').trim().slice(0, 50) + '" right ' + Math.round(o.r.right))) }; };
 // tap something only once it has stopped moving (smooth scrolling and re-renders on a slow machine); if a real tap is
 // still refused, tap it directly, keep a picture of the screen and say so in the report (a note, never a silent pass)
 async function tapStable(p, loc, what, out, dev) {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   let last = null;
   for (let i = 0; i < 20; i++) { const b = await loc.boundingBox().catch(() => null); if (b && last && Math.abs(b.y - last.y) < 0.5 && Math.abs(b.x - last.x) < 0.5) break; last = b; await p.waitForTimeout(150); }
-  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), tapped directly; screen in ' + n); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
+  for (let i = 0; i < 3; i++) { try { await loc.click({ timeout: 4000 }); return; } catch (e) { if (i === 2) { const n = 'NOTE-' + (dev || 'x') + '-' + NOTES.length + '.png'; if (out) await p.screenshot({ path: require('node:path').join(out, n) }).catch(() => {}); const ov = await p.evaluate(OVERFLOW).catch(() => null); NOTES.push(what + ': a normal tap was refused 3 times (' + (String(e).split('\n').find(l => /intercepts|not stable|not visible/.test(l)) || '').trim() + '), tapped directly; screen in ' + n + (ov ? '; page ' + ov.scrollWidth + ' px wide on a ' + ov.innerWidth + ' px screen, panned ' + ov.panX + ' px' + (ov.wider.length ? ', sticking out: ' + ov.wider.join(' | ') : '') : '')); await loc.dispatchEvent('click'); } else await p.waitForTimeout(500); } }
 }
 let OUT = null, DEV = null;
 async function tab(p, name) {
@@ -92,7 +94,8 @@ async function checklist(ctx) {
     await scale(p, 1); await scale(p, 2);
     await H.match(p, '#sec-ing', /1\/16 tsp cayenne/); await H.match(p, '#sec-ing', /1\/64 tsp saffron/); await H.match(p, '#sec-ing', /2 cups flour \(250 g\)/); await H.match(p, '#sec-ing', /Use 2× each/);
     await H.match(p, 'body', /2 tbsp almond butter\s*as written/); await H.match(p, 'body', /1 cup butter beans\s*as written/);
-    await H.shot(p, path.join(out, dev + '-scaled.png'));
+    await p.locator('#sec-ing').scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(300);
+    await H.shot(p, path.join(out, dev + '-scaled.png'), ctx.fullShots !== false);
     await scale(p, .5); await H.match(p, '#sec-ing', /1\/256 tsp saffron/); await H.match(p, '#sec-ing', /Use ½× each/); await H.noOverflow(p);
   }, ['paste and save test recipe via UI']);
   await R('signed/cold temperature and paired units', async () => {
@@ -122,14 +125,14 @@ async function checklist(ctx) {
     if (await p.locator('.cm-prepbody').count()) await p.locator('.cm-foot [data-act="cooknext"]').last().click();
     await p.locator('.cm-text').waitFor(); await p.locator('.cm-more .tipchip').first().click(); await H.match(p, '#sheet', /40°F/); await p.locator('#sheet [data-act="closesheet"]').last().click();
     await H.noOverflow(p);
-    if (ctx.rotate && ctx.w >= 768 || ctx.rotateAll) await ctx.rotate(p, async () => { await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-landscape.png')); });
+    if (ctx.rotate && ctx.w >= 768 || ctx.rotateAll) await ctx.rotate(p, async () => { await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-landscape.png'), false); });
     await p.locator('[data-act="cookleave"]').click();
   }, ['three technique cards via recipe UI']);
   if (ctx.w >= 768) await R('tablet: side rail', async () => {
     await tab(p, 'home');
     const b = await p.locator('#tabs').boundingBox();
     assert.ok(b && b.x <= 1 && b.height > b.width && b.width <= 120, 'the tabs are not a side rail: ' + JSON.stringify(b));
-    await H.shot(p, path.join(out, dev + '-home.png'));
+    await H.shot(p, path.join(out, dev + '-home.png'), false);
   }, ['isolated preview and version']);
   if (ctx.gemini) await R('Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself', async () => {
     const st = ctx.st;
@@ -150,6 +153,11 @@ async function checklist(ctx) {
     await tab(p, 'yums'); await add();
     await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].length >= 3 && [...document.querySelectorAll('.ibitem')].every(a => /Ready|Looks like one you have/.test(a.innerText)), null, { timeout: 20000 });
     assert.equal(st.gemCalls, initial + 3);
+  }, ['isolated preview and version']);
+  await R('Me page fits the screen width', async () => {
+    await tab(p, 'me'); await p.waitForTimeout(300);
+    const ov = await p.evaluate(OVERFLOW);
+    assert.ok(ov.scrollWidth <= ov.innerWidth + 1 && !ov.wider.length, 'the Me page is wider than the screen: ' + JSON.stringify(ov));
   }, ['isolated preview and version']);
   await R('no uncaught app errors', async () => assert.deepEqual(errors, []));
   if (NOTES.length) ctx.notes = (ctx.notes || []).concat(NOTES.splice(0).map(n => ctx.dev + ': ' + n));

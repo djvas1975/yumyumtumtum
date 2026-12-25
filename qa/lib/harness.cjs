@@ -78,7 +78,7 @@ const H = {
   async match(p, sel, re, ms = 8000) { const t = await H.text(p, sel, ms, re); assert.match(t, re); },
   async noOverflow(p) { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is wider than the screen'); },
   // a screenshot never fails a test: full page where the browser can, else the screen
-  async shot(p, file) { try { await p.screenshot({ path: file, fullPage: true }); } catch (e) { await p.screenshot({ path: file }).catch(() => {}); } },
+  async shot(p, file, full = true) { try { await p.screenshot({ path: file, fullPage: full }); } catch (e) { await p.screenshot({ path: file }).catch(() => {}); } },
   sha256: buf => crypto.createHash('sha256').update(buf).digest('hex'),
 };
 
