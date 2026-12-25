@@ -1,0 +1,180 @@
+{
+  "app": "yumyum",
+  "layer": "simulated",
+  "startedAt": "2026-12-25T19:00:55.419Z",
+  "meta": {
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "version": "2.9.3",
+    "browser": "desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung",
+    "chromium": "153.0.8010.12"
+  },
+  "tests": [
+    {
+      "device": "phone-light",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 222
+    },
+    {
+      "device": "phone-light",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 528
+    },
+    {
+      "device": "phone-light",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1039
+    },
+    {
+      "device": "phone-light",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 410
+    },
+    {
+      "device": "phone-light",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2599
+    },
+    {
+      "device": "phone-light",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3067
+    },
+    {
+      "device": "phone-light",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1520
+    },
+    {
+      "device": "phone-light",
+      "name": "Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#tabs [data-tab=\"me\"]')\n    - locator resolved to <button data-tab=\"me\" class=\"tab on\" aria-current=\"page\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section class=\"panel\" id=\"tastepanel\">…</section> from <div id=\"app\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"wrapchips nquick\">…</div> from <div id=\"app\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    14 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"wrapchips nquick\">…</div> from <div id=\"app\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <section class=\"panel\" id=\"tastepanel\">…</section> from <div id=\"app\">…</div> subtree intercepts ",
+      "screenshot": "phone-light-FAIL-Gemini-off-nothing-sent-Read-with-Gemini-is-one-item-.png",
+      "ms": 30894
+    },
+    {
+      "device": "phone-light",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "phone-dark",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 183
+    },
+    {
+      "device": "phone-dark",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 517
+    },
+    {
+      "device": "phone-dark",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1043
+    },
+    {
+      "device": "phone-dark",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 428
+    },
+    {
+      "device": "phone-dark",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2466
+    },
+    {
+      "device": "phone-dark",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3033
+    },
+    {
+      "device": "phone-dark",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1521
+    },
+    {
+      "device": "phone-dark",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "tablet",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 179
+    },
+    {
+      "device": "tablet",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3409
+    },
+    {
+      "device": "tablet",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1309
+    },
+    {
+      "device": "tablet",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 427
+    },
+    {
+      "device": "tablet",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2600
+    },
+    {
+      "device": "tablet",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 2684
+    },
+    {
+      "device": "tablet",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1538
+    },
+    {
+      "device": "tablet",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 340
+    },
+    {
+      "device": "tablet",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 25,
+    "failed": 1,
+    "blocked": 0,
+    "notRun": 0
+  },
+  "finishedAt": "2026-12-25T19:01:58.385Z"
+}

@@ -1,0 +1,207 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2026-12-25T19:02:09.464Z",
+  "meta": {
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "version": "2.9.3",
+    "android": "14 (API 34), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "113.0.5672.136",
+    "network": "wifi and mobile data off; only adb reverse to the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 3134
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "paste and save test recipe via UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-parsetext\"]')\n    - locator resolved to <button type=\"button\" class=\"btn ghost\" data-act=\"f-parsetext\">Sort it into the recipe</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    52 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:48:47)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:71:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-phone-light-FAIL-paste-and-save-test-recipe-via-UI.png",
+      "ms": 35585
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-parsetext\"]')\n    - locator resolved to <button type=\"button\" class=\"btn ghost\" data-act=\"f-parsetext\">Sort it into the recipe</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    54 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:48:47)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:97:5\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:96:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-phone-light-FAIL-three-technique-cards-via-recipe-UI.png",
+      "ms": 32797
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: three technique cards via recipe UI"
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "tablet: side rail",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: the tabs are not a side rail: {\"x\":0,\"y\":701.3333740234375,\"width\":412.19049072265625,\"height\":64}\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:112:12\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:109:17)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-phone-light-FAIL-tablet-side-rail.png",
+      "ms": 1718
+    },
+    {
+      "device": "emu-phone-light",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 2040
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "paste and save test recipe via UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-parsetext\"]')\n    - locator resolved to <button type=\"button\" class=\"btn ghost\" data-act=\"f-parsetext\">Sort it into the recipe</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    54 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:48:47)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:71:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-phone-dark-FAIL-paste-and-save-test-recipe-via-UI.png",
+      "ms": 34821
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-parsetext\"]')\n    - locator resolved to <button type=\"button\" class=\"btn ghost\" data-act=\"f-parsetext\">Sort it into the recipe</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    54 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:48:47)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:97:5\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:96:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-phone-dark-FAIL-three-technique-cards-via-recipe-UI.png",
+      "ms": 32896
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: three technique cards via recipe UI"
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "tablet: side rail",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: the tabs are not a side rail: {\"x\":0,\"y\":701.3333740234375,\"width\":412.19049072265625,\"height\":64}\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:112:12\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:109:17)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-phone-dark-FAIL-tablet-side-rail.png",
+      "ms": 1528
+    },
+    {
+      "device": "emu-phone-dark",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-tablet",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 2053
+    },
+    {
+      "device": "emu-tablet",
+      "name": "paste and save test recipe via UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-parsetext\"]')\n    - locator resolved to <button type=\"button\" class=\"btn ghost\" data-act=\"f-parsetext\">Sort it into the recipe</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    53 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:48:47)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:71:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-tablet-FAIL-paste-and-save-test-recipe-via-UI.png",
+      "ms": 35009
+    },
+    {
+      "device": "emu-tablet",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-tablet",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-tablet",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: paste and save test recipe via UI"
+    },
+    {
+      "device": "emu-tablet",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-parsetext\"]')\n    - locator resolved to <button type=\"button\" class=\"btn ghost\" data-act=\"f-parsetext\">Sort it into the recipe</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    53 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:48:47)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:97:5\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:45:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:62:53)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:96:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:59:9",
+      "screenshot": "emu-tablet-FAIL-three-technique-cards-via-recipe-UI.png",
+      "ms": 33244
+    },
+    {
+      "device": "emu-tablet",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: three technique cards via recipe UI"
+    },
+    {
+      "device": "emu-tablet",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 1565
+    },
+    {
+      "device": "emu-tablet",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emulator",
+      "name": "Gemini consent checks",
+      "status": "NOT RUN",
+      "error": "need https on the page; covered in the simulated layer and by tests/inbox-safety.playwright.js"
+    }
+  ],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 7,
+    "failed": 8,
+    "blocked": 12,
+    "notRun": 1
+  },
+  "finishedAt": "2026-12-25T19:09:18.439Z"
+}
