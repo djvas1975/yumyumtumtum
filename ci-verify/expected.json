@@ -1,9 +1,9 @@
 {
- "candidate": "Batch 3 corrective candidate 2.9.1 (branch batch-3)",
- "commit": "bdcd209cddc6071e73869e6cf42c67988bf9a7ab",
+ "candidate": "Batch 3 corrective candidate 2.9.1 (branch batch-3), with the tip-chip fix from run 3",
+ "commit": "ca92a0051c52854df46c480d17e305f8f142af1a",
  "baseline": "2.8.1",
  "baselineCommit": "96613b6",
- "source": "Claude's own run, Dec 24, 2026: offline, every tests/*.test.js on bdcd209; browser, every suite in the matrix on the 2.9.1 build (tw2-soak with 100 runs of the candidate), with sync and inbox-safety rerun on bdcd209",
+ "source": "Claude's own run, Dec 24-25, 2026: offline, every tests/*.test.js on bdcd209 (ca92a00 changes only CSS, a test and notes); browser, every suite in the matrix on the 2.9.1 build, tw2-soak with 100 runs of the candidate; tips rerun on ca92a00",
  "offline": {
   "backup.contract": 33,
   "backup": 38,
@@ -65,7 +65,7 @@
   "sw-preview": 28,
   "sync": 60,
   "tablet-bars": 27,
-  "tips": 15,
+  "tips": 16,
   "tw2-lost": 9,
   "tw2-soak": 3,
   "video": 100

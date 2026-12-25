@@ -21,3 +21,5 @@ Pushing a change to `target.txt` (or the scripts here) starts a run. Results are
   first-use choice) and `step-amounts` (amounts in steps on the recipe page, in cooking mode and on the printout). The
   layout pass adds an Inbox item waiting for the Gemini choice (with the one-time question) and Me > Gemini and your
   shares (candidate only).
+- **Run 4 (Dec 25, 2026):** the same candidate after run 3's one new layout finding was fixed (`ca92a00`: the prep
+  list's small tip chip was 36 px tall on tablets once the cards showed; now 44 px). Nothing else changed.
