@@ -137,7 +137,7 @@ const A = {
   shareapp: () => shareApp(),
   swapnote: t => saveSwapNote(t.dataset.id, +t.dataset.i),
   seelist: t => go({name:'list', lview:'recipe', focus:t.dataset.id}),
-  tolist: t => { const r = Store.recipes.get(t.dataset.id || cur().id); if (r) openToList({id:r.id, title:r.title, ingredients:r.ingredients}); },
+  tolist: t => { const r = Store.recipes.get(t.dataset.id || cur().id); if (r) openToList({id:r.id, title:r.title, ingredients:scaledLines(r, scaleOf(r.id))}); },
   tolistp: t => { const it = DISC.byId.get(t.dataset.id); const st = it && DISC.read.get(normUrl(it.url)); if (st && st.j) openToList({title:(st.j.title || it.title), ingredients:st.j.ingredients}); },
   tladd: () => tlAdd(),
   listmenu: () => listMenu(),
@@ -148,6 +148,7 @@ const A = {
   catmore: () => { const r = cur(); r.mshown = (r.mshown || 12) + 12; refresh(); },
   nvadd: () => { const i = $('#neverin'); if (!i) return; const v = i.value.trim(); if (!v) { i.focus(); return; } i.value = ''; i.blur(); addNever(v); }
 };
+Object.assign(A, B3_ACTS); // Batch 3's taps (servings and units, cooking mode, the Inbox, duplicates, My kitchen)
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'neverin') { e.preventDefault(); A.nvadd(); } });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-dsave],[data-dnope],[data-dopen],[data-dk],[data-dfind],[data-fav],[data-open],[data-go],[data-col],[data-act],[data-f],[data-ff],[data-hf],[data-rate],[data-tab],[data-fm],[data-fc],[data-rmtag],[data-tc],[data-sort],[data-tagq],[data-step],[data-jump],[data-swap],[data-lview],[data-csort],[data-rcat],[data-crpick],[data-tstart]');

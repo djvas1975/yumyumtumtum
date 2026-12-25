@@ -43,7 +43,8 @@ PARTS = [
     ('44-holidays-ui.js', ('prefix', '/* ---------- holidays & seasons (v2.6)', 1)),
     ('45-categories.js', ('prefix', '/* ---------- recipe categories:', 1)),
     ('46-grocery.js', ('prefix', '/* ---------- grocery list:', 1)),
-    # 50-56: copied in from lib/ by tools/sync_caption.py; edit the lib file, not these parts
+    # 50-59: copied in from lib/ by tools/sync_caption.py; edit the lib file, not these parts
+    ('47-servings-units.js', ('prefix', '/* ---------- servings and units on the recipe page (Batch 3', 1)),
     ('50-lib-captions.js', ('line', '/* the same text reader the recipe reader uses, for pasted recipe text */', 1)),
     ('51-lib-pantry.js', ('line', '/* the same ingredient reader the tests use, for "What can I cook?" */', 1)),
     ('52-lib-kitchen.js', ('line', '/* ---- kitchen help: swaps and cookware tips ---- */', 1)),
@@ -51,6 +52,9 @@ PARTS = [
     ('54-lib-sync.js', ('line', '/* ---- sync engine (lib/sync.js) ---- */', 1)),
     ('55-lib-print.js', ('line', '/* ---- print: one recipe on paper ---- */', 1)),
     ('56-lib-foryou.js', ('line', '/* ---- for you: Just for You lanes ---- */', 1)),
+    ('57-lib-qty-convert.js', ('line', '/* ---- qty: ingredient amounts ---- */', 1)),
+    ('58-lib-dupes-cook.js', ('line', '/* ---- duplicates: same link, or looks like one you have ---- */', 1)),
+    ('59-lib-techniques.js', ('line', '/* ---- techniques: cooking technique and troubleshooting cards ---- */', 1)),
     ('60-editor.js', ('line', '/* ---------- add / edit ---------- */', 1)),
     ('61-kept-form.js', ('prefix', '/* ---------- v2.4.1: keep an unsaved Save/Edit form', 1)),
     ('62-fill-video-screenshot.js', ('prefix', '/* ---------- fill in from a video (Gemini', 1)),

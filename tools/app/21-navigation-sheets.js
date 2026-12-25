@@ -26,6 +26,7 @@ function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
   try { stopForYou(r); } catch (e) {}
+  try { svPrune(); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -241,7 +242,10 @@ function printOpts(r, p){
     source: src.charAt(0) === '@' && r.platform !== 'none' ? src + ' on ' + plat(r).name : src,
     photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes, nutrition: !!p.nutrition && hasNutrition(r),
     temps: (KH.temps || []).map(t => { const i = t.indexOf(': '); return i > 0 ? {name: t.slice(0, i), temp: t.slice(i + 2)} : null; }).filter(Boolean),
-    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date()
+    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date(),
+    // Batch 3: what the recipe page shows (servings and units) is what prints
+    scale: scaleOf(r.id), servings: baseServings(r) ? +(baseServings(r) * scaleOf(r.id)).toFixed(2) : 0,
+    units: !!unitsSys(), amount: (x, f) => viewLine(x, f, unitsSys()).text, stepText: x => viewStep(x, unitsSys())
   };
 }
 // Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and

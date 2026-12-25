@@ -336,6 +336,23 @@ body[data-route="recipe"] .tabbar{display:none}
 .ing input:checked{background:var(--basil);border-color:var(--basil)}
 .ing input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
 .ing input:checked+span{text-decoration:line-through;color:var(--ink-3)}
+.ing small.orig{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--ink-3);text-decoration:none}
+.ing input:checked+span small.orig{text-decoration:none}
+.aswr{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;background:var(--sunk);color:var(--ink-2);font:800 11.5px var(--body)}
+/* Batch 3: servings and units */
+.svcard{margin:0 0 14px;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.svrow{display:flex;align-items:center;gap:10px}
+.svt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.svt b{font-size:15px;font-weight:700;color:var(--ink)}
+.svn{font:800 24px/1 var(--display);min-width:38px;text-align:center}
+.svrow .iconbtn:disabled{opacity:.4}
+.svchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.svl{display:block;margin-top:14px}
+.svcard .seg2{margin-top:6px}
+.svnote{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--saffron-soft);color:var(--saffron-ink);font-size:13.5px;line-height:1.4;font-weight:600}
+.svnote.soft{background:var(--sunk);color:var(--ink-2)}
+.svnote .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.block h2 .svorig{margin:-12px 0 -12px auto;font:800 14px var(--body);min-height:44px;display:inline-flex;align-items:center}
 .notes{white-space:pre-wrap;padding:14px;border-radius:14px;background:var(--saffron-soft)}
 .addrow{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;border:1.5px dashed var(--line);color:var(--ink-2);font-weight:700}
 .addrow .ic{color:var(--chili)}
@@ -923,7 +940,7 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const I = {
   home:'<path d="M3.5 10.5 12 4l8.5 6.5V19a1 1 0 0 1-1 1H15v-5.5H9V20H4.5a1 1 0 0 1-1-1z"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',speaker:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',compare:'<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>',layers:'<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>',next:'<path d="m9 6 6 6-6 6"/>',
   yums:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1V21L12 17l-6.5 4V4.5a1 1 0 0 1 1-1z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
   back:'<path d="m15 18-6-6 6-6"/>',
@@ -1573,9 +1590,8 @@ V.recipe = (rt) => {
   if (jumps.length > 1) h += '<div class="jumps scroll-x">' + jumps.map(x => '<button class="chip" data-jump="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   // ingredients
   const SW = nIng ? ingSwaps(ing) : [];
-  if (nIng) h += '<div class="block" id="sec-ing"><h2>Ingredients <span class="muted">' + nIng + '</span></h2>' + aiNoteHTML(r) + (hasKitchen() ? khaveHTML(kitchenMatch(r)) + swapNowHTML(SW) : '') + '<ul class="ing">'
-    + ing.map((x, i) => isHead(x) ? '<li class="ihead">' + esc(x.slice(3)) + '</li>' : '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'
-      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + 'Swap</button>' : '') + '</li>').join('') + '</ul>'
+  if (nIng) h += '<div class="block" id="sec-ing"><h2>Ingredients <span class="muted">' + nIng + '</span>' + (scaleOf(r.id) !== 1 ? '<button class="linkbtn sm svorig" data-act="svorig">Show original</button>' : '') + '</h2>' + svHTML(r) + aiNoteHTML(r) + (hasKitchen() ? khaveHTML(kitchenMatch(r)) + swapNowHTML(SW) : '') + '<ul class="ing">'
+    + ingRowsHTML(r, checked, SW) + '</ul>'
     + '<button class="btn ghost wide tolist" data-act="tolist" data-id="' + esc(r.id) + '">' + icon('cart') + 'Add to grocery list</button>'
     + onListHTML(r)
     + (r.captionCut ? cutNote(r) : '') + '</div>';
@@ -1590,7 +1606,7 @@ V.recipe = (rt) => {
       + '<ol class="steps">'
       + steps.map((x, i) => { if (isHead(x)) return '<li class="shead">' + esc(x.slice(3)) + '</li>'; const k = ++n;
         const tt = stepTimes(x).map(o => '<button class="tchip" data-tstart="' + o.ms + '" data-tname="Step ' + k + '" data-tsub="' + esc(r.title || '') + '" data-trid="' + esc(r.id) + '" aria-label="Start a ' + esc(o.label) + ' timer">' + icon('timer') + esc(o.label) + '</button>').join('');
-        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(x) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + '</div></li>'; }).join('')
+        return '<li class="step' + (checked['s' + i] ? ' done' : '') + '" data-step="' + i + '"><span class="num">' + k + '</span><div class="stxt"><p>' + esc(viewStep(x, unitsSys())) + '</p>' + (tt ? '<div class="tchips">' + tt + '</div>' : '') + '</div></li>'; }).join('')
       + '</ol><p class="hint" style="margin-top:8px">Tap a step to check it off' + (steps.some(x => !isHead(x) && stepTimes(x).length) ? ', or tap a time to start a timer.' : '.') + '</p>'
       + '<button class="btn ghost printrow" data-act="print" data-id="' + esc(r.id) + '">' + icon('print') + '<span>Print recipe</span></button></div>';
   } else {
@@ -1679,6 +1695,7 @@ function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
   try { stopForYou(r); } catch (e) {}
+  try { svPrune(); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -1894,7 +1911,10 @@ function printOpts(r, p){
     source: src.charAt(0) === '@' && r.platform !== 'none' ? src + ' on ' + plat(r).name : src,
     photoSize: p.photo ? 'small' : 'none', boxes: p.boxes, myNotes: p.notes, nutrition: !!p.nutrition && hasNutrition(r),
     temps: (KH.temps || []).map(t => { const i = t.indexOf(': '); return i > 0 ? {name: t.slice(0, i), temp: t.slice(i + 2)} : null; }).filter(Boolean),
-    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date()
+    gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date(),
+    // Batch 3: what the recipe page shows (servings and units) is what prints
+    scale: scaleOf(r.id), servings: baseServings(r) ? +(baseServings(r) * scaleOf(r.id)).toFixed(2) : 0,
+    units: !!unitsSys(), amount: (x, f) => viewLine(x, f, unitsSys()).text, stepText: x => viewStep(x, unitsSys())
   };
 }
 // Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and
@@ -4261,6 +4281,82 @@ function tlAdd(){
   TL = null;
 }
 
+/* ---------- servings and units on the recipe page (Batch 3, B3.2): only what you see changes, never the saved recipe ---------- */
+// Servings: ½×, 1×, 1½×, 2× chips, and a stepper for any whole number when the recipe says how many it serves. The
+// choice stays while the recipe (or its cooking session) is open and goes back to the recipe's own afterwards: a saved
+// scale would sync and surprise the other device. Units (As written / US / Metric) is one setting, `settings.units`,
+// synced as one value (newer wins). Amounts come from lib/qty.js and lib/convert.js (copied in as YQty and YConv); a
+// line they can't read is shown exactly as written and marked. B3_ACTS holds Batch 3's tap handlers (added to A in
+// the events part).
+const SCALE = {}; // recipe id -> factor (1 = as written)
+const B3_ACTS = {};
+const SV_CHIPS = [[0.5, '½×'], [1, '1×'], [1.5, '1½×'], [2, '2×']];
+function unitsSys(){ const u = Store.settings && Store.settings.units; return u === 'us' || u === 'metric' ? u : ''; }
+function baseServings(r){ const m = String((r && r.servings) || '').match(/\d+(?:\.\d+)?/); const n = m ? +m[0] : 0; return n > 0 && n <= 200 ? n : 0; }
+function scaleOf(id){ const f = SCALE[id]; return f > 0 ? f : 1; }
+function hasKitchenScale(){ const g = Store.settings && Store.settings.gear; return Array.isArray(g) && g.indexOf('scale') >= 0; }
+const FUZZY_OK = /\b(?:to taste|as needed|as desired|if desired|for garnish|optional)\b/i;
+// one ingredient line as shown: {text, orig (the recipe's words when changed), mark ('as written' | '')}
+function viewLine(x, f, sys){
+  if (isHead(x) || (f === 1 && !sys)) return {text: x, orig: '', mark: ''};
+  let r = null;
+  try { r = YConv.line(x, {system: sys, f: f, scale: hasKitchenScale()}); } catch (e) { r = null; }
+  if (!r) return {text: x, orig: '', mark: f !== 1 ? 'as written' : ''};
+  const mark = !r.ok ? 'as written' : (f !== 1 && r.kind === 'fuzzy' && !FUZZY_OK.test(x)) ? 'as written' : '';
+  return {text: r.text, orig: r.text !== x ? x : '', mark: mark};
+}
+// a step as shown: only temperatures change (amounts in a step's own words stay as written)
+function viewStep(x, sys){ if (!sys || isHead(x)) return x; try { return YConv.temps(x, sys).text; } catch (e) { return x; } }
+// the lines to hand on (grocery list, cooking mode): scaled amounts in the recipe's own units
+function scaledLines(r, f){ const ing = r.ingredients || []; if (!(f > 0) || f === 1) return ing.slice(); return ing.map(x => viewLine(x, f, '').text); }
+function svFmt(n){ return (Math.round(n * 100) / 100).toString(); }
+function svHTML(r){
+  const f = scaleOf(r.id), sys = unitsSys(), base = baseServings(r);
+  const shown = base ? base * f : 0;
+  const whole = base && Math.abs(shown - Math.round(shown)) < 0.01;
+  const line = base ? (f === 1 ? 'Makes ' + plural(base, 'serving') : 'Recipe makes ' + svFmt(base) + ' · showing ' + svFmt(shown)) : (f === 1 ? 'As written' : 'Showing ' + svFmt(f) + '× the recipe');
+  let h = '<div class="svcard"><div class="svrow"><div class="svt"><span class="lbl2">Servings</span><b>' + esc(line) + '</b></div>';
+  if (base) h += '<button class="iconbtn" data-act="svstep" data-svd="-1" aria-label="Fewer servings"' + (whole && Math.round(shown) <= 1 ? ' disabled' : '') + '>' + icon('minus') + '</button>'
+    + '<b class="svn" aria-live="polite">' + esc(svFmt(shown)) + '</b>'
+    + '<button class="iconbtn" data-act="svstep" data-svd="1" aria-label="More servings"' + (shown >= 99 ? ' disabled' : '') + '>' + icon('plus') + '</button>';
+  h += '</div><div class="svchips">' + SV_CHIPS.map(c => '<button class="chip' + (Math.abs(f - c[0]) < 0.001 ? ' on' : '') + '" data-act="svset" data-sv="' + c[0] + '" aria-pressed="' + (Math.abs(f - c[0]) < 0.001) + '">' + c[1] + '</button>').join('') + '</div>'
+    + '<span class="lbl2 svl">Units</span><div class="seg2" role="radiogroup" aria-label="Units">'
+    + [['', 'As written'], ['us', 'US'], ['metric', 'Metric']].map(u => '<button role="radio" aria-checked="' + (sys === u[0]) + '"' + (sys === u[0] ? ' class="on"' : '') + ' data-act="svunits" data-units="' + (u[0] || 'asis') + '">' + u[1] + '</button>').join('') + '</div>';
+  if (f !== 1) h += '<p class="svnote">' + icon('alert') + '<span>Cook times, pan sizes and pressure-cooker times don\'t scale. Check your pan, or the maker\'s manual for fill limits.</span></p>';
+  else if (sys) h += '<p class="svnote soft">' + icon('alert') + '<span>Changed with standard kitchen measures. Cans, packages and pan sizes stay as written, and temperatures keep the recipe\'s own in brackets.</span></p>';
+  return h + '</div>';
+}
+// the ingredient list's rows, as shown
+function ingRowsHTML(r, checked, SW){
+  const f = scaleOf(r.id), sys = unitsSys();
+  return (r.ingredients || []).map((x, i) => {
+    if (isHead(x)) return '<li class="ihead">' + esc(x.slice(3)) + '</li>';
+    const v = viewLine(x, f, sys);
+    const sub = v.mark ? '<small class="orig"><span class="aswr">As written</span>' + (f !== 1 && v.mark ? ' YumYum can\'t tell how much, so it isn\'t changed' : '') + '</small>' : v.orig ? '<small class="orig">Original: ' + esc(v.orig) + '</small>' : '';
+    return '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(v.text) + sub + '</span></label>'
+      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + 'Swap</button>' : '') + '</li>';
+  }).join('');
+}
+function svRedraw(){ const y = window.scrollY; refresh(); window.scrollTo(0, y); }
+function svStep(id, d){
+  const r = Store.recipes.get(id); if (!r) return;
+  const base = baseServings(r); if (!base) return;
+  const shown = base * scaleOf(id);
+  let n = d > 0 ? Math.floor(shown + 0.001) + 1 : Math.ceil(shown - 0.001) - 1;
+  n = Math.max(1, Math.min(99, n));
+  SCALE[id] = n / base; if (Math.abs(SCALE[id] - 1) < 0.001) delete SCALE[id];
+  svRedraw();
+}
+Object.assign(B3_ACTS, {
+  svstep: t => svStep(cur().id, +t.dataset.svd),
+  svset: t => { const id = cur().id, f = +t.dataset.sv; if (f === 1) delete SCALE[id]; else SCALE[id] = f; svRedraw(); },
+  svorig: () => { delete SCALE[cur().id]; svRedraw(); },
+  svunits: t => { const u = t.dataset.units === 'us' || t.dataset.units === 'metric' ? t.dataset.units : 'asis'; if ((Store.settings.units || 'asis') === u) return; const y = window.scrollY; putSettings({units: u}); window.scrollTo(0, y); }
+});
+// a recipe that's no longer open (on the screen stack, or as its cooking session) goes back to its own servings
+function svPrune(){
+  Object.keys(SCALE).forEach(id => { if (!stack.some(x => (x.name === 'recipe' || x.name === 'cookmode') && x.id === id) && !(typeof COOKING !== 'undefined' && COOKING && COOKING.id === id)) delete SCALE[id]; });
+}
 /* the same text reader the recipe reader uses, for pasted recipe text */
 /* ---- captions (TikTok / Instagram / YouTube descriptions) ---- */
 const HEADS = [
@@ -6206,6 +6302,8 @@ function holQueries(h, course){
 //       scale        1 = as written. Batch 3 passes another number with amount(line, scale) (lib/qty.js), which
 //                    returns the line with its amounts scaled; this file never changes amounts itself
 //       servings     servings to show when scaled (the original is shown beside it)
+//       units        true: amount() also changes units (the Units switch), so it's used even at scale 1
+//       stepText     a function for each step's text (the Units switch's temperatures); none: as written
 //       temps        [{name, temp}] safe temperatures from lib/kitchen.js (USDA / FoodSafety.gov), shown as written
 //       gear         ['Large skillet', '9x13 pan'] from the What you'll need list
 //       myNotes      true (default): Dave's own notes are printed; false leaves them out
@@ -6278,7 +6376,7 @@ function holQueries(h, course){
   }
 
   function ingHTML(ing, o) {
-    const amt = typeof o.amount === 'function' && o.scale && o.scale !== 1 ? x => o.amount(x, o.scale) : x => x;
+    const amt = typeof o.amount === 'function' && ((o.scale && o.scale !== 1) || o.units) ? x => o.amount(x, o.scale || 1) : x => x;
     let h = '', open = false;
     const close = () => { if (open) { h += '</ul>'; open = false; } };
     ing.forEach(x => {
@@ -6290,14 +6388,15 @@ function holQueries(h, course){
     return h;
   }
 
-  function stepsHTML(steps) {
+  function stepsHTML(steps, o) {
+    const txt = o && typeof o.stepText === 'function' ? x => o.stepText(x) : x => x;
     let h = '', n = 0, open = false;
     const close = () => { if (open) { h += '</ol>'; open = false; } };
     steps.forEach(x => {
       if (isHead(x)) { close(); h += '<h4 class="yp-sub">' + esc(headText(x)) + '</h4>'; return; }
       if (!open) { h += '<ol class="yp-steps" start="' + (n + 1) + '">'; open = true; }
       n++;
-      h += '<li><span class="yp-n">' + n + '</span><p>' + esc(x) + '</p></li>';
+      h += '<li><span class="yp-n">' + n + '</span><p>' + esc(txt(x)) + '</p></li>';
     });
     close();
     return h;
@@ -6329,7 +6428,7 @@ function holQueries(h, course){
     if (scaled) h += '<p class="yp-scaled">Amounts scaled ×' + esc(+(+o.scale).toFixed(2)) + '. Cook times, pan sizes and pressure-cooker times are as written; check them for the new amount.</p>';
     h += '<div class="yp-body">';
     h += '<section class="yp-col-ing"><h2>Ingredients <span>' + count(ing) + '</span></h2>' + (ing.length ? ingHTML(ing, o) : '<p class="yp-none">No ingredients saved.</p>') + '</section>';
-    h += '<section class="yp-col-steps"><h2>Directions</h2>' + (steps.length ? stepsHTML(steps) : '<p class="yp-none">No written steps saved' + (url ? ': see the original at ' + esc(url) : '') + '.</p>') + '</section>';
+    h += '<section class="yp-col-steps"><h2>Directions</h2>' + (steps.length ? stepsHTML(steps, o) : '<p class="yp-none">No written steps saved' + (url ? ': see the original at ' + esc(url) : '') + '.</p>') + '</section>';
     h += '</div>';
     const extra = [];
     if (tips.length) extra.push('<section class="yp-box"><h3>Notes &amp; tips</h3><ul>' + tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>');
@@ -6645,6 +6744,818 @@ const YFor = (function () {
   return { norm, titleKey, family, timeOf, timeText, methodOf, methodLabel, plan, buildLanes, gearFromSaved, FGROUPS, facetsOf, filterIdeas, timeLabel };
 })();
 /* ---- end for you ---- */
+
+/* ---- qty: ingredient amounts ---- */
+const YQty = (function () {
+  'use strict';
+  // id: [family, size in ml or g, singular word, plural word, names (lower case unless the case matters)]
+  const UNITS = {
+    tsp: ['vol', 5, 'teaspoon', 'teaspoons', ['tsp', 'tsps', 'tsp.', 'teaspoon', 'teaspoons', 'teasp', 't']],
+    tbsp: ['vol', 15, 'tablespoon', 'tablespoons', ['tbsp', 'tbsps', 'tbsp.', 'tbs', 'tbs.', 'tbl', 'tbl.', 'tablespoon', 'tablespoons', 'T']],
+    cup: ['vol', 240, 'cup', 'cups', ['cup', 'cups', 'c', 'c.', 'C']],
+    floz: ['vol', 30, 'fluid ounce', 'fluid ounces', ['fl oz', 'fl. oz.', 'fl.oz.', 'fl oz.', 'floz', 'fluid ounce', 'fluid ounces']],
+    pint: ['vol', 480, 'pint', 'pints', ['pint', 'pints', 'pt', 'pt.', 'pts']],
+    quart: ['vol', 960, 'quart', 'quarts', ['quart', 'quarts', 'qt', 'qt.', 'qts']],
+    gallon: ['vol', 3840, 'gallon', 'gallons', ['gallon', 'gallons', 'gal', 'gal.']],
+    ml: ['vol', 1, 'milliliter', 'milliliters', ['ml', 'mL', 'ml.', 'milliliter', 'milliliters', 'millilitre', 'millilitres', 'mls']],
+    l: ['vol', 1000, 'liter', 'liters', ['l', 'L', 'liter', 'liters', 'litre', 'litres', 'lt']],
+    oz: ['wt', 28.3495, 'ounce', 'ounces', ['oz', 'oz.', 'ounce', 'ounces', 'ozs']],
+    lb: ['wt', 453.592, 'pound', 'pounds', ['lb', 'lb.', 'lbs', 'lbs.', 'pound', 'pounds', '#']],
+    g: ['wt', 1, 'gram', 'grams', ['g', 'g.', 'gr', 'gram', 'grams', 'gramme', 'grammes', 'grs']],
+    kg: ['wt', 1000, 'kilogram', 'kilograms', ['kg', 'kg.', 'kgs', 'kilo', 'kilos', 'kilogram', 'kilograms']],
+  };
+  // a name -> unit id; single letters keep their case (t = teaspoon, T = tablespoon, c and C = cup, l and L = liter)
+  const NAME = {};
+  Object.keys(UNITS).forEach(id => UNITS[id][4].forEach(n => { NAME[n.length <= 1 ? n : n.toLowerCase()] = id; }));
+  const forms = new Set();
+  Object.keys(NAME).forEach(n => { if (n.length <= 1) forms.add(n); else { forms.add(n); forms.add(n.charAt(0).toUpperCase() + n.slice(1)); forms.add(n.toUpperCase()); } });
+  const unitNames = Array.from(forms).sort((a, b) => b.length - a.length).map(n => n.replace(/[.#]/g, m => '\\' + m));
+  // full unit words (singular or plural follows the new number); abbreviations stay exactly as written
+  const WORD_FORMS = {};
+  Object.keys(UNITS).forEach(id => { [UNITS[id][2], UNITS[id][3]].forEach(w => { WORD_FORMS[w] = id; }); });
+  ['litre', 'litres', 'millilitre', 'millilitres', 'gramme', 'grammes', 'kilo', 'kilos'].forEach(w => { WORD_FORMS[w] = unitOfName(w); });
+  function unitOfName(w) { return NAME[w] || ''; }
+  // words counted like items that follow the number: "1 clove garlic" -> "2 cloves garlic"
+  // foods counted one by one whose name can follow the number: "1 large onion, diced" -> "2 large onions, diced".
+  // Changed only when the word ends the name (then a comma, a bracket, "or", "and", or the end): "2 lemon wedges" stays.
+  const NOUNS = { egg: 'eggs', onion: 'onions', shallot: 'shallots', lemon: 'lemons', lime: 'limes', orange: 'oranges', apple: 'apples',
+    banana: 'bananas', carrot: 'carrots', potato: 'potatoes', tomato: 'tomatoes', avocado: 'avocados', jalapeño: 'jalapeños',
+    jalapeno: 'jalapenos', pepper: 'peppers', tortilla: 'tortillas', yolk: 'yolks', white: 'whites', cucumber: 'cucumbers',
+    leaf: 'leaves', chile: 'chiles', bun: 'buns', zucchini: 'zucchini', pear: 'pears', peach: 'peaches', egg_: '' };
+  const NOUN_OF = {}; Object.keys(NOUNS).forEach(k => { if (NOUNS[k]) { NOUN_OF[k] = k; NOUN_OF[NOUNS[k]] = k; } });
+  const COUNTERS = ['clove', 'slice', 'sprig', 'stalk', 'rib', 'head', 'bunch', 'piece', 'strip', 'fillet', 'filet', 'breast', 'thigh', 'drumstick', 'link', 'sheet', 'scoop', 'knob'];
+  // containers whose size sits in brackets: "1 (14 oz) can". They count like items and get a plural.
+  const CONTAINERS = ['can', 'jar', 'package', 'pkg', 'box', 'bag', 'bottle', 'packet', 'envelope', 'carton', 'container', 'block', 'stick', 'tub', 'pouch', 'tin', 'loaf', 'bar', 'sleeve'];
+  const UNI = { '½': 1 / 2, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 1 / 4, '¾': 3 / 4, '⅕': 1 / 5, '⅖': 2 / 5, '⅗': 3 / 5, '⅘': 4 / 5, '⅙': 1 / 6, '⅚': 5 / 6, '⅛': 1 / 8, '⅜': 3 / 8, '⅝': 5 / 8, '⅞': 7 / 8 };
+  const UNI_CH = Object.keys(UNI).join('');
+  const WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, half: 0.5, dozen: 12 };
+  const FUZZY = /^(?:a\s+)?(?:pinch|dash|splash|drizzle|handful|sprinkle|few|some|bit)\b|\b(?:to taste|as needed|as desired|for (?:garnish|serving|frying|greasing|dusting|topping))\b/i;
+
+  // one number: "1 1/2", "1½", "1 ½", "1/2", "½", "1.5", "1,5"
+  const NUM = '(?:\\d+-\\d+/\\d+|\\d+\\s+\\d+\\s*/\\s*\\d+|\\d+\\s*[' + UNI_CH + ']|\\d+\\s*/\\s*\\d+|\\d+(?:[.,]\\d+)?|[' + UNI_CH + ']|\\.\\d+)';
+  const RANGE_SEP = '\\s*(?:-|–|—|to|or)\\s*';
+  const QUAL = '(?:about|approx\\.?|approximately|around|roughly|scant|heaping|heaped|rounded|generous|level|up to)';
+  const UNIT_RE = '(?:' + unitNames.join('|') + ')';
+  // amount [range] [unit] at a position; the unit must end at a word boundary ("cups", not "cupcakes"; "g" not "garlic")
+  const AMT = new RegExp('^(' + QUAL + '\\s+)?(' + NUM + ')(?:' + RANGE_SEP + '(' + NUM + '))?(?:\\s*-?\\s*(' + UNIT_RE + ')(?![A-Za-z]))?');
+
+  function num(s) {
+    s = String(s).trim().replace(',', '.');
+    let m;
+    if ((m = s.match(/^(\d+)(?:\s+|-)(\d+)\s*\/\s*(\d+)$/))) return +m[1] + (+m[3] ? m[2] / m[3] : 0);
+    if ((m = s.match(new RegExp('^(\\d+)\\s*([' + UNI_CH + '])$')))) return +m[1] + UNI[m[2]];
+    if ((m = s.match(/^(\d+)\s*\/\s*(\d+)$/))) return +m[2] ? m[1] / m[2] : NaN;
+    if (UNI[s] != null) return UNI[s];
+    return parseFloat(s);
+  }
+  const unitOf = u => { if (!u) return ''; const k = u.length <= 1 ? u : u.toLowerCase(); return NAME[k] || NAME[k.replace(/\.$/, '')] || ''; };
+
+  // read one amount at index i of line; returns null or {start, end, lo, hi, unit, fam, qual}
+  function amountAt(line, i) {
+    const m = line.slice(i).match(AMT);
+    if (!m) return null;
+    const lo = num(m[2]), hi = m[3] != null ? num(m[3]) : null;
+    if (!isFinite(lo) || (hi != null && !isFinite(hi))) return null;
+    let unit = unitOf(m[4]);
+    let end = i + m[0].length;
+    // a lone capital C or T needs to be followed by a space or the end ("1 T butter"), so "2 Tomatoes" isn't a tablespoon
+    if (m[4] && m[4].length === 1 && !/^(?:\s|$|\.)/.test(line.slice(end))) { unit = ''; end = i + m[0].length - m[4].length; while (end > i && /\s|-/.test(line[end - 1])) end--; }
+    return { start: i + (m[1] ? m[1].length : 0), end: end, lo: lo, hi: hi, unit: unit, fam: unit ? UNITS[unit][0] : 'count', qual: m[1] ? m[1].trim() : '', text: line.slice(i + (m[1] ? m[1].length : 0), end) };
+  }
+
+  function parse(line) {
+    const raw = String(line == null ? '' : line);
+    const out = { kind: 'none', parts: [], size: null, counter: null, approx: false, line: raw };
+    if (/^\s*#/.test(raw)) { out.kind = 'heading'; return out; }
+    let i = raw.search(/\S/);
+    if (i < 0) return out;
+    // a bullet or a list number in front: "- 2 cups", "• 1 tsp", "1. 2 cups"
+    const lead = raw.slice(i).match(/^(?:[-•*·–]\s+|\d{1,2}[.)]\s+(?=\d|[½⅓⅔¼¾⅛]))/);
+    if (lead) i += lead[0].length;
+    let first = amountAt(raw, i);
+    // number words: "a cup of", "one onion", "half an onion", "a dozen eggs"
+    if (!first) {
+      const w = raw.slice(i).match(/^(a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half)(?:\s+(dozen)|(?:\s+(an?))?)?\b/i);
+      if (w && !FUZZY.test(raw.slice(i))) {
+        const n = WORDS[w[1].toLowerCase()] * (w[2] ? 12 : 1);
+        const after = raw.slice(i + w[0].length).match(new RegExp('^\\s+(' + UNIT_RE + ')(?![A-Za-z])'));
+        const unit = after ? unitOf(after[1]) : '';
+        const end = i + w[0].length + (after ? after[0].length : 0);
+        // "a" or "an" only counts in front of a unit ("a cup of milk"), never in front of a food ("an onion" stays)
+        if (unit || w[2] || !/^an?$/i.test(w[1])) first = { start: i, end: end, lo: n, hi: null, unit: unit, fam: unit ? UNITS[unit][0] : 'count', qual: '', text: raw.slice(i, end), word: true };
+      }
+    }
+    if (!first) {
+      // "juice of 1 lime", "zest of 2 oranges": a count in the middle
+      const mid = raw.match(/\b(?:juice|zest|juice and zest|zest and juice) of (?=\d|[½⅓¼¾])/i);
+      if (mid) {
+        const a = amountAt(raw, mid.index + mid[0].length);
+        if (a && !a.unit) { out.kind = 'count'; out.parts.push(a); out.noun = nounAfter(raw, a.end); return out; }
+      }
+      // the amount after the food: "Ground beef - 1 lb", "Chicken thighs, 2 lb", "Milk: 1 cup", "Butter (2 tbsp)"
+      const tail = raw.match(/(?:,|:|\s[-–—]|\()\s*(?=\d|[½⅓⅔¼¾⅛])/);
+      if (tail) {
+        const a = amountAt(raw, tail.index + tail[0].length);
+        if (a && a.unit) { out.kind = 'amount'; out.parts.push(a); return out; }
+      }
+      out.kind = FUZZY.test(raw) ? 'fuzzy' : 'none';
+      out.hasNumber = /\d|[½⅓⅔¼¾⅛]/.test(raw);
+      return out;
+    }
+    out.parts.push(first);
+    out.approx = !!first.qual;
+    let j = first.end;
+    // a size: "1 (14 oz) can", "2 (14.5-ounce) cans" -> the count scales, the size doesn't
+    const sm = raw.slice(j).match(/^\s*\(\s*([^)]*?)\s*\)\s*/);
+    if (!first.unit && sm && amountAt(sm[1], 0) && amountAt(sm[1], 0).unit) {
+      const after = raw.slice(j + sm[0].length).match(/^([A-Za-z]+)/);
+      if (after && isContainer(after[1])) { out.size = { start: j, end: j + sm[0].length, text: sm[1] }; out.counter = { start: j + sm[0].length, word: after[1] }; out.kind = 'count'; return out; }
+    }
+    // "2 14.5 oz cans": a count, then a size with a unit, then a container word
+    if (!first.unit) {
+      const s2 = amountAt(raw, j + raw.slice(j).match(/^\s*/)[0].length);
+      if (s2 && s2.unit) {
+        const after = raw.slice(s2.end).match(/^\s*([A-Za-z]+)/);
+        if (after && isContainer(after[1])) {
+          out.size = { start: s2.start, end: s2.end, text: s2.text };
+          out.counter = { start: s2.end + after[0].length - after[1].length, word: after[1] };
+          out.kind = 'count'; return out;
+        }
+      }
+      // "1 clove garlic", "2 cans beans": the word after the count follows the number
+      const cw = raw.slice(j).match(/^\s+([A-Za-z]+)/);
+      if (cw && (isContainer(cw[1]) || COUNTERS.indexOf(singular(cw[1])) >= 0)) out.counter = { start: j + cw[0].length - cw[1].length, word: cw[1] };
+      else out.noun = nounAfter(raw, j);
+      const orm = raw.slice(j).match(/\bor\s+(?=\d)/);
+      if (orm) { const b = amountAt(raw, j + orm.index + orm[0].length); if (b && !b.unit) out.alsoOr = b; }
+    }
+    out.kind = first.unit ? 'amount' : 'count';
+    // the same amount in other units right after: "1 cup (240 ml) milk", "500 g / 1 lb beef" -> scaled too
+    const alt = raw.slice(j).match(/^\s*(\(\s*|\/\s*)/);
+    if (first.unit && alt) {
+      const a = amountAt(raw, j + alt[0].length);
+      if (a && a.unit) { out.parts.push(a); j = a.end; if (alt[1][0] === '(') { const close = raw.slice(j).match(/^\s*\)/); if (close) j += close[0].length; } }
+    }
+    // "1 cup plus 2 tablespoons", "1 lb + 4 oz", "1 cup and 2 tbsp"
+    const plus = raw.slice(j).match(/^\s*(?:plus|\+|and)\s+/i);
+    if (first.unit && plus) {
+      const b = amountAt(raw, j + plus[0].length);
+      if (b && b.unit && b.fam === first.fam) out.parts.push(Object.assign(b, { plus: true }));
+    }
+    return out;
+  }
+  // the food's name within the next 4 words, when it ends the name: {start, word}
+  function nounAfter(raw, j) {
+    const re = /([A-Za-zñÑ]+)/g; re.lastIndex = j;
+    let m, k = 0, hit = null;
+    while ((m = re.exec(raw)) && k < 4) {
+      if (raw.slice(j, m.index).match(/[,;:()]/)) break;
+      const lower = m[0].toLowerCase();
+      if (NOUN_OF[lower] && !(lower === 'white' || lower === 'whites' || lower === 'yolk' || lower === 'yolks') || ((lower === 'white' || lower === 'whites' || lower === 'yolk' || lower === 'yolks') && /egg\s+$/i.test(raw.slice(0, m.index)))) {
+        const rest = raw.slice(m.index + m[0].length);
+        if (/^\s*(?:$|[,;:()\-–—]|or\b|and\b|\+)/i.test(rest)) hit = { start: m.index, word: m[0] };
+      }
+      k++; j = m.index + m[0].length;
+    }
+    return hit;
+  }
+  function singular(w) { const l = String(w).toLowerCase(); return /(box|pouch|bunch)es$/.test(l) ? l.slice(0, -2) : l.replace(/s$/, ''); }
+  function isContainer(w) { return CONTAINERS.indexOf(singular(w)) >= 0; }
+
+  // ---- numbers in kitchen style ----
+  const FRAC = [[1, 8], [1, 4], [1, 3], [3, 8], [1, 2], [5, 8], [2, 3], [3, 4], [7, 8]];
+  const UNI_OF = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞' };
+  // fractions allowed for each kind of amount: spoons and cups to the eighth, items to the half, pounds and ounces to the quarter
+  const DENOMS = { vol: [2, 3, 4, 8], count: [2], lbz: [2, 4] };
+  function fmt(n, o) {
+    o = o || {};
+    if (!isFinite(n)) return '';
+    const unit = o.unit || '';
+    const metric = unit === 'ml' || unit === 'g';
+    if (metric) {
+      if (n >= 50) return String(Math.round(n / 5) * 5);
+      if (n >= 10) return String(Math.round(n));
+      return String(Math.round(n * 10) / 10).replace(/\.0$/, '');
+    }
+    if (unit === 'l' || unit === 'kg') return String(Math.round(n * 100) / 100);
+    const dens = (typeof DENS !== 'undefined' && DENS[unit]) || (unit ? DENOMS.vol : DENOMS.count);
+    let whole = Math.floor(n), rest = n - whole, best = null;
+    if (n >= 10 && !unit) return String(Math.round(n));
+    for (const d of dens) {
+      const k = Math.round(rest * d);
+      const err = Math.abs(rest - k / d);
+      if (!best || err < best.err - 1e-9) best = { k: k, d: d, err: err };
+    }
+    let k = best.k, d = best.d;
+    if (k === d) { whole += 1; k = 0; }
+    if (k === 0) return String(whole || (n > 0 ? fmtTiny(n, dens) : 0));
+    // reduce 2/4 -> 1/2, 6/8 -> 3/4
+    const g = gcd(k, d); k /= g; d /= g;
+    const f = k + '/' + d;
+    const fs = o.uni && UNI_OF[f] ? UNI_OF[f] : f;
+    return whole ? whole + (o.uni && UNI_OF[f] ? '' : ' ') + fs : fs;
+  }
+  function fmtTiny(n, dens) { const d = dens[dens.length - 1]; return '1/' + d; }
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function near(n, dens) { const w = Math.floor(n), r = n - w; let e = 1; dens.forEach(d => { e = Math.min(e, Math.abs(r - Math.round(r * d) / d)); }); return e; }
+
+  // the unit's word for an amount, in the recipe's own style: abbreviations stay as they were, words get singular/plural
+  function unitWord(orig, unit, n) {
+    const o = String(orig || ''), lower = o.toLowerCase(), U = UNITS[unit];
+    if (!U || !WORD_FORMS[lower]) return o;
+    const one = n > 0 && n <= 1;
+    let w;
+    if (/^(litre|millilitre|gramme|kilo)s?$/.test(lower)) w = lower.replace(/s$/, '') + (one ? '' : 's');
+    else w = one ? U[2] : U[3];
+    if (o === o.toUpperCase() && o.length > 1) return w.toUpperCase();
+    return /^[A-Z]/.test(o) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+  }
+  // a counted word for a number: "can" -> "cans", "boxes" -> "box"; anything else stays
+  function plural(word, n) {
+    const one = n > 0 && n <= 1, base = singular(word);
+    let w = one ? base : (/(x|ch|sh)$/.test(base) ? base + 'es' : base + 's');
+    if (word === word.toUpperCase() && word.length > 1) return w.toUpperCase();
+    return /^[A-Z]/.test(word) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+  }
+
+  // ---- choosing the unit for a new amount ----
+  // fractions shown for each unit: spoons and cups to the eighth (tablespoons to the half), pounds and ounces to the
+  // quarter, items to the half
+  const DENS = { tsp: [2, 4, 8], tbsp: [2], cup: [2, 3, 4, 8], floz: [2], pint: [2, 4], quart: [2, 4], gallon: [2, 4], oz: [2, 4], lb: [2, 4] };
+  const ABBR = { tsp: 'tsp', tbsp: 'tbsp', cup: 'cup', floz: 'fl oz', pint: 'pt', quart: 'qt', gallon: 'gal', ml: 'ml', l: 'L', oz: 'oz', lb: 'lb', g: 'g', kg: 'kg' };
+  // the units a system writes, largest first, with the smallest amount each is used for, and where it's comfortable
+  const SYS = {
+    us: { vol: [['cup', 0.25], ['tbsp', 1], ['tsp', 0]], wt: [['lb', 1], ['oz', 0]] },
+    metric: { vol: [['l', 1], ['ml', 0]], wt: [['kg', 1], ['g', 0]] },
+  };
+  const COMFY = { tsp: v => v < 3, tbsp: v => v >= 1 && v < 8, cup: v => v >= 0.25, oz: v => v < 32, lb: v => v >= 0.25,
+    g: v => v < 1000, kg: v => v >= 1, ml: v => v < 1000, l: v => v >= 1, floz: () => true, pint: () => true, quart: () => true, gallon: () => true };
+  const METRIC = { ml: 1, l: 1, g: 1, kg: 1 };
+  function shown(v, unit) { return num(fmt(v, { unit: unit })); }
+  function errOf(v, unit) { const s = shown(v, unit); return v > 0 ? Math.abs(v - s) / v : 0; }
+  // base: the amount in ml or g. keep: the unit the recipe used (kept when it still reads well)
+  function chooseUnit(base, fam, sys, keep, tol) {
+    if (keep && UNITS[keep] && UNITS[keep][0] === fam && (sys === (METRIC[keep] ? 'metric' : 'us'))) {
+      const v = base / UNITS[keep][1];
+      if (COMFY[keep](v) && errOf(v, keep) <= tol) return keep;
+      if (!SYS[sys][fam].some(c => c[0] === keep)) return keep; // fl oz, pints, quarts and gallons stay as written
+    }
+    const list = SYS[sys][fam];
+    for (const [u, min] of list) { const v = base / UNITS[u][1]; if (v >= min && errOf(v, u) <= tol) return u; }
+    let best = null;
+    for (const [u, min] of list) { const v = base / UNITS[u][1]; if (v < min && u !== list[list.length - 1][0]) continue; const e = errOf(v, u); if (!best || e < best.e) best = { u: u, e: e }; }
+    return best ? best.u : list[list.length - 1][0];
+  }
+  // the unit word in the recipe's style: its own word if the unit didn't change; else a full word if it wrote words,
+  // an abbreviation if it wrote abbreviations
+  function unitText(orig, oldUnit, unit, n) {
+    if (unit === oldUnit) return unitWord(orig, unit, n);
+    const o = String(orig || ''), lower = o.toLowerCase(), one = n > 0 && n <= 1;
+    let w;
+    if (METRIC[unit]) return ABBR[unit]; // metric is always written short: ml, L, g, kg
+    if (unit === 'cup') w = one ? 'cup' : 'cups'; // cup has no short form
+    else if (WORD_FORMS[lower] && lower !== 'cup' && lower !== 'cups') w = one ? UNITS[unit][2] : UNITS[unit][3];
+    else w = ABBR[unit];
+    if (/^[A-Z][a-z]/.test(o)) w = w.charAt(0).toUpperCase() + w.slice(1);
+    return w;
+  }
+
+  // write the line again with every amount times f (and, with o.system 'us' or 'metric', in that system's units);
+  // unit words and counted words follow the new number; nothing else in the line changes. The noun itself is changed
+  // only for the foods in NOUNS. o.density: grams per ml of this food (from lib/convert.js's cited list), which allows
+  // cups <-> grams; o.cross: 'wt' or 'vol', the family to write.
+  function rewrite(line, o) {
+    o = o || {};
+    const f = o.f == null ? 1 : +o.f;
+    const p = parse(line);
+    const res = { text: p.line, changed: false, ok: true, kind: p.kind, note: '' };
+    const sysWanted = o.system === 'us' || o.system === 'metric' ? o.system : '';
+    if (p.kind === 'heading' || !(f > 0) || p.kind === 'fuzzy') return res;
+    if (p.kind === 'none') { if (p.hasNumber && (f !== 1 || sysWanted)) { res.ok = false; res.note = 'as written'; } return res; }
+    if (f === 1 && !sysWanted) return res;
+    const uni = new RegExp('[' + UNI_CH + ']').test(p.line);
+    const tol = sysWanted ? 0.07 : 0.05;
+    const edits = [];
+    let about = false;
+    p.parts.forEach((a, idx) => {
+      // a second amount in other units ("(240 ml)") is dropped when converting: the first one, converted, says it
+      if (idx > 0 && !a.plus && sysWanted) { edits.push({ start: a.start, end: a.end, text: '', dropAlt: true }); return; }
+      const lo = a.lo * f, hi = a.hi != null ? a.hi * f : null;
+      if (!a.unit) {
+        let txt = fmt(lo, { uni: uni });
+        if (hi != null) txt += (a.text.match(/\s*(?:-|–|—|\bto\b|\bor\b)\s*/) || ['-'])[0] + fmt(hi, { uni: uni });
+        if (f !== 1) edits.push({ start: a.start, end: a.end, text: txt });
+        if (near(lo, [2]) > 0.01) about = true;
+        return;
+      }
+      let fam = UNITS[a.unit][0], base = lo * UNITS[a.unit][1], baseHi = hi != null ? hi * UNITS[a.unit][1] : null;
+      // cups <-> grams only with a density from the cited list, and always "about"
+      if (o.density > 0 && o.cross && o.cross !== fam) {
+        if (fam === 'vol') { base *= o.density; if (baseHi != null) baseHi *= o.density; }
+        else { base /= o.density; if (baseHi != null) baseHi /= o.density; }
+        fam = o.cross; about = true;
+      }
+      const sys = sysWanted || (METRIC[a.unit] ? 'metric' : 'us');
+      const keep = fam === UNITS[a.unit][0] ? a.unit : '';
+      const low = baseHi != null ? Math.min(base, baseHi) : base;
+      let unit;
+      // teaspoons and tablespoons are metric-sized too (5 and 15 ml): metric keeps them, unless they add up to cups
+      if (sys === 'metric' && (a.unit === 'tsp' || a.unit === 'tbsp') && fam === 'vol') {
+        unit = chooseUnit(low, fam, 'us', keep, tol);
+        if (unit === 'cup') unit = chooseUnit(low, fam, 'metric', '', tol);
+      } else unit = chooseUnit(low, fam, sys, keep, tol);
+      const v = base / UNITS[unit][1], vHi = baseHi != null ? baseHi / UNITS[unit][1] : null;
+      if (unit !== a.unit && sysWanted && errOf(v, unit) > 0.03) about = true;
+      let txt = fmt(v, { unit: unit, uni: uni });
+      if (vHi != null) txt += (a.text.match(/\s*(?:-|–|—|\bto\b|\bor\b)\s*/) || ['-'])[0] + fmt(vHi, { unit: unit, uni: uni });
+      const um = a.text.match(new RegExp('(\\s*-?\\s*)(' + UNIT_RE + ')$'));
+      const space = um ? um[1] : ' ';
+      const ut = unitText(um ? um[2] : '', a.unit, unit, shown(vHi != null ? vHi : v, unit)); // singular or plural for the number shown
+      txt += (unit !== a.unit && !space && /^[a-z]{3,}/i.test(ut) ? ' ' : (unit !== a.unit && !space && !METRIC[unit] ? ' ' : space)) + ut;
+      edits.push({ start: a.start, end: a.end, text: txt });
+    });
+    // drop the brackets or slash that held a dropped second amount: "2 cups (480 ml) milk" -> "2 cups milk"
+    edits.forEach(e => {
+      if (!e.dropAlt) return;
+      const before = p.line.slice(0, e.start), after = p.line.slice(e.end);
+      const ob = before.match(/\s*(\(\s*|\/\s*)$/), cb = after.match(/^\s*\)/);
+      if (ob) e.start -= ob[0].length;
+      if (ob && ob[1][0] === '(' && cb) e.end += cb[0].length;
+    });
+    if (f !== 1 && p.noun) {
+      const a = p.parts[0], n = (a.hi != null ? a.hi : a.lo) * f, w = p.noun.word, base = NOUN_OF[w.toLowerCase()];
+      let nw = n > 0 && n <= 1 ? base : NOUNS[base];
+      if (/^[A-Z]/.test(w)) nw = nw.charAt(0).toUpperCase() + nw.slice(1);
+      edits.push({ start: p.noun.start, end: p.noun.start + w.length, text: nw });
+    }
+    if (f !== 1 && p.counter) {
+      const a = p.parts[0], n = (a.hi != null ? a.hi : a.lo) * f;
+      edits.push({ start: p.counter.start, end: p.counter.start + p.counter.word.length, text: plural(p.counter.word, n) });
+    }
+    if (f !== 1 && p.alsoOr) edits.push({ start: p.alsoOr.start, end: p.alsoOr.end, text: fmt(p.alsoOr.lo * f, { uni: uni }) });
+    let s = p.line, shift = 0;
+    edits.sort((a, b) => a.start - b.start).forEach(e => { s = s.slice(0, e.start + shift) + e.text + s.slice(e.end + shift); shift += e.text.length - (e.end - e.start); });
+    if (about && !p.approx) { s = s.replace(/^(\s*(?:[-•*·–]\s+)?)/, '$1about '); res.note = 'about'; }
+    res.text = s.replace(/ {2,}/g, ' ');
+    res.changed = res.text !== p.line;
+    return res;
+  }
+  function scaleLine(line, f) { return rewrite(line, { f: f }); }
+
+  return { UNITS, parse, rewrite, scaleLine, chooseUnit, fmt, num, unitOf, CONTAINERS, COUNTERS, NOUNS, unitWord, plural };
+})();
+/* ---- end qty ---- */
+
+/* ---- convert: units and temperatures ---- */
+const YConv = (function () {
+  'use strict';
+  const Q = typeof YQty !== 'undefined' ? YQty : require('./qty.js');
+
+  // Cups <-> grams for a few staples. Values are grams per US cup, each to be confirmed against its source before it's
+  // used (status 'checked'). Sources: USDA FoodData Central household measures (primary); King Arthur Baking's
+  // ingredient weight chart where bakers' practice differs (flour: USDA about 125 g, King Arthur 120 g).
+  // Drafts are never used by the app.
+  const STAPLES = [
+    { id: 'flour', words: /\b(?:all[- ]purpose flour|ap flour|plain flour|flour|harina)\b/i, not: /\b(?:almond|coconut|rice|corn|masa|bread|cake|whole[- ]wheat|tortilla)\b/i, gPerCup: null, source: 'USDA FoodData Central: wheat flour, white, all-purpose, 1 cup; King Arthur Baking ingredient weight chart', status: 'draft' },
+    { id: 'sugar', words: /\b(?:granulated sugar|white sugar|sugar|az[uú]car)\b/i, not: /\b(?:brown|powdered|confectioners|icing|coconut|moreno)\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, granulated, 1 cup', status: 'draft' },
+    { id: 'brown-sugar', words: /\bbrown sugar\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, brown, 1 cup packed', status: 'draft' },
+    { id: 'powdered-sugar', words: /\b(?:powdered|confectioners'?|icing) sugar\b/i, gPerCup: null, source: 'USDA FoodData Central: sugars, powdered, 1 cup unsifted', status: 'draft' },
+    { id: 'butter', words: /\b(?:butter|mantequilla)\b/i, not: /\b(?:peanut|almond|apple|cookie)\b/i, gPerCup: null, source: 'USDA FoodData Central: butter, salted, 1 cup', status: 'draft' },
+    { id: 'rice', words: /\b(?:white rice|long[- ]grain rice|rice|arroz)\b/i, not: /\b(?:cooked|vinegar|noodles|paper|flour|wine)\b/i, gPerCup: null, source: 'USDA FoodData Central: rice, white, long-grain, raw, 1 cup', status: 'draft' },
+    { id: 'oats', words: /\b(?:rolled oats|old[- ]fashioned oats|oats|avena)\b/i, gPerCup: null, source: 'USDA FoodData Central: oats, 1 cup', status: 'draft' },
+    { id: 'cocoa', words: /\bcocoa(?: powder)?\b/i, gPerCup: null, source: 'USDA FoodData Central: cocoa, dry powder, unsweetened, 1 cup', status: 'draft' },
+    { id: 'honey', words: /\b(?:honey|miel)\b/i, gPerCup: null, source: 'USDA FoodData Central: honey, 1 cup', status: 'draft' },
+    { id: 'milk', words: /\b(?:whole milk|milk|leche)\b/i, not: /\b(?:coconut|almond|oat|soy|condensed|evaporated|powder)\b/i, gPerCup: null, source: 'USDA FoodData Central: milk, whole, 1 cup', status: 'draft' },
+    { id: 'water', words: /\b(?:water|agua)\b/i, gPerCup: null, source: 'water: 1 ml = 1 g (density of water); 1 cup = 240 ml (NIST)', status: 'draft' },
+  ];
+  function staple(text, list) {
+    const t = String(text || '');
+    for (const s of (list || STAPLES)) {
+      if (s.status !== 'checked' || !(s.gPerCup > 0)) continue;
+      if (s.words.test(t) && !(s.not && s.not.test(t))) return s;
+    }
+    return null;
+  }
+
+  // one ingredient line in the chosen system; o.scale: the kitchen has a scale (My equipment), so metric shows grams for
+  // staples; US shows cups for staples written in grams. o.staples: a different list (the tests use a checked one)
+  function line(text, o) {
+    o = o || {};
+    const system = o.system === 'us' || o.system === 'metric' ? o.system : '';
+    const p = Q.parse(text);
+    let density = 0, cross = '';
+    if (system && (p.kind === 'amount') && p.parts.length) {
+      const st = staple(text, o.staples);
+      const fam = Q.UNITS[p.parts[0].unit][0];
+      if (st) {
+        if (system === 'metric' && o.scale && fam === 'vol' && p.parts[0].unit === 'cup') { density = st.gPerCup / 240; cross = 'wt'; }
+        if (system === 'us' && fam === 'wt' && (p.parts[0].unit === 'g' || p.parts[0].unit === 'kg')) { density = st.gPerCup / 240; cross = 'vol'; }
+      }
+    }
+    const r = Q.rewrite(text, { f: o.f == null ? 1 : o.f, system: system, density: density, cross: cross });
+    if (density) r.staple = true;
+    r.text = temps(r.text, system).text;
+    if (r.text !== p.line) r.changed = true;
+    return r;
+  }
+
+  // temperatures: "350°F", "350 °F", "350 degrees F", "350F", "180 °C", "180ºC", "350-375°F"
+  const T_RE = /(\d{2,3})(?:\s*(?:-|–|to)\s*(\d{2,3}))?\s*(?:°|º|˚|\s?degrees?|\s?deg\.?)?\s*(F|C)(?:ahrenheit|elsius)?\b(?!\s*\()/g;
+  function round(v, toC, oven) { const step = oven ? (toC ? 5 : 25) : 1; return Math.round(v / step) * step; }
+  function temps(text, system) {
+    const t = String(text || '');
+    if (system !== 'us' && system !== 'metric') return { text: t, changed: false };
+    let changed = false;
+    const out = t.replace(T_RE, (m, a, b, u, off) => {
+      // a bare "350F" needs the number right against the F, or a degree mark or word; "2 C" (cups) is never a temperature
+      if (!/[°º˚]|deg/i.test(m) && !new RegExp('^\\d{2,3}' + u, 'i').test(m.replace(/\s+/g, ''))) return m;
+      if (/^\d{2,3}\s+[FC]\b/.test(m)) return m;
+      const isF = /f/i.test(u);
+      if ((isF && system === 'us') || (!isF && system === 'metric')) return m;
+      const conv = v => isF ? (v - 32) * 5 / 9 : v * 9 / 5 + 32;
+      const oven = isF ? +a >= 250 : +a >= 120;
+      const x = round(conv(+a), isF, oven), y = b != null ? round(conv(+b), isF, oven) : null;
+      changed = true;
+      return x + (y != null ? '–' + y : '') + '°' + (isF ? 'C' : 'F') + ' (' + m.trim() + ')';
+    });
+    return { text: out, changed: changed };
+  }
+
+  return { STAPLES, staple, line, temps };
+})();
+/* ---- end convert ---- */
+
+/* ---- duplicates: same link, or looks like one you have ---- */
+const YDup = (function () {
+  const F = typeof YFor !== 'undefined' ? YFor : require('./foryou');
+  const P = typeof foodsIn === 'function' ? { foodsIn: foodsIn, KIND: KIND, readIngredient: readIngredient } : require('./pantry');
+
+  // query codes that only say where a link was shared from
+  const TRACK = /^(utm_.*|igsh|igshid|si|fbclid|gclid|dclid|gbraid|wbraid|msclkid|mc_cid|mc_eid|_ga|_gl|ref|ref_src|ref_url|referrer|share|feature|is_from_webapp|sender_device|sender_web_id|web_id|_r|_t|epik|mibextid|rdid|s|source|sh|story_fbid_share|tt_from|u_code|preview_pb|_d|checksum|sec_uid|share_app_id|share_item_id|share_link_id|social_share_type|timestamp|user_id|utm|amp)$/i;
+  const hostOf = u => u.hostname.toLowerCase().replace(/^(www|m|mobile|mbasic|web)\./, '');
+
+  // the key two links share when they're the same recipe ('' when it isn't a link)
+  function linkKey(url, resolved) {
+    const raw = String(resolved || url || '').trim();
+    if (!/^https?:\/\//i.test(raw)) return '';
+    let u; try { u = new URL(raw); } catch (e) { return ''; }
+    const h = hostOf(u), path = u.pathname.replace(/\/+$/, ''), q = u.searchParams;
+    let m;
+    if (/(^|\.)tiktok\.com$/.test(h)) {
+      if ((m = path.match(/\/(?:video|photo|v)\/(\d{8,})/))) return 'tiktok:' + m[1];
+      if (h === 'vm.tiktok.com' || h === 'vt.tiktok.com') return 'tiktok-short:' + path.split('/')[1];
+      if ((m = path.match(/^\/t\/([^/]+)/))) return 'tiktok-short:' + m[1];
+    }
+    if (/(^|\.)instagram\.com$/.test(h) && (m = path.match(/\/(?:p|reels?|tv)\/([A-Za-z0-9_-]{5,})/))) return 'ig:' + m[1];
+    if (h === 'youtu.be' && (m = path.match(/^\/([A-Za-z0-9_-]{6,})/))) return 'yt:' + m[1];
+    if (/(^|\.)youtube(-nocookie)?\.com$/.test(h)) {
+      if (q.get('v')) return 'yt:' + q.get('v');
+      if ((m = path.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/))) return 'yt:' + m[1];
+    }
+    if (/(^|\.)facebook\.com$/.test(h)) {
+      if ((m = path.match(/\/(?:videos|reel|posts|permalink)\/(?:[^/]*\/)?(\d{6,})/))) return 'fb:' + m[1];
+      if (q.get('v')) return 'fb:' + q.get('v');
+      if (q.get('story_fbid')) return 'fb:' + q.get('story_fbid');
+      if ((m = path.match(/^\/share\/[a-z]\/([^/]+)/))) return 'fb-share:' + m[1];
+    }
+    if (h === 'fb.watch') return 'fb-share:' + path.split('/')[1];
+    if (/(^|\.)pinterest\.[a-z.]+$/.test(h) && (m = path.match(/\/pin\/(?:[^/]*--)?(\d{6,})/))) return 'pin:' + m[1];
+    if (h === 'pin.it') return 'pin-short:' + path.split('/')[1];
+    // any other site: its address without the tracking codes, the page's #part or a final "amp"
+    const keep = Array.from(q.keys()).filter(k => !TRACK.test(k)).sort().map(k => k + '=' + q.getAll(k).join(','));
+    return 'web:' + h + path.toLowerCase().replace(/\/amp$/, '') + (keep.length ? '?' + keep.join('&') : '');
+  }
+  // every key a saved recipe answers to: its link, and the address the reader resolved for it (video or final page)
+  const keysOf = r => [linkKey(r && r.url, r && r.finalUrl), linkKey(r && r.url), linkKey(r && r.mediaUrl)].filter((k, i, a) => k && a.indexOf(k) === i);
+  const sameLink = (a, b) => { const kb = keysOf(b); return keysOf(a).some(k => kb.indexOf(k) >= 0); };
+
+  // the name without the method words, so "Slow Cooker Chicken Chili" and "Chicken Chili" compare on the dish
+  const METHOD_WORDS = new Set(F.titleKey('instant pot pressure cooker instapot slow cooker crock pot crockpot air fryer fried fry sheet pan one pot pan skillet grilled grill bbq barbecue baked oven stovetop').split(' '));
+  const words = t => F.titleKey(t).split(' ').filter(w => w && !METHOD_WORDS.has(w));
+  function similarName(a, b) {
+    if (F.family(a) !== F.family(b)) return false;
+    const A = new Set(words(a)), B = new Set(words(b));
+    if (!A.size || !B.size) return false;
+    let both = 0; A.forEach(w => { if (B.has(w)) both++; });
+    return both / (A.size + B.size - both) >= 0.6;
+  }
+  // the main ingredient: the first meat or protein in the name, else in the ingredient list
+  function mainOf(r) {
+    const p = ids => ids.filter(id => P.KIND[id] === 'p')[0] || '';
+    return p(P.foodsIn(r && r.title)) || p([].concat.apply([], ingLines(r).map(l => P.foodsIn(l))));
+  }
+  const methodKey = r => { const m = F.methodOf({ title: r && r.title }); return m ? m.m : ''; };
+  const ingLines = r => (r && r.ingredients || []).filter(l => l && !/^##/.test(String(l).trim()));
+  // the foods the recipe really needs (not garnishes or "to serve")
+  function foodsOf(r) {
+    const s = new Set();
+    ingLines(r).forEach(l => { const x = P.readIngredient(l); if (!x.optional) x.ids.forEach(id => s.add(id)); });
+    return s;
+  }
+  function overlap(a, b) {
+    const A = foodsOf(a), B = foodsOf(b);
+    if (!A.size || !B.size) return 0;
+    let both = 0; A.forEach(id => { if (B.has(id)) both++; });
+    return both / Math.max(A.size, B.size);
+  }
+  // all four rules at once; why says which held, for the Compare screen and the tests
+  function looksAlike(a, b) {
+    const why = { name: similarName(a && a.title, b && b.title), main: mainOf(a) === mainOf(b), method: methodKey(a) === methodKey(b), overlap: overlap(a, b) };
+    return { match: why.name && why.main && why.method && why.overlap >= 0.6, why };
+  }
+
+  // the person already answered for this pair (on either recipe, either device)
+  const answered = (a, b) => (a.notDup || []).indexOf(b.id) >= 0 || (b.notDup || []).indexOf(a.id) >= 0 || a.versionOf === b.id || b.versionOf === a.id;
+
+  // before saving: which saved recipes this one would duplicate. list: the saved recipes (examples are skipped)
+  function check(cand, list) {
+    const out = { same: [], like: [] };
+    (list || []).forEach(r => {
+      if (!r || r.id === cand.id || r.sample || answered(cand, r)) return;
+      if (sameLink(cand, r)) out.same.push(r.id);
+      else if (looksAlike(cand, r).match) out.like.push(r.id);
+    });
+    return out;
+  }
+  // after a sync: pairs to flag among the recipes that just came in and everything saved, each pair once
+  function afterSync(incomingIds, list) {
+    const byId = new Map((list || []).filter(r => r && !r.sample).map(r => [r.id, r])), seen = new Set(), pairs = [];
+    (incomingIds || []).forEach(id => {
+      const a = byId.get(id); if (!a) return;
+      byId.forEach(b => {
+        if (b.id === a.id || answered(a, b)) return;
+        const key = [a.id, b.id].sort().join('|'); if (seen.has(key)) return;
+        const kind = sameLink(a, b) ? 'same' : looksAlike(a, b).match ? 'like' : '';
+        if (kind) { seen.add(key); pairs.push({ a: key.split('|')[0], b: key.split('|')[1], kind }); }
+      });
+    });
+    return pairs;
+  }
+
+  // Compare: what's different between two recipes, line by line, without changing either
+  const lineKey = l => String(l || '').toLowerCase().replace(/[^a-z0-9½¼¾⅓⅔⅛\/. ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function compare(a, b) {
+    const list = (x, y) => { const ky = new Set((y || []).map(lineKey)); return (x || []).filter(l => !/^##/.test(String(l).trim()) && !ky.has(lineKey(l))); };
+    const val = (r, k) => r && r[k] != null && r[k] !== '' ? r[k] : null;
+    const fields = ['title', 'source', 'time', 'servings', 'cuisine'].filter(k => String(val(a, k)) !== String(val(b, k))).map(k => ({ k, a: val(a, k), b: val(b, k) }));
+    return { fields, onlyA: list(a && a.ingredients, b && b.ingredients), onlyB: list(b && b.ingredients, a && a.ingredients),
+      stepsA: (a && a.steps || []).length, stepsB: (b && b.steps || []).length, overlap: Math.round(overlap(a, b) * 100) };
+  }
+
+  return { linkKey, keysOf, sameLink, similarName, mainOf, methodKey, foodsOf, overlap, looksAlike, answered, check, afterSync, compare };
+})();
+/* ---- end duplicates ---- */
+
+/* ---- cook mode: prep list and step ingredients ---- */
+const YCook = (function () {
+  const P = typeof foodsIn === 'function' ? { foodsIn: foodsIn, foodName: foodName, coreName: coreName, FAMILY: FAMILY, SPICE: SPICE, readIngredient: readIngredient } : require('./pantry');
+
+  // [verb, what the line says]: the first that matches a line wins
+  const VERBS = [
+    ['Thaw', /\b(thawed|defrosted|thaw|defrost)\b/i],
+    ['Soften', /\b(softened|at room temp(erature)?|room temperature)\b/i],
+    ['Zest', /\b(zest(ed)?|grated (lemon|lime|orange) (peel|rind))\b/i],
+    ['Juice', /\b(juiced|juice of)\b/i],
+    ['Mince', /\bminced\b/i],
+    ['Dice', /\bdiced\b/i],
+    ['Chop', /\b(chopped|chop)\b/i],
+  ];
+  // bought ready to use: a can, jar or package of it, or the juice itself
+  const READY = /\b(cans?|canned|jars?|jarred|packages?|pkgs?|cartons?|bottled|frozen (diced|chopped)|store[- ]bought)\b/i;
+  const TASTE = /\b(to taste|as needed|for serving|pinch)\b/i;
+  const HEAD = /^\s*##/;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // "2 cloves garlic, minced" -> "2 cloves garlic"; "1/4 cup chopped fresh cilantro" -> "1/4 cup fresh cilantro"
+  function what(line, verb) {
+    let s = String(line).replace(/\([^)]*\)/g, ' ').split(/,|;| - | – /)[0];
+    if (verb === 'Juice') s = s.replace(/\bjuice of\b/i, ' ');
+    if (verb === 'Zest') s = s.replace(/\b(grated\s+)?(zest(ed)?|peel|rind)(\s+of)?\b/gi, ' ');
+    s = s.replace(/\b(finely|roughly|coarsely|thinly|freshly|very|well)\s+/gi, ' ')
+      .replace(/\b(diced|chopped|minced|juiced|zested|softened|thawed|defrosted)\b/gi, ' ').replace(/\s+and\s*$|^\s*and\s+/gi, ' ').replace(/\s+/g, ' ').trim();
+    return s;
+  }
+  function prepList(r) {
+    const out = [], ings = (r && r.ingredients) || [];
+    let under = '';
+    ings.forEach((line, i) => {
+      const l = String(line || '');
+      if (HEAD.test(l)) { under = l.replace(/^\s*#+\s*/, ''); return; }
+      if (!l.trim() || TASTE.test(l) && !/\bjuice of|zest\b/i.test(l)) return;
+      // a line can ask for more than one ("1 lime, zested and juiced"); chopping words count once
+      VERBS.filter(x => x[1].test(l)).filter((x, k, all) => !(x[0] === 'Chop' && all.some(y => y[0] === 'Dice' || y[0] === 'Mince'))).forEach(v => {
+      const verb = v[0];
+      if (READY.test(l) && verb !== 'Thaw') return;                                       // canned diced tomatoes aren't prep
+      if (verb === 'Juice' && !/\b(juiced|juice of)\b/i.test(l)) return;
+      if (verb === 'Zest' && /\bzest\b/i.test(l) && !P.foodsIn(l).some(id => /lemon|lime|orange|grapefruit|citrus/.test(id))) return;
+      const w = what(l, verb).replace(/\s+and\s*$/i, '');
+      if (!/[a-z]{3}/i.test(w)) return;
+      const opt = P.readIngredient(l, /garnish|topping|to serve|for serving|optional/i.test(under)).optional;
+      let text = verb + ' ' + w;
+      if (verb === 'Zest' && !/\b(zest(ed)?|peel|rind) of\b|\bzested\b/i.test(l)) { // "1 tsp lemon zest" -> "Zest the lemon (1 tsp zest)"
+        const id = P.foodsIn(l).find(x => /lemon|lime|orange|grapefruit|citrus/.test(x)), name = id ? P.foodName(l, id).toLowerCase() : '';
+        const at = name ? w.toLowerCase().lastIndexOf(name) : -1, amt = at > 0 ? w.slice(0, at).trim() : '';
+        if (name) text = 'Zest the ' + name + (amt ? ' (' + amt + ' zest)' : '');
+      }
+      out.push({ id: 'i' + i + verb.charAt(0).toLowerCase(), verb, text: text + (verb === 'Thaw' && /if frozen/i.test(l) ? ' (if frozen)' : '') + (verb === 'Soften' ? ' (leave it out to reach room temperature)' : ''),
+        from: 'ingredient', line: i, optional: opt, card: verb === 'Thaw' ? 'thaw-safely' : '' });
+      });
+    });
+    // from the steps: heating the oven or another appliance, measuring out, and thawing a step asks for
+    const seen = new Set();
+    ((r && r.steps) || []).forEach((st, i) => {
+      const s = String(st || '');
+      const heat = s.match(/\b(?:pre-?heat|heat)\s+(?:the\s+|your\s+)?(oven|air fryer|grill|smoker|griddle)\s+to\s+(\d{2,3})\s*(?:°|degrees|º)?\s*([FC])?\b/i);
+      if (heat && !seen.has(heat[1].toLowerCase())) {
+        seen.add(heat[1].toLowerCase());
+        out.push({ id: 's' + i + 'h', verb: 'Heat', text: 'Heat the ' + heat[1].toLowerCase() + ' to ' + heat[2] + '°' + (heat[3] ? heat[3].toUpperCase() : (/oven|air fryer/i.test(heat[1]) && +heat[2] > 120 ? 'F' : '')), from: 'step', step: i, optional: false, card: '' });
+      }
+      const meas = s.match(/\bmeasure out ([^.;]+)/i);
+      if (meas) out.push({ id: 's' + i + 'm', verb: 'Measure', text: 'Measure out ' + meas[1].trim(), from: 'step', step: i, optional: false, card: '' });
+      const th = s.match(/\b(?:thaw|defrost)\s+(?:the\s+)?([a-z][a-z ]{2,30}?)(?:\s+(?:in|overnight|completely|first|before)\b|[.,;]|$)/i);
+      if (th && !out.some(x => x.verb === 'Thaw' && x.text.toLowerCase().indexOf(th[1].toLowerCase().trim()) >= 0)) out.push({ id: 's' + i + 't', verb: 'Thaw', text: 'Thaw the ' + th[1].trim(), from: 'step', step: i, optional: false, card: 'thaw-safely' });
+    });
+    // heating the oven first, then thawing (it takes longest), then the rest in recipe order
+    const rank = x => x.verb === 'Thaw' ? 0 : x.verb === 'Heat' ? 1 : 2;
+    return out.map((x, k) => [x, k]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  }
+
+  // which ingredient lines each step uses (by the kitchen matcher's foods, food families, and plain names it doesn't
+  // know), plus "the sauce ingredients" -> that group, and "the spices" -> the spice lines
+  function stepUses(r) {
+    const ings = (r && r.ingredients) || [], groups = [], info = [];
+    let g = -1;
+    ings.forEach((line, i) => {
+      const l = String(line || '');
+      if (HEAD.test(l)) { groups.push({ name: l.replace(/^\s*#+\s*/, '').replace(/^(for )?(the )?/i, '').toLowerCase().trim(), lines: [] }); g = groups.length - 1; return; }
+      const ids = P.foodsIn(l);
+      const core = ids.length ? '' : P.coreName(l);
+      info.push({ i, ids, fams: ids.map(id => P.FAMILY[id]).filter(Boolean), core: core ? core.split(' ').filter(w => w.length > 2).pop() : '', spice: ids.length && ids.every(id => P.SPICE.has(id)) });
+      if (g >= 0) groups[g].lines.push(i);
+    });
+    return ((r && r.steps) || []).map(st => {
+      const s = String(st || ''), low = ' ' + s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ') + ' ', foods = new Set(P.foodsIn(s)), used = new Set();
+      info.forEach(x => {
+        if (x.ids.some(id => foods.has(id)) || x.fams.some(f => foods.has(f)) || x.core && low.indexOf(' ' + x.core + ' ') >= 0) used.add(x.i);
+      });
+      groups.forEach(gr => { const key = gr.name.split(/\s+/).pop(); if (key && new RegExp('\\b' + key + '\\b[^.]{0,20}\\bingredients\\b|\\ball (?:of )?the ' + key + '\\b', 'i').test(s)) gr.lines.forEach(i => used.add(i)); });
+      if (/\b(spices|seasonings)\b/i.test(s)) info.filter(x => x.spice).forEach(x => used.add(x.i));
+      return Array.from(used).sort((a, b) => a - b);
+    });
+  }
+
+  return { prepList, stepUses, what };
+})();
+/* ---- end cook mode ---- */
+
+/* ---- techniques: cooking technique and troubleshooting cards ---- */
+// Technique and troubleshooting cards for the recipe page and cooking mode (Batch 3; AC-2.6 and AC-2.7 of
+// Implementation Plan v0.2). Curated by hand in plain words, never written by AI, each with its sources and the
+// day they were last checked. Not used by the app yet; this file is the content being prepared alongside the build.
+//
+// A card:
+//   id        short name
+//   kind      'technique' (how to do something) or 'trouble' (something went wrong: what to do)
+//   title     what the card is called
+//   match     words looked for in the recipe's steps and cookware (not its title); 'gear' = cookware ids from
+//             lib/kitchen.js. A card shows on at most 2 steps (AC-2.6)
+//   steps     what to do, in order
+//   cues      how to tell it's right
+//   mistakes  common ways it goes wrong
+//   safety    lines that come from a food-safety source; shown as written, never changed by the app
+//   sources   [{org, title, url}] the pages the card is based on (primary or official first)
+//   reviewed  the day the sources were last checked, 'YYYY-MM-DD'
+//   status    'draft' until the sources are confirmed against the live official page, then 'checked'
+//   note      what is still to confirm (drafts only)
+(function (root) {
+  'use strict';
+  const CARDS = [
+    {
+      id: 'thaw-safely', kind: 'technique', title: 'Thawing meat and poultry safely',
+      match: { words: ['thaw', 'thawed', 'thawing', 'defrost', 'defrosted', 'defrosting'] }, // not 'frozen' alone: "add the frozen peas" isn't thawing
+      steps: [
+        'Use one of the three safe ways: in the refrigerator, in cold water, or in the microwave.',
+        'Refrigerator: plan ahead, about a day for every 5 pounds; a big turkey takes several days.',
+        'Cold water: keep the meat in a leak-proof bag and cover it with cold tap water. A 1-pound package can take an hour or less, 3 to 4 pounds 2 to 3 hours, a whole turkey about 30 minutes a pound.',
+        'Microwave: use the defrost setting and cook the food right after it thaws.',
+      ],
+      cues: ['No ice crystals left in the middle before cooking.'],
+      mistakes: ['Thawing on the counter, outdoors or in hot water.', 'Leaving cold-water or microwave-thawed meat to cook later.'],
+      safety: [
+        'After thawing in the refrigerator, ground meat, stew meat, poultry and seafood keep 1 to 2 more days; roasts, chops and steaks 3 to 5 days.',
+        'Food thawed in the refrigerator can be refrozen without cooking (some quality may be lost). Food thawed in cold water or the microwave should be cooked first.',
+      ],
+      sources: [
+        { org: 'USDA FSIS', title: 'The Big Thaw: Safe Defrosting Methods', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/big-thaw-safe-defrosting-methods' },
+        { org: 'USDA FSIS', title: 'Turkey Basics: Safe Thawing', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/poultry/turkey-basics-safe-thawing' },
+        { org: 'Montana State University Extension', title: 'Safe Thawing Practices', url: 'https://www.montana.edu/extension/buyeatlivebetter/other_nep_resources/fact_sheets/safethawingpractices/index.html' },
+      ],
+      reviewed: '2026-12-23', status: 'draft',
+      note: 'Read from FSIS archive copies and extension pages that quote FSIS; the live FSIS page could not be opened on Dec 23, 2026. Confirm every number against it before marking checked.',
+    },
+    {
+      id: 'slow-cooker-safety', kind: 'technique', title: 'Slow cooker food safety',
+      match: { words: ['slow cooker', 'crock pot', 'crockpot'], gear: ['slow'] },
+      steps: [
+        'Thaw meat and poultry in the refrigerator before it goes in; don\'t start with frozen meat.',
+        'Keep the lid on while it cooks.',
+        'To keep cooked food warm for serving, heat it until steaming on the stove or in the microwave first, then put it in a preheated slow cooker.',
+      ],
+      cues: ['Food kept warm in the cooker stays at 140°F or above (check with a food thermometer).'],
+      mistakes: ['Reheating leftovers in the slow cooker.', 'Starting with frozen meat.'],
+      safety: [
+        'Bacteria grow fastest between 40°F and 140°F (the "danger zone"); a slow cooker has to get food through it quickly.',
+        'Reheat leftovers on the stove or in the microwave, not in the slow cooker.',
+      ],
+      sources: [
+        { org: 'USDA FSIS', title: 'Slow Cookers and Food Safety', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/slow-cookers-and-food-safety' },
+        { org: 'Michigan State University Extension', title: 'Cooking Safely with a Slow Cooker (E3255)', url: 'https://www.canr.msu.edu/resources/cooking_safely_with_a_slow_cooker_e3255' },
+        { org: 'Clemson Cooperative Extension (HGIC)', title: 'Slow Cooker Food Safety', url: 'https://hgic.clemson.edu/factsheet/slow-cooker-food-safety/' },
+        { org: 'Texas A&M AgriLife Extension', title: 'Slow Cooker Safety', url: 'https://dinnertonight.tamu.edu/?p=2160' },
+      ],
+      reviewed: '2026-12-23', status: 'draft',
+      note: 'Fill level (lib/kitchen.js says 1/2 to 2/3 full) and the vegetables-on-the-bottom tip are already in the app from Clemson HGIC / USDA; confirm both against the live FSIS page, then add them here.',
+    },
+    {
+      id: 'pressure-cooker-burn', kind: 'trouble', title: 'Instant Pot says "Burn" (or "OvHt", "Food Burn")',
+      match: { words: ['instant pot', 'pressure cook', 'pressure cooker', 'manual high', 'high pressure'], gear: ['pressure'] },
+      steps: [
+        'Press Cancel. Let the pressure come down, then open the lid carefully, tilting it away from you.',
+        'Look at the bottom of the inner pot. Scrape up anything stuck (browned bits from sautéing are a common cause).',
+        'Add thin liquid (water or broth) if the recipe looks dry, and make sure thick sauces like tomato sauce sit on top instead of on the bottom.',
+        'Check that the steam release is set to Sealing, then start the program again.',
+      ],
+      cues: ['The pot comes up to pressure and the float valve pops up without the message coming back.'],
+      mistakes: ['Too little thin liquid.', 'Thick sauce or starch on the bottom of the pot.', 'Bits stuck to the pot after sautéing.', 'Steam release left on Venting.'],
+      safety: ['Never force the lid open while the float valve is still up.'],
+      sources: [
+        { org: 'America\'s Test Kitchen', title: 'Your Instant Pot Says "BURN." What Should You Do?', url: 'https://www.americastestkitchen.com/articles/3395-your-instant-pot-says-burn-what-should-you-do' },
+        { org: 'Instant Brands', title: 'Instant Pot user manual (model\'s own; safety section)', url: 'https://instanthome.com' },
+      ],
+      reviewed: '2026-12-23', status: 'draft',
+      note: 'The burn steps come from a specialist publication; Instant Brands\' own support page for the message wasn\'t found on Dec 23, 2026. Confirm against the Instant Pot manual for Dave\'s model (minimum liquid, the lid rule) before marking checked.',
+    },
+  ];
+
+  // the next cards to write (Batch 3 content plan): [id, kind, title, the source to start from]
+  const PLAN = [
+    ['food-thermometer', 'technique', 'Using a food thermometer', 'USDA FSIS Food Thermometers; FoodSafety.gov safe temperature chart'],
+    ['leftovers-2-hours', 'technique', 'Cooling and storing leftovers', 'USDA FSIS Leftovers and Food Safety'],
+    ['deep-fry-safety', 'technique', 'Frying in a pot of oil safely', 'USDA FSIS Deep Fat Frying and Food Safety'],
+    ['air-fryer', 'technique', 'Air fryer basics and safety', 'USDA FSIS Air Fryers and Food Safety'],
+    ['grease-fire', 'trouble', 'A pan of oil catches fire', 'U.S. Fire Administration / NFPA cooking fire safety'],
+    ['sear-meat', 'technique', 'Browning meat for flavor', 'extension service or specialist publication'],
+    ['make-roux', 'technique', 'Making a roux', 'extension service or specialist publication'],
+    ['gravy-lumpy', 'trouble', 'Lumpy gravy or sauce', 'extension service or specialist publication'],
+    ['sauce-too-thin', 'trouble', 'Sauce or stew too thin', 'specialist publication'],
+    ['too-salty', 'trouble', 'Too salty', 'specialist publication'],
+    ['rice-mushy', 'trouble', 'Rice mushy or crunchy', 'USA Rice Federation / extension service'],
+    ['pressure-natural-release', 'technique', 'Natural vs quick pressure release', 'Instant Pot manual'],
+    ['pressure-minimum-liquid', 'technique', 'How much liquid a pressure cooker needs', 'Instant Pot manual'],
+    ['dumplings-gummy', 'trouble', 'Dumplings gummy or raw in the middle', 'specialist publication'],
+    ['tortillas-crack', 'trouble', 'Tortillas crack when rolling', 'specialist publication'],
+    ['temper-eggs', 'technique', 'Tempering eggs into something hot', 'specialist publication'],
+    ['knead-dough', 'technique', 'Kneading and proofing dough', 'King Arthur Baking'],
+    ['bread-dense', 'trouble', 'Bread dense or didn\'t rise', 'King Arthur Baking'],
+    ['cookies-spread', 'trouble', 'Cookies spread flat', 'King Arthur Baking / extension service'],
+    ['measure-flour', 'technique', 'Measuring flour by spoon and level', 'King Arthur Baking / extension service'],
+    ['high-altitude', 'technique', 'Baking at high altitude', 'Colorado State University Extension'],
+    ['marinate-safely', 'technique', 'Marinating safely', 'USDA FSIS'],
+    ['cross-contamination', 'technique', 'Raw meat and cutting boards', 'USDA FSIS Cutting Boards and Food Safety'],
+    ['brine-turkey', 'technique', 'Brining a turkey', 'USDA FSIS / extension service'],
+    ['meat-tough', 'trouble', 'Meat came out tough', 'specialist publication'],
+    ['fried-greasy', 'trouble', 'Fried food greasy or soggy', 'specialist publication'],
+    ['caramelize-onions', 'technique', 'Caramelizing onions', 'specialist publication'],
+  ];
+
+  // Which cards go with which step (B3.7): words in a step (whole words, never the recipe's title), cookware a step
+  // uses (gear ids from lib/kitchen.js gearFor, by step number), and words in the recipe's own cookware list (those
+  // show before the steps, step 0). At most 2 cards on a step, and a card on at most 2 steps. Only cards whose
+  // sources are checked are used, unless opts.drafts (tests and previews). Technique cards come before trouble ones.
+  const norm = s => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const has = (text, w) => text.indexOf(' ' + norm(w).trim() + ' ') >= 0;
+  function match(recipe, gear, opts) {
+    opts = opts || {};
+    const cards = CARDS.filter(c => opts.drafts || c.status === 'checked').slice().sort((a, b) => (a.kind === 'trouble') - (b.kind === 'trouble'));
+    const steps = ((recipe && recipe.steps) || []).map(norm), equip = norm(((recipe && recipe.equipment) || []).join(' . '));
+    const byStep = {}, used = {};
+    const put = (n, c) => { const k = String(n); byStep[k] = byStep[k] || []; if (byStep[k].length >= 2 || byStep[k].indexOf(c.id) >= 0 || (used[c.id] || 0) >= 2) return; byStep[k].push(c.id); used[c.id] = (used[c.id] || 0) + 1; };
+    cards.forEach(c => {
+      const words = (c.match && c.match.words) || [], gids = (c.match && c.match.gear) || [];
+      steps.forEach((t, i) => {
+        if (words.some(w => has(t, w)) || (gear || []).some(g => g && g.step === i + 1 && gids.indexOf(g.id) >= 0)) put(i + 1, c);
+      });
+      if (!used[c.id] && words.some(w => has(equip, w))) put(0, c);
+    });
+    Object.keys(byStep).forEach(k => { if (!byStep[k].length) delete byStep[k]; });
+    return byStep; // {stepNumber: [card ids]}, step 0 = before the steps
+  }
+
+  const YTech = { CARDS, PLAN, match };
+  if (typeof module !== 'undefined' && module.exports) module.exports = YTech;
+  else root.YTech = YTech;
+})(typeof window !== 'undefined' ? window : this);
+/* ---- end techniques ---- */
 
 /* ---------- add / edit ---------- */
 let F = null;
@@ -8787,7 +9698,7 @@ const A = {
   shareapp: () => shareApp(),
   swapnote: t => saveSwapNote(t.dataset.id, +t.dataset.i),
   seelist: t => go({name:'list', lview:'recipe', focus:t.dataset.id}),
-  tolist: t => { const r = Store.recipes.get(t.dataset.id || cur().id); if (r) openToList({id:r.id, title:r.title, ingredients:r.ingredients}); },
+  tolist: t => { const r = Store.recipes.get(t.dataset.id || cur().id); if (r) openToList({id:r.id, title:r.title, ingredients:scaledLines(r, scaleOf(r.id))}); },
   tolistp: t => { const it = DISC.byId.get(t.dataset.id); const st = it && DISC.read.get(normUrl(it.url)); if (st && st.j) openToList({title:(st.j.title || it.title), ingredients:st.j.ingredients}); },
   tladd: () => tlAdd(),
   listmenu: () => listMenu(),
@@ -8798,6 +9709,7 @@ const A = {
   catmore: () => { const r = cur(); r.mshown = (r.mshown || 12) + 12; refresh(); },
   nvadd: () => { const i = $('#neverin'); if (!i) return; const v = i.value.trim(); if (!v) { i.focus(); return; } i.value = ''; i.blur(); addNever(v); }
 };
+Object.assign(A, B3_ACTS); // Batch 3's taps (servings and units, cooking mode, the Inbox, duplicates, My kitchen)
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'neverin') { e.preventDefault(); A.nvadd(); } });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-dsave],[data-dnope],[data-dopen],[data-dk],[data-dfind],[data-fav],[data-open],[data-go],[data-col],[data-act],[data-f],[data-ff],[data-hf],[data-rate],[data-tab],[data-fm],[data-fc],[data-rmtag],[data-tc],[data-sort],[data-tagq],[data-step],[data-jump],[data-swap],[data-lview],[data-csort],[data-rcat],[data-crpick],[data-tstart]');
