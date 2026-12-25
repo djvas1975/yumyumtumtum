@@ -24,7 +24,7 @@ const PORT = 8790;
 // instead (Android's Display size / Samsung's Screen zoom), which has the same effect on the page. Either way the page
 // gets about 30% fewer CSS pixels, and the method used is in the report.
 const DEVICES = [
-  { dev: 'emu-phone-light', size: null, dark: false, gemini: true },
+  { dev: 'emu-phone-light', size: null, dark: false, geminiOffline: true },
   { dev: 'emu-phone-dark', size: null, dark: true },
   { dev: 'emu-tablet', size: ['1600x2560', 320], dark: false },
   { dev: 'emu-phone-zoom-130', size: null, dark: false, font: 1.3, zoom: true },
@@ -105,7 +105,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
         } else notes.push(D.dev + ': Chrome turned the 130% font size into page zoom: page ' + w0 + ' CSS px');
       }
       try {
-        const ctx = { page: p, dev: D.dev, run: rec.run, mark: rec.mark, out, url: URL0, version, st, gemini: !!D.gemini, rotateAll: true, fullShots: false, notes,
+        const ctx = { page: p, dev: D.dev, run: rec.run, mark: rec.mark, out, url: URL0, version, st, gemini: false, geminiOffline: !!D.geminiOffline, rotateAll: true, fullShots: false, notes,
           // the app's Print or save as PDF opens Android's own print screen: wait for it, keep a picture, go back
           print: async (pg, d, layout) => {
             let f = '';

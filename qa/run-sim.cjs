@@ -48,7 +48,9 @@ const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
       // QA_CPU_THROTTLE=4 slows the CPU like a slower machine or phone (used to shake out timing problems in the bot)
       if (+process.env.QA_CPU_THROTTLE > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.QA_CPU_THROTTLE }); }
       try {
-        const ctx = { page: p, dev, run: rec.run, mark: rec.mark, out, w, h, url: srv.url, version, st, gemini: dev === 'phone-light',
+        const dbgOff = !!process.env.QA_DEBUG_GEMOFF; // debugging only: the emulator's offline Gemini check, here
+        const ctx = { page: p, dev, run: rec.run, mark: rec.mark, out, w, h, url: srv.url, version, st, gemini: dev === 'phone-light' && !dbgOff, geminiOffline: dbgOff,
+          only: process.env.QA_TESTS ? process.env.QA_TESTS.split(',') : null, before: dbgOff ? async id => { if (id === 'gemoff') await c.setOffline(true); } : null,
           print: async (pg, d, layout) => { await pg.pdf({ path: path.join(out, d + '-' + layout + '.pdf'), preferCSSPageSize: true, printBackground: false }); await pg.keyboard.press('Escape').catch(() => {}); },
           rotate: w >= 768 ? async (pg, look) => { await pg.setViewportSize({ width: h, height: w }); await look(); await pg.setViewportSize({ width: w, height: h }); } : null };
         await checklist(ctx);

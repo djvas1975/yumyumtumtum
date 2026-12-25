@@ -100,6 +100,7 @@ const TESTS = {
   cooking: 'cooking mode, then landscape',
   rail: 'tablet: side rail',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
+  gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
   mefits: 'Me page fits the screen width',
   errors: 'no uncaught app errors',
 };
@@ -110,7 +111,8 @@ async function checklist(ctx) {
   const { page: p, dev, run, out, w } = ctx; OUT = out; DEV = dev; MARK = ctx.mark || null;
   // after a failure, close any open sheet or cooking screen so the next test starts clean
   const reset = async () => { for (let i = 0; i < 3; i++) { const c = p.locator('#sheet:not([hidden]) [data-act="closesheet"]'); if (await c.count()) await c.last().click().catch(() => {}); } if (await p.locator('[data-act="cookleave"]').count()) await p.locator('[data-act="cookleave"]').first().click().catch(() => {}); };
-  const R = async (id, fn, needs = []) => { const ok = await run(dev, p, id, TESTS[id], fn, ['network', ...needs.filter(n => n !== 'network')]); if (!ok) await reset().catch(() => {}); return ok; };
+  // ctx.only (QA_TESTS, for debugging) runs just those ids; ctx.before(id) lets a runner prepare the device for a test
+  const R = async (id, fn, needs = []) => { if (ctx.only && !ctx.only.includes(id)) return true; if (ctx.before) await ctx.before(id); const ok = await run(dev, p, id, TESTS[id], fn, ['network', ...needs.filter(n => n !== 'network')]); if (!ok) await reset().catch(() => {}); return ok; };
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   // fail closed: nothing else runs on this device unless every outside address is refused from inside the page
   await run(dev, p, 'network', TESTS.network, async () => {
@@ -201,6 +203,24 @@ async function checklist(ctx) {
     await tab(p, 'yums'); await add();
     await p.waitForFunction(() => [...document.querySelectorAll('.ibitem')].length >= 3 && [...document.querySelectorAll('.ibitem')].every(a => /Ready|Looks like one you have/.test(a.innerText)), null, { timeout: 20000 });
     assert.equal(st.gemCalls, initial + 3);
+  }, ['preview']);
+  // the emulator has no network (on purpose), so Chrome says offline and the app rightly waits: this checks that nothing at
+  // all is sent offline, whatever the switch says. The online half is the 'gemini' test in the simulated layer.
+  if (ctx.geminiOffline) await R('gemoff', async () => {
+    const st = ctx.st, initial = st.gemCalls;
+    assert.equal(await p.evaluate(() => navigator.onLine), false, 'Chrome thinks it is online, so this offline check would mean nothing');
+    const add = async () => { await p.evaluate(b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const dt = new DataTransfer(); dt.items.add(new File([u], 'qa-recipe.png', { type: 'image/png' })); const el = document.querySelector('#pvib-image'); el.files = dt.files; el.dispatchEvent(new Event('change', { bubbles: true })); }, PNG.toString('base64')); };
+    await tab(p, 'me'); const sw = p.locator('[data-gemauto]'); if (await sw.isChecked()) await tapStable(p, sw, 'Gemini switch', out, dev);
+    await tab(p, 'yums'); await add(); await p.locator('.ibitem').first().waitFor(); await p.waitForTimeout(1000);
+    assert.equal(st.gemCalls, initial, 'something was sent to Gemini with the switch off and no network');
+    await p.locator('.ibitem [data-act="ibgem"]').first().click(); await p.waitForTimeout(2500);
+    assert.equal(st.gemCalls, initial, 'Read with Gemini sent something with no network');
+    await H.match(p, '.ibitem', /when you.re online/);
+    await tab(p, 'me'); await tapStable(p, p.locator('[data-gemauto]'), 'Gemini switch', out, dev); assert.ok(await p.locator('[data-gemauto]').isChecked(), 'the Gemini switch did not turn on');
+    await tab(p, 'yums'); await add(); await p.waitForTimeout(3000);
+    assert.equal(st.gemCalls, initial, 'something was sent to Gemini with no network');
+    await H.match(p, '.ibitem', /when you.re online/);
   }, ['preview']);
   await R('mefits', async () => {
     await tab(p, 'me'); await p.waitForTimeout(300);
