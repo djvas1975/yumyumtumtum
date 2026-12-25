@@ -1,0 +1,31 @@
+PASS typical-website on Letter: 1 page(s), at most 1
+PASS typical-website on A4: 1 page(s), at most 1
+PASS typical-website: every step and ingredient printed
+PASS typical-website: nothing cut off sideways
+PASS typical-website: ingredients beside the steps
+PASS social-video on Letter: 1 page(s), at most 1
+PASS social-video on A4: 1 page(s), at most 1
+PASS social-video: every step and ingredient printed
+PASS social-video: nothing cut off sideways
+PASS social-video: ingredients beside the steps
+PASS long-recipe on Letter: 2 page(s), at most 2
+PASS long-recipe on Letter: page 2 starts with the recipe name (continued), page 1 doesn't
+PASS long-recipe on A4: 2 page(s), at most 2
+PASS long-recipe on A4: page 2 starts with the recipe name (continued), page 1 doesn't
+PASS long-recipe: every step and ingredient printed
+PASS long-recipe: nothing cut off sideways
+PASS long-recipe: long list across the page
+PASS long recipe, Standard on Letter: 2 pages (95%, 25%), so Automatic picks Compact
+PASS long recipe, Standard on A4: 2 pages (92%, 22%), so Automatic picks Compact
+PASS long recipe, Compact on Letter: one page, 95% used
+PASS long recipe, Compact on A4: one page, 89% used
+PASS compact: step text 9.5 pt, safe temperatures 9.0 pt
+PASS long recipe, Large print on Letter: 3 pages, every page but the last at least 75% used (92%, 90%, 45%)
+PASS long recipe, Large print on A4: 3 pages, every page but the last at least 75% used (92%, 91%, 31%)
+PASS large: step text 14.0 pt, safe temperatures 14.0 pt
+PASS nutrition prints only when asked for
+PASS in the app: the print copy is hidden on screen
+PASS in the app: printing shows only the recipe
+output: /tmp/tmp.dLwfWtbZBM
+
+all passed

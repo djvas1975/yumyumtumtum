@@ -1,0 +1,6 @@
+new: {"runs":100,"convergedWithin3":100,"roundsNeeded":{"1":100},"lostWriteNoticed":77,"falseSuccess":0,"neverConverged":0,"syncedButNotYetPulled":100}
+PASS new: every run ends with both recipes on both devices and in the cloud (no data loss)
+PASS new: no device ever said Synced while the cloud copy was missing its own recipe (no false success)
+PASS no page errors
+
+all passed

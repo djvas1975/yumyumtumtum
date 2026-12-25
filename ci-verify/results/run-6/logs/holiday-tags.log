@@ -1,0 +1,21 @@
+PASS the recipe menu has Holidays, saying which ones -> "HolidaysNew Year’s"
+PASS the Holidays sheet opens
+PASS the ones it is on come first -> newyear
+PASS New Year's is checked: its name says so -> {"on":"true","sub":"Its name or tags say so"}
+PASS no "Let YumYum pick again" before anything is chosen by hand
+PASS tapping Christmas adds it, saved right away -> {"hols":["christmas"],"off":null}
+PASS Christmas says "You added it"
+PASS taking New Year's off is remembered -> {"hols":["christmas"],"off":["newyear"]}
+PASS New Year's shows as taken off -> {"on":"false","sub":"Taken off · tap to put it back"}
+PASS the order stays put while the sheet is open
+PASS Christmas's page lists the recipe
+PASS New Year's page doesn't
+PASS the menu line now says Christmas
+PASS putting New Year's back makes it a name match again -> {"hols":["christmas"],"off":null}
+PASS the choices are kept after the app reloads -> {"hols":["christmas"],"off":["newyear"]}
+PASS the change is stamped for sync (hols has a field stamp)
+PASS Let YumYum pick again clears both lists -> {"hols":null,"off":null}
+PASS no empty lists are left on the recipe
+PASS no page errors
+
+all passed

@@ -1,0 +1,18 @@
+PASS the three cards are checked
+PASS drafts never show on the recipe page
+PASS or on the prep list
+PASS or in cooking mode
+PASS a checked card shows under the step it's for, labeled Technique tip -> ["Technique tip · Thawing meat and poultry safely"]
+PASS a troubleshooting card is labeled If something goes wrong -> ["If something goes wrong · Instant Pot says \"Food Burn\""]
+PASS the recipe's own step text is untouched
+PASS the card sheet: steps, food safety, sources and the day checked
+PASS the corrected thawing card (checked Dec 25, 2026; the fridge at 40°F or below; no unverified "ice crystals" cue)
+PASS "Thawed" in the title doesn't bring the thawing card
+PASS the prep list's Thaw item has the thawing card
+PASS the prep list's small tip chip takes a 44 px tap (it was 36 px; CI run 3) -> 50
+PASS cooking mode step 1 has it too
+PASS and step 3 has the troubleshooting card
+PASS tips take a 44 px tap
+PASS no page errors
+
+16 passed, 0 failed
