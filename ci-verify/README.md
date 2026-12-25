@@ -25,3 +25,5 @@ Pushing a change to `target.txt` (or the scripts here) starts a run. Results are
   list's small tip chip was 36 px tall on tablets once the cards showed; now 44 px). Nothing else changed.
 - **Run 5 (Dec 25, 2026):** the Batch 3 corrective candidate 2.9.2 (`75bc228`; the code is `178e4c3`, then notes),
   after ChatGPT's QA of 2.9.1: measurements, steps, temperatures, Gemini retries and the tip cards. Same suites.
+- **Run 6 (Dec 25, 2026):** the Batch 3 corrective candidate 2.9.3 (`89176c0`; the code is `c7f05e1`, then notes), after
+  ChatGPT's QA of 2.9.2: tiny amounts, lines with more than one amount, step name matches, the thawing card. Same suites.
