@@ -1,0 +1,261 @@
+{
+  "app": "yumyum",
+  "version": "2.9.3",
+  "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+  "tree": "e3b9c73a2942e48fded3c8e963a9480c59f9ce4a",
+  "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+  "runId": "51853196209",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/51853196209",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-dark/network",
+      "detail": "AssertionError [ERR_ASSERTION]: outside addresses were not refused: {\"https://example.com/\":\"reached\",\"https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest\":\"reached\",\"https://generativelanguage.googleapis.com/\" (screenshot emu-phone-dark-FAIL-network.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/preview",
+      "detail": "needs: network"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/paste",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/scale",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/temps",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/print",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/cards",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/cooking",
+      "detail": "needs: network, cards"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/mefits",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-dark/errors",
+      "detail": "needs: network"
+    },
+    {
+      "what": "test failed",
+      "where": "emulator/emu-tablet/network",
+      "detail": "AssertionError [ERR_ASSERTION]: outside addresses were not refused: {\"https://example.com/\":\"reached\",\"https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest\":\"reached\",\"https://generativelanguage.googleapis.com/\" (screenshot emu-tablet-FAIL-network.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/preview",
+      "detail": "needs: network"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/paste",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/scale",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/temps",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/print",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/cards",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/cooking",
+      "detail": "needs: network, cards"
+    },
+    {
+      "what": "required test missing",
+      "where": "emulator/emu-tablet/rail",
+      "detail": ""
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/mefits",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-tablet/errors",
+      "detail": "needs: network"
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-dark-print-standard.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-tablet-print-standard.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-tablet-home.png",
+      "detail": ""
+    }
+  ],
+  "advisories": [
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/paste",
+      "detail": "locator.click: Timeout 30000ms exceeded. (screenshot phone-zoom-130-FAIL-paste.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/scale",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/temps",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/print",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/cards",
+      "detail": "locator.click: Timeout 30000ms exceeded. (screenshot phone-zoom-130-FAIL-cards.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/cooking",
+      "detail": "needs: cards"
+    },
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-zoom-130/network",
+      "detail": "AssertionError [ERR_ASSERTION]: outside addresses were not refused: {\"https://example.com/\":\"reached\",\"https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest\":\"reached\",\"https://generativelanguage.googleapis.com/\" (screenshot emu-phone-zoom-130-FAIL-network.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/preview",
+      "detail": "needs: network"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/paste",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/scale",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/temps",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/print",
+      "detail": "needs: network, paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/cards",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/cooking",
+      "detail": "needs: network, cards"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/mefits",
+      "detail": "needs: network, preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/errors",
+      "detail": "needs: network"
+    }
+  ],
+  "functionalOnly": [
+    {
+      "layer": "simulated",
+      "device": "phone-light",
+      "id": "gemini",
+      "taps": [
+        "tab \"yums\"",
+        "Gemini switch",
+        "tab \"yums\""
+      ]
+    }
+  ],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 32,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 1
+      },
+      "advisory": {
+        "passed": 4,
+        "failed": 2,
+        "blocked": 4,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    },
+    "emulator": {
+      "required": {
+        "passed": 11,
+        "failed": 2,
+        "blocked": 18,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 0,
+        "failed": 1,
+        "blocked": 9,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}

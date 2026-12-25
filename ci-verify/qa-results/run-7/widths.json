@@ -1,0 +1,116 @@
+{
+  "rows": [
+    {
+      "width": 300,
+      "screen": "Home",
+      "cand": {
+        "real": 300,
+        "full": 300
+      },
+      "base": {
+        "real": 300,
+        "full": 300
+      }
+    },
+    {
+      "width": 300,
+      "screen": "Me",
+      "cand": {
+        "real": 300,
+        "full": 407
+      },
+      "base": {
+        "real": 300,
+        "full": 407
+      }
+    },
+    {
+      "width": 300,
+      "screen": "Recipe page",
+      "cand": {
+        "real": 342,
+        "full": 342
+      },
+      "base": {
+        "real": 342,
+        "full": 342
+      }
+    },
+    {
+      "width": 320,
+      "screen": "Home",
+      "cand": {
+        "real": 320,
+        "full": 320
+      },
+      "base": {
+        "real": 320,
+        "full": 320
+      }
+    },
+    {
+      "width": 320,
+      "screen": "Me",
+      "cand": {
+        "real": 320,
+        "full": 407
+      },
+      "base": {
+        "real": 320,
+        "full": 407
+      }
+    },
+    {
+      "width": 320,
+      "screen": "Recipe page",
+      "cand": {
+        "real": 342,
+        "full": 342
+      },
+      "base": {
+        "real": 342,
+        "full": 342
+      }
+    },
+    {
+      "width": 360,
+      "screen": "Home",
+      "cand": {
+        "real": 360,
+        "full": 360
+      },
+      "base": {
+        "real": 360,
+        "full": 360
+      }
+    },
+    {
+      "width": 360,
+      "screen": "Me",
+      "cand": {
+        "real": 360,
+        "full": 407
+      },
+      "base": {
+        "real": 360,
+        "full": 407
+      }
+    },
+    {
+      "width": 360,
+      "screen": "Recipe page",
+      "cand": {
+        "real": 360,
+        "full": 360
+      },
+      "base": {
+        "real": 360,
+        "full": 360
+      }
+    }
+  ],
+  "sticking": [
+    "300 px, Recipe page: button.btn \"Collections\" right 342",
+    "320 px, Recipe page: button.btn \"Collections\" right 342"
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "app": "yumyum",
+  "layer": "simulated",
+  "startedAt": "2026-12-25T21:52:10.844Z",
+  "meta": {
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "tree": "e3b9c73a2942e48fded3c8e963a9480c59f9ce4a",
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "version": "2.9.3",
+    "runId": "51853196209",
+    "browser": "desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung",
+    "input": "taps are simulated pointer input at the element's position, not a finger",
+    "hostsBlocked": "the live app, its API and Gemini resolve to 127.0.0.1 on this machine",
+    "chromium": "153.0.8010.12",
+    "outsideRequestsRefused": "djvas1975.github.io, example.com, fonts.googleapis.com, generativelanguage.googleapis.com"
+  },
+  "tests": [
+    {
+      "device": "phone-light",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 147
+    },
+    {
+      "device": "phone-light",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 669
+    },
+    {
+      "device": "phone-light",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 863
+    },
+    {
+      "device": "phone-light",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1392
+    },
+    {
+      "device": "phone-light",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 410
+    },
+    {
+      "device": "phone-light",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2584
+    },
+    {
+      "device": "phone-light",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3433
+    },
+    {
+      "device": "phone-light",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1520
+    },
+    {
+      "device": "phone-light",
+      "id": "gemini",
+      "name": "Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself",
+      "status": "PASS",
+      "ms": 42424,
+      "input": "direct",
+      "directTaps": [
+        "tab \"yums\"",
+        "Gemini switch",
+        "tab \"yums\""
+      ]
+    },
+    {
+      "device": "phone-light",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 826
+    },
+    {
+      "device": "phone-light",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "phone-dark",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 108
+    },
+    {
+      "device": "phone-dark",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 643
+    },
+    {
+      "device": "phone-dark",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 864
+    },
+    {
+      "device": "phone-dark",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1345
+    },
+    {
+      "device": "phone-dark",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 411
+    },
+    {
+      "device": "phone-dark",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2484
+    },
+    {
+      "device": "phone-dark",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3400
+    },
+    {
+      "device": "phone-dark",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1519
+    },
+    {
+      "device": "phone-dark",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 973
+    },
+    {
+      "device": "phone-dark",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 76
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 640
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#tabs .addbtn')\n    - locator resolved to <button class=\"addbtn\" data-act=\"add\" aria-label=\"Save a recipe\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <section class=\"panel\" id=\"tastepanel\">…</section> from <div id=\"app\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div class=\"wrapchips nquick\">…</div> from <div id=\"app\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section class=\"panel\" id=\"tastepanel\">…</section> from <div id=\"app\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    14 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <section class=\"panel\" id=\"tastepanel\">…</section> from <div id=\"app\">…</div> subtree intercepts pointer events\n     - retrying click act",
+      "screenshot": "phone-zoom-130-FAIL-paste.png",
+      "ms": 30350
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: paste"
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: paste"
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: paste"
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#tabs .addbtn')\n    - locator resolved to <button class=\"addbtn\" data-act=\"add\" aria-label=\"Save a recipe\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p>Keeps your recipes, photos, collections, kitchen,…</p> from <div id=\"app\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p>Keeps your recipes, photos, collections, kitchen,…</p> from <div id=\"app\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <p>Keeps your recipes, photos, collections, kitchen,…</p> from <div id=\"app\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at paste (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:75:36)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:158:5\n    at async run (/home/runner/work/yumyumtumtum/yumyumt",
+      "screenshot": "phone-zoom-130-FAIL-cards.png",
+      "ms": 30322
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: cards"
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 306
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "tablet",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 77
+    },
+    {
+      "device": "tablet",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 823
+    },
+    {
+      "device": "tablet",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3248
+    },
+    {
+      "device": "tablet",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1661
+    },
+    {
+      "device": "tablet",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 411
+    },
+    {
+      "device": "tablet",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 2567
+    },
+    {
+      "device": "tablet",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 2984
+    },
+    {
+      "device": "tablet",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1454
+    },
+    {
+      "device": "tablet",
+      "id": "rail",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 764
+    },
+    {
+      "device": "tablet",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 821
+    },
+    {
+      "device": "tablet",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "notes": [
+    "phone-light: Me page: only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-light: tab \"yums\": a normal tap was refused 3 times (- <button data-nv=\"Cilantro\" class=\"chip dashed\">…</button> from <div id=\"app\">…</div> subtree intercepts pointer events), so the click was dispatched straight to the element (functional check only, not a verified tap); screen in NOTE-phone-light-1.png; page 407 px wide on a 390 px screen, panned 17 px, sticking out: button.btn[data-act] \"Other device: delete a recipe you changed\" right 396 | button.btn[data-act] \"Other device: add a photo it hasn't sent yet\" right 407",
+    "phone-light: Gemini switch: a normal tap was refused 3 times (- <section class=\"panel gempanel\">…</section> intercepts pointer events), so the click was dispatched straight to the element (functional check only, not a verified tap); screen in NOTE-phone-light-2.png; page 407 px wide on a 390 px screen, panned 17 px, sticking out: button.btn[data-act] \"Other device: delete a recipe you changed\" right 396 | button.btn[data-act] \"Other device: add a photo it hasn't sent yet\" right 407",
+    "phone-light: tab \"yums\": a normal tap was refused 3 times (- <div class=\"acts wrapacts\">…</div> from <div id=\"app\">…</div> subtree intercepts pointer events), so the click was dispatched straight to the element (functional check only, not a verified tap); screen in NOTE-phone-light-3.png; page 407 px wide on a 390 px screen, panned 17 px, sticking out: button.btn[data-act] \"Other device: delete a recipe you changed\" right 396 | button.btn[data-act] \"Other device: add a photo it hasn't sent yet\" right 407",
+    "phone-light: Me page (after the Inbox was used): only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-dark: Me page: only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-dark: Me page (after the Inbox was used): only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 390 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-zoom-130: Me page: only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 300 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)",
+    "phone-zoom-130: Me page (after the Inbox was used): only the preview-only pretend-cloud buttons (.pvtools) make the page 407 px wide on a 300 px screen; they don't exist in the real app (long labels don't wrap with wide fonts or bigger text)"
+  ],
+  "geminiCalls": 3,
+  "summary": {
+    "passed": 36,
+    "failed": 2,
+    "blocked": 4,
+    "notRun": 0,
+    "directTaps": 1
+  },
+  "finishedAt": "2026-12-25T21:54:33.923Z"
+}

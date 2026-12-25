@@ -1,0 +1,325 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2026-12-25T21:53:42.359Z",
+  "meta": {
+    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
+    "tree": "e3b9c73a2942e48fded3c8e963a9480c59f9ce4a",
+    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9",
+    "version": "2.9.3",
+    "runId": "51853196209",
+    "input": "taps are input sent through Chrome's DevTools protocol at the element's position, not a finger",
+    "android": "16 (API 36), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "133.0.6943.137",
+    "network": "wifi and mobile data off; ping 8.8.8.8 unreachable; every device also checks from inside the page before testing; only adb reverse reaches the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 3119
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 6087
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 2566
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 4356
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 659
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 28648
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 7528
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 8025
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "gemini",
+      "name": "Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself",
+      "status": "PASS",
+      "ms": 13427
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1214
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: outside addresses were not refused: {\"https://example.com/\":\"reached\",\"https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest\":\"reached\",\"https://generativelanguage.googleapis.com/\":\"reached\"}\n+ actual - expected\n\n+ [\n+   [\n+     'https://example.com/',\n+     'reached'\n+   ],\n+   [\n+     'https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest',\n+     'reached'\n+   ],\n+   [\n+     'https://generativelanguage.googleapis.com/',\n+     'reached'\n+   ]\n+ ]\n- []\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:120:12\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:60:11)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:115:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:106:9",
+      "screenshot": "emu-phone-dark-FAIL-network.png",
+      "ms": 4186
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "BLOCKED",
+      "error": "needs: network"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: network, cards"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "BLOCKED",
+      "error": "needs: network"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: outside addresses were not refused: {\"https://example.com/\":\"reached\",\"https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest\":\"reached\",\"https://generativelanguage.googleapis.com/\":\"reached\"}\n+ actual - expected\n\n+ [\n+   [\n+     'https://example.com/',\n+     'reached'\n+   ],\n+   [\n+     'https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest',\n+     'reached'\n+   ],\n+   [\n+     'https://generativelanguage.googleapis.com/',\n+     'reached'\n+   ]\n+ ]\n- []\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:120:12\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:60:11)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:115:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:106:9",
+      "screenshot": "emu-tablet-FAIL-network.png",
+      "ms": 7992
+    },
+    {
+      "device": "emu-tablet",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "BLOCKED",
+      "error": "needs: network"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: network, cards"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-tablet",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "BLOCKED",
+      "error": "needs: network"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: outside addresses were not refused: {\"https://example.com/\":\"reached\",\"https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest\":\"reached\",\"https://generativelanguage.googleapis.com/\":\"reached\"}\n+ actual - expected\n\n+ [\n+   [\n+     'https://example.com/',\n+     'reached'\n+   ],\n+   [\n+     'https://djvas1975.github.io/yumyumtumtum/manifest.webmanifest',\n+     'reached'\n+   ],\n+   [\n+     'https://generativelanguage.googleapis.com/',\n+     'reached'\n+   ]\n+ ]\n- []\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:120:12\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:60:11)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:115:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:106:9",
+      "screenshot": "emu-phone-zoom-130-FAIL-network.png",
+      "ms": 4469
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "BLOCKED",
+      "error": "needs: network"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "BLOCKED",
+      "error": "needs: network, paste"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "BLOCKED",
+      "error": "needs: network, cards"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "BLOCKED",
+      "error": "needs: network, preview"
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "BLOCKED",
+      "error": "needs: network"
+    }
+  ],
+  "notes": [
+    "emu-phone-light: Android print preview, standard: 1 page",
+    "emu-phone-light: Android print preview, large: 1 page",
+    "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px"
+  ],
+  "geminiCalls": 3,
+  "summary": {
+    "passed": 11,
+    "failed": 3,
+    "blocked": 27,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-25T21:56:08.547Z"
+}
