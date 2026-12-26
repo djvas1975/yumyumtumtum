@@ -26,9 +26,10 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 | | |
 |---|---|
 | Candidate (frozen) | `batch-3` = `89176c0` (tree `e3b9c73…`, page `cc9963a8…`). Unchanged since your approval |
-| Release commit | `release-2.9.3` = `1109305`: parent `96613b6`, same tree. Pushed as a branch only; `main` is still 2.8.1 (`96613b6`) |
+| Release commit | `1109305` (parent `96613b6`, same tree as `89176c0`), now `main` |
 | Automated verdict | **PASS**, bot run 11 (actions 51858285197), `ci-verify/qa-results/run-11/`. Simulated: 35 required checks passed (1 of them functional only). Emulator: 35 passed. Self-check on 2.9.2 caught 9 failures. Advisory 130% zoom: emulator 11/11, simulated 5 passed, 2 failed, 4 blocked |
-| Waiting on Dave | (1) backup check, runbook section 2, about 2 minutes; (2) "release Batch 3", which also accepts the physical-only checks right after release (runbook section 4) |
+| **Released** | **Dec 25, 2026, 10:38 PM PT.** Dave: "Release batch 3". The backup check was done on his real app: Synced 10:35 PM, 66 recipes, 64 photos confirmed, Review empty, app 2.8.1, backup file downloaded (server log: pull "ok same"). Pushed `1109305` to `main` as a fast-forward. Live checks: Vercel production `dpl_ExYcXgNBo3M7KXLEobUgP4AgSH44` READY on `1109305`; GitHub Pages serves sw.js `yyt-20261225-092435`; `/api/backup` with no code answers "Missing the recovery code"; Artistry loads. Rollback point: `96613b6` (`git revert -m 1 1109305`, gate RB first) |
+| Waiting on Dave | the 10-minute physical checks (runbook section 4) |
 | Not repeated | regression run 6 on the same commit is reused. The release commit is not retested, because its tree is byte-identical (gate F checks that) |
 
 ## Your 9 review items: status
