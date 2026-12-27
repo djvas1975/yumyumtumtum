@@ -29,10 +29,14 @@ Or cook it in the Instant Pot on high pressure for 15 minutes, then let the pres
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
 const GEM_RECIPE = { isRecipe: true, title: 'QA synthetic screenshot recipe', ingredients: ['1 cup rice'], steps: ['Rinse the rice.', 'Cook the rice.'], time: 20, servings: 2, guesses: [] };
 
+// pretend answers for the 3.0 Discover: ten that meet the rule, and one of each kind that must stay hidden (the phone checks
+// again, whatever the finder sends). Made-up names on real approved addresses; nothing is ever fetched from them here
+const DISC_ITEMS = () => { const at = new Date().toISOString(), S = ['recipetineats.com', 'skinnytaste.com', 'jocooks.com', 'thewoksoflife.com', 'koreanbapsang.com'], mk = (title, host, value, count, x) => Object.assign({ title, url: 'https://' + host + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', image: '', source: host, sourceName: host, rating: { value, best: 5, count, at }, totalTime: 40 }, x);
+  return ['Carnitas', 'Pozole', 'Chili', 'Fried Rice', 'Lasagna', 'Chicken Tacos', 'Beef Stew', 'Garlic Noodles', 'Brownies', 'Pork Tamales'].map((t, i) => mk('QA ' + t, S[i % 5], 4.6 + (i % 4) / 10, 60 + i * 40)).concat([mk('Hidden few', S[0], 5, 49), mk('Hidden low', S[1], 4.49, 900), mk('Hidden none', S[2], 0, 0, { rating: null }), mk('Hidden stranger', 'not-approved.example.com', 4.9, 900), mk('Hidden old', S[3], 4.9, 900, { rating: { value: 4.9, best: 5, count: 900, at: new Date(Date.now() - 40 * 864e5).toISOString() } })]); };
 // the pretend API: Gemini calls are counted, so the consent checks can prove nothing was sent without permission
 function makeApi() {
   const st = { gemCalls: 0 };
-  const api = u => { if (u.pathname === '/api/video') { st.gemCalls++; return { ok: true, recipe: GEM_RECIPE }; } return { ok: true, items: [] }; };
+  const api = u => { if (u.pathname === '/api/video') { st.gemCalls++; return { ok: true, recipe: GEM_RECIPE }; } if (u.pathname === '/api/discover' && u.searchParams.get('rated')) return { ok: true, items: DISC_ITEMS() }; return { ok: true, items: [] }; };
   return { api, st };
 }
 
@@ -106,7 +110,7 @@ const TESTS = {
   cooking: 'cooking mode, then landscape',
   rail: 'tablet: side rail',
   weight: 'Weight mode: exact, the recipe\'s own, and as written; grams and ounces; nothing saved changes (3.0)',
-  discover: 'Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)',
+  discover: 'Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)',
   library: 'Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can\'t run anything (3.0)',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
   gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
@@ -180,8 +184,9 @@ async function checklist(ctx) {
     assert.ok(!/Original:|about /.test(await p.locator('#sec-ing .ing').innerText()), 'As written still shows a changed amount');
   }, ['paste']);
   if (ctx.only3) await R('discover', async () => {
-    await tab(p, 'discover'); await H.match(p, 'body', /Example results\. These recipes and ratings are made up/);
-    const seen = await p.locator('.dtc').allInnerTexts(); assert.ok(seen.length >= 3, 'no examples'); assert.ok(!seen.some(t => /Hidden/.test(t)), 'an example that fails the rating rule is showing');
+    await tab(p, 'discover'); await p.locator('.dtc:not(.skel)').first().waitFor({ timeout: 40000 }); await p.waitForFunction(() => !document.querySelector('#dtlist .spin'), null, { timeout: 40000 });
+    assert.ok(!/Example results|made up/i.test(await p.locator('#view').innerText()), 'made-up examples are still there');
+    const seen = await p.locator('.dtc').allInnerTexts(); assert.equal(seen.length, 10, 'recipes that meet the rule: ' + seen.length); assert.ok(!seen.some(t => /Hidden/.test(t)), 'a recipe that fails the rating rule is showing');
     for (const t of seen) { const m = t.match(/(\d\.\d)\s*·\s*(\d+) ratings/); assert.ok(m && +m[1] >= 4.5 && +m[2] >= 50, 'below 4.5 stars or 50 ratings: ' + t.replace(/\s+/g, ' ')); }
     await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-discover.png'), false);
     await tab(p, 'home'); await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-home3.png'), false);
@@ -196,6 +201,7 @@ async function checklist(ctx) {
     await p.locator('#shelf .bk-go').filter({ hasText: 'Sample Sunday Kitchen' }).click(); await p.locator('.rd-page canvas').first().waitFor({ timeout: 60000 }); await H.match(p, '.rd-pl', /Page 1 of 5/);
     await p.locator('[data-act="rdmenu"]').click(); await p.locator('.rdl button').filter({ hasText: 'Orange Pork' }).first().click(); await p.waitForFunction(() => /Page (?:3|2–3) of 5/.test((document.querySelector('.rd-pl') || {}).textContent || ''), null, { timeout: 30000 }); await H.shot(p, path.join(out, dev + '-reader-pdf.png'), false);
     await p.locator('[data-act="rdconvert"]').click(); await p.locator('[data-act="cvuse"]').first().click({ timeout: 30000 }); await p.locator('#f-book').waitFor(); await H.match(p, '#f-book', /From Sample Sunday Kitchen[\s\S]*page/);
+    await p.locator('[data-act="bkcmp"]').click(); await p.locator('#cmp canvas').first().waitFor({ timeout: 40000 }); await H.match(p, '#cmp', /Orange Pork Carnitas[\s\S]*3 pounds/); await H.shot(p, path.join(out, dev + '-compare.png'), false); await p.locator('[data-act="cmpclose"]').click();
     assert.equal(await p.locator('#f-title').inputValue(), 'Orange Pork Carnitas'); const ing = (await p.locator('#f-ing').inputValue()).split('\n'); assert.equal(ing[0], '3 pounds boneless pork shoulder, cut into 2-inch chunks'); assert.equal(ing.length, 8, 'ingredient lines: ' + ing.join(' | '));
     await p.locator('.sh-foot button[type="submit"]').click(); await p.locator('.bkline').waitFor(); await H.match(p, '.bkline', /Sample Sunday Kitchen[\s\S]*Test Author/); await H.noOverflow(p);
     // the EPUB: a screen turns by exactly its width, and the hostile chapter does nothing

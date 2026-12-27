@@ -27,3 +27,5 @@ Pushing a change to `target.txt` (or the scripts here) starts a run. Results are
   after ChatGPT's QA of 2.9.1: measurements, steps, temperatures, Gemini retries and the tip cards. Same suites.
 - **Run 6 (Dec 25, 2026):** the Batch 3 corrective candidate 2.9.3 (`89176c0`; the code is `c7f05e1`, then notes), after
   ChatGPT's QA of 2.9.2: tiny amounts, lines with more than one amount, step name matches, the thawing card. Same suites.
+- **Run 7 (Dec 27, 2026):** YumYum 3.0 preview 4 (3.0.0.4, branch `yumyum-3.0`), a preview and not a release candidate. Added: `v3`,
+  `library`, `library-sync` and `library-hostile`. 3.0 looks different on purpose, so the layout pass's comparison with 2.8.1 is for reading, not a gate.

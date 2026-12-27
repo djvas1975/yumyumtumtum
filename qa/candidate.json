@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.0.0.3",
-  "commit": "5315f04792cf046cb95cdbc3ca78f2ed344b373d",
-  "tree": "4b6cf5efecd91a5299ac4d30918cb8e0d724fadf",
-  "indexSha256": "4e63cae0b64323b88b5ae2d75afdd5270dfd00e54a9910ff8429b79f47eda099",
+  "version": "3.0.0.4",
+  "commit": "347a7fe93ad295cddc2045483ff4a46982d4fc31",
+  "tree": "0372791b41856be39dc3eb87bbd70cd17187e6c3",
+  "indexSha256": "42a0a85d1dbbc5948c4c32d9addf040a22bc7306d4c4eab65d4675fb439d131e",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -96,7 +96,9 @@
         "tablet-discover.png",
         "phone-light-books.png",
         "phone-light-reader-pdf.png",
-        "tablet-reader-epub.png"
+        "tablet-reader-epub.png",
+        "phone-dark-compare.png",
+        "tablet-compare.png"
       ],
       "advisoryDevices": {}
     },
