@@ -1,0 +1,113 @@
+{
+  "app": "yumyum",
+  "version": "3.0.0.2",
+  "commit": "d2951ebb9d912ef85d10788eda267dfbda9d13c6",
+  "tree": "c5c56e90000508156c728b4e4ae0a6b225939cdf",
+  "indexSha256": "0cc3f9ed9e0f111af954c6e5c5e6b0bc103bca346bb403934f9c37097b498188",
+  "runId": "52065745279",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/52065745279",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-light/preview",
+      "detail": "locator.click: Timeout 30000ms exceeded. (screenshot emu-phone-light-FAIL-preview.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/paste",
+      "detail": "needs: preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/scale",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/temps",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/print",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/weight",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/discover",
+      "detail": "needs: preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/cards",
+      "detail": "needs: preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/cooking",
+      "detail": "needs: cards"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/gemoff",
+      "detail": "needs: preview"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-light/mefits",
+      "detail": "needs: preview"
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-light-print-standard.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-light-print-large.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-light-scaled.png",
+      "detail": ""
+    }
+  ],
+  "advisories": [],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 54,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 30,
+        "failed": 1,
+        "blocked": 10,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 13,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
