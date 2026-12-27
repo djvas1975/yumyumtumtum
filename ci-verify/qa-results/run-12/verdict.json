@@ -1,0 +1,53 @@
+{
+  "app": "yumyum",
+  "version": "3.0.0.1",
+  "commit": "d1e67fc8113f01611f77a4b015516961163fa4a1",
+  "tree": "e8ab665e541eed064cd48d25bc11161fffea75fa",
+  "indexSha256": "72bb81f0da0c4a21fb363caa57dc1e92b0aaa813ed0bfe99f43e4276fb2fe409",
+  "runId": "52064307744",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/52064307744",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/scale",
+      "detail": "AssertionError [ERR_ASSERTION]: the page is wider than the screen: {\"page\":311,\"layout\":311,\"screen\":300} (screenshot phone-zoom-130-FAIL-scale.png)"
+    },
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/weight",
+      "detail": "AssertionError [ERR_ASSERTION]: the page is wider than the screen: {\"page\":311,\"layout\":311,\"screen\":300} (screenshot phone-zoom-130-FAIL-weight.png)"
+    }
+  ],
+  "advisories": [],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 52,
+        "failed": 2,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 41,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 13,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}

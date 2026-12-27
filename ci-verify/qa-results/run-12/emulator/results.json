@@ -1,0 +1,416 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2026-12-27T05:45:25.940Z",
+  "meta": {
+    "commit": "d1e67fc8113f01611f77a4b015516961163fa4a1",
+    "tree": "e8ab665e541eed064cd48d25bc11161fffea75fa",
+    "indexSha256": "72bb81f0da0c4a21fb363caa57dc1e92b0aaa813ed0bfe99f43e4276fb2fe409",
+    "version": "3.0.0.1",
+    "runId": "52064307744",
+    "input": "taps are input sent through Chrome's DevTools protocol at the element's position, not a finger",
+    "android": "16 (API 36), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "133.0.6943.137",
+    "network": "emulator DNS pointed at nothing; airplane mode on, wifi and mobile data off, wifi auto-on and scanning off (redone before every device); every device must have every outside address refused from inside the page at its start (network) and end (netend); only adb reverse reaches the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 1699
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 3692
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3496
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2780
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 949
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 16563
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 1232
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "discover",
+      "name": "Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)",
+      "status": "PASS",
+      "ms": 3183
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 5266
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6635
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "gemoff",
+      "name": "Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection",
+      "status": "PASS",
+      "ms": 12343
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1075
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 43
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 599
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 3400
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 2907
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1607
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 631
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 15327
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 1297
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "discover",
+      "name": "Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)",
+      "status": "PASS",
+      "ms": 2973
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 5117
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6374
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 2104
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 43
+    },
+    {
+      "device": "emu-tablet",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 372
+    },
+    {
+      "device": "emu-tablet",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 4320
+    },
+    {
+      "device": "emu-tablet",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 4858
+    },
+    {
+      "device": "emu-tablet",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1753
+    },
+    {
+      "device": "emu-tablet",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 521
+    },
+    {
+      "device": "emu-tablet",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 15946
+    },
+    {
+      "device": "emu-tablet",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 1309
+    },
+    {
+      "device": "emu-tablet",
+      "id": "discover",
+      "name": "Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)",
+      "status": "PASS",
+      "ms": 2901
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 8426
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6540
+    },
+    {
+      "device": "emu-tablet",
+      "id": "rail",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 1590
+    },
+    {
+      "device": "emu-tablet",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1127
+    },
+    {
+      "device": "emu-tablet",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-tablet",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 43
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 490
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 3391
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3127
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 1365
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 447
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 15613
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 1137
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "discover",
+      "name": "Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)",
+      "status": "PASS",
+      "ms": 3056
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 5452
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6330
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 2096
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 43
+    }
+  ],
+  "notes": [
+    "emu-phone-light: Android print preview, standard: 1 page",
+    "emu-phone-light: Android print preview, large: 1 page",
+    "emu-phone-dark: Android print preview, standard: 1 page",
+    "emu-phone-dark: Android print preview, large: 1 page",
+    "emu-tablet: Android print preview, standard: 1 page",
+    "emu-tablet: Android print preview, large: 1 page",
+    "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px",
+    "emu-phone-zoom-130: Android print preview, standard: 1 page",
+    "emu-phone-zoom-130: Android print preview, large: 1 page"
+  ],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 54,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-27T05:49:34.025Z"
+}
