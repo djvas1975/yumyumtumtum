@@ -20,7 +20,7 @@ const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
 (async () => {
   const rec = recorder({ app: 'yumyum', layer: 'simulated', out, meta: { ...identity(sha, version), browser: 'desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung', input: 'taps are simulated pointer input at the element\'s position, not a finger' } });
   const { api, st } = makeApi();
-  const srv = await startServer({ page, api, secure: true });
+  const srv = await startServer({ page, api, secure: true, root });
   const refused = new Set();
   let browser;
   try {

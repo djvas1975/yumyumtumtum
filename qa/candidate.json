@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.0.0.2",
-  "commit": "d2951ebb9d912ef85d10788eda267dfbda9d13c6",
-  "tree": "c5c56e90000508156c728b4e4ae0a6b225939cdf",
-  "indexSha256": "0cc3f9ed9e0f111af954c6e5c5e6b0bc103bca346bb403934f9c37097b498188",
+  "version": "3.0.0.3",
+  "commit": "5315f04792cf046cb95cdbc3ca78f2ed344b373d",
+  "tree": "4b6cf5efecd91a5299ac4d30918cb8e0d724fadf",
+  "indexSha256": "4e63cae0b64323b88b5ae2d75afdd5270dfd00e54a9910ff8429b79f47eda099",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -18,6 +18,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "gemini",
@@ -34,6 +35,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "mefits",
@@ -49,6 +51,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "rail",
@@ -65,6 +68,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "mefits",
@@ -89,7 +93,10 @@
         "phone-dark-weight.png",
         "phone-dark-home3.png",
         "phone-dark-discover.png",
-        "tablet-discover.png"
+        "tablet-discover.png",
+        "phone-light-books.png",
+        "phone-light-reader-pdf.png",
+        "tablet-reader-epub.png"
       ],
       "advisoryDevices": {}
     },
@@ -105,6 +112,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "gemoff",
@@ -121,6 +129,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "mefits",
@@ -136,6 +145,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "rail",
@@ -154,6 +164,7 @@
           "print",
           "weight",
           "discover",
+          "library",
           "cards",
           "cooking",
           "mefits",
@@ -200,6 +211,8 @@
     "The installed app updating itself from 2.9.3 to 3.0 with your real recipes, photos and sync",
     "Samsung's own print screen and Save as PDF from the installed app",
     "Real Gemini reading a real screenshot (tests use a pretend answer)",
+    "Choosing a book from the phone's own file picker, and whether the OneDrive app shows up in it",
+    "Signing in to the real OneDrive (needs an app registration made by Dave)",
     "Your tablet's own screen and One UI settings (font size, screen zoom)"
   ]
 }

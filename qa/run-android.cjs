@@ -57,7 +57,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
   const rec = recorder({ app: 'yumyum', layer: 'emulator', out, meta: { ...identity(sha, version), input: 'taps are input sent through Chrome\'s DevTools protocol at the element\'s position, not a finger' } });
   const { api, st } = makeApi();
   // https, like the real app (the screenshot and Gemini features need it); Chrome is told to accept the test certificate
-  const srv = await startServer({ page, api, secure: true, port: PORT });
+  const srv = await startServer({ page, api, secure: true, port: PORT, root });
   const URL0 = 'https://localhost:' + PORT + '/';
   let ctxB = null, device = null;
   try {

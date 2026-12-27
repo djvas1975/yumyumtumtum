@@ -11,7 +11,8 @@ const fs = require('node:fs'), path = require('node:path'), http = require('node
 const crypto = require('node:crypto'), assert = require('node:assert/strict'), { execFileSync } = require('node:child_process');
 
 // a loopback server for the app's own page and pretend API answers. https uses a throwaway self-signed certificate.
-async function startServer({ page, api, secure = true, port = 0 }) {
+// root: the candidate's folder, for the files the Library's reader loads (vendor/) and the made-up test books (/qa-books/)
+async function startServer({ page, api, secure = true, port = 0, root = '' }) {
   let certDir = null, srv;
   const handler = (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
@@ -21,6 +22,11 @@ async function startServer({ page, api, secure = true, port = 0 }) {
       return;
     }
     if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(page); }
+    const m = root && u.pathname.match(/^\/(vendor|qa-books)\/([\w@.\/-]+)$/);
+    if (m && !m[2].includes('..')) {
+      const f = path.join(root, m[1] === 'vendor' ? 'vendor' : 'tests/fixtures/books', m[2]), t = { mjs: 'text/javascript', js: 'text/javascript', wasm: 'application/wasm' }[f.split('.').pop()] || 'application/octet-stream';
+      if (fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { 'Content-Type': t }); return res.end(fs.readFileSync(f)); }
+    }
     res.writeHead(404); res.end();
   };
   if (secure) {

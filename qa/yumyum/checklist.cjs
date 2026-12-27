@@ -107,6 +107,7 @@ const TESTS = {
   rail: 'tablet: side rail',
   weight: 'Weight mode: exact, the recipe\'s own, and as written; grams and ounces; nothing saved changes (3.0)',
   discover: 'Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)',
+  library: 'Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can\'t run anything (3.0)',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
   gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
   mefits: 'Me page fits the screen width',
@@ -184,6 +185,25 @@ async function checklist(ctx) {
     for (const t of seen) { const m = t.match(/(\d\.\d)\s*·\s*(\d+) ratings/); assert.ok(m && +m[1] >= 4.5 && +m[2] >= 50, 'below 4.5 stars or 50 ratings: ' + t.replace(/\s+/g, ' ')); }
     await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-discover.png'), false);
     await tab(p, 'home'); await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-home3.png'), false);
+  }, ['preview']);
+  if (ctx.only3) await R('library', async () => {
+    await tab(p, 'yums'); await p.locator('[data-act="segbooks"]').click(); await H.match(p, '#view', /Your bookshelf is empty/);
+    // the phone's own file picker can't be driven, so the picker's input is handed the made-up books instead
+    await p.evaluate(() => { const real = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.id !== 'bkfile') return real.call(this); const i = this; (async () => { const d = new DataTransfer(); for (const n of ['sample-kitchen.epub', 'sample-cookbook.pdf']) d.items.add(new File([await (await fetch('/qa-books/' + n)).blob()], n)); i.files = d.files; i.dispatchEvent(new Event('change')); })(); }; });
+    await p.locator('.empty [data-act="bkadd"]').click(); await p.locator('[data-act="bkpick"]').click();
+    await p.locator('#shelf .bk').nth(1).waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {}); await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-books.png'), false);
+    // the PDF: page 3 from the contents, then Convert
+    await p.locator('#shelf .bk-go').filter({ hasText: 'Sample Sunday Kitchen' }).click(); await p.locator('.rd-page canvas').first().waitFor({ timeout: 60000 }); await H.match(p, '.rd-pl', /Page 1 of 5/);
+    await p.locator('[data-act="rdmenu"]').click(); await p.locator('.rdl button').filter({ hasText: 'Orange Pork' }).first().click(); await p.waitForFunction(() => /Page (?:3|2–3) of 5/.test((document.querySelector('.rd-pl') || {}).textContent || ''), null, { timeout: 30000 }); await H.shot(p, path.join(out, dev + '-reader-pdf.png'), false);
+    await p.locator('[data-act="rdconvert"]').click(); await p.locator('[data-act="cvuse"]').first().click({ timeout: 30000 }); await p.locator('#f-book').waitFor(); await H.match(p, '#f-book', /From Sample Sunday Kitchen[\s\S]*page/);
+    assert.equal(await p.locator('#f-title').inputValue(), 'Orange Pork Carnitas'); const ing = (await p.locator('#f-ing').inputValue()).split('\n'); assert.equal(ing[0], '3 pounds boneless pork shoulder, cut into 2-inch chunks'); assert.equal(ing.length, 8, 'ingredient lines: ' + ing.join(' | '));
+    await p.locator('.sh-foot button[type="submit"]').click(); await p.locator('.bkline').waitFor(); await H.match(p, '.bkline', /Sample Sunday Kitchen[\s\S]*Test Author/); await H.noOverflow(p);
+    // the EPUB: a screen turns by exactly its width, and the hostile chapter does nothing
+    await tab(p, 'yums'); await p.locator('[data-act="segbooks"]').click(); await p.locator('#shelf .bk-go').filter({ hasText: 'Sample Weeknight Book' }).click(); await p.waitForFunction(() => { const f = document.querySelector('.rd-flow'); return f && f.style.visibility !== 'hidden' && f.contentDocument && f.contentDocument.body; }, null, { timeout: 30000 });
+    await p.locator('[data-act="rdnext"]').click(); await p.waitForTimeout(400); const g = await p.evaluate(() => { const f = document.querySelector('.rd-flow'); return [f.contentDocument.documentElement.scrollLeft, f.clientWidth]; }); assert.ok(Math.abs(g[0] - g[1]) <= 1, 'one page is one screen: ' + g); await H.shot(p, path.join(out, dev + '-reader-epub.png'), false);
+    await p.locator('[data-act="rdmenu"]').click(); await p.locator('.rdl button').filter({ hasText: 'Hostile page' }).click(); await p.waitForFunction(() => { const f = document.querySelector('.rd-flow'); return f && /Hostile page/.test(f.contentDocument.body.textContent); }, null, { timeout: 30000 }); await p.waitForTimeout(800);
+    const bad = await p.evaluate(() => { const d = document.querySelector('.rd-flow').contentDocument; return { ran: window.__pwn, tags: d.querySelectorAll('script,iframe,form,object,embed,[href],[onclick],[onerror],[onload]').length, sandbox: document.querySelector('.rd-flow').getAttribute('sandbox') }; }); assert.deepEqual(bad, { ran: undefined, tags: 0, sandbox: 'allow-same-origin' });
+    await p.locator('.rd-top [data-act="back"]').click(); await tab(p, 'home');
   }, ['preview']);
   await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');
