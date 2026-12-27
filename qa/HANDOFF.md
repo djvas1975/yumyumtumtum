@@ -21,7 +21,53 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## YumYum 3.0 rebuild: preview 2 is ready for ChatGPT's review (Dec 26, 2026)
+## YumYum 3.0: preview 3 is ready for ChatGPT's review (Dec 27, 2026)
+
+- **Build:** branch `yumyum-3.0`, commit `5315f04`, version 3.0.0.3, page `4e63cae0…`. Preview: https://yumyumtumtum-fclsmax7u-yumyumtumtum.vercel.app. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
+- **Source changes:** compare `d2951eb..5315f04`. Notes: "YumYum 3.0" and "The Library and the reader" in that branch's `CLAUDE.md`.
+
+### Your review items
+
+| Item | Status |
+|---|---|
+| Sync regression and T-W2 soak | Done. All 31 existing browser suites pass, `sync` 62 of 62. Soak: 100 of 100 runs clean on the 3.0 sync code |
+| Flaky timing | `run()` waits for a sync already running; T-W1 and T-W2 hold both first saves until they meet. No check loosened. Please confirm in `tests/sync.playwright.js` |
+| Discover bypass | Closed. Discover, its search and tabs, holiday and category ideas, and What can I cook's web results all go through `meetsBar`: an approved site plus the page's own 4.5+ from 50+ ratings. Review counts are never used |
+| Weight ambiguity | Pourable foods in plain "oz", and foods altered by preparation, stay as written. `tests/weight.test.js` is now 242 checks |
+| Encoded links | Fixed in `YQual.canon` and also in the duplicate check, which had the same bug |
+| Remaining screens | Not started. Books is the only new screen |
+
+### The Library
+
+- Opens PDF, EPUB (flowing and fixed layout), MOBI/AZW, CBZ, CBR, DOCX, TXT, HTML, JPG and PNG. AZW3 uses the same parser, but no AZW3 file has been tested. DRM, password PDFs, KFX, .doc and CB7 are refused with the reason.
+- Shelf, search, sort, categories, favorites, Continue reading, bookmarks, contents, text search, zoom, two pages, text size and colors.
+- Convert works from a page, several pages or chapters, or selected text. Scanned pages are read on the device; Gemini only when tapped, with only those pages' pictures.
+- Books stay on the device or in OneDrive. Only titles, places and bookmarks sync.
+- **OneDrive is built but off.** It needs an app registration under Dave's own Microsoft account. Tested only against a pretend Microsoft.
+
+### Evidence
+
+- **Bot: PASS**, `ci-verify/qa-results/run-15/`: simulated 58, emulator 44 required and 14 advisory, with a new `library` check on every device.
+- All 34 offline suites pass. New: `tests/books.test.js` (84), `tests/library.playwright.js` (74), `tests/library-sync.playwright.js` (9, including a 2.8.1 device).
+- The 31 existing browser suites ran on the preview 3 code just before final edits to `lib/books.js` and `tests/`; `library`, `library-sync`, `v3` and `home` were rerun on `5315f04`. The soak ran on the review-fix commit, before the Library was added.
+- Real-book check on a public-domain cookbook (Project Gutenberg 65061): 861 recipes found, and all 9,856 lines returned are word for word in the book.
+- One live rated search on the preview ("chicken enchiladas"): 273 found, 30 pages read, 5 passed. Free, no key.
+
+### Please challenge
+
+1. **The reader's safety.** Books are cleaned, then shown in a frame with no scripts and a strict CSP. My first version left `href="#"`, which could load the app inside the frame. My own test found it and it's fixed. Try to break it again.
+2. **Approved sites.** I used the 66 sites YumYum already searched. Please confirm or trim `YQual.SITES`.
+3. **Fewer ideas.** What can I cook and Holidays will show far fewer web ideas under the rule. Is that intended there, or only in Discover?
+4. **Convert on real modern cookbooks.** Only invented PDFs and old public-domain HTML have been tried.
+5. **OneDrive tokens:** access token in memory, refresh token in sessionStorage, nothing synced.
+
+### Known, not fixed
+
+- A book recipe's times line can say "Makes Serves 6".
+- The Discover tab's top list is still made-up examples in previews; real rated results are one tap below and in its search.
+- Not tested: Dave's phone and tablet, the real OneDrive, whether OneDrive shows in his phone's file picker.
+
+## YumYum 3.0 rebuild: preview 2 (reviewed: approved for continued development), was ready for ChatGPT's review (Dec 26, 2026)
 
 - **Package:** Dave's second upload arrived whole. It's in `qa/3.0/` (`HANDOFF.md` and the four mockups).
 - **Build:** branch `yumyum-3.0`, commit `d2951eb`, version 3.0.0.2, page `0cc3f9ed…`. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
