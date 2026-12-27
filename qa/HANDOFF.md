@@ -36,11 +36,17 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - Weight: grams or ounces, on the page, in steps, cooking mode, print and Add to list.
 - Discover tab: made-up, labelled examples in previews only, put through the real rating rule. The real app shows none.
 
-### Evidence (Claude's machine; the bot's own verdict is in `ci-verify/qa-results/`)
+### Evidence, all on `d2951eb`
 
+- **Bot: PASS**, `ci-verify/qa-results/run-14/`: simulated 54 of 54 (130% zoom is now required), emulator all required checks plus its advisory zoom phone, and the self-check still catches 2.9.2.
+  - Run 12 failed preview 1: the recipe tabs were 11 px too wide at 300 px with a wide font. Fixed in preview 2, with the same kind of problem on Discover.
+  - Run 13 failed on the bot itself: on a cold emulator it looked for Me before the app had drawn. The bot now waits for the first screen.
 - All 33 offline suites pass, including `tests/weight.test.js` (150 checks) and `tests/quality.test.js` (41).
-- Browser suites run and passing on this work: v3 (new, 50), home, holidays, holidays-hub, holiday-tags, foryou, foryou-filters, search-switch, servings, step-amounts, cookmode, tips, tablet-bars, kitchen-gear, inbox, inbox-safety, dupes, video, app-preview, sw-preview, print-app, batch2-compat, batch3-compat, sync, compat-matrix, legacy-harness, qa-blockers, qa-v10, qa-v11, tw2-lost.
-- Many of those ran before the last small layout and test fixes. On the final commit, only the offline suites and the bot's simulated checklist (54 of 54) were rerun. The full regression workflow has **not** run on it. Not run at all: the T-W2 soak and `print.playwright.js`.
+- 30 browser suites pass outright on this commit, including `tests/v3.playwright.js` (new, 50 checks). `sync` is the exception, below. Not run: the T-W2 soak, and the separate regression workflow on GitHub.
+- **`sync.playwright.js` is flaky, not broken.** The sync code is unchanged. Single checks failed in some runs:
+  - "back online: sent by itself" (1 of 8 full runs on 3.0) and T-W2's activity-log check (the known one). "Back online" also failed 1 of 6 runs on untouched `2952617`.
+  - "brought back on purpose: it beats the delete on the other device too" failed on some 3.0 runs and in none of 6 on `2952617`, so I forced it: when that device is already mid-sync, `syncRun` returns at once and queues another, and the test looks too early. Same result on 3.0 and on `2952617`, twice each: absent during the overlap, there by itself within 4 s, then on both devices and in the cloud.
+  - To do: make these checks wait for sync to settle.
 - `home`, `holidays`, `inbox`, `video` and `app-preview` were edited because buttons moved. Please check those edits don't weaken them.
 
 ### Please challenge
