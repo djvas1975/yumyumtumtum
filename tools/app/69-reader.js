@@ -22,12 +22,13 @@ function parsePageDoc(t, xhtml){
 }
 async function cleanHTML(html, uri){
   const P = await vscript('purify.min.js', 'DOMPurify');
-  return P.sanitize(html, {USE_PROFILES:{html:true, svg:true, svgFilters:false, mathMl:true}, FORBID_TAGS:['style', 'link', 'form', 'input', 'button', 'textarea', 'select', 'option', 'audio', 'video', 'source', 'track', 'use', 'animate', 'animateTransform', 'animateMotion', 'set', 'foreignObject', 'base', 'meta', 'title', 'object', 'embed', 'iframe', 'canvas', 'dialog'],
+  return P.sanitize(html, {USE_PROFILES:{html:true, svg:true, svgFilters:false, mathMl:true}, FORBID_TAGS:['style', 'link', 'form', 'input', 'button', 'textarea', 'select', 'option', 'audio', 'video', 'source', 'track', 'use', 'animate', 'animateTransform', 'animateMotion', 'set', 'foreignObject', 'base', 'meta', 'title', 'object', 'embed', 'iframe', 'canvas', 'dialog', 'template', 'slot', 'noscript', 'marquee', 'portal', 'fencedframe'],
     FORBID_ATTR:['srcset', 'ping', 'action', 'formaction', 'background', 'poster', 'autofocus', 'tabindex', 'contenteditable', 'popover', 'popovertarget', 'is', 'slot', 'part', 'nonce', 'target'], ALLOW_DATA_ATTR:false, ADD_ATTR:['data-bk'], ADD_URI_SAFE_ATTR:['data-bk'], ALLOWED_URI_REGEXP:/^(?:blob:|data:image\/(?:png|jpe?g|gif|webp|avif);)/i, ALLOW_UNKNOWN_PROTOCOLS:false});
 }
 // a stylesheet with every address in it either a part of the book (made a blob) or gone
 async function cleanCSS(css, res){
-  let s = String(css || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]+;?/gi, '').replace(/@(?:namespace|charset)[^;]+;?/gi, '').replace(/expression\s*\(|javascript\s*:|-moz-binding|behavior\s*:/gi, 'x').replace(/<\/?style/gi, '').replace(/image-set\s*\(/gi, 'x(');
+  // "u\72l(…)" is "url(…)" written another way: plain letters and brackets are put back first, so nothing hides
+  let s = String(css || '').slice(0, 3e6).replace(/\\([0-9a-f]{1,6})[ \t\r\n\f]?/gi, (m, h) => { const c = parseInt(h, 16); return /[A-Za-z():@\/.-]/.test(String.fromCharCode(c)) && c < 128 ? String.fromCharCode(c) : m; }).replace(/\\([g-zG-Z(])/g, '$1').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]+;?/gi, '').replace(/@(?:namespace|charset)[^;]+;?/gi, '').replace(/expression\s*\(|javascript\s*:|-moz-binding|behavior\s*:/gi, 'x').replace(/<\/?style/gi, '').replace(/image-set\s*\(/gi, 'x(').replace(/(?<!blob:)(?:(?:https?|ftps?|wss?|file):)?\/\/[^\s"'()]+/gi, '');
   const urls = Array.from(s.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)/gi)), map = new Map();
   for (const m of urls) { const u = m[1] || m[2] || m[3] || ''; if (!map.has(u)) map.set(u, (res && await res(u)) || ''); }
   s = s.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)/gi, (m, a, b, c) => { const u = map.get(a || b || c || ''); return u ? 'url("' + u + '")' : 'none'; });
@@ -74,14 +75,24 @@ async function openEngine(k, file){
   if (k === 'mobi') return openMobi(file);
   if (k === 'cbz' || k === 'cbr') return openComic(k, file);
   if (k === 'img') return picsBook(file.pics ? file.pics.map(p => async () => p) : [async () => file], {});
-  const buf = k === 'docx' ? await file.arrayBuffer() : null, u8 = buf ? null : new Uint8Array(await file.slice(0, 3e7).arrayBuffer());
+  // never cut short: a file too big to open whole is refused, and says so
+  const top = k === 'html' ? 3e7 : k === 'docx' ? 1.2e8 : 8e7; if (file.size > top) throw new Error('This file is too big to open (' + mb(file.size) + '). The most for ' + (k === 'html' ? 'a web page' : k === 'docx' ? 'a Word file' : 'a text file') + ' is ' + mb(top) + '.');
+  if (k === 'docx') await YBook.zip(file); // checks the file is whole and safe to unpack
+  const buf = k === 'docx' ? await file.arrayBuffer() : null, u8 = buf ? null : new Uint8Array(await file.arrayBuffer());
   let html = '';
   if (k === 'docx') { const M = await vscript('mammoth.browser.min.js', 'mammoth'); try { html = (await M.convertToHtml({arrayBuffer:buf}, {externalFileAccess:false})).value; } catch (e) { throw new Error('This Word file couldn\'t be read. It may be damaged or locked with a password.'); } }
   else {
-    let t = new TextDecoder(u8[0] === 0xFF && u8[1] === 0xFE ? 'utf-16le' : u8[0] === 0xFE && u8[1] === 0xFF ? 'utf-16be' : 'utf-8').decode(u8); if (/\ufffd/.test(t.slice(0, 50000))) t = new TextDecoder('windows-1252').decode(u8);
-    html = k === 'html' ? t : t.replace(/\r/g, '').split(/\n\s*\n/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+    let t = new TextDecoder(u8[0] === 0xFF && u8[1] === 0xFE ? 'utf-16le' : u8[0] === 0xFE && u8[1] === 0xFF ? 'utf-16be' : 'utf-8').decode(u8); if (/\ufffd/.test(t)) t = new TextDecoder('windows-1252').decode(u8);
+    if (k !== 'html') return textBook(t);
+    html = t;
   }
   return htmlBook(html);
+}
+// plain text, a part at a time (about 60,000 letters), every line of it
+function textBook(t){
+  const parts = []; let cur = [], len = 0; t.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n/).forEach(p => { for (let i = 0; i < p.length || !i; i += 60000) { const x = p.slice(i, i + 60000); if (len && len + x.length > 60000) { parts.push(cur); cur = []; len = 0; } if (x.trim()) { cur.push(x); len += x.length; } } }); if (cur.length) parts.push(cur);
+  if (!parts.length) throw new Error('There\'s nothing to read in this file.');
+  return {mode:'flow', n:parts.length, title:'', author:'', toc:[], page:async s => ({html:parts[s].map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join(''), css:'', cls:''}), cover:async () => null, close(){}};
 }
 async function htmlBook(html){
   const doc = new DOMParser().parseFromString(html, 'text/html'), title = (doc.querySelector('title') || {textContent:''}).textContent.trim(), pg = await safePage(doc, null, null);
@@ -96,7 +107,7 @@ async function htmlBook(html){
 }
 async function openEpub(file){
   const z = await YBook.zip(file), B = await YBook.epub(z, parseXml), urls = new Map(), css = new Map(), types = new Map(); B.items.forEach(i => types.set(i.path, i.type));
-  const part = async p => { if (!urls.has(p)) { const ty = types.get(p) || ''; const b = /^(?:image\/(?!svg)|font\/|application\/(?:x-font|vnd\.ms-opentype|font))/.test(ty) || /\.(?:jpe?g|png|gif|webp|ttf|otf|woff2?)$/i.test(p) ? await z.blob(p, ty) : null; urls.set(p, b ? URL.createObjectURL(b) : ''); } return urls.get(p); };
+  const part = async p => { if (!urls.has(p)) { const ty = types.get(p) || ''; const b = /^(?:image\/(?!svg)|font\/|application\/(?:x-font|vnd\.ms-opentype|font))/.test(ty) || /\.(?:jpe?g|png|gif|webp|ttf|otf|woff2?)$/i.test(p) ? await z.blob(p, ty) : null; const big = b && !/^font|^application/.test(ty) && !await YBook.picFits(b); urls.set(p, b && !big ? URL.createObjectURL(b) : ''); } return urls.get(p); };
   const resFor = base => async (h, want) => { const w = YBook.within(base, h); if (!w || !z.has(w.path)) return ''; if (want === 'css') { if (!css.has(w.path)) css.set(w.path, cleanCSS(await z.text(w.path), resFor(w.path))); return css.get(w.path); } return part(w.path); };
   const at = p => B.spine.findIndex(s => s.path === p);
   const page = async s => {
@@ -137,13 +148,19 @@ async function openMobi(file){
 async function openComic(k, file){
   if (k === 'cbz') { const z = await YBook.zip(file), n = YBook.pics(z.names); if (!n.length) throw new Error('There are no pictures in this file.'); return picsBook(n.map(x => () => z.blob(x, /png$/i.test(x) ? 'image/png' : /webp$/i.test(x) ? 'image/webp' : 'image/jpeg')), {}); }
   const {Archive} = await vmodule('rar/libarchive.js'); Archive.init({workerUrl:vurl('rar/worker-bundle.js')});
-  let ar; try { ar = await Archive.open(file); if (await ar.hasEncryptedData()) throw Object.assign(new Error('This comic is locked with a password.'), {own:true}); } catch (e) { if (ar) ar.close(); throw e && e.own ? e : new Error('This CBR file couldn\'t be read. It may be damaged.'); }
+  let ar; const soon = pr => Promise.race([pr, new Promise((r, x) => setTimeout(() => x(new Error('slow')), 60000))]);
+  try { ar = await soon(Archive.open(file)); if (await soon(ar.hasEncryptedData())) throw Object.assign(new Error('This comic is locked with a password.'), {own:true}); } catch (e) { if (ar) ar.close(); throw e && e.own ? e : new Error('This CBR file couldn\'t be read. It may be damaged.'); }
+  const no = m => { ar.close(); throw new Error(m); }; let raw = null; try { raw = Array.from(await soon(ar.client.listFiles())); if (raw.some(x => !x.path)) throw new Error('damaged'); raw = raw.filter(x => x.type === 'FILE'); } catch (e) { no('This CBR file couldn\'t be read. It may be damaged.'); }
+  // checked on the plain list first: the library's own tree would keep only the last of two files with one name
+  const names = raw.map(x => String(x.path)), sum = raw.reduce((a, x) => a + (+x.size || 0), 0); if (names.some(x => /(?:^|\/)(?:__proto__|constructor|prototype)(?:\/|$)/.test(x))) no('This CBR file isn\'t safe to open.');
+  if (raw.length > 20000 || sum > 4e9 || (sum > 5e7 && sum > file.size * 200)) no('This file unpacks to something far bigger than a book, so it wasn\'t opened.');
+  if (new Set(names).size !== names.length) no('This file has two parts with the same name, so YumYum can\'t tell which one is real.');
   const all = await ar.getFilesArray(), by = new Map(all.map(x => [(x.path || '') + x.file.name, x.file])), n = YBook.pics(Array.from(by.keys())); if (!n.length) { ar.close(); throw new Error('There are no pictures in this file.'); }
   return picsBook(n.map(x => () => by.get(x).extract()), {close:() => ar.close()});
 }
 function picsBook(get, o){
   const cache = new Map();
-  const pic = i => { if (!cache.has(i)) cache.set(i, (async () => { const b = await get[i](); let w = 0, h = 0; try { const m = await createImageBitmap(b); w = m.width; h = m.height; m.close(); } catch (e) { throw new Error('One of the pictures couldn\'t be opened.'); } return {b:b, w:w, h:h, u:URL.createObjectURL(b)}; })()); if (cache.size > 12) { const k = Array.from(cache.keys()).find(x => Math.abs(x - i) > 5); if (k != null) { cache.get(k).then(p => URL.revokeObjectURL(p.u)).catch(() => {}); cache.delete(k); } } return cache.get(i); };
+  const pic = i => { if (!cache.has(i)) cache.set(i, (async () => { const b = await get[i](); if (b.size > 1.2e8 || !await YBook.picFits(b)) throw new Error('This picture is too big to open.'); let w = 0, h = 0; try { const m = await createImageBitmap(b); w = m.width; h = m.height; m.close(); } catch (e) { throw new Error('One of the pictures couldn\'t be opened.'); } return {b:b, w:w, h:h, u:URL.createObjectURL(b)}; })()); if (cache.size > 12) { const k = Array.from(cache.keys()).find(x => Math.abs(x - i) > 5); if (k != null) { cache.get(k).then(p => URL.revokeObjectURL(p.u)).catch(() => {}); cache.delete(k); } } return cache.get(i); };
   return {mode:'pages', pics:true, n:get.length, title:'', author:'', toc:[], size:async i => { const p = await pic(i); return {w:p.w, h:p.h}; }, text:async () => '', bitmap:async i => (await pic(i)).b, cover:async () => (await pic(0)).b,
     draw:async (i, sc) => { const p = await pic(i), im = new Image(); im.src = p.u; im.alt = 'Page ' + (i + 1); im.style.cssText = 'width:' + p.w * sc + 'px;height:' + p.h * sc + 'px;display:block'; im.draggable = false; return im; }, close(){ cache.forEach(c => c.then(p => URL.revokeObjectURL(p.u)).catch(() => {})); if (o.close) o.close(); }};
 }
@@ -151,12 +168,12 @@ async function openPdf(file){
   const L = await vmodule('pdf/pdf.min.mjs'); L.GlobalWorkerOptions.workerSrc = vurl('pdf/pdf.worker.min.mjs');
   // read a piece at a time from the file, so a big magazine doesn't fill the phone's memory
   class Src extends L.PDFDataRangeTransport { requestDataRange(a, b) { file.slice(a, b).arrayBuffer().then(x => this.onDataRange(a, new Uint8Array(x))); } }
-  const task = L.getDocument({range:new Src(file.size, null), length:file.size, disableAutoFetch:true, disableStream:true, isEvalSupported:false, enableXfa:false, standardFontDataUrl:vurl('pdf/fonts/'), wasmUrl:vurl('pdf/wasm/'), verbosity:0});
+  const task = L.getDocument({range:new Src(file.size, null), length:file.size, disableAutoFetch:true, disableStream:true, isEvalSupported:false, enableXfa:false, maxImageSize:1.2e8, standardFontDataUrl:vurl('pdf/fonts/'), wasmUrl:vurl('pdf/wasm/'), verbosity:0});
   let locked = false; task.onPassword = () => { locked = true; task.destroy(); };
   let d; try { d = await task.promise; } catch (e) { throw new Error(locked || /password/i.test((e && e.name) || '') ? 'This PDF is locked with a password. YumYum can\'t open locked files.' : 'This PDF is damaged or incomplete.'); }
   let info = {}; try { info = (await d.getMetadata()).info || {}; } catch (e) {}
   const pg = i => d.getPage(i + 1), box = async i => (await pg(i)).getViewport({scale:1});
-  const canvasOf = async (i, sc) => { const p = await pg(i), v = p.getViewport({scale:sc}), c = document.createElement('canvas'); c.width = Math.floor(v.width); c.height = Math.floor(v.height); await p.render({canvas:c, canvasContext:c.getContext('2d', {alpha:false}), viewport:v, annotationMode:0}).promise; return c; };
+  const canvasOf = async (i, sc) => { const p = await pg(i), v0 = p.getViewport({scale:sc}), v = v0.width * v0.height > 2.4e7 || v0.width > 12000 || v0.height > 12000 ? p.getViewport({scale:sc * Math.min(Math.sqrt(2.4e7 / (v0.width * v0.height)), 12000 / v0.width, 12000 / v0.height)}) : v0, c = document.createElement('canvas'); c.width = Math.floor(v.width); c.height = Math.floor(v.height); await p.render({canvas:c, canvasContext:c.getContext('2d', {alpha:false}), viewport:v, annotationMode:0}).promise; return c; };
   let toc = null;
   return {mode:'pages', pdf:true, n:d.numPages, title:/[a-z]{3}/i.test(info.Title || '') && !/^(?:untitled|microsoft word|.*\.(?:indd|docx?|qxd|pdf))/i.test(info.Title) ? String(info.Title).trim() : '', author:String(info.Author || '').trim(),
     size:async i => { const v = await box(i); return {w:v.width, h:v.height}; }, canvas:canvasOf, cover:async () => { const v = await box(0); return canvasOf(0, 360 / v.width); },

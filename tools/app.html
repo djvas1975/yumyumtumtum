@@ -1300,7 +1300,7 @@ html[data-preview]{--pv:22px}
 .odi.on{border-color:var(--chili)}.odi:disabled{opacity:.6}
 .odck{width:26px;height:26px;border-radius:8px;border:2px solid var(--edge);display:grid;place-items:center;flex:none}.odck .ic{width:16px;height:16px;opacity:0}.odi.on .odck{background:var(--fill);border-color:var(--fill);color:#fff}.odi.on .odck .ic{opacity:1}
 .odcr{display:flex;align-items:center;gap:2px;margin:0 0 6px}.odcr button{min-height:44px;padding:0 6px;white-space:nowrap;color:var(--chili);font-weight:600}.odcr [aria-current]{color:var(--ink)}.odcr i{color:var(--ink-3);font-style:normal}
-.odbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.odbar b{overflow-wrap:anywhere}.odgo{margin:0 0 14px}.odgo .flip{margin-left:auto}
+.odbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.odbar b{overflow-wrap:anywhere}.odgo{margin:12px 0 14px}.odcr button:first-child{padding-left:0}.odgo .flip{margin-left:auto}
 .bkbusy:empty{display:none}.bkdl{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 12px}.bkdl>span{flex:1;min-width:0;display:grid;gap:4px}.bkdl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkdl .bkbar{position:static}
 .odfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding:10px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}.odfoot .btn{flex:1}
 @media (min-width:768px){.odfoot{bottom:16px}.bkgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
@@ -9080,48 +9080,74 @@ const YBook = (function () {
   const titleFrom = n => String(n || '').replace(/^.*[\\/]/, '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_+]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || 'Untitled';
 
   // ---------- zip: reads the list at the end, then only the entries asked for ----------
-  const MAX_ENTRY = 120 * 1048576, MAX_ENTRIES = 20000;
-  async function inflate(blob, max) {
-    const rd = blob.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0;
-    for (;;) { const r = await rd.read(); if (r.done) break; n += r.value.length; if (n > max) { try { rd.cancel(); } catch (e) {} throw new Error('A file inside this book is bigger than it says it is.'); } out.push(r.value); }
+  // Nothing in the file's own list is taken on trust: every entry has to be where and how big the list says, once, with the
+  // right contents (CRC), and the list has to be exactly as long as the file says it is. What isn't is refused, not guessed at.
+  const MAX_ENTRY = 120 * 1048576, MAX_ENTRIES = 20000, MAX_TOTAL = 4 * 1073741824, MAX_TEXT = 24 * 1048576;
+  const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crcAdd = (c, u) => { for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return c; };
+  // reads a part through to its end; it must be exactly the size and contents the list promised
+  async function readAll(stream, f) {
+    const rd = stream.getReader(), out = []; let n = 0, c = 0xFFFFFFFF; const stop = m => { try { rd.cancel().catch(() => {}); } catch (e) {} throw new Error(m); };
+    for (;;) { let r; try { r = await rd.read(); } catch (e) { throw new Error('This file is damaged or incomplete.'); } if (r.done) break; n += r.value.length; if (n > f.u) stop('A file inside this book is bigger than it says it is.'); c = crcAdd(c, r.value); out.push(r.value); }
+    if (n !== f.u || ((c ^ 0xFFFFFFFF) >>> 0) !== f.crc) throw new Error('This file is damaged or incomplete.');
     return new Blob(out);
   }
   async function zip(blob) {
-    const bad = () => new Error('This file is damaged or incomplete.');
-    const tail = new Uint8Array(await blob.slice(Math.max(0, blob.size - 66000)).arrayBuffer());
-    let e = -1; for (let i = tail.length - 22; i >= 0; i--) if (tail[i] === 0x50 && tail[i + 1] === 0x4b && tail[i + 2] === 5 && tail[i + 3] === 6) { e = i; break; }
+    const bad = m => new Error(m || 'This file is damaged or incomplete.');
+    const from = Math.max(0, blob.size - 66000), tail = new Uint8Array(await blob.slice(from).arrayBuffer()), dv = new DataView(tail.buffer, tail.byteOffset);
+    let e = -1; for (let i = tail.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50 && i + 22 + dv.getUint16(i + 20, true) <= tail.length) { e = i; break; }
     if (e < 0) throw bad();
-    const dv = new DataView(tail.buffer, tail.byteOffset), n = dv.getUint16(e + 10, true), len = dv.getUint32(e + 12, true), off = dv.getUint32(e + 16, true);
-    if (off === 0xFFFFFFFF || n === 0xFFFF) throw new Error('This book is packed in a way YumYum can\'t read (zip64).');
-    if (n > MAX_ENTRIES || off + len > blob.size) throw bad();
-    const cd = new DataView(await blob.slice(off, off + len).arrayBuffer()), files = new Map(), td = new TextDecoder();
-    let p = 0;
-    for (let i = 0; i < n && p + 46 <= cd.byteLength; i++) {
-      if (cd.getUint32(p, true) !== 0x02014b50) throw bad();
+    const n = dv.getUint16(e + 10, true), len = dv.getUint32(e + 12, true), off = dv.getUint32(e + 16, true);
+    if (off === 0xFFFFFFFF || n === 0xFFFF) throw bad('This book is packed in a way YumYum can\'t read (zip64).');
+    if (dv.getUint16(e + 4, true) || dv.getUint16(e + 6, true) || dv.getUint16(e + 8, true) !== n) throw bad('This book is only one piece of a split file.');
+    if (n > MAX_ENTRIES || off + len > from + e) throw bad();
+    const cd = new DataView(await blob.slice(off, off + len).arrayBuffer()), files = new Map(), seen = new Set(), all = [], td = new TextDecoder();
+    let p = 0, total = 0;
+    for (let i = 0; i < n; i++) {
+      if (p + 46 > cd.byteLength || cd.getUint32(p, true) !== 0x02014b50) throw bad();
       const fl = cd.getUint16(p + 8, true), nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
-      if (p + 46 + nl > cd.byteLength) throw bad();
-      const name = td.decode(new Uint8Array(cd.buffer, p + 46, nl));
+      if (p + 46 + nl + xl + cl > cd.byteLength) throw bad();
+      const name = td.decode(new Uint8Array(cd.buffer, p + 46, nl)), f = { m: cd.getUint16(p + 10, true), crc: cd.getUint32(p + 16, true), c: cd.getUint32(p + 20, true), u: cd.getUint32(p + 24, true), at: cd.getUint32(p + 42, true), enc: !!(fl & 1), nl: nl, name: name };
+      if (seen.has(name)) throw bad('This file has two parts with the same name, so YumYum can\'t tell which one is real.');
+      seen.add(name); all.push(f);
+      if (f.m === 0 && f.c !== f.u && !f.enc) throw bad(); // stored as is, so both sizes are the same
+      total += f.u; if (total > MAX_TOTAL || (f.u > 2e7 && f.u > f.c * 400)) throw bad('This file unpacks to something far bigger than a book, so it wasn\'t opened.');
       // a path that climbs out of the book is never followed (nothing is ever written to disk either)
-      if (!/\/$/.test(name) && !/(?:^|\/)\.\.(?:\/|$)|^\/|\\/.test(name)) files.set(name, { m: cd.getUint16(p + 10, true), c: cd.getUint32(p + 20, true), u: cd.getUint32(p + 24, true), at: cd.getUint32(p + 42, true), enc: !!(fl & 1) });
+      if (!/\/$/.test(name) && !/(?:^|\/)\.\.(?:\/|$)|^\/|\\|\0/.test(name)) files.set(name, f);
       p += 46 + nl + xl + cl;
     }
+    if (p !== cd.byteLength) throw bad(); // the list has more or fewer files than it says
+    // no two parts may share the same bytes (a small file that unpacks to thousands of big ones)
+    all.sort((a, b) => a.at - b.at); for (let i = 0; i < all.length; i++) if (all[i].at + 30 + all[i].nl + all[i].c > (i + 1 < all.length ? all[i + 1].at : off)) throw bad();
     async function raw(name) {
       const f = files.get(name); if (!f) return null;
       if (f.enc) throw new Error('This book is locked with a password.');
       if (f.u > MAX_ENTRY) throw new Error('A file inside this book is too big to open.');
       const h = new DataView(await blob.slice(f.at, f.at + 30).arrayBuffer());
-      if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw bad();
-      const s = f.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), body = blob.slice(s, s + f.c);
-      if (f.m === 0) return body;
-      if (f.m !== 8) throw new Error('This book is packed in a way YumYum can\'t read.');
-      return inflate(body, Math.max(f.u, 1) + 16);
+      if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50 || h.getUint16(8, true) !== f.m || h.getUint16(26, true) !== f.nl) throw bad();
+      const s = f.at + 30 + f.nl + h.getUint16(28, true); if (td.decode(await blob.slice(f.at + 30, f.at + 30 + f.nl).arrayBuffer()) !== name || s + f.c > off) throw bad();
+      if (f.m !== 0 && f.m !== 8) throw new Error('This book is packed in a way YumYum can\'t read.');
+      const body = blob.slice(s, s + f.c).stream(); return readAll(f.m ? body.pipeThrough(new DecompressionStream('deflate-raw')) : body, f);
     }
     return {
       names: Array.from(files.keys()), size: n => (files.get(n) || {}).u || 0, has: n => files.has(n),
-      text: async n => { const b = await raw(n); if (!b) return ''; const u = new Uint8Array(await b.arrayBuffer()); return new TextDecoder(u[0] === 0xFF && u[1] === 0xFE ? 'utf-16le' : u[0] === 0xFE && u[1] === 0xFF ? 'utf-16be' : 'utf-8').decode(u); },
+      text: async n => { if ((files.get(n) || {}).u > MAX_TEXT) throw new Error('A chapter in this book is too big to open.'); const b = await raw(n); if (!b) return ''; const u = new Uint8Array(await b.arrayBuffer()); return new TextDecoder(u[0] === 0xFF && u[1] === 0xFE ? 'utf-16le' : u[0] === 0xFE && u[1] === 0xFF ? 'utf-16be' : 'utf-8').decode(u); },
       blob: async (n, type) => { const b = await raw(n); return b && new Blob([b], { type: type || '' }); }
     };
   }
+  // how big a picture is, from its first bytes, before anything unpacks it; {w: 0} when it can't be told
+  function dims(b) {
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), no = { w: 0, h: 0 };
+    try {
+      if (v.getUint32(0) === 0x89504E47) return { w: v.getUint32(16), h: v.getUint32(20) };
+      if (ascii(b, 0, 3) === 'GIF') return { w: v.getUint16(6, true), h: v.getUint16(8, true) };
+      if (ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 4) === 'WEBP') { const t = ascii(b, 12, 4); if (t === 'VP8X') return { w: 1 + (v.getUint32(24, true) & 0xFFFFFF), h: 1 + (v.getUint32(26, true) >>> 8) }; if (t === 'VP8 ') return { w: v.getUint16(26, true) & 0x3FFF, h: v.getUint16(28, true) & 0x3FFF }; if (t === 'VP8L') { const x = v.getUint32(21, true); return { w: 1 + (x & 0x3FFF), h: 1 + ((x >>> 14) & 0x3FFF) }; } }
+      if (v.getUint16(0) === 0xFFD8) for (let i = 2; i + 9 < b.length;) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m === 0xFF) { i++; continue; } if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { w: v.getUint16(i + 7), h: v.getUint16(i + 5) }; if (m === 0xD8 || (m >= 0xD0 && m <= 0xD7) || m === 1) { i += 2; continue; } i += 2 + v.getUint16(i + 2); }
+    } catch (e) {}
+    return no;
+  }
+  const MAX_PIC = 8e7; // about 9,000 by 9,000: any bigger could use up a phone's memory
+  async function picFits(blob) { const d = dims(new Uint8Array(await blob.slice(0, 262144).arrayBuffer())); return d.w * d.h <= MAX_PIC && d.w <= 30000 && d.h <= 30000; }
   const natural = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
   const pics = names => names.filter(n => /\.(?:jpe?g|png|webp|gif|avif)$/i.test(n) && !/(?:^|\/)(?:__MACOSX|\.)/.test(n)).sort(natural);
 
@@ -9210,8 +9236,11 @@ const YBook = (function () {
       });
       return best;
     };
-    const join = ls => { const gaps = ls.slice(1).map((l, i) => l.y - ls[i].y).filter(g => g > 0), g = gaps.length ? med(gaps) : 0; return ls.map((l, i) => (i && g && l.y - ls[i - 1].y > g * 1.45 ? '\n' : '') + l.s).join('\n'); };
-    const c = split(body), all = c ? [c.above, c.L, c.R, c.below] : [body];
+    const join = ls => { const gaps = ls.slice(1).map((l, i) => l.y - ls[i].y).filter(g => g > 0), g = gaps.length ? gaps.slice().sort((x, y) => x - y)[Math.floor((gaps.length - 1) * 0.3)] : 0; /* the usual gap inside a paragraph, not between them */ return ls.map((l, i) => (i && g && l.y - ls[i - 1].y > g * 1.32 ? '\n' : '') + l.s).join('\n'); };
+    const c = split(body);
+    // a heading left at the bottom of the left column over lines that run the whole width belongs to those lines
+    if (c && c.below.length) for (let k = 0; k < 2; k++) { const y = hi(c.L.map(i => i.y)), row = c.L.filter(i => Math.abs(i.y - y) < H * 0.5), t = row.sort((a, b) => a.x - b.x).map(i => i.s).join(' ').replace(/\s+/g, ' ').trim(); if (c.L.length <= row.length || !(STEPS.test(t) || NOTES.test(t) || EQUIP.test(t) || STOPAT.test(t) || (caps(t) && t.length < 40 && !/\d/.test(t))) || c.R.some(i => i.y > y + H * 0.5)) break; c.L = c.L.filter(i => row.indexOf(i) < 0); c.below = row.concat(c.below); }
+    const all = c ? [c.above, c.L, c.R, c.below] : [body];
     return all.concat([foot]).filter(a => a.length).map(a => join(lines(a))).join('\n\n');
   }
 
@@ -9220,11 +9249,12 @@ const YBook = (function () {
   const BUL = /^(?:[\u2022\u25aa\u25a0\u25a1\u2610\u25e6\u25cf\u25cb\u2023\u00b7\u2713]|[-\u2013*](?=\s))\s*/;
   const ING = /^(?:the\s+)?(?:ingredients?|ingredientes|what you(?:['\u2019]ll)? need)\s*:?$/i;
   const STEPS = /^(?:the\s+)?(?:instructions?|directions?|method|steps|preparation|to (?:make|prepare|cook)(?: (?:it|the dish))?|how to make it|procedure|preparaci[o\u00f3]n|instrucciones)\s*:?$/i;
-  const NOTES = /^(?:(?:cook|chef|baker|recipe|test kitchen)['\u2019]?s?\s+)?(?:notes?|tips?|variations?|substitutions?|make[- ]ahead|storage|to store|leftovers)\s*:?$/i;
+  const NOTES = /^(?:(?:(?:cook|chef|baker|recipe|test kitchen)['\u2019]?s?|[a-z'\u2019]+(?:\s+[a-z'\u2019]+)?)\s+(?=notes?|tips?))?(?:notes?|tips?|variations?|substitutions?|make[- ]ahead|storage|to store|leftovers)\s*:?$/i;
   const NOTE_IN = /^((?:cook['\u2019]?s?\s+|chef['\u2019]?s?\s+|recipe\s+)?(?:notes?|tips?|variations?|make[- ]ahead|substitutions?|storage|to store))\s*[:.\u2014-]\s*(\S.*)$/i;
   const EQUIP = /^(?:(?:special\s+)?equipment|cookware|tools|you['\u2019]?ll also need)\s*:?$/i, EQUIP_IN = /^(?:(?:special\s+)?equipment|cookware|tools|you['\u2019]?ll also need)\s*:\s*(\S.*)$/i;
   const STOPAT = /^(?:nutrition(?:al)?(?: information| facts| info| analysis)?|per serving|calories)\b/i;
   const SERV = /^(?:(?:serves?|servings?|makes|yields?|yield|feeds|para)\b\s*:?\s*)(?:about\s+|approximately\s+)?(.{1,70})$/i;
+  const SERV_IN = /\b(?:serves|servings|yields?|makes)\s*:?\s*(\d[\w\s\/\u2013-]{0,24}?)(?=\s*(?:$|[|\u00b7\u2022,;]|(?:total|prep|active|hands|cook|bak|start|ready)\w*\b))/i;
   const TIME = /\b(total|prep(?:aration)?|active|hands[- ]on|cook(?:ing)?|bak(?:e|ing)|start to finish|ready in)(?:\s+time)?\s*:?\s*((?:about\s+)?(?:\d+(?:\s*(?:[-\u2013]|to)\s*\d+)?(?:\s+\d\/\d)?|\u00bd|[\d]?[\u00bc\u00bd\u00be])\s*(?:hours?|hrs?\.?|h|minutes?|mins?\.?|m)\b(?:\s*(?:and\s+)?\d+\s*(?:minutes?|mins?\.?|m)\b)?)/gi;
   const NUMSTEP = /^(?:step\s*)?(\d{1,2})\s*[.):\u2014-]?\s+(?=[A-Z\u00c0-\u00dd"'\u201c(])/i;
   const SUB = /^(?:for (?:the |a |an )?[^.]{2,50}|to (?:serve|finish|garnish)|(?:the )?[a-z][^.\d]{1,40}):?$/i;
@@ -9249,6 +9279,7 @@ const YBook = (function () {
     if (ODD.test(l)) return true;
     if (/^[\d\s\/.\u00bc-\u00be-]+(?:-\s*|\s)(?:inch|in\.|cm|mm)\b/i.test(l)) return false; // "2-inch chunks": the end of the line above
     if (l.length > 160 || NUMSTEP.test(l) && /^\d{1,2}\s*[.):]/.test(l)) return false;
+    if (/^\d{1,2}\s+[A-Z][a-z]+\s/.test(l) && (/[.!]$/.test(l) || l.length > 60) && (VERB.test(l.replace(/^\d+\s+/, '')) || l.split(' ').length > 5)) return false; // "1 Heat the oven to 425.": a step with its number set big
     const p = Q.parse(l);
     return p.kind !== 'none' && p.kind !== 'heading' && p.kind !== 'fuzzy' && !!(p.parts && p.parts.length && p.parts[0].start < 3) && !/^\d+\s*(?:minutes?|hours?|degrees|\u00b0|days?|recipes?|pages?|calories|servings?)/i.test(l) && l.split(' ').length > 1;
   }
@@ -9296,16 +9327,16 @@ const YBook = (function () {
     lead.forEach((bk, n) => {
       const next = lead[n + 1] || null, parts = blocks.filter(b => b.part && b.a > bk.a && (!next || b.a < next.a));
       const r = { title: '', ingredients: [], steps: [], notes: [], equipment: [], servings: 0, yieldText: '', times: [], totalTime: 0, prepTime: 0, cookTime: 0, left: [], flags: [] };
-      const head = titleOf(L, bk.from, prevEnd); r.title = head.t;
+      let head = titleOf(L, bk.from, prevEnd); const over = head.at >= 0 && !/^# /.test(L[head.at]) ? above(L, head, prevEnd, bk.from) : null, sub = over ? head.t : ''; if (over) head = over; r.title = head.t;
       const lastB = parts.length ? parts[parts.length - 1].b : bk.b, nextTitle = next ? titleOf(L, next.from, lastB + 1).at : -1, end = next ? (nextTitle > lastB ? nextTitle : next.from) : L.length;
       const top = Math.max(prevEnd, head.at >= 0 ? head.at : bk.from - 12), before = L.slice(top, bk.from), main = parts.length ? parts[0].part.at : end;
-      const serv = l => { const m = l && l.length < 90 && l.match(SERV); if (m && !r.yieldText && /\d/.test(l)) { r.yieldText = l.replace(/\s*[|\u00b7\u2022,;]?\s*\b(?:total|prep\w*|active|hands|cook\w*|bak\w+|start|ready|time)\b.*$/i, '').trim(); const s = l.match(/^(?:serves?|servings?|feeds|para)\D{0,12}(\d{1,3})/i) || m[1].match(/^(\d{1,3})(?:\s*(?:to|-|\u2013)\s*\d+)?\s+servings?\b/i); if (s) r.servings = +s[1]; } };
+      const serv = l => { if (l && l.length < 110 && !r.yieldText && !SERV.test(l)) { TIME.lastIndex = 0; const q = TIME.test(l) && l.match(SERV_IN); if (q) { r.yieldText = q[0].trim(); if (!/^(?:makes|yield)/i.test(q[0])) r.servings = parseInt(q[1], 10) || 0; return; } } const m = l && l.length < 90 && l.match(SERV); if (m && !r.yieldText && /\d/.test(l)) { r.yieldText = l.replace(/\s*[|\u00b7\u2022,;]?\s*\b(?:total|prep\w*|active|hands|cook\w*|bak\w+|start|ready|time)\b.*$/i, '').trim(); const s = l.match(/^(?:serves?|servings?|feeds|para)\D{0,12}(\d{1,3})/i) || m[1].match(/^(\d{1,3})(?:\s*(?:to|-|\u2013)\s*\d+)?\s+servings?\b/i); if (s) r.servings = +s[1]; } };
       before.concat(L.slice(lastB + 1, end), L.slice(bk.b + 1, main)).forEach(l => { serv(l);
         let t; TIME.lastIndex = 0; if (l && l.length < 160) while ((t = TIME.exec(l))) { const v = mins(t[2]), k = /^(?:total|start|ready)/i.test(t[1]) ? 'totalTime' : /^(?:prep|active|hands)/i.test(t[1]) ? 'prepTime' : !looksStep(l) ? 'cookTime' : ''; if (v && k && !r[k]) { r[k] = v; r.times.push(t[0].trim()); } } });
       // a warning above the list goes with the recipe; it's never left behind
       before.forEach((l, i) => { if (i && l && WARN.test(l) && !looksTitle(l, r)) r.notes.push(l.replace(/^# /, '').replace(BUL, '')); });
       const early = r.notes.length;
-      r.ingredients = listOf(L.slice(bk.a, bk.b + 1), r);
+      r.ingredients = listOf(L.slice(bk.a, bk.b + 1), r); if (sub) r.ingredients.unshift('## ' + sub);
       let stop = bk.b + 1 + stepsOf(L.slice(bk.b + 1, main), r);
       parts.forEach((q, i) => {
         r.ingredients.push('## ' + q.part.name); r.ingredients = r.ingredients.concat(listOf(L.slice(q.a, q.b + 1), r));
@@ -9378,6 +9409,14 @@ const YBook = (function () {
     if (!pick) return { t: '', at: -1 };
     return { t: pick.t.replace(/\s*[:.]$/, ''), at: pick.at };
   }
+  // "Snack Cake / Makes one 8-inch cake / CAKE / 1/2 cup butter": the big heading is the dish and the small one is its first
+  // part, when the serving line or the times come between them, or the small one is a part's name
+  function above(L, head, floor, from) {
+    let mid = false; const said = l => { TIME.lastIndex = 0; return l && ((SERV.test(l) && /\d/.test(l)) || SERV_IN.test(l) || TIME.test(l)); };
+    for (let i = head.at + 1; i < from; i++) if (said(L[i])) return null;
+    for (let i = head.at - 1, n = 0; i >= floor && n < 12; i--) { const l = L[i]; if (!l) continue; n++; if (/^# /.test(l)) { const t = titleOf(L, i + 1, floor), w = head.t.toLowerCase(); return t.at >= 0 && (mid || PART.test(head.t) || t.t.toLowerCase().split(/[\s-]+/).indexOf(w) >= 0) ? t : null; } if (said(l)) mid = true; }
+    return null;
+  }
   function listOf(lines, r) {
     const out = [], wide = Math.max.apply(null, lines.map(x => x.length)); // a line that wraps is about as long as the longest
     lines.forEach((l0, i) => {
@@ -9392,12 +9431,14 @@ const YBook = (function () {
     return out;
   }
   function stepsOf(lines, r) {
-    let mode = 'steps', numbered = lines.some(l => /^(?:step\s*)?1\s*[.):]?\s+[A-Z]/i.test(l) && NUMSTEP.test(l)), cur = '', lastBlank = true, used = lines.length;
+    const wide = Math.max.apply(null, lines.map(x => x.length).concat([1])); let mode = 'steps', numbered = lines.some(l => /^(?:step\s*)?1\s*[.):]?\s+[A-Z]/i.test(l) && NUMSTEP.test(l)), cur = '', lastBlank = true, used = lines.length;
     const flush = () => { if (!cur) return; const t = cur.trim(); cur = ''; if (!t) return; (mode === 'notes' || mode === 'nutri' ? r.notes : mode === 'equip' ? r.equipment : r.steps).push(t); };
     for (let i = 0; i < lines.length; i++) {
       let l = lines[i];
       if (!l) { if (!numbered || mode !== 'steps' || /[.!?)"\u201d]$/.test(cur)) flush(); lastBlank = true; continue; }
       let m, hd = false;
+      // a line that stops well short of the others, at the end of a sentence, is the end of its paragraph
+      if (mode === 'steps' && !numbered && cur && /[.!?]$/.test(cur) && lines[i - 1] && lines[i - 1].length < wide * 0.72 && /^[A-Z]/.test(l)) flush();
       if (/^# /.test(l)) {
         l = l.slice(2);
         // a heading after the directions that isn't a part of this recipe ("For the glaze", "Notes", "Finish the soup") is the
@@ -9408,7 +9449,7 @@ const YBook = (function () {
       if (STOPAT.test(l)) { flush(); mode = 'nutri'; cur = l; flush(); lastBlank = false; continue; }
       if (SAFETY.test(l)) { flush(); mode = 'steps'; r.steps.push('## ' + l.replace(/[:!]$/, '')); lastBlank = true; continue; }
       if (STEPS.test(l)) { flush(); mode = 'steps'; continue; }
-      if (NOTES.test(l)) { flush(); mode = 'notes'; continue; }
+      if (NOTES.test(l)) { flush(); mode = 'notes'; if (/\s/.test(l) && !/^(?:cook|chef|baker|recipe)/i.test(l)) { cur = l; flush(); } continue; }
       if (EQUIP.test(l)) { flush(); mode = 'equip'; continue; }
       if ((m = l.match(EQUIP_IN))) { flush(); m[1].split(/\s*[;,]\s*/).forEach(x => { if (x) r.equipment.push(x.replace(/\.$/, '')); }); continue; }
       if ((m = l.match(NOTE_IN))) { flush(); mode = 'notes'; cur = m[2]; continue; }
@@ -9443,7 +9484,7 @@ const YBook = (function () {
     if (st.length && miss.length) f('food', 'The directions mention ' + miss.slice(0, 4).map(id => String(FOODS.LABEL[id] || id).toLowerCase()).join(', ') + ', which ' + (miss.length === 1 ? 'isn\'t' : 'aren\'t') + ' in the ingredients found.');
     if (o.ocr) f('ocr', 'These words were read from a picture of the page, so check the numbers against the original.');
   }
-  return { kind, NAMES, titleFrom, zip, pics, natural, epub, within, pageText, recipes, amounty, tidy };
+  return { kind, NAMES, titleFrom, zip, dims, picFits, pics, natural, epub, within, pageText, recipes, amounty, tidy };
 })();
 /* ---- end books ---- */
 
@@ -11525,12 +11566,13 @@ function parsePageDoc(t, xhtml){
 }
 async function cleanHTML(html, uri){
   const P = await vscript('purify.min.js', 'DOMPurify');
-  return P.sanitize(html, {USE_PROFILES:{html:true, svg:true, svgFilters:false, mathMl:true}, FORBID_TAGS:['style', 'link', 'form', 'input', 'button', 'textarea', 'select', 'option', 'audio', 'video', 'source', 'track', 'use', 'animate', 'animateTransform', 'animateMotion', 'set', 'foreignObject', 'base', 'meta', 'title', 'object', 'embed', 'iframe', 'canvas', 'dialog'],
+  return P.sanitize(html, {USE_PROFILES:{html:true, svg:true, svgFilters:false, mathMl:true}, FORBID_TAGS:['style', 'link', 'form', 'input', 'button', 'textarea', 'select', 'option', 'audio', 'video', 'source', 'track', 'use', 'animate', 'animateTransform', 'animateMotion', 'set', 'foreignObject', 'base', 'meta', 'title', 'object', 'embed', 'iframe', 'canvas', 'dialog', 'template', 'slot', 'noscript', 'marquee', 'portal', 'fencedframe'],
     FORBID_ATTR:['srcset', 'ping', 'action', 'formaction', 'background', 'poster', 'autofocus', 'tabindex', 'contenteditable', 'popover', 'popovertarget', 'is', 'slot', 'part', 'nonce', 'target'], ALLOW_DATA_ATTR:false, ADD_ATTR:['data-bk'], ADD_URI_SAFE_ATTR:['data-bk'], ALLOWED_URI_REGEXP:/^(?:blob:|data:image\/(?:png|jpe?g|gif|webp|avif);)/i, ALLOW_UNKNOWN_PROTOCOLS:false});
 }
 // a stylesheet with every address in it either a part of the book (made a blob) or gone
 async function cleanCSS(css, res){
-  let s = String(css || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]+;?/gi, '').replace(/@(?:namespace|charset)[^;]+;?/gi, '').replace(/expression\s*\(|javascript\s*:|-moz-binding|behavior\s*:/gi, 'x').replace(/<\/?style/gi, '').replace(/image-set\s*\(/gi, 'x(');
+  // "u\72l(…)" is "url(…)" written another way: plain letters and brackets are put back first, so nothing hides
+  let s = String(css || '').slice(0, 3e6).replace(/\\([0-9a-f]{1,6})[ \t\r\n\f]?/gi, (m, h) => { const c = parseInt(h, 16); return /[A-Za-z():@\/.-]/.test(String.fromCharCode(c)) && c < 128 ? String.fromCharCode(c) : m; }).replace(/\\([g-zG-Z(])/g, '$1').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]+;?/gi, '').replace(/@(?:namespace|charset)[^;]+;?/gi, '').replace(/expression\s*\(|javascript\s*:|-moz-binding|behavior\s*:/gi, 'x').replace(/<\/?style/gi, '').replace(/image-set\s*\(/gi, 'x(').replace(/(?<!blob:)(?:(?:https?|ftps?|wss?|file):)?\/\/[^\s"'()]+/gi, '');
   const urls = Array.from(s.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)/gi)), map = new Map();
   for (const m of urls) { const u = m[1] || m[2] || m[3] || ''; if (!map.has(u)) map.set(u, (res && await res(u)) || ''); }
   s = s.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)/gi, (m, a, b, c) => { const u = map.get(a || b || c || ''); return u ? 'url("' + u + '")' : 'none'; });
@@ -11577,14 +11619,24 @@ async function openEngine(k, file){
   if (k === 'mobi') return openMobi(file);
   if (k === 'cbz' || k === 'cbr') return openComic(k, file);
   if (k === 'img') return picsBook(file.pics ? file.pics.map(p => async () => p) : [async () => file], {});
-  const buf = k === 'docx' ? await file.arrayBuffer() : null, u8 = buf ? null : new Uint8Array(await file.slice(0, 3e7).arrayBuffer());
+  // never cut short: a file too big to open whole is refused, and says so
+  const top = k === 'html' ? 3e7 : k === 'docx' ? 1.2e8 : 8e7; if (file.size > top) throw new Error('This file is too big to open (' + mb(file.size) + '). The most for ' + (k === 'html' ? 'a web page' : k === 'docx' ? 'a Word file' : 'a text file') + ' is ' + mb(top) + '.');
+  if (k === 'docx') await YBook.zip(file); // checks the file is whole and safe to unpack
+  const buf = k === 'docx' ? await file.arrayBuffer() : null, u8 = buf ? null : new Uint8Array(await file.arrayBuffer());
   let html = '';
   if (k === 'docx') { const M = await vscript('mammoth.browser.min.js', 'mammoth'); try { html = (await M.convertToHtml({arrayBuffer:buf}, {externalFileAccess:false})).value; } catch (e) { throw new Error('This Word file couldn\'t be read. It may be damaged or locked with a password.'); } }
   else {
-    let t = new TextDecoder(u8[0] === 0xFF && u8[1] === 0xFE ? 'utf-16le' : u8[0] === 0xFE && u8[1] === 0xFF ? 'utf-16be' : 'utf-8').decode(u8); if (/\ufffd/.test(t.slice(0, 50000))) t = new TextDecoder('windows-1252').decode(u8);
-    html = k === 'html' ? t : t.replace(/\r/g, '').split(/\n\s*\n/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+    let t = new TextDecoder(u8[0] === 0xFF && u8[1] === 0xFE ? 'utf-16le' : u8[0] === 0xFE && u8[1] === 0xFF ? 'utf-16be' : 'utf-8').decode(u8); if (/\ufffd/.test(t)) t = new TextDecoder('windows-1252').decode(u8);
+    if (k !== 'html') return textBook(t);
+    html = t;
   }
   return htmlBook(html);
+}
+// plain text, a part at a time (about 60,000 letters), every line of it
+function textBook(t){
+  const parts = []; let cur = [], len = 0; t.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n/).forEach(p => { for (let i = 0; i < p.length || !i; i += 60000) { const x = p.slice(i, i + 60000); if (len && len + x.length > 60000) { parts.push(cur); cur = []; len = 0; } if (x.trim()) { cur.push(x); len += x.length; } } }); if (cur.length) parts.push(cur);
+  if (!parts.length) throw new Error('There\'s nothing to read in this file.');
+  return {mode:'flow', n:parts.length, title:'', author:'', toc:[], page:async s => ({html:parts[s].map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join(''), css:'', cls:''}), cover:async () => null, close(){}};
 }
 async function htmlBook(html){
   const doc = new DOMParser().parseFromString(html, 'text/html'), title = (doc.querySelector('title') || {textContent:''}).textContent.trim(), pg = await safePage(doc, null, null);
@@ -11599,7 +11651,7 @@ async function htmlBook(html){
 }
 async function openEpub(file){
   const z = await YBook.zip(file), B = await YBook.epub(z, parseXml), urls = new Map(), css = new Map(), types = new Map(); B.items.forEach(i => types.set(i.path, i.type));
-  const part = async p => { if (!urls.has(p)) { const ty = types.get(p) || ''; const b = /^(?:image\/(?!svg)|font\/|application\/(?:x-font|vnd\.ms-opentype|font))/.test(ty) || /\.(?:jpe?g|png|gif|webp|ttf|otf|woff2?)$/i.test(p) ? await z.blob(p, ty) : null; urls.set(p, b ? URL.createObjectURL(b) : ''); } return urls.get(p); };
+  const part = async p => { if (!urls.has(p)) { const ty = types.get(p) || ''; const b = /^(?:image\/(?!svg)|font\/|application\/(?:x-font|vnd\.ms-opentype|font))/.test(ty) || /\.(?:jpe?g|png|gif|webp|ttf|otf|woff2?)$/i.test(p) ? await z.blob(p, ty) : null; const big = b && !/^font|^application/.test(ty) && !await YBook.picFits(b); urls.set(p, b && !big ? URL.createObjectURL(b) : ''); } return urls.get(p); };
   const resFor = base => async (h, want) => { const w = YBook.within(base, h); if (!w || !z.has(w.path)) return ''; if (want === 'css') { if (!css.has(w.path)) css.set(w.path, cleanCSS(await z.text(w.path), resFor(w.path))); return css.get(w.path); } return part(w.path); };
   const at = p => B.spine.findIndex(s => s.path === p);
   const page = async s => {
@@ -11640,13 +11692,19 @@ async function openMobi(file){
 async function openComic(k, file){
   if (k === 'cbz') { const z = await YBook.zip(file), n = YBook.pics(z.names); if (!n.length) throw new Error('There are no pictures in this file.'); return picsBook(n.map(x => () => z.blob(x, /png$/i.test(x) ? 'image/png' : /webp$/i.test(x) ? 'image/webp' : 'image/jpeg')), {}); }
   const {Archive} = await vmodule('rar/libarchive.js'); Archive.init({workerUrl:vurl('rar/worker-bundle.js')});
-  let ar; try { ar = await Archive.open(file); if (await ar.hasEncryptedData()) throw Object.assign(new Error('This comic is locked with a password.'), {own:true}); } catch (e) { if (ar) ar.close(); throw e && e.own ? e : new Error('This CBR file couldn\'t be read. It may be damaged.'); }
+  let ar; const soon = pr => Promise.race([pr, new Promise((r, x) => setTimeout(() => x(new Error('slow')), 60000))]);
+  try { ar = await soon(Archive.open(file)); if (await soon(ar.hasEncryptedData())) throw Object.assign(new Error('This comic is locked with a password.'), {own:true}); } catch (e) { if (ar) ar.close(); throw e && e.own ? e : new Error('This CBR file couldn\'t be read. It may be damaged.'); }
+  const no = m => { ar.close(); throw new Error(m); }; let raw = null; try { raw = Array.from(await soon(ar.client.listFiles())); if (raw.some(x => !x.path)) throw new Error('damaged'); raw = raw.filter(x => x.type === 'FILE'); } catch (e) { no('This CBR file couldn\'t be read. It may be damaged.'); }
+  // checked on the plain list first: the library's own tree would keep only the last of two files with one name
+  const names = raw.map(x => String(x.path)), sum = raw.reduce((a, x) => a + (+x.size || 0), 0); if (names.some(x => /(?:^|\/)(?:__proto__|constructor|prototype)(?:\/|$)/.test(x))) no('This CBR file isn\'t safe to open.');
+  if (raw.length > 20000 || sum > 4e9 || (sum > 5e7 && sum > file.size * 200)) no('This file unpacks to something far bigger than a book, so it wasn\'t opened.');
+  if (new Set(names).size !== names.length) no('This file has two parts with the same name, so YumYum can\'t tell which one is real.');
   const all = await ar.getFilesArray(), by = new Map(all.map(x => [(x.path || '') + x.file.name, x.file])), n = YBook.pics(Array.from(by.keys())); if (!n.length) { ar.close(); throw new Error('There are no pictures in this file.'); }
   return picsBook(n.map(x => () => by.get(x).extract()), {close:() => ar.close()});
 }
 function picsBook(get, o){
   const cache = new Map();
-  const pic = i => { if (!cache.has(i)) cache.set(i, (async () => { const b = await get[i](); let w = 0, h = 0; try { const m = await createImageBitmap(b); w = m.width; h = m.height; m.close(); } catch (e) { throw new Error('One of the pictures couldn\'t be opened.'); } return {b:b, w:w, h:h, u:URL.createObjectURL(b)}; })()); if (cache.size > 12) { const k = Array.from(cache.keys()).find(x => Math.abs(x - i) > 5); if (k != null) { cache.get(k).then(p => URL.revokeObjectURL(p.u)).catch(() => {}); cache.delete(k); } } return cache.get(i); };
+  const pic = i => { if (!cache.has(i)) cache.set(i, (async () => { const b = await get[i](); if (b.size > 1.2e8 || !await YBook.picFits(b)) throw new Error('This picture is too big to open.'); let w = 0, h = 0; try { const m = await createImageBitmap(b); w = m.width; h = m.height; m.close(); } catch (e) { throw new Error('One of the pictures couldn\'t be opened.'); } return {b:b, w:w, h:h, u:URL.createObjectURL(b)}; })()); if (cache.size > 12) { const k = Array.from(cache.keys()).find(x => Math.abs(x - i) > 5); if (k != null) { cache.get(k).then(p => URL.revokeObjectURL(p.u)).catch(() => {}); cache.delete(k); } } return cache.get(i); };
   return {mode:'pages', pics:true, n:get.length, title:'', author:'', toc:[], size:async i => { const p = await pic(i); return {w:p.w, h:p.h}; }, text:async () => '', bitmap:async i => (await pic(i)).b, cover:async () => (await pic(0)).b,
     draw:async (i, sc) => { const p = await pic(i), im = new Image(); im.src = p.u; im.alt = 'Page ' + (i + 1); im.style.cssText = 'width:' + p.w * sc + 'px;height:' + p.h * sc + 'px;display:block'; im.draggable = false; return im; }, close(){ cache.forEach(c => c.then(p => URL.revokeObjectURL(p.u)).catch(() => {})); if (o.close) o.close(); }};
 }
@@ -11654,12 +11712,12 @@ async function openPdf(file){
   const L = await vmodule('pdf/pdf.min.mjs'); L.GlobalWorkerOptions.workerSrc = vurl('pdf/pdf.worker.min.mjs');
   // read a piece at a time from the file, so a big magazine doesn't fill the phone's memory
   class Src extends L.PDFDataRangeTransport { requestDataRange(a, b) { file.slice(a, b).arrayBuffer().then(x => this.onDataRange(a, new Uint8Array(x))); } }
-  const task = L.getDocument({range:new Src(file.size, null), length:file.size, disableAutoFetch:true, disableStream:true, isEvalSupported:false, enableXfa:false, standardFontDataUrl:vurl('pdf/fonts/'), wasmUrl:vurl('pdf/wasm/'), verbosity:0});
+  const task = L.getDocument({range:new Src(file.size, null), length:file.size, disableAutoFetch:true, disableStream:true, isEvalSupported:false, enableXfa:false, maxImageSize:1.2e8, standardFontDataUrl:vurl('pdf/fonts/'), wasmUrl:vurl('pdf/wasm/'), verbosity:0});
   let locked = false; task.onPassword = () => { locked = true; task.destroy(); };
   let d; try { d = await task.promise; } catch (e) { throw new Error(locked || /password/i.test((e && e.name) || '') ? 'This PDF is locked with a password. YumYum can\'t open locked files.' : 'This PDF is damaged or incomplete.'); }
   let info = {}; try { info = (await d.getMetadata()).info || {}; } catch (e) {}
   const pg = i => d.getPage(i + 1), box = async i => (await pg(i)).getViewport({scale:1});
-  const canvasOf = async (i, sc) => { const p = await pg(i), v = p.getViewport({scale:sc}), c = document.createElement('canvas'); c.width = Math.floor(v.width); c.height = Math.floor(v.height); await p.render({canvas:c, canvasContext:c.getContext('2d', {alpha:false}), viewport:v, annotationMode:0}).promise; return c; };
+  const canvasOf = async (i, sc) => { const p = await pg(i), v0 = p.getViewport({scale:sc}), v = v0.width * v0.height > 2.4e7 || v0.width > 12000 || v0.height > 12000 ? p.getViewport({scale:sc * Math.min(Math.sqrt(2.4e7 / (v0.width * v0.height)), 12000 / v0.width, 12000 / v0.height)}) : v0, c = document.createElement('canvas'); c.width = Math.floor(v.width); c.height = Math.floor(v.height); await p.render({canvas:c, canvasContext:c.getContext('2d', {alpha:false}), viewport:v, annotationMode:0}).promise; return c; };
   let toc = null;
   return {mode:'pages', pdf:true, n:d.numPages, title:/[a-z]{3}/i.test(info.Title || '') && !/^(?:untitled|microsoft word|.*\.(?:indd|docx?|qxd|pdf))/i.test(info.Title) ? String(info.Title).trim() : '', author:String(info.Author || '').trim(),
     size:async i => { const v = await box(i); return {w:v.width, h:v.height}; }, canvas:canvasOf, cover:async () => { const v = await box(0); return canvasOf(0, 360 / v.width); },
