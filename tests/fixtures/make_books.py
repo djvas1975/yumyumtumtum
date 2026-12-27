@@ -53,6 +53,11 @@ def epub(name, title, chapters, meta='', extra=None, toc=None):
         for i, c in enumerate(chapters): z.writestr('OPS/text/c%d.xhtml' % i, c)
         for k, v in (extra or {}).items(): z.writestr(k, v)
 H = '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title><link rel="stylesheet" type="text/css" href="../css/book.css"/>%s</head><body>%s</body></html>'
+# a cover that is one picture inside a drawing, a contents list that only says Start, and paragraphs about the dish
+def covered():
+    svg='<div style="text-align: center; padding: 0pt; margin: 0pt;"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="100%" height="100%" viewBox="0 0 600 800" preserveAspectRatio="none"><image width="600" height="800" xlink:href="../img/cover.jpg"/></svg></div>'
+    rec=lambda t,i:'<h2>'+t+'</h2><p>'+i+'</p><p>Serves: 4</p><h3>Ingredients:</h3><p>2 large carrots</p><p>2 tablespoons butter</p><p>1 1/2 pounds chicken breast</p><p>Freshly chopped parsley</p><h3>Directions:</h3><p>Peel the carrots and slice into coins.</p><p>Melt the butter in a large pot on medium heat.</p><p>Add the chicken and simmer for 20 minutes. Top with parsley.</p><p>Nutritional Information: 359 calories, 29 g protein</p>'
+    epub('sample-cover.epub','Sample Covered Book',[H%('',svg),H%('',svg.replace(' viewBox="0 0 600 800"','')),H%('','<h1>Start here</h1><p>Welcome to the book.</p>'),H%('',rec('Sample Carrot Stew','This is a cozy made-up stew. The carrots are cooked along with the chicken, then shred the meat and serve it in thirty minutes.')),H%('',rec('Sample Oven Stew','Preheat the oven to 350°F and grease a deep baking dish with a little of the butter.'))],toc=[(0,'','Start')])
 def epubs():
     talk = ''.join('<p>Paragraph %d. A made-up kitchen story to fill the page, so the chapter has several screens to turn. The word tomatillo%s shows up in some of them.</p>' % (i, 's' if i % 9 == 0 else '') for i in range(1, 46))
     rec = '<h1 id="top">Weeknight Mains</h1><p>Two made-up recipes.</p><h2 id="stew">Smoky Bean Stew</h2><p><img src="../img/dish.jpg" alt="stew"/></p><p>Serves 4</p><p>Total time: 45 minutes</p><h3>Ingredients</h3><ul><li>2 cans black beans, drained</li><li>1 onion, chopped</li><li>1<sup>1</sup>/2 cups vegetable broth</li><li>1 teaspoon smoked paprika</li></ul><h3>Method</h3><ol><li>Cook the onion for 5 minutes.</li><li>Add the beans, broth and paprika. Simmer for 30 minutes.</li></ol><p>Note: It thickens overnight.</p><h2 id="toast">Garlic Toast</h2><p>Serves 2</p><ul><li>4 slices bread</li><li>2 tablespoons butter</li><li>1 clove garlic</li></ul><p>Mix the butter and garlic, spread on the bread, and broil for 2 minutes.</p>'
@@ -85,5 +90,5 @@ def rest():
     open(P('sample-notes.txt'), 'w', encoding='utf-8').write('LEMON WATER\n\nServes 1\n\n1 lemon\n2 cups water\n\nSqueeze the lemon into the water and stir it well.\n')
     open(P('sample-page.html'), 'w', encoding='utf-8').write('<!doctype html><html><head><title>Sample Saved Page</title></head><body><h1>Easy Rice</h1><script>parent.__pwn=9</script><p>1 cup rice</p><p>2 cups water</p><p>Simmer the rice in the water for 18 minutes.</p></body></html>')
     dish(900, 1200).save(P('sample-photo.png')); open(P('not-a-book.bin'), 'wb').write(bytes(range(256)) * 8)
-pdf(); epubs(); mobi('sample-pocket.mobi'); mobi('protected.azw', 2); rest()
+pdf(); covered(); epubs(); mobi('sample-pocket.mobi'); mobi('protected.azw', 2); rest()
 print(sorted((f, os.path.getsize(P(f))) for f in os.listdir(D)))

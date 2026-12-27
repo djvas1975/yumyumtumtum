@@ -1319,6 +1319,8 @@ html[data-preview]{--pv:22px}
 .rdm{display:flex;align-items:center}
 .rdtabp{padding-top:12px}
 .rdsz{display:flex;align-items:center;gap:16px;margin:8px 0 18px}.rdsz .btn{min-width:64px;font-size:18px}.rdsz b{min-width:56px;text-align:center}
+/* a recipe from a book has no link, and its boxes are as tall as what's in them, so it can be checked without scrolling inside a box */
+#edform.frombook .field:has(#f-url){display:none}#edform.frombook textarea.inp{field-sizing:content;min-height:96px;max-height:none}
 .bkfrom{border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin:0 0 18px;display:grid;gap:4px;background:var(--surface)}
 .bkfrom b{display:flex;gap:8px;align-items:center}.bkfrom b .ic{width:20px;height:20px;color:var(--chili);flex:none}.bkfrom>span{color:var(--ink-2);font-size:14px}
 .bkfrom>.btn{justify-self:start;margin:8px 0 2px}

@@ -35,9 +35,11 @@ async function cleanCSS(css, res){
   return s.replace(/position\s*:\s*fixed/gi, 'position:absolute');
 }
 // a page's document -> {html, css}; res(href) gives the blob address of a part of the book, link(href) where a link goes in it
-async function safePage(doc, res, link){
+async function safePage(doc, res, link, flow){
   const body = doc.body || doc.documentElement; let css = '';
   for (const el of Array.from(doc.querySelectorAll('link,style'))) { if (el.localName === 'style') css += '\n' + await cleanCSS(el.textContent, res); else if (/stylesheet/i.test(el.getAttribute('rel') || '') && !/alternate/i.test(el.getAttribute('rel') || '')) css += '\n' + ((res && await res(el.getAttribute('href'), 'css')) || ''); }
+  // a cover is often one picture inside a drawing (<svg><image/></svg>), whose size a phone can get wrong: show the picture itself
+  if (flow) for (const g of Array.from(body.querySelectorAll('svg'))) { const im = g.querySelectorAll('image'); if (im.length !== 1 || g.querySelector('path,text,rect,circle,ellipse,line,polygon,polyline,use,foreignObject,svg')) continue; const v = im[0].getAttribute('href') || im[0].getAttribute('xlink:href') || im[0].getAttributeNS('http://www.w3.org/1999/xlink', 'href'); if (!v) continue; const x = doc.createElementNS('http://www.w3.org/1999/xhtml', 'img'); x.setAttribute('src', v); x.setAttribute('alt', ''); g.replaceWith(x); }
   for (const el of Array.from(body.querySelectorAll('img,image'))) {
     const a = el.localName === 'img' ? 'src' : el.getAttribute('href') != null ? 'href' : 'xlink:href', v = el.getAttribute(a) || el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '';
     const u = /^(?:data:image\/|blob:)/i.test(v) ? v : (res && await res(v)) || '';
@@ -114,7 +116,7 @@ async function openEpub(file){
     const it = B.spine[s];
     if (/^image\//.test(it.type) && !/svg/.test(it.type)) return {html:'<p><img src="' + await part(it.path) + '" alt=""></p>', css:'', cls:''};
     const d = parsePageDoc(await z.text(it.path), true), vp = (d.querySelector('meta[name="viewport"]') || {getAttribute:() => ''}).getAttribute('content') || '', vm = vp.match(/width\s*=\s*(\d+)[\s\S]*height\s*=\s*(\d+)/);
-    const r = await safePage(d, resFor(it.path), h => { const w = YBook.within(it.path, h); const i = w ? at(w.path) : -1; return i >= 0 ? {s:i, id:w.id} : null; });
+    const r = await safePage(d, resFor(it.path), h => { const w = YBook.within(it.path, h); const i = w ? at(w.path) : -1; return i >= 0 ? {s:i, id:w.id} : null; }, !it.fixed);
     r.fixed = it.fixed ? {w:vm ? +vm[1] : 1000, h:vm ? +vm[2] : 1400} : null; return r;
   };
   const cover = async () => { if (B.cover) return z.blob(B.cover, types.get(B.cover)); const d = parsePageDoc(await z.text(B.spine[0].path), true), i = d.querySelector('img,image'), w = i && YBook.within(B.spine[0].path, i.getAttribute('src') || i.getAttribute('href') || i.getAttribute('xlink:href')); return w && z.has(w.path) ? z.blob(w.path, types.get(w.path)) : null; };
@@ -142,7 +144,7 @@ async function openMobi(file){
     d.querySelectorAll('[filepos]').forEach(a => { a.setAttribute('href', 'filepos:' + a.getAttribute('filepos')); });
     // AZW3 finds a link's place by reading the book, so the links are looked up first
     const to = new Map(); for (const a of Array.from(d.querySelectorAll('a[href]')).slice(0, 3000)) { const h = a.getAttribute('href'); if (to.has(h)) continue; to.set(h, await place(h)); }
-    return safePage(d, css, h => to.get(h) || null);
+    return safePage(d, css, h => to.get(h) || null, true);
   };
   const toc = []; const add = async (l, d) => { for (const x of l || []) { if (toc.length > 1500) return; const w = await place(x.href); if (w && (x.label || '').trim()) toc.push({t:x.label.trim(), s:w.s, id:w.id, d:d}); await add(x.subitems, d + 1); } };
   try { await add(bk.toc, 0); } catch (e) {}
@@ -383,7 +385,7 @@ function convertHTML(){
   else if (c.found && c.found.length) h += '<p class="gsub">' + (c.found.length === 1 ? 'Found one recipe' : 'Found ' + c.found.length + ' recipes. Pick one') + '</p>' + c.found.map((r, i) => '<button class="uwopen" data-act="cvuse" data-i="' + i + '">' + icon('chef') + '<span><b>' + esc(r.title || 'Recipe with no name found') + '</b><small>' + plural(countItems(r.ingredients), 'ingredient') + ' · ' + plural(countItems(r.steps), 'step') + (r.flags.length ? ' · ' + plural(r.flags.length, 'thing') + ' to check' : '') + '</small></span>' + icon('back', 'flip') + '</button>').join('') + '<p class="hint">Read on this device. You check it before it\'s saved.</p>'
     + (c.found.parts || c.split ? '<button class="btn ghost wide" data-act="cvsplit">' + (c.split ? 'Keep the parts together (like a cake and its glaze)' : 'These are separate recipes, split them') + '</button>' : '')
     + (c.found.outside && c.found.outside.length ? '<details class="cvout"><summary>' + plural(c.found.outside.length, 'line') + ' on the page ' + (c.found.outside.length === 1 ? 'isn\'t' : 'aren\'t') + ' part of a recipe</summary><pre>' + esc(c.found.outside.join('\n')) + '</pre></details>' : '');
-  else if (c.found) h += '<div class="empty small"><h3>' + (c.noText ? 'No words on ' + (c.e > c.s ? 'these pages' : 'this page') : 'No recipe found here') + '</h3><p>' + esc(c.err || (c.noText ? 'It\'s a picture of a page. YumYum can read the picture.' : 'YumYum looks for a list of ingredients with amounts. Try more pages, or select just the recipe\'s text.')) + '</p></div>';
+  else if (c.found) h += '<div class="empty small"><h3>' + (c.noText ? (pages ? 'No words on ' + (c.e > c.s ? 'these pages' : 'this page') : 'Only a picture here') : 'No recipe found here') + '</h3><p>' + esc(c.err || (c.noText ? (pages ? 'It\'s a picture of a page. YumYum can read the picture.' : 'This part of the book has no words, like a cover. Close this, turn to a page with a recipe, and tap Convert again. If the recipe itself is a picture, take a screenshot and use Fill in from a screenshot.') : 'YumYum looks for a list of ingredients with amounts. Try more pages, or select just the recipe\'s text.')) + '</p></div>';
   if (!c.busy && c.found && pages && c.how !== 'sel' && (c.noText || !c.found.length)) h += '<button class="btn primary wide" data-act="cvocr">Read the picture on this device</button><p class="hint">English only for now. The first time downloads about 7 MB. Nothing is sent anywhere.</p>'
     + (canRead() && c.e - c.s < 4 ? '<button class="btn ghost wide" data-act="cvgem">Ask Gemini to read ' + (c.e > c.s ? 'these pages' : 'this page') + '</button><p class="hint">Sends ' + (c.e > c.s ? 'only these ' + (c.e - c.s + 1) + ' pages\' pictures' : 'only this page\'s picture') + ' to Google, never the book. On the free plan Google may use it to improve its products.</p>' : '');
   return h + '</div>';
@@ -411,7 +413,9 @@ async function convertOcr(){
   } catch (e) { if (!live()) return; c.found = []; c.err = (e && e.message) || 'That didn\'t work.'; }
   c.busy = ''; convertNow();
 }
-const bookRef = (c, r) => { const b = c.R.b, m = bookOf(c.id) || c.R.meta, pages = b.mode === 'pages', x = {id:c.id, t:m.t, a:m.a || '', fn:m.fn || '', s:c.s, e:c.e}; if (pages) x.l = c.e > c.s ? 'pages ' + (c.s + 1) + '–' + (c.e + 1) : 'page ' + (c.s + 1); else { x.l = (chapterOf(b, c.s) || 'part ' + (c.s + 1)).slice(0, 120); x.f = +c.R.f.toFixed(4); if (r && r.title) x.q = r.title.slice(0, 80); } return x; };
+// where a recipe is, in words that help find it again: its chapter, or how far in it is when the book's own contents only say "Start"
+const bookPlace = (b, s) => { const t = chapterOf(b, s), own = (Array.isArray(b.toc) ? b.toc : []).some(x => x.s === s && x.t === t); return t && (own || b.toc.length > 3) && !/^(?:start|begin(?:ning)?|cover|title(?: page)?|copyright|(?:table of )?contents|start reading|front matter|unknown|untitled)$/i.test(t.trim()) ? t : 'about ' + Math.max(1, Math.round((s + 0.5) / b.n * 100)) + '% into the book'; };
+const bookRef = (c, r) => { const b = c.R.b, m = bookOf(c.id) || c.R.meta, pages = b.mode === 'pages', x = {id:c.id, t:m.t, a:m.a || '', fn:m.fn || '', s:c.s, e:c.e}; if (pages) x.l = c.e > c.s ? 'pages ' + (c.s + 1) + '–' + (c.e + 1) : 'page ' + (c.s + 1); else { x.l = bookPlace(b, c.s).slice(0, 120); x.f = +c.R.f.toFixed(4); if (r && r.title) x.q = r.title.slice(0, 80); } return x; };
 async function convertUse(i){
   const c = CV, r = c && c.found && c.found[i]; if (!r) return;
   // narrow the place to the page the recipe starts on, and find its picture when it's the only recipe there
@@ -425,19 +429,20 @@ async function convertUse(i){
 }
 function bookForm(r, ref, text, photo){
   openEditor(null, {resume:true}); F.titleAuto = true; if ((r.times || []).length && r.times.some(x => /\d\s*(?:to|-|\u2013)\s*\d/.test(x))) ref.tm = r.times.join(', ').slice(0, 200);
-  F.book = {ref:ref, flags:r.flags.filter(x => x.k !== 'left').map(x => x.t), left:(r.left || []).map(x => ({t:x.t, w:x.why, to:x.why === 'page' ? 'skip' : ''})), ok:false, text:String(text || '').replace(/\f/g, '\n').slice(0, 40000)};
-  fillFormFromImport({title:titleCaseBook(r.title), kind:'recipe', totalTime:r.totalTime || (r.prepTime && r.cookTime ? r.prepTime + r.cookTime : 0), servings:r.servings, ingredients:r.ingredients, steps:r.steps, notes:r.notes, equipment:r.equipment, meals:[]});
+  F.book = {ref:ref, flags:r.flags.filter(x => x.k !== 'left').map(x => x.t), left:(r.left || []).map(x => ({t:x.t, w:x.why, to:x.why === 'page' ? 'skip' : x.why === 'intro' ? 'notes' : ''})), ok:false, text:String(text || '').replace(/\f/g, '\n').slice(0, 40000)};
+  fillFormFromImport({title:titleCaseBook(r.title), kind:'recipe', totalTime:r.totalTime || (r.prepTime && r.cookTime ? r.prepTime + r.cookTime : 0), servings:r.servings, ingredients:r.ingredients, steps:r.steps, notes:(r.left || []).filter(x => x.why === 'intro').map(x => x.t).concat(r.notes), equipment:r.equipment, meals:[]});
   Object.assign(F.book, {prepTime:r.prepTime, cookTime:r.cookTime, yieldText:r.yieldText}); bookFormCard(); if (photo) handlePhoto(new File([photo], 'book.jpg', {type:photo.type || 'image/jpeg'}));
 }
 const titleCaseBook = t => /[a-z]/.test(t || '') ? t || '' : String(t || '').toLowerCase().replace(/(^|[\s(\-"\u201c])([a-z\u00e0-\u00ff])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (And|Or|The|Of|With|In|On|For|To|A|An|De|La|Con|Y)(?= )/g, m => m.toLowerCase());
 const BK_PUT = [['steps', 'Directions'], ['ing', 'Ingredients'], ['notes', 'Notes'], ['skip', 'Leave out']], BK_BOX = {steps:'#f-steps', ing:'#f-ing', notes:'#f-srcnotes'};
-const BK_WHY = {warn:'Looks like a warning', amount:'Has an amount', num:'A number on its own', step:'Looks like a step', page:'Probably the page number', text:''};
+const BK_WHY = {warn:'Looks like a warning', amount:'Has an amount', num:'A number on its own', step:'Looks like a step', page:'Probably the page number', intro:'About the dish. YumYum put it in the notes', text:''};
 function bookFormCard(){
   const box = $('#f-det'), k = F && F.book; if (!box || !k) return; const b = k.ref, left = k.left || [], open = left.filter(x => !x.to).length, fl = k.flags || [];
   let e = $('#f-book'); if (!e) { e = document.createElement('div'); e.id = 'f-book'; const f = $('#edform'); f.insertBefore(e, f.firstChild); }
+  $('#edform').classList.toggle('frombook', !F.url);
   e.innerHTML = '<div class="bkfrom"><b>' + icon('yums') + 'From ' + esc(b.t) + '</b><span>' + esc([b.a, b.l].filter(Boolean).join(' · ')) + '</span>'
     + '<button type="button" class="btn ghost" data-act="bkcmp">' + icon('yums') + 'Compare with the book</button>'
-    + (left.length ? '<p class="gsub">' + (open ? plural(open, 'line') + ' to place' : 'Every line has a place') + '</p><p class="hint">' + (left.length === 1 ? 'This line is' : 'These lines are') + ' in the book, but YumYum couldn\'t tell where ' + (left.length === 1 ? 'it goes' : 'they go') + '.</p>' + left.map((x, i) => '<div class="bkl' + (x.to ? '' : ' open') + '"><p>' + esc(x.t) + '</p>' + (BK_WHY[x.w] ? '<small>' + BK_WHY[x.w] + '</small>' : '') + '<div class="wrapchips" role="group" aria-label="Where it goes">' + BK_PUT.map(p => '<button type="button" class="chip' + (x.to === p[0] ? ' on' : '') + '" data-act="bkput" data-i="' + i + '" data-k="' + p[0] + '" aria-pressed="' + (x.to === p[0]) + '">' + p[1] + '</button>').join('') + '</div></div>').join('') + (open > 1 ? '<button type="button" class="linkbtn" data-act="bkputall">Put the rest in the notes</button>' : '') : '')
+    + (left.length ? '<p class="gsub">' + (open ? plural(open, 'line') + ' to place' : 'Every line has a place') + '</p><p class="hint">' + (left.length === 1 ? 'This line is' : 'These lines are') + ' in the book, but ' + (open ? 'YumYum couldn\'t tell where ' + (left.length === 1 ? 'it goes' : 'they go') : 'not in the list or the directions. Change where ' + (left.length === 1 ? 'it goes' : 'they go') + ' if YumYum got it wrong') + '.</p>' + left.map((x, i) => '<div class="bkl' + (x.to ? '' : ' open') + '"><p>' + esc(x.t) + '</p>' + (BK_WHY[x.w] ? '<small>' + BK_WHY[x.w] + '</small>' : '') + '<div class="wrapchips" role="group" aria-label="Where it goes">' + BK_PUT.map(p => '<button type="button" class="chip' + (x.to === p[0] ? ' on' : '') + '" data-act="bkput" data-i="' + i + '" data-k="' + p[0] + '" aria-pressed="' + (x.to === p[0]) + '">' + p[1] + '</button>').join('') + '</div></div>').join('') + (open > 1 ? '<button type="button" class="linkbtn" data-act="bkputall">Put the rest in the notes</button>' : '') : '')
     + (fl.length ? '<p class="gsub">Check before you save</p><ul>' + fl.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><label class="bkok"><input type="checkbox" id="f-bkok"' + (k.ok ? ' checked' : '') + '><span>I checked ' + (fl.length === 1 ? 'this' : 'these') + ' against the book</span></label>' : '')
     + '</div>';
   const c = $('#f-bkok'); if (c) c.addEventListener('change', () => { k.ok = c.checked; });

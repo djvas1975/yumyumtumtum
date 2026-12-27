@@ -330,6 +330,16 @@ preview 3 notes below, which stay true otherwise:
   state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
 - **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
 
+## 3.0.0.5 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): Dave's first real cookbook on his phone
+His Samsung's file picker showed OneDrive and he added an EPUB (his cookbooks are in **Google Drive**, djvas2@gmail, not OneDrive). It opened, and a
+recipe converted with name, ingredients, steps and nutrition. Fixed from his screenshots, kept as tests/library-cover.playwright.js:
+- A cover that is one `<image>` inside an `<svg>` came out 300x150 and cut off; in flowing books it's now a plain `<img>` (`safePage(..., flow)`).
+- Convert on a page with no words says it looks like a cover (EPUB pages have no picture reading, so it no longer promises it).
+- `why: 'intro'` (lib/books.js `introLike`): a long paragraph above the list with nothing to do in it goes to the notes, shown and changeable.
+  A number, the oven, doing something ahead, or a sentence starting like a step keeps it a question.
+- `bookPlace`: "about 70% into the book" when the contents only say "Start". A book's form hides the link box and shows whole boxes.
+- **OneDrive needs Azure:** his account has no directory of its own (entra.microsoft.com showed Microsoft's shared one, f8cdef31…). Not created; on hold.
+
 ## The Library and the reader (3.0 preview 3, Dec 27, 2026; branch `yumyum-3.0`, NOT released)
 Dave asked for his cookbooks, magazines and eBooks inside YumYum, from OneDrive or the device, read as printed, with Convert to YumYum
 recipe. Recipes tab > Books (route `books`); Home shows Continue reading once there's a book.
