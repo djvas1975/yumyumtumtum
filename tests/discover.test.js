@@ -62,6 +62,21 @@ const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   ok(keyed.length === 1 && !keyed[0].core && !keyed[0].wide && !keyed[0].topics && /s\.core \|\| s\.wide/.test(cookSrc) && /s\.core \|\| s\.wide/.test(simSrc), 'Edamam is not core, wide or a topic site, so What can I cook and Similar never pick it');
   ok(D.SOURCES.filter(s => s.trial).length === 0 && D.SOURCES.filter(s => s.kind === 'wp').length >= 60, 'no trial sites left; ' + D.SOURCES.length + ' sources');
 
+  // 3.0: rated=1 reads each recipe's own page and answers only with the ones that meet the rule
+  const page = ar => '<html><script type="application/ld+json">' + JSON.stringify(Object.assign({ '@context': 'https://schema.org', '@type': 'Recipe', name: 'Pork Chili', recipeIngredient: ['1 lb pork', '1 onion', '1 can beans'], recipeInstructions: 'Cook.' }, ar ? { aggregateRating: Object.assign({ '@type': 'AggregateRating' }, ar) } : {})) + '</script></html>';
+  const PAGES = { good: { ratingValue: '4.8', ratingCount: '312' }, few: { ratingValue: 5, ratingCount: 49 }, low: { ratingValue: 4.49, ratingCount: 900 }, reviews: { ratingValue: 4.9, reviewCount: 800 }, none: null };
+  const posts = JSON.stringify(Object.keys(PAGES).map(k => ({ title: { rendered: 'Pork Chili ' + k }, link: 'https://www.spendwithpennies.com/' + k + '/' })).concat([{ title: { rendered: 'Pork Chili elsewhere' }, link: 'https://not-approved.example/good/' }]));
+  asked.length = 0;
+  global.fetch = async url => { asked.push({ url: String(url) }); const u = String(url), k = u.replace(/\/$/, '').split('/').pop();
+    if (/wp-json/.test(u)) return { status: 200, ok: true, url: u, headers: new Map([['content-type', 'application/json']]), text: async () => posts };
+    return { status: 200, ok: true, url: u, headers: new Map([['content-type', 'text/html']]), text: async () => page(PAGES[k]) }; };
+  const rr = await call({ q: 'pork chili', n: '8', sites: 'spendwithpennies', rated: '1', debug: '1' });
+  const cap = asked.filter(a => !/wp-json/.test(a.url));
+  ok(rr.body.rated && rr.body.items.length === 1 && /\/good\//.test(rr.body.items[0].url) && rr.body.items[0].rating.count === 312 && rr.body.items[0].rating.value === 4.8, 'rated: only the recipe with its own 4.8 from 312 ratings comes back -> ' + rr.body.items.map(x => x.url).join());
+  ok(cap.length <= 3 && !cap.some(a => /not-approved/.test(a.url)), 'rated: at most 3 pages a site, and never a site that isn\'t approved -> ' + cap.length);
+  PAGES.few = { ratingValue: 4.9, ratingCount: 1 }; const why = {};
+  for (const k of ['few', 'low', 'reviews', 'none']) { const posts2 = JSON.stringify([{ title: { rendered: 'Pork Chili' }, link: 'https://www.spendwithpennies.com/' + k + '/' }]); const f0 = global.fetch; global.fetch = async u => /wp-json/.test(String(u)) ? { status: 200, ok: true, url: String(u), headers: new Map([['content-type', 'application/json']]), text: async () => posts2 } : f0(u); const x = await call({ q: 'pork ' + k, n: '2', sites: 'spendwithpennies', rated: '1', debug: '1' }); why[k] = x.body.items.length + ' ' + (x.body.pages[0] || {}).why; global.fetch = f0; }
+  ok(JSON.stringify(why) === '{"few":"0 few","low":"0 low","reviews":"0 rating","none":"0 rating"}', 'rated: too few, too low, only a review count, and no rating are all left out -> ' + JSON.stringify(why));
   console.log(fails ? '\n' + fails + ' FAILED' : '\nAll discover tests passed');
   process.exit(fails ? 1 : 0);
 })();

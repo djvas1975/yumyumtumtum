@@ -6,10 +6,10 @@ async function fetchDiscover(q, outer){
   const key = (q || '').toLowerCase();
   const c = DISC.cache.get(key);
   if (c && Date.now() - c.t < 3 * 3600e3) return c.items;
-  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 25000);
+  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 29000);
   if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
-    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&v=' + READER_V, {signal:ctrl.signal});
+    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&rated=1&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
     if (!j.ok) throw new Error(j.error || "Couldn't load recipes.");
     const items = (j.items || []).filter(x => x && x.url && x.title).map(x => Object.assign({}, x, {q:q || ''}));
@@ -81,11 +81,17 @@ function restoreFeed(){
   const s = readLS(DISC_LS);
   if (s && Array.isArray(s.items) && s.items.length) DISC.feeds.foryou = {items:remember(s.items), t:s.t || 0, sig:s.sig || '', stale:true, loading:false, error:''};
 }
+// 3.0: every idea from outside the cookbook goes through the same rule, wherever it shows (Discover, its search and tabs,
+// Holidays, a category's new ideas, What can I cook): an approved site, and its own page's rating of 4.5+ from 50+
+// ratings, read in the last 30 days (lib/quality.js). One without that never shows, however it got here (an old saved list too).
+const meetsBar = it => YQual.check(it, {approved:YQual.SITES}).ok;
+const starsOf = it => (Math.floor(YQual.stars(it.rating) * 10 + 1e-6) / 10).toFixed(1);
+const rateLine = it => it.rating ? '<p class="meta rl">' + icon('star') + '<b>' + starsOf(it) + '</b> · ' + it.rating.count.toLocaleString('en-US') + ' ratings</p>' : '';
 function feedItems(key){
   const f = DISC.feeds[key]; if (!f || !f.items) return [];
   const saved = new Set(list().map(r => r.url ? normUrl(r.url) : '').filter(Boolean));
   const hide = new Set(tasteStore().hide);
-  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && !DISC.skip.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title); });
+  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && !DISC.skip.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title) && meetsBar(it); });
 }
 function redrawDiscover(){
   const r = cur();
@@ -103,7 +109,7 @@ function dcard(it, inRow){
     + '<div class="media">' + artHTML(ART._) + img + '<span class="srcbadge">' + esc(it.sourceName || hostOf(it.url)) + '</span></div>'
     + '<button class="heart' + (sid ? ' on' : '') + '" data-dsave="' + esc(it.id) + '" aria-label="' + (sid ? 'Saved. Open it' : 'Save to your Yums') + '">' + icon(sid ? 'heartf' : 'heart') + '</button>'
     + (sid ? '' : '<button class="dnope" data-dnope="' + esc(it.id) + '" aria-label="Not for me">' + icon('x') + '</button>')
-    + '<div class="card-body"><h3>' + esc(it.title) + '</h3><p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p>'
+    + '<div class="card-body"><h3>' + esc(it.title) + '</h3>' + rateLine(it) + '<p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p>'
     + (it.timeText ? '<p class="meta tm">' + esc(it.method ? it.method : it.timeText) + '</p>' : '') + '</div></article>';
 }
 const skelCards = (n) => Array.from({length:n}, () => '<div class="card skel" aria-hidden="true"><div class="media"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
@@ -144,7 +150,7 @@ function discFeedHTML(rt){
   if (key === 'foryou' && items.length) return h + forYouHTML(f, items) + alsoTryHTML(q);
   if (f.loading && !items.length) h += '<div class="grid">' + skelCards(6) + '</div>';
   else if (f.error && !items.length) h += '<div class="empty small"><h3>Couldn\'t load recipes</h3><p>' + esc(f.error) + '</p><button class="btn ghost" data-act="dretry">Try again</button></div>';
-  else if (!items.length) h += '<div class="empty small"><h3>Nothing found</h3><p>' + (q ? 'Try a shorter search, like one main ingredient or dish.' : 'Check back in a bit.') + '</p></div>';
+  else if (!items.length) h += '<div class="empty small"><h3>Nothing found</h3><p>' + 'YumYum only shows recipes whose own page has 4.5 stars or more from 50 or more ratings. ' + (q ? 'Try a shorter search, like one main ingredient or dish.' : 'New recipes often don\'t have that many yet.') + '</p></div>';
   else {
     h += (f.loading ? '<p class="readst"><span class="spin sm"></span>Finding more…</p>' : '')
       + '<div class="grid">' + items.slice(0, shown).map(it => dcard(it)).join('') + '</div>'

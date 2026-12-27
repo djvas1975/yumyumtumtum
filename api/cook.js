@@ -16,6 +16,7 @@
 const { cors, fetchText, decode, clean, jsonLdBlocks, findRecipe, pickImage, isoMinutes, asArray, isChallenge } = require('../lib/parse');
 const { SOURCES, readSource } = require('./discover');
 const K = require('../lib/pantry');
+const YQual = require('../lib/quality');
 
 const SEARCH_TIMEOUT = 7000;
 const PAGE_TIMEOUT = 8000;
@@ -88,7 +89,7 @@ module.exports = async (req, res) => {
       if (report) report.pages.push({ url: it.url, ms: Date.now() - t1, ingredients: r.ingredients.length });
       return {
         title: r.title || it.title, url: it.url, image: it.image || r.image, source: it.source, sourceName: it.sourceName,
-        ingredients: r.ingredients, category: r.category, cuisine: r.cuisine, totalTime: r.totalTime, servings: r.servings, q: it.qs[0]
+        ingredients: r.ingredients, category: r.category, cuisine: r.cuisine, totalTime: r.totalTime, servings: r.servings, rating: r.rating, q: it.qs[0]
       };
     } catch (e) {
       if (report) report.pages.push({ url: it.url, ms: Date.now() - t1, error: e.message });
@@ -128,9 +129,12 @@ async function quickRecipe(url) {
     category: asArray(r.recipeCategory).map(c => clean(decode(String(c)))).concat(kw).filter(Boolean).join(', ').slice(0, 200),
     cuisine: asArray(r.recipeCuisine).map(c => clean(decode(String(c)))).filter(Boolean).join(', ').slice(0, 80),
     totalTime: isoMinutes(r.totalTime) || (isoMinutes(r.prepTime) + isoMinutes(r.cookTime)),
-    servings: sv > 0 && sv < 100 ? sv : 0
+    servings: sv > 0 && sv < 100 ? sv : 0,
+    rating: YQual.fromPage(r.aggregateRating) // the page's own rating and rating count, or null (3.0)
   };
 }
+
+module.exports.quickRecipe = quickRecipe;
 
 function withTimeout(p, ms) {
   let t;

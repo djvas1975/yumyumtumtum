@@ -58,6 +58,13 @@ eq(S('Whisk 2 cups flour and bake at 350°F for 20 minutes in a 9 inch pan.', ['
 eq(S('Add 1 cup Coke.', ['1 cup Coke']).plain, 'Add 1 cup Coke.', 'no weight: as written'); eq(S('Add 1 cup Coke.', ['1 cup Coke'], { f: 2 }).plain, 'Add 2 cups Coke.', '...but scaled');
 eq(S('Add 1 cup water.', ['2 cups flour'], { f: 2 }).marks, 1, 'an amount tied to nothing is marked');
 
+// ---- 3.0 preview 3 (ChatGPT's review): ounces that may be fluid, and ways of preparing that change the weight ----
+for (const t of ['8 oz honey', '8 oz yogurt', '6 oz mayonnaise', '8 oz ketchup', '8 oz soup', '2 oz gin', '8 oz whiskey', '8 oz whisky', '3 oz vanilla extract', '8 oz egg whites', '8 oz melted butter', '8 oz melted chocolate', '8 oz lemonade', '8 oz marinara', '8 oz pumpkin puree', '4 oz mustard', '12 oz espresso', '8 oz salad dressing']) kept(t, 'fluid');
+for (const [t, w] of [['4 oz tomato paste', '113 g tomato paste'], ['8 oz cream cheese', '227 g cream cheese'], ['8 oz mustard greens', '227 g mustard greens'], ['2 oz dry mustard', '57 g dry mustard'], ['8 oz pasta', '227 g pasta'], ['1 lb honey', '454 g honey'], ['8 oz butter, melted', '227 g butter, melted'], ['4 oz sour cream', '113 g sour cream']]) eq(g(t), w, 'still a weight: ' + t);
+eq(W('8 fl oz honey').basis, 'density', '"fl oz" is a volume, so the cited weight is used'); eq(g('8 fl oz honey'), 'about 339 g honey', '8 fl oz of honey is a cup, 339 g');
+for (const t of ['1 cup butter, browned', '1 cup sugar, caramelized', '1 cup sour cream, light', '1 cup heavy cream, reduced', '1 cup frozen butter', '1 cup clarified butter', '1 cup fat free sour cream', '1 cup butter, grated']) kept(t, 'measure');
+for (const t of ['1 cup light brown sugar, packed', '1 cup butter, cubed', '1 cup sugar, divided', '1 cup milk, warmed']) eq(W(t).basis, 'density', 'still weighed: ' + t);
+
 // ---- the table ----
 ok(C.WEIGHTS.every(w => (w.g > 0 || w.tsp > 0) && (w.item || w.src)), 'every weight has a value and a row in the source'); ok(/^HG72/.test(C.WEIGHTS_VERSION), 'versioned');
 const names = [].concat(...C.WEIGHTS.map(w => w.names)); ok(new Set(names).size === new Set(names.map(x => x.trim())).size, 'names clean');

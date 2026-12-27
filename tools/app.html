@@ -3404,10 +3404,10 @@ async function fetchDiscover(q, outer){
   const key = (q || '').toLowerCase();
   const c = DISC.cache.get(key);
   if (c && Date.now() - c.t < 3 * 3600e3) return c.items;
-  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 25000);
+  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 29000);
   if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
-    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&v=' + READER_V, {signal:ctrl.signal});
+    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&rated=1&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
     if (!j.ok) throw new Error(j.error || "Couldn't load recipes.");
     const items = (j.items || []).filter(x => x && x.url && x.title).map(x => Object.assign({}, x, {q:q || ''}));
@@ -3479,11 +3479,17 @@ function restoreFeed(){
   const s = readLS(DISC_LS);
   if (s && Array.isArray(s.items) && s.items.length) DISC.feeds.foryou = {items:remember(s.items), t:s.t || 0, sig:s.sig || '', stale:true, loading:false, error:''};
 }
+// 3.0: every idea from outside the cookbook goes through the same rule, wherever it shows (Discover, its search and tabs,
+// Holidays, a category's new ideas, What can I cook): an approved site, and its own page's rating of 4.5+ from 50+
+// ratings, read in the last 30 days (lib/quality.js). One without that never shows, however it got here (an old saved list too).
+const meetsBar = it => YQual.check(it, {approved:YQual.SITES}).ok;
+const starsOf = it => (Math.floor(YQual.stars(it.rating) * 10 + 1e-6) / 10).toFixed(1);
+const rateLine = it => it.rating ? '<p class="meta rl">' + icon('star') + '<b>' + starsOf(it) + '</b> · ' + it.rating.count.toLocaleString('en-US') + ' ratings</p>' : '';
 function feedItems(key){
   const f = DISC.feeds[key]; if (!f || !f.items) return [];
   const saved = new Set(list().map(r => r.url ? normUrl(r.url) : '').filter(Boolean));
   const hide = new Set(tasteStore().hide);
-  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && !DISC.skip.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title); });
+  return f.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && !DISC.skip.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title) && meetsBar(it); });
 }
 function redrawDiscover(){
   const r = cur();
@@ -3501,7 +3507,7 @@ function dcard(it, inRow){
     + '<div class="media">' + artHTML(ART._) + img + '<span class="srcbadge">' + esc(it.sourceName || hostOf(it.url)) + '</span></div>'
     + '<button class="heart' + (sid ? ' on' : '') + '" data-dsave="' + esc(it.id) + '" aria-label="' + (sid ? 'Saved. Open it' : 'Save to your Yums') + '">' + icon(sid ? 'heartf' : 'heart') + '</button>'
     + (sid ? '' : '<button class="dnope" data-dnope="' + esc(it.id) + '" aria-label="Not for me">' + icon('x') + '</button>')
-    + '<div class="card-body"><h3>' + esc(it.title) + '</h3><p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p>'
+    + '<div class="card-body"><h3>' + esc(it.title) + '</h3>' + rateLine(it) + '<p class="meta' + (it.why ? ' why' : '') + '">' + esc(it.why || it.sourceName || '') + '</p>'
     + (it.timeText ? '<p class="meta tm">' + esc(it.method ? it.method : it.timeText) + '</p>' : '') + '</div></article>';
 }
 const skelCards = (n) => Array.from({length:n}, () => '<div class="card skel" aria-hidden="true"><div class="media"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
@@ -3542,7 +3548,7 @@ function discFeedHTML(rt){
   if (key === 'foryou' && items.length) return h + forYouHTML(f, items) + alsoTryHTML(q);
   if (f.loading && !items.length) h += '<div class="grid">' + skelCards(6) + '</div>';
   else if (f.error && !items.length) h += '<div class="empty small"><h3>Couldn\'t load recipes</h3><p>' + esc(f.error) + '</p><button class="btn ghost" data-act="dretry">Try again</button></div>';
-  else if (!items.length) h += '<div class="empty small"><h3>Nothing found</h3><p>' + (q ? 'Try a shorter search, like one main ingredient or dish.' : 'Check back in a bit.') + '</p></div>';
+  else if (!items.length) h += '<div class="empty small"><h3>Nothing found</h3><p>' + 'YumYum only shows recipes whose own page has 4.5 stars or more from 50 or more ratings. ' + (q ? 'Try a shorter search, like one main ingredient or dish.' : 'New recipes often don\'t have that many yet.') + '</p></div>';
   else {
     h += (f.loading ? '<p class="readst"><span class="spin sm"></span>Finding more…</p>' : '')
       + '<div class="grid">' + items.slice(0, shown).map(it => dcard(it)).join('') + '</div>'
@@ -4080,7 +4086,7 @@ function webMatches(cat){
   const P = tasteProfile();
   const saved = new Set(list().map(r => r.url ? normUrl(r.url) : '').filter(Boolean));
   const hide = new Set(tasteStore().hide);
-  return COOK.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title, it.ingredients); })
+  return COOK.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title, it.ingredients) && meetsBar(it); })
     .filter(it => { const c = catsOf(it); return inCat(c, cat) || (cat && !c.length); })
     .map(it => ({it:it, m:kitchenMatch(it), s:tasteOf(it.title, P)}))
     .filter(x => x.m.uses.length && x.m.need >= 2).sort(byMatch);
@@ -8059,13 +8065,19 @@ const YConv = (function () {
     { id: 'water', names: NAMES_OF('water'), g: 240, item: '', liquid: true, src: 'water: 1 ml weighs 1 g' },
   ];
   // foods written in "ounces" that are often fluid ounces
-  const LIQUID_NAME = /\b(?:water|milk|leche|buttermilk|cream|half and half|broth|stock|caldo|juice|jugo|wine|vino|beer|cerveza|cola|coke|soda|coffee|tea|vinegar|vinagre|oil|aceite|syrup|liquor|tequila|rum|vodka|bourbon|salsa|sauce|agua)\b/i;
-  const NOT_LIQUID = /\b(?:cream cheese|sour cream|ice cream|(?:milk|dark|white) chocolate\b.*|(?:coffee|tea|cocoa) (?:beans?|leaves|powder)|(?:milk|juice|coffee|broth|stock) powder|powdered milk|water chestnuts?)\b/g;
+// (3.0 preview 3, after ChatGPT's review: also things sold or measured by volume that pour or spoon, like honey, yogurt,
+  // mayonnaise, soup and spirits, and anything melted. "8 oz honey" can be 227 g or a cup, which weighs 339 g)
+  const LIQUID_NAME = /\b(?:water|milk|leche|buttermilk|cream|crema|creamer|half and half|broth|stock|consomme|bouillon|caldo|juice|jugo|nectar|lemonade|limeade|cider|wine|vino|sherry|marsala|vermouth|port|champagne|prosecco|sake|mirin|beer|cerveza|cola|coke|soda|seltzer|kombucha|coffee|espresso|tea|vinegar|vinagre|oil|aceite|syrup|honey|miel|molasses|agave|liquor|liqueur|tequila|mezcal|rum|vodka|gin|bourbon|whiske?y|brandy|cognac|salsa|sauce|marinara|gravy|glaze|marinade|dressing|vinaigrette|ketchup|catsup|mustard|mayo|mayonnaise|sriracha|tamari|yogurt|yoghurt|kefir|soup|smoothie|puree|extract|egg whites?|melted|agua)\b/i;
+  const NOT_LIQUID = /\b(?:cream cheese|sour cream|ice cream|(?:milk|dark|white) chocolate\b.*|(?:coffee|tea|cocoa) (?:beans?|leaves|powder)|(?:milk|juice|coffee|broth|stock) powder|powdered milk|water chestnuts?|mustard (?:greens?|seeds?|powder)|(?:dry|ground) mustard|espresso (?:beans?|powder)|honey(?: ham|nut)|(?:soup|gravy|dressing|sauce|marinade) (?:mix|packet|bones?)|melted cheese)\b/g;
   const LOOSE = /\b(?:sift\w*|cooked|leftover|heaping|heaped|scant|rounded|generous|unpacked|whipped|toasted)\b/i;
+  // a way of preparing it, or a version of it, that the cited weight isn't for: browned butter has lost its water, a cup of
+  // frozen or crushed anything isn't packed the same, light sour cream isn't sour cream
+  const CHANGED = /\b(?:brown(?:ed)|carameli[sz]ed|clarified|reduced|cooked down|creamed|crystalli[sz]ed|frozen|condensed|evaporated|concentrated|crushed|ground|blended|pur[e\u00e9]ed|soaked|popped|puffed|crumbled|grated|shredded|shaved|aerated|foamed|instant|light|lite|low(?:er)?[- ]?fat|reduced[- ]?fat|fat[- ]?free|non-?fat|sugar[- ]?free|substitute)\b/i;
+  const altered = t => CHANGED.test(String(t || '').replace(/\blight brown\b/gi, ' '));
   const G_OZ = Q.UNITS.oz[1];
   function weightOf(text, list) {
     const t = String(text || ''), name = nameOf(t);
-    if (!name || LOOSE.test(t)) return null;
+    if (!name || LOOSE.test(t) || altered(t)) return null;
     const p = Q.parse(t), rest = p.parts.length ? p.line.slice(p.parts[p.parts.length - 1].end).replace(/\([^)]*\)/g, ' ') : '';
     const hh = /\bhalf\s*(?:-|and|&)\s*(?:and\s*-?\s*)?half\b/i.test(rest) && !MIXED.test(rest.replace(/\bhalf\s*(?:-|and|&)\s*(?:and\s*-?\s*)?half\b/i, ' '));
     if (!hh && MIXED.test(rest)) return null;
@@ -8136,6 +8148,7 @@ const YConv = (function () {
       if (src[0].hi != null) hi = src[0].hi * base(src[0]) * f;
     } else {
       if (/^(?:scant|heap|rounded|generous|up to)/i.test(a.qual || '') || LOOSE.test(L)) return keep('measure');
+      if (!w && altered(L) && weightOf(L.replace(new RegExp(CHANGED.source, 'gi'), ' '), o.weights)) return keep('measure');
       if (!w) return keep(/\bbrown sugar\b/i.test(L) || /\bpacked\b/i.test(L) ? 'measure' : 'food');
       const v = d ? (fam(d.a) === 'vol' ? [d.a] : [d.b]) : lines;
       if (v.length > 1 && v.some(x => x.hi != null)) return keep('unread');
@@ -8468,8 +8481,10 @@ const YDup = (function () {
     if (/(^|\.)pinterest\.[a-z.]+$/.test(h) && (m = path.match(/\/pin\/(?:[^/]*--)?(\d{6,})/))) return 'pin:' + m[1];
     if (h === 'pin.it') return 'pin-short:' + path.split('/')[1];
     // any other site: its address without the tracking codes, the page's #part or a final "amp"
-    const keep = Array.from(q.keys()).filter(k => !TRACK.test(k)).sort().map(k => k + '=' + q.getAll(k).join(','));
-    return 'web:' + h + path.toLowerCase().replace(/\/amp$/, '') + (keep.length ? '?' + keep.join('&') : '');
+    // (names and values are encoded again one by one: "a=1%26b=2" is one value, not two, so it never matches "a=1&b=2")
+    const keep = Array.from(q).filter(p => !TRACK.test(p[0])).map(p => p.map(encodeURIComponent).join('=')).sort();
+    const plain = path.replace(/%[0-9a-f]{2}/gi, m => { const c = String.fromCharCode(parseInt(m.slice(1), 16)); return /[A-Za-z0-9._~-]/.test(c) ? c : m; });
+    return 'web:' + h + plain.toLowerCase().replace(/\/amp$/, '') + (keep.length ? '?' + keep.join('&') : '');
   }
   // every key a saved recipe answers to: its link, and the address the reader resolved for it (video or final page)
   const keysOf = r => [linkKey(r && r.url, r && r.finalUrl), linkKey(r && r.url), linkKey(r && r.mediaUrl)].filter((k, i, a) => k && a.indexOf(k) === i);
@@ -8835,6 +8850,33 @@ const YCook = (function () {
 /* ---- quality: what Discover may show ---- */
 const YQual = (function () {
   'use strict';
+  // the sites Discover may show recipes from: the ones YumYum already searched before 3.0 (api/discover.js SOURCES;
+  // tests/quality.test.js keeps the two the same). A recipe still needs the rating and the count from its own page
+  const SITES = [
+    'ambitiouskitchen.com', 'aspicyperspective.com', 'bakerbynature.com', 'beyondkimchee.com', 'blessthismessplease.com',
+    'butterbeready.com', 'cafedelites.com', 'carlsbadcravings.com', 'chefsavvy.com', 'chicanoeats.com',
+    'chopstickchronicles.com', 'cookwithmanali.com', 'coopcancook.com', 'damndelicious.net', 'delish.com',
+    'dimitrasdishes.com', 'dinnersdishesanddesserts.com', 'divascancook.com', 'foxyfolksy.com', 'handletheheat.com',
+    'hungryhuy.com', 'hungryinthailand.com', 'iheartrecipes.com', 'inspiredtaste.net', 'jessicagavin.com', 'jocooks.com',
+    'joyfulhealthyeats.com', 'koreanbapsang.com', 'kristineskitchenblog.com', 'laurenslatest.com',
+    'life-in-the-lofthouse.com', 'livewellbakeoften.com', 'loveandlemons.com', 'maricruzavalos.com',
+    'mexicanfoodjournal.com', 'mexicanplease.com', 'mexicoinmykitchen.com', 'ministryofcurry.com',
+    'mommyshomecooking.com', 'mygreekdish.com', 'mylatinatable.com', 'omnivorescookbook.com', 'onceuponachef.com',
+    'panlasangpinoy.com', 'pickledplum.com', 'pinchofyum.com', 'pipingpotcurry.com', 'rachelcooksthai.com',
+    'recipesfromapantry.com', 'recipetineats.com', 'saltandlavender.com', 'simply-delicious-food.com',
+    'sixsistersstuff.com', 'skinnytaste.com', 'southernbite.com', 'spendwithpennies.com', 'tasty.co', 'thaicaliente.com',
+    'the-girl-who-ate-everything.com', 'theanthonykitchen.com', 'thecountrycook.net', 'theendlessmeal.com',
+    'thekitchenmagpie.com', 'thepioneerwoman.com', 'thewoksoflife.com', 'vietworldkitchen.com'
+  ];
+  // the rating a recipe page publishes for that recipe (schema.org aggregateRating). ratingCount only: a review count is
+  // a different number, so a page that gives just that has no rating count here
+  function fromPage(ar, at) {
+    const r = Array.isArray(ar) ? ar[0] : ar; if (!r || typeof r !== 'object') return null;
+    const n = v => { const s = String(v == null ? '' : v).trim().replace(/^(\d{1,3}(?:,\d{3})+)$/, m => m.replace(/,/g, '')); return /^\d+(?:\.\d+)?$/.test(s) ? +s : NaN; };
+    const value = n(r.ratingValue), count = n(r.ratingCount), best = r.bestRating == null || r.bestRating === '' ? 5 : n(r.bestRating);
+    if (!(value > 0) || !(count > 0) || Math.floor(count) !== count || !(best > 0)) return null;
+    return { value: value, best: best, count: count, at: at || new Date().toISOString() };
+  }
   const MIN = { stars: 4.5, count: 50, days: 30 };
   const SCALES = [5, 10, 100]; // published scales that can be read as stars
   const num = v => (typeof v === 'number' ? v : typeof v === 'string' && /^\s*\d+(?:\.\d+)?\s*$/.test(v) ? +v : NaN);
@@ -8850,9 +8892,12 @@ const YQual = (function () {
     if (!/^https?:$/.test(x.protocol) || x.username || x.password || x.port) return '';
     const h = x.hostname.toLowerCase().replace(/^www\./, '');
     if (!/^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/.test(h) || /\.(?:local|internal|localhost|home|lan)$/.test(h)) return '';
-    const q = Array.from(x.searchParams).filter(p => !/^(?:utm_|fbclid|gclid|igsh|si$|ref$|mc_)/i.test(p[0])).map(p => p.join('=')).sort().join('&');
-    return h + (x.pathname.replace(/\/+$/, '') || '/') + (q ? '?' + q : '');
+    // each name and value is encoded again on its own, so "a=1%26b=2" (one value, "1&b=2") is never "a=1&b=2" (two)
+    const q = Array.from(x.searchParams).filter(p => !/^(?:utm_|fbclid|gclid|igsh|si$|ref$|mc_)/i.test(p[0])).map(p => p.map(encodeURIComponent).join('=')).sort().join('&');
+    return h + (plainPath(x.pathname).replace(/\/+$/, '') || '/') + (q ? '?' + q : '');
   }
+  // %7E and ~ are one character (RFC 3986: unreserved ones never need encoding); an encoded slash stays an encoded slash
+  function plainPath(p) { return p.replace(/%[0-9a-f]{2}/gi, m => { const c = String.fromCharCode(parseInt(m.slice(1), 16)); return /[A-Za-z0-9._~-]/.test(c) ? c : m.toUpperCase(); }); }
   const hostOf = u => canon(u).split(/[/?]/)[0];
   const onList = (h, set) => !!h && Array.from(set || []).some(d => h === d || h.endsWith('.' + d));
   // opts: {approved: domains, blocked: domains, saved: addresses, now, stars, count} (stars and count can only be raised)
@@ -8883,7 +8928,7 @@ const YQual = (function () {
     });
     return { items: out, hidden: hidden };
   }
-  return { MIN, stars, canon, hostOf, check, select };
+  return { MIN, SITES, fromPage, stars, canon, hostOf, check, select };
 })();
 /* ---- end quality ---- */
 
@@ -10446,7 +10491,7 @@ Object.assign(B3_ACTS, { tipopen: t => tipSheet(t.dataset.tip) });
 // The rules for what may show are the real ones (lib/quality.js, copied in as YQual); the examples go through them, and the
 // ones that fail stay hidden, as they will for real. Examples only ever show in a preview (PREVIEW). On the real app the
 // tab says rated recipes aren't connected yet. Nothing here makes a request. The older Discover (ideas from the recipe
-// sites, no ratings) is still there unchanged, one tap below, and is what the search box uses.
+// sites) is one tap below and is what the search box uses; since preview 3 it goes through the same rule (meetsBar).
 const DT = {src:'all', stars:4.5, count:50, f:{}, nope:new Set(), blocked:new Set()};
 const DT_SITES = ['sample-kitchen.example', 'sample-creator.example', 'sample-family.example'];
 function dtExamples(){
@@ -10503,7 +10548,7 @@ function discoverTabHTML(){
     else h += '<div class="empty small"><h3>Nothing meets the bar right now</h3><p>YumYum only shows recipes with ' + DT.stars + ' stars or more from ' + DT.count + ' or more ratings, and it won\'t lower that to fill the page. Try fewer filters or a search.</p><button class="btn ghost" data-act="dtclear">Clear filters</button></div>';
     h += '</section>';
   }
-  return h + (canRead() ? '<button class="uwopen dtold" data-act="dtold">' + icon('globe') + '<span><b>Browse ideas from recipe sites</b><small>Today\'s Discover. These, and search, don\'t check ratings yet.</small></span>' + icon('back', 'flip') + '</button>' : '') + '</div>';
+  return h + (canRead() ? '<button class="uwopen dtold" data-act="dtold">' + icon('globe') + '<span><b>Browse ideas from recipe sites</b><small>Real recipes with 4.5+ stars from 50+ ratings on their own page</small></span>' + icon('back', 'flip') + '</button>' : '') + '</div>';
 }
 const DISC_OLD_VIEW = V.discover;
 const discTab = rt => !!rt.tab && !rt.key;

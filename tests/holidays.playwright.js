@@ -19,8 +19,8 @@ const asked = [];
 // pretend Discover: a few ideas per search, named after it; one from Edamam
 function discover(q) {
   const t = q.replace(/\b\w/g, c => c.toUpperCase());
-  const items = [1, 2, 3].map(i => ({ title: (i === 1 ? '' : i === 2 ? 'Easy ' : 'Best Ever ') + t, url: 'https://www.spendwithpennies.com/' + q.replace(/\W+/g, '-') + '-' + i + '/', image: '', source: 'spendwithpennies', sourceName: 'Spend With Pennies', by: '' }));
-  if (/turkey/.test(q)) items.push({ title: 'Classic Roast Turkey', url: 'https://www.foodnetwork.com/recipes/classic-roast-turkey', image: '', source: 'edamam', sourceName: 'Food Network', by: 'edamam' });
+  const items = [1, 2, 3].map(i => ({ title: (i === 1 ? '' : i === 2 ? 'Easy ' : 'Best Ever ') + t, url: 'https://www.spendwithpennies.com/' + q.replace(/\W+/g, '-') + '-' + i + '/', image: '', rating: { value: 4.8, best: 5, count: 240, at: '2026-11-20T00:00:00Z' }, source: 'spendwithpennies', sourceName: 'Spend With Pennies', by: '' }));
+  if (/turkey/.test(q)) items.push({ title: 'Classic Roast Turkey', url: 'https://www.foodnetwork.com/recipes/classic-roast-turkey', image: '', rating: { value: 4.8, best: 5, count: 240, at: '2026-11-20T00:00:00Z' }, source: 'edamam', sourceName: 'Food Network', by: 'edamam' });
   return { ok: true, q, items };
 }
 
@@ -62,7 +62,7 @@ function discover(q) {
   ok(asked.join('|') === 'thanksgiving turkey|stuffing|pumpkin pie|leftover turkey', 'All ideas: one search from each course -> ' + asked.join('|'));
   const chips = await p.$$eval('[data-holc]', a => a.map(x => x.textContent));
   ok(chips.join('|') === 'All|Turkey & mains|Sides|Pies & desserts|Leftovers', 'course chips -> ' + chips.join('|'));
-  ok((await p.$$('#holfeed .dcard')).length >= 8 && /Powered by Edamam/.test(await p.textContent('#holfeed')), 'ideas show, with "Powered by Edamam" under the Food Network one');
+  ok((await p.$$('#holfeed .dcard')).length >= 8 && !/Classic Roast Turkey|Edamam/.test(await p.textContent('#holfeed')) && /4\.8/.test(await p.textContent('#holfeed')), 'ideas show with their stars; the Food Network one stays hidden (3.0: not an approved site)');
   await shot(p, '02-thanksgiving');
   asked.length = 0;
   await p.click('[data-holc="sides"]'); await p.waitForTimeout(600);

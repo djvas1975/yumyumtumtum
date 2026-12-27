@@ -19,4 +19,16 @@ eq(why(it(), { saved: ['http://good.example/chile-verde?utm_source=x#card'] }), 
 eq(why(it(), { stars: 4.9 }), 'low', 'the person can ask for more'); eq(why(it({ value: 4.2 }), { stars: 3 }), 'low', 'nobody can ask for less'); eq(why(it({ count: 20 }), { count: 1 }), 'few', 'nor for fewer ratings');
 const s = Q.select([it(), it({}, { url: 'https://good.example/chile-verde?utm_medium=y' }), it({ count: 3 }, { url: 'https://good.example/b' })], O);
 eq(s.items.length, 1, 'each recipe once'); eq(JSON.stringify(s.hidden), '{"twice":1,"few":1}', 'why the others are hidden'); eq(Q.select([], O).items.length, 0, 'nothing in, nothing out');
+// 3.0 preview 3: encoded values, the published rating, and the list of sites
+const c = (a, b, same, m) => eq(Q.canon(a) === Q.canon(b), same, m);
+c('https://good.example/r?a=1%26b=2', 'https://good.example/r?a=1&b=2', false, 'an encoded & is part of the value');
+c('https://good.example/r?q=a%3Db', 'https://good.example/r?q%3Da=b', false, 'an encoded = stays where it was');
+c('https://good.example/r?q=a+b', 'https://good.example/r?q=a%20b', true, 'a space either way'); c('https://good.example/r?b=2&a=1', 'https://good.example/r?a=1&b=2', true, 'any order');
+c('https://good.example/a%2Fb', 'https://good.example/a/b', false, 'an encoded slash'); c('https://good.example/a%2db%7e', 'https://good.example/a-b~', true, 'characters that never need encoding');
+eq(why(it({}, { url: 'https://good.example/r?id=1%26x=2' }), { saved: ['https://good.example/r?id=1&x=2'] }), 'ok', 'a different recipe isn\'t "saved already"');
+const fp = r => { const x = Q.fromPage(r, at); return x ? x.value + '/' + x.best + ' ' + x.count : 'none'; };
+eq(fp({ ratingValue: '4.86', ratingCount: '1,204' }), '4.86/5 1204', 'text with a comma'); eq(fp([{ ratingValue: 9.4, bestRating: 10, ratingCount: 73 }]), '9.4/10 73', 'another scale');
+eq(fp({ ratingValue: 4.9, reviewCount: 900 }), 'none', 'a review count is not a rating count'); eq(fp({ ratingValue: 4.9, ratingCount: '1.2K' }), 'none', 'nor is 1.2K'); eq(fp({ ratingCount: 90 }), 'none', 'no value'); eq(fp(null), 'none', 'nothing');
+const own = require('../api/discover.js').SOURCES.filter(s => s.home && !s.trial && !s.keyed).map(s => new URL(s.home).hostname.replace(/^www\./, ''));
+eq(Q.SITES.slice().sort().join(), Array.from(new Set(own)).sort().join(), 'the approved sites are the ones the recipe finder asks');
 console.log(fails ? fails + ' of ' + n + ' failed' : 'quality: all ' + n + ' passed'); process.exit(fails ? 1 : 0);

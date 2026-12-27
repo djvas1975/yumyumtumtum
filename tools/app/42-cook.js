@@ -269,7 +269,7 @@ function webMatches(cat){
   const P = tasteProfile();
   const saved = new Set(list().map(r => r.url ? normUrl(r.url) : '').filter(Boolean));
   const hide = new Set(tasteStore().hide);
-  return COOK.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title, it.ingredients); })
+  return COOK.items.filter(it => { const k = normUrl(it.url); return !hide.has(k) && (!saved.has(k) || DISC.savedNow.has(k)) && !neverHit(it.title, it.ingredients) && meetsBar(it); })
     .filter(it => { const c = catsOf(it); return inCat(c, cat) || (cat && !c.length); })
     .map(it => ({it:it, m:kitchenMatch(it), s:tasteOf(it.title, P)}))
     .filter(x => x.m.uses.length && x.m.need >= 2).sort(byMatch);

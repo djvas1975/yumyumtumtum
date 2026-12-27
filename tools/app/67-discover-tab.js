@@ -2,7 +2,7 @@
 // The rules for what may show are the real ones (lib/quality.js, copied in as YQual); the examples go through them, and the
 // ones that fail stay hidden, as they will for real. Examples only ever show in a preview (PREVIEW). On the real app the
 // tab says rated recipes aren't connected yet. Nothing here makes a request. The older Discover (ideas from the recipe
-// sites, no ratings) is still there unchanged, one tap below, and is what the search box uses.
+// sites) is one tap below and is what the search box uses; since preview 3 it goes through the same rule (meetsBar).
 const DT = {src:'all', stars:4.5, count:50, f:{}, nope:new Set(), blocked:new Set()};
 const DT_SITES = ['sample-kitchen.example', 'sample-creator.example', 'sample-family.example'];
 function dtExamples(){
@@ -59,7 +59,7 @@ function discoverTabHTML(){
     else h += '<div class="empty small"><h3>Nothing meets the bar right now</h3><p>YumYum only shows recipes with ' + DT.stars + ' stars or more from ' + DT.count + ' or more ratings, and it won\'t lower that to fill the page. Try fewer filters or a search.</p><button class="btn ghost" data-act="dtclear">Clear filters</button></div>';
     h += '</section>';
   }
-  return h + (canRead() ? '<button class="uwopen dtold" data-act="dtold">' + icon('globe') + '<span><b>Browse ideas from recipe sites</b><small>Today\'s Discover. These, and search, don\'t check ratings yet.</small></span>' + icon('back', 'flip') + '</button>' : '') + '</div>';
+  return h + (canRead() ? '<button class="uwopen dtold" data-act="dtold">' + icon('globe') + '<span><b>Browse ideas from recipe sites</b><small>Real recipes with 4.5+ stars from 50+ ratings on their own page</small></span>' + icon('back', 'flip') + '</button>' : '') + '</div>';
 }
 const DISC_OLD_VIEW = V.discover;
 const discTab = rt => !!rt.tab && !rt.key;

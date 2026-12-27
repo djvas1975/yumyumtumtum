@@ -1,7 +1,8 @@
 // yumyumtumtum recipe discovery.
 // GET /api/discover?q=chicken+enchiladas  ->  matching recipes from free recipe sites
 // GET /api/discover                       ->  the newest recipes from those sites
-// Optional: sites=delish,tasty (only these sites), n=8 (per site), debug=1 (how each site answered)
+// Optional: sites=delish,tasty (only these sites), n=8 (per site), debug=1 (how each site answered),
+//           rated=1 (3.0: only recipes whose own page shows 4.5+ stars from 50+ ratings; reads up to 30 pages)
 //
 // Each item: { title, url, image, source, sourceName, by }
 // The phone app ranks these by what Dave likes; this only gathers them.
@@ -150,6 +151,12 @@ module.exports = async (req, res) => {
     items.push(it);
   }
   res.setHeader('Cache-Control', debug ? 'no-store' : 's-maxage=21600, stale-while-revalidate=86400');
+  if (qp.rated) {
+    const r = await rated(items, q, debug);
+    const o = { ok: true, q, rated: true, items: r.items, read: r.read, found: items.length };
+    if (debug) { o.report = report.sort((a, b) => a.id.localeCompare(b.id)); o.pages = r.pages; }
+    res.status(200).json(o); return;
+  }
   const out = { ok: true, q, items };
   if (debug) out.report = report.sort((a, b) => a.id.localeCompare(b.id));
   res.status(200).json(out);
@@ -292,6 +299,32 @@ function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('Took too long.')), ms); })]).finally(() => clearTimeout(t));
 }
 
+// rated=1 (3.0): read the most promising recipes' own pages for the rating and rating count they publish, and answer only
+// with the ones that meet Discover's rule (4.5 of 5 or better from 50 or more ratings, lib/quality.js). The phone checks
+// again. A page that can't be read, or that gives no count of ratings, is left out; nothing is filled in.
+const RATED_READ = 30, RATED_PER_SITE = 3, RATED_PAGE = 7000;
+async function rated(items, q, debug) {
+  const YQual = require('../lib/quality'), { quickRecipe } = require('./cook');
+  const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 2).map(w => w.length > 4 ? w.replace(/(es|s)$/, '') : w);
+  const blocked = new Set(SOURCES.filter(s => s.blockPages).map(s => s.id)), per = {}, pick = [];
+  const score = it => { const t = it.title.toLowerCase(); return words.filter(w => t.includes(w)).length; };
+  items.map((it, i) => ({ it, s: score(it) * 10 - i / 50 })).sort((a, b) => b.s - a.s).forEach(({ it }) => {
+    if (pick.length >= RATED_READ || blocked.has(it.source) || (per[it.source] || 0) >= RATED_PER_SITE) return;
+    if (!YQual.SITES.includes(YQual.hostOf(it.url))) return;
+    per[it.source] = (per[it.source] || 0) + 1; pick.push(it);
+  });
+  const pages = [];
+  const got = await Promise.all(pick.map(async it => {
+    try {
+      const r = await withTimeout(quickRecipe(it.url), RATED_PAGE);
+      const x = Object.assign({}, it, { image: it.image || r.image, rating: r.rating, category: r.category, cuisine: r.cuisine, totalTime: r.totalTime, servings: r.servings });
+      const c = YQual.check(x, { approved: YQual.SITES });
+      if (debug) pages.push({ url: it.url, rating: r.rating, ok: c.ok, why: c.why });
+      return c.ok ? x : null;
+    } catch (e) { if (debug) pages.push({ url: it.url, error: e.message }); return null; }
+  }));
+  return { items: got.filter(Boolean), read: pick.length, pages };
+}
 module.exports.SOURCES = SOURCES;
 module.exports.cardsFromPage = cardsFromPage;
 module.exports.readSource = readSource;

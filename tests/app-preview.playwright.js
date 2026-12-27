@@ -14,7 +14,7 @@ const REAL = ['https://djvas1975.github.io/yumyumtumtum/', 'https://yumyumtumtum
 const PREVIEWS = ['https://yumyumtumtum-git-redesign-05a-yumyumtumtum.vercel.app/', 'https://yumyumtumtum-k5ihtffz8-yumyumtumtum.vercel.app/', 'https://claude-artifact-copy.example.net/'];
 const FILE = f => { const p = path.join(R, f); return fs.existsSync(p) && fs.statSync(p).isFile() ? fs.readFileSync(p) : null; };
 const TYPE = f => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webmanifest') ? 'application/manifest+json' : f.endsWith('.png') ? 'image/png' : 'text/html';
-const ideas = n => JSON.stringify({ ok: true, items: Array.from({ length: n }, (_, i) => ({ title: 'Test Idea ' + i, url: 'https://www.example.com/idea-' + i + '/', image: '', source: 'example', sourceName: 'Example' })) });
+const ideas = n => JSON.stringify({ ok: true, items: Array.from({ length: n }, (_, i) => ({ title: 'Test Idea ' + i, url: 'https://' + require('../lib/quality').SITES[i] + '/idea-' + i + '/', image: '', rating: { value: 4.8, best: 5, count: 240, at: new Date().toISOString() }, source: 'example', sourceName: 'Example' })) });
 const pre = (b, s) => s.indexOf(b) === 0;
 
 // a local plain-http server for the localhost case (no test edits: localhost must come up as a preview)
