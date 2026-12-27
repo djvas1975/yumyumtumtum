@@ -207,16 +207,17 @@ function readRoute(r){
 async function readerOpen(R, meta){
   try {
     if (!meta) throw new Error('That book isn\'t on your shelf anymore.');
-    const f = await bookFile(meta); if (RD !== R) return;
+    const f = await bookFile(meta, false, j => { const m = $('#rd-main .rd-msg'); if (RD === R && m) m.innerHTML = '<span class="spin sm"></span><b>Getting ' + esc(j.t) + ' from OneDrive</b><span>' + dlSay(j) + '</span><button class="btn ghost" data-act="back">Cancel</button>'; }); if (RD !== R) return;
+    meta = R.meta = bookOf(meta.id) || meta;
     const b = await openEngine(meta.k, f); if (RD !== R) { b.close(); return; }
-    R.b = b; R.s = Math.max(0, Math.min(b.n - 1, R.s)); if (typeof b.toc === 'function') b.toc().then(t => { b.toc = t; }); putBook(R.id, Object.assign({open:Date.now()}, meta.n ? {} : {n:b.n}));
-    readerDraw();
+    R.b = b; R.s = Math.max(0, Math.min(b.n - 1, R.s)); if (typeof b.toc === 'function') b.toc().then(t => { b.toc = t; }); const fresh = !meta.n; putBook(R.id, Object.assign({open:Date.now()}, meta.n ? {} : {n:b.n}));
+    readerDraw(); if (fresh && meta.od) bookLearn(R.id, null, b);
   } catch (e) {
-    if (RD !== R) return;
-    $('#rd-main').innerHTML = '<div class="rd-msg err"><h2>' + (e.signin ? 'Sign in to OneDrive' : e.pick ? 'The file isn\'t on this device' : 'This book didn\'t open') + '</h2><p>' + esc(e.pick ? 'Your place and bookmarks are here, but the book\'s file is on your other device. Add the same file here to read it.' : e.message) + '</p>' + (e.pick ? '<button class="btn primary" data-act="rdpick">Choose the file</button>' : e.signin ? '<button class="btn primary" data-act="rdod">OneDrive</button>' : '') + '<button class="btn ghost" data-act="back">Back</button></div>'; $('#reader').classList.add('rd-err');
+    if (RD !== R || isStop(e)) return;
+    $('#rd-main').innerHTML = '<div class="rd-msg err"><h2>' + (e.signin ? 'Sign in to OneDrive' : e.other ? 'It\'s in another OneDrive' : e.gone ? 'It\'s not in OneDrive anymore' : e.pick ? 'The file isn\'t on this device' : 'This book didn\'t open') + '</h2><p>' + esc(e.pick ? 'Your place and bookmarks are here, but the book\'s file is on your other device. Add the same file here to read it.' : e.message) + '</p>' + (e.pick ? '<button class="btn primary" data-act="rdpick">Choose the file</button>' : e.signin || e.other ? '<button class="btn primary" data-act="rdod">OneDrive</button>' : '') + '<button class="btn ghost" data-act="back">Back</button></div>'; $('#reader').classList.add('rd-err');
   }
 }
-function readerClose(){ const R = RD; if (!R) return; readerSave(); RD = null; if (R.wake) { try { R.wake.release(); } catch (e) {} } if (R.b) { try { R.b.close(); } catch (e) {} } LIB.tmp.clear(); const e = readerEl(); e.hidden = true; e.innerHTML = ''; e.className = ''; if ($('#sheet').hidden) document.documentElement.classList.remove('locked'); }
+function readerClose(){ const R = RD; if (!R) return; if (LIB.dl && LIB.dl.id === R.id && !LIB.dl.keep) LIB.dl.ctl.abort(); readerSave(); RD = null; if (R.wake) { try { R.wake.release(); } catch (e) {} } if (R.b) { try { R.b.close(); } catch (e) {} } LIB.tmp.clear(); const e = readerEl(); e.hidden = true; e.innerHTML = ''; e.className = ''; if ($('#sheet').hidden) document.documentElement.classList.remove('locked'); }
 const readerAt = R => R.b ? (R.b.mode === 'pages' ? (R.b.n > 1 ? R.s / (R.b.n - 1) : 1) : (R.s + R.f) / R.b.n) : 0;
 function readerSave(){ const R = RD; if (!R || !R.b || !R.moved) return; R.moved = false; const last = R.b.mode === 'pages' ? R.s + (R.spread || 1) >= R.b.n : R.s === R.b.n - 1 && (R.pages || 1) - (R.pg || 0) <= 1; putSettings({['bp:' + R.id]:{s:R.s, f:+R.f.toFixed(4), p:last ? 1 : +readerAt(R).toFixed(4), at:Date.now()}}); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) readerSave(); else if (RD) readerWake(); });
