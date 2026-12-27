@@ -88,7 +88,8 @@ const A = {
   fyfx: t => fySet(t.dataset.g, t.dataset.v, false),
   fyfclear: () => fyClear(),
   fymore: () => { DISC.fshown += 24; redrawDiscover(); },
-  homelane: t => { HOME_LANE = t.dataset.k; refresh(); },
+  homef: t => { HOME_F = t.dataset.k; refresh(); },
+  theme: t => setTheme(t.dataset.k),
   holhub: t => go({name:'hol', key:'_all', ht:t.dataset.ht}),
   uwopen: () => { DISC.uw = true; loadCook(COOK.error ? true : false); redrawDiscover(); },
   dmorel: t => moreLike(t.dataset.id, true),
@@ -139,7 +140,7 @@ const A = {
   shareapp: () => shareApp(),
   swapnote: t => saveSwapNote(t.dataset.id, +t.dataset.i),
   seelist: t => go({name:'list', lview:'recipe', focus:t.dataset.id}),
-  tolist: t => { const r = Store.recipes.get(t.dataset.id || cur().id); if (r) openToList({id:r.id, title:r.title, ingredients:scaledLines(r, scaleOf(r.id))}); },
+  tolist: t => { const r = Store.recipes.get(t.dataset.id || cur().id); if (r) openToList(listFrom(r)); },
   tolistp: t => { const it = DISC.byId.get(t.dataset.id); const st = it && DISC.read.get(normUrl(it.url)); if (st && st.j) openToList({title:(st.j.title || it.title), ingredients:st.j.ingredients}); },
   tladd: () => tlAdd(),
   listmenu: () => listMenu(),
@@ -169,7 +170,7 @@ document.addEventListener('click', e => {
   if (d.dfind) { go({name:'discover', key:'q:' + d.dfind}); return; }
   if (d.fav) { e.preventDefault(); toggleFav(d.fav); return; }
   if (d.open) { go({name:'recipe', id:d.open}); return; }
-  if (d.tab) { if (cur().name === d.tab && stack.length === 1) { window.scrollTo({top:0, behavior:'smooth'}); return; } go({name:d.tab, tab:d.tab === 'cook'}); return; }
+  if (d.tab) { if (cur().name === d.tab && (stack.length === 1 || d.tab === 'me' || d.tab === 'inbox')) { window.scrollTo({top:0, behavior:'smooth'}); return; } go({name:d.tab, tab:d.tab === 'cook' || d.tab === 'discover'}); return; }
   if (d.go) { go({name:d.go, focus:d.focus === '1'}); return; }
   if (d.col) { go({name:'col', id:d.col}); return; }
   if (d.hf) { S = SEARCH_DEFAULT(); const p = d.hf.split(':'); toggleF(p[0], p[1]); go({name:'search'}); return; }

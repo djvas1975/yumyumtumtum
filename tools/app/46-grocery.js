@@ -68,7 +68,7 @@ function gitemHTML(x){
     + '<button class="gx" data-grm="' + esc(x.id) + '" aria-label="Remove ' + esc(x.name) + '">' + icon('x') + '</button></div>';
 }
 V.list = (rt) => {
-  return '<header class="topbar"><div class="wrap headrow"><h1 class="title">Grocery list</h1><button class="iconbtn" data-act="listmenu" aria-label="List options">' + icon('more') + '</button></div></header>'
+  return rootHead('Grocery list', '', '<button class="iconbtn" data-act="listmenu" aria-label="List options">' + icon('more') + '</button>')
     + '<div class="wrap"><form class="searchbox addbox" id="gform" autocomplete="off">' + icon('plus') + '<input id="gq" type="text" enterkeyhint="done" autocomplete="off" maxlength="200" placeholder="Add milk, paper towels…" aria-label="Add an item"><button type="submit" class="btn sm primary">Add</button></form>'
     + '<div id="glist">' + listBodyHTML(rt) + '</div></div>';
 };
@@ -76,7 +76,7 @@ const listView = rt => rt.lview || Store.settings.listView || 'aisle';
 function gitemsHTML(items){ return items.map(gitemHTML).join(''); }
 function listBodyHTML(rt){
   const all = groceryList(); const todo = all.filter(x => !x.done), done = all.filter(x => x.done);
-  if (!all.length) return '<div class="empty small"><h3>Your list is empty</h3><p>Add things here, or tap <b>Add to grocery list</b> on any recipe. What you already have gets checked off for you.</p></div>';
+  if (!all.length) return '<div class="empty small"><h3>Your list is empty</h3><p>Add things here, or tap <b>Add to list</b> on any recipe. What you already have gets checked off for you.</p></div>';
   const withRecipes = all.some(x => (x.recipes || []).length);
   const v = withRecipes ? listView(rt) : 'aisle';
   let h = '<p class="gsum">' + plural(todo.length, 'thing') + ' to get' + (done.length ? ' · ' + done.length + ' in the cart' : '') + '</p>';
@@ -122,7 +122,7 @@ function openToList(o){
   const P = myPantry(); const onList = groceryList().filter(x => !x.done);
   let extra = false;
   const rows = [];
-  (o.ingredients || []).forEach(line => {
+  (o.ingredients || []).forEach((line, li) => {
     const l = String(line || '').trim(); if (!l) return;
     if (/^##\s/.test(l)) { extra = EXTRA_HEAD.test(l); rows.push({head:l.slice(3)}); return; }
     const r = readIngredient(l, extra);
@@ -132,7 +132,7 @@ function openToList(o){
     const name = r.ids.length ? r.ids.map(id => foodName(l, id)).join(r.alt ? ' or ' : ' and ') : capWord(r.core || l);
     const listed = onList.some(x => (food && x.food === food && food.indexOf('x:') !== 0) || x.name.toLowerCase() === name.toLowerCase());
     const sw = !have && swapFor(l); const so = sw && sw.o.find(o => swapHave(o, P));
-    rows.push({line:l, food:food, name:name, have:have, listed:listed, optional:r.optional, spice:r.ids.length && r.ids.every(id => SPICE.has(id)), add:!have && !listed && !r.optional, swap:so ? so.t : ''});
+    rows.push({line:(o.shown && o.shown[li]) || l, food:food, name:name, have:have, listed:listed, optional:r.optional, spice:r.ids.length && r.ids.every(id => SPICE.has(id)), add:!have && !listed && !r.optional, swap:so ? so.t : ''});
   });
   TL = {rows:rows, recipe:{id:o.id || '', title:o.title || ''}};
   openSheet(toListHTML(), {full:true, label:'Add to grocery list'});

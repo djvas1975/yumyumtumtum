@@ -126,14 +126,14 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
   ok(await waitState(p, 'ready'), 'the reader reads it in the background -> Ready');
   await p.waitForTimeout(300);
   ok(/Ready/.test(await p.$eval('.ibitem', e => e.textContent)) && /TikTok · 4 ingredients, 3 steps/.test(await p.$eval('.ibitem', e => e.textContent)), 'it shows Ready, the app and the counts');
-  ok((await p.$eval('#ybadge', e => !e.hidden && e.textContent)) === '1', 'the Yums tab shows 1');
+  ok((await p.$eval('#hbadge', e => !e.hidden && e.textContent)) === '1', 'the Inbox button on top shows 1 (3.0)');
   ok((await recipes(p)).length === n0, 'nothing is saved yet');
   await p.screenshot({ path: path.join(SP, '1-ready.png') });
   await p.click('.ibitem [data-act="ibsave"]'); await p.dblclick('.ibitem [data-act="ibsave"]').catch(() => {}); await p.waitForTimeout(800);
   let rs = await recipes(p);
   const carn = rs.filter(r => r.title === 'Crispy Air Fryer Carnitas');
   ok(carn.length === 1 && carn[0].ing === 4 && carn[0].steps === 3 && carn[0].platform === 'tiktok' && carn[0].found === 'inbox', 'Save files it once, with its ingredients and steps -> ' + JSON.stringify(carn));
-  ok((await items(p)).length === 0 && (await p.$eval('#ybadge', e => e.hidden)), 'the Inbox and the badge are empty again');
+  ok((await items(p)).length === 0 && (await p.$eval('#hbadge', e => e.hidden)), 'the Inbox and the badge are empty again');
   // the same link twice: one item
   await share(p, { text: 'https://example.com/pozole/' });
   await share(p, { text: 'Pozole! https://example.com/pozole/' });

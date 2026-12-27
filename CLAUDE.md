@@ -6,7 +6,8 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
+**Branch `yumyum-3.0` (not merged or released) is the 3.0 interface rebuild; read "YumYum 3.0" below first.** Live is 2.9.3 (`main`, `1109305`, Dec 25, 2026).
+Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
 sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
 2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
@@ -258,6 +259,38 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 for live checks. WebFetch drops query params named `src` or `t` and long base64-looking
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
+
+## YumYum 3.0: the interface rebuild (branch `yumyum-3.0`, started Dec 26, 2026; NOT merged, NOT released)
+Cut from `batch-4` (`2952617` = 2.9.3 plus the CSS fixes M-3 and M-4). Design and rules: ChatGPT's handoff and four mockups,
+`qa/3.0/` on `ci-verify`; status and open questions: `qa/HANDOFF.md` there. Dave approved the dark cookbook look, a Discover tab
+of its own, his saved sources and YouTube creators' websites in Discover, and Weight. `APP_VER` is 3.0.0.N, N going up with each
+preview build. **No merge or production deploy without Dave's OK after ChatGPT's review and the backup/rollback gate.**
+The data, sync, reader, Inbox, print and API code is unchanged; no saved recipe changes shape. Two settings are new to
+Weight: `settings.units` can be `'weight'` (2.9.3 and older show that as As written) and `settings.weightUnit` `'g'|'oz'`.
+- **Look** (01-styles.css: the tokens on top, and the "3.0" block at the end): dark by default. Me > Appearance: Dark, Light, Match
+  phone (localStorage `yyt-theme`, this device only, set in 00-head.html before the first paint). `--fill` is the orange behind
+  white text (4.8:1), `--chili` the orange for text, `--edge` control outlines. Headings: Source Serif 4 (Google Fonts, Georgia
+  offline). Recipes with no photo get a quiet drawing.
+- **Places** (`navHTML`, `rootHead`): Home, Recipes (route `yums`), Discover, List, Cook. Add, Inbox and Me are in the bar on top; on tablets
+  in the side rail. Search, Me and the Inbox open on top of the stack, so Back returns. Timers: Cook, every recipe, the rail.
+- **Home** (`V.home`): search, quick filters (`HOME_F`), collections, recently saved, Continue cooking. No ideas and no network
+  requests. Holidays & seasons moved to Recipes; categories and cuisines were already there.
+- **Recipe page** (`V.recipe`): compact photo; the original's link under the name (`origLink`); sticky tabs that jump and follow
+  the scroll (`recipeTabsNow`; everything stays on one page); Add to list and Start cooking always at the bottom. Rating, I made
+  this, collections and category are under About this recipe.
+- **Weight** (lib/convert.js `weight()`, tests/weight.test.js): scaled once from the recipe's number, then changed, rounded only for show.
+  Order: the recipe's own weight ("1 cup flour (125 g)"), exact weight to weight, then `WEIGHTS` (USDA Home and Garden Bulletin 72,
+  2002, public domain, item numbers in the table), always "about". Anything else stays as written with the reason (`why`):
+  count, food, fluid, measure, multi, tiny. Ounces of a liquid are never taken as weight. US and Metric still use only `STAPLES`.
+  Steps, cooking mode, print and Add to list follow the units chosen (`plainLine`, `listFrom`); the list used to keep the recipe's own.
+- **Discover tab** (67-discover-tab.js, lib/quality.js = `YQual`, tests/quality.test.js): **made-up examples, and only in a preview**; the real app
+  says rated recipes aren't connected yet. They go through the real rules: an approved site, 4.5+ stars, 50+ of the page's own ratings,
+  checked within 30 days, not saved already; nothing guessed or rounded up. The older Discover (no ratings) is one tap below
+  (route `discover` with a key), and is still what Search's New ideas and the tab's search box use.
+- **Next:** ChatGPT's review; a feasibility check of real rated sources (separate gate); then the other screens (Recipes, Search, Add,
+  Inbox, List, Cook, Me), which so far have the new look but not a new layout. Not built: a weight you type in for one ingredient.
+- Tests: tests/weight.test.js, tests/quality.test.js, tests/v3.playwright.js; home, holidays, inbox, video and app-preview .playwright.js follow the
+  moved places. The quick list is every tests/*.test.js.
 
 ## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; released with 0.5b on Dec 23, 2026)
 Part of the redesign plan worked out with ChatGPT (planning and independent QA) and approved step by step by Dave:

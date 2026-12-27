@@ -1,50 +1,59 @@
 /* ---------- views ---------- */
 const V = {};
+// 3.0: the bar on top of the five main screens (Home, Recipes, Discover, List, Cook): Add, the Inbox, and Me. Tablets have
+// these in the side rail, so there it's only the title.
+function rootHead(title, sub, extra){
+  const n = typeof inboxCount === 'function' ? inboxCount() : 0;
+  return '<header class="topbar rootbar"><div class="wrap brandbar">' + LOGO + '<span class="wordmark">YumYum</span><span class="sp"></span>'
+    + '<button class="hbtn add" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
+    + '<button class="hbtn" data-go="inbox" aria-label="Inbox' + (n ? ', ' + n + ' waiting' : '') + '">' + icon('inbox') + '<b class="tbadge" id="hbadge"' + (n ? '' : ' hidden') + '>' + (n > 99 ? '99+' : n) + '</b></button>'
+    + '<button class="hbtn" data-go="me" aria-label="Me and settings">' + icon('user') + '</button></div></header>'
+    + '<div class="wrap roothead"><div><h1 class="title">' + esc(title) + '</h1>' + (sub ? '<p class="ph-sub">' + esc(sub) + '</p>' : '') + '</div>' + (extra || '') + '</div>';
+}
+// Home (3.0) is the cookbook only: search, quick filters, collections, recently saved. Ideas are on Discover; Holidays &
+// seasons, categories and cuisines are on Recipes.
+let HOME_F = '_all';
+const HOME_FS = [['_all', 'All', 'Recently saved'], ['_fav', 'Favorites', 'Favorites'], ['_try', 'Want to try', 'Want to try'], ['_quick', 'Quick meals', '30 minutes or less']];
+function homeCard(r){
+  return '<article class="card hc" data-open="' + esc(r.id) + '" tabindex="0" role="link" aria-label="' + esc(r.title || 'Untitled') + '">' + media(r)
+    + '<button class="heart' + (r.fav ? ' on' : '') + '" data-fav="' + esc(r.id) + '" aria-pressed="' + (!!r.fav) + '" aria-label="' + (r.fav ? 'Remove from Favorites' : 'Add to Favorites') + '">' + icon(r.fav ? 'heartf' : 'heart') + '</button>'
+    + '<div class="card-body"><h3>' + esc(r.title || 'Untitled') + '</h3><p class="meta">' + (r.time ? icon('clock') + esc(fmtTime(r.time)) : esc(srcLabel(r))) + '</p></div></article>';
+}
+// your own collections first, then your biggest cuisines and categories, each with a photo from it
+function homeCollections(all){
+  const mine = all.filter(r => !r.sample), out = customCols().map(c => ({id:c.id, name:c.name, items:colItems(c.id)})).filter(x => x.items.length);
+  const auto = CUISINE_TILES.map(t => ({id:'cui:' + t[0], name:t[0], items:mine.filter(r => inCuisine(r, t[0]))}))
+    .concat(CATS.map(c => ({id:'cat:' + c[0], name:c[1], items:mine.filter(r => catsOf(r).indexOf(c[0]) >= 0)}))).filter(x => x.items.length > 1).sort((a, b) => b.items.length - a.items.length);
+  auto.forEach(x => { if (out.length < 8 && !out.some(y => y.name.toLowerCase() === x.name.toLowerCase())) out.push(x); });
+  if (!out.length) return '';
+  return '<section class="sec"><div class="sec-h"><h2>Collections</h2><button class="link" data-tab="yums">See all</button></div><div class="row scroll-x hcols" data-sx="hcols">'
+    + out.slice(0, 8).map(x => { const s = sorted(x.items, 'new'), pic = s.find(r => photoSrc(r)); return '<button class="cuis" data-col="' + esc(x.id) + '" aria-label="' + esc(x.name) + ', ' + plural(x.items.length, 'recipe') + '">' + artHTML(artFor(s[0])) + (pic ? imgHTML(pic) : '') + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.name) + '</b></span></button>'; }).join('') + '</div></section>';
+}
 V.home = () => {
   const all = sorted(list(), 'new');
-  const head = '<header class="topbar"><div class="wrap brandbar">' + LOGO + '<span class="wordmark"><span class="y">Yum</span>Yum</span><button class="iconbtn tbtn" data-act="timers" aria-label="Timers">' + icon('timer') + '</button></div></header>';
-  const greet = '<h1 class="greet">' + esc(greeting()) + '</h1>'
-    + (!(Store.settings.name || '').trim() && !Store.settings.nameSkip ? '<div class="namecard"><b>Welcome to YumYum!</b><span>What should we call you?</span><form id="nameform" class="namerow" autocomplete="off"><input class="inp" id="hname" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name"><button type="submit" class="btn primary sm">Save</button></form><button class="linkbtn sm" data-act="noname">Skip</button></div>' : '');
-  if (!all.length) return head + '<div class="wrap">' + greet + kitchenCardHTML() + '<div class="empty">' + LOGO + '<h3>Your recipe box is empty</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-go="discover">' + icon('globe') + 'Find new recipes</button>' : '') + '</div></div>';
-  // Batch 2 (A+, signed off Dec 23, 2026): search, three quick actions, Just for you, Holidays & seasons, Recently saved,
-  // Browse your Yums. The old rows (cuisine and category tiles, videos, quick fixes, want to try, cook it again) are in
-  // Yums and in Browse your Yums' chips.
-  const mine = all.filter(r => !r.sample), toBuy = groceryList().filter(x => !x.done).length;
-  return head + '<div class="wrap">' + greet
-    + continueCookHTML()
+  const head = rootHead('Your cookbook');
+  const name = !(Store.settings.name || '').trim() && !Store.settings.nameSkip ? '<div class="namecard"><b>Welcome to YumYum!</b><span>What should we call you?</span><form id="nameform" class="namerow" autocomplete="off"><input class="inp" id="hname" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name"><button type="submit" class="btn primary sm">Save</button></form><button class="linkbtn sm" data-act="noname">Skip</button></div>' : '';
+  if (!all.length) return head + '<div class="wrap">' + name + '<div class="empty">' + LOGO + '<h3>Your cookbook is empty</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-tab="discover">' + icon('compass') + 'Find new recipes</button>' : '') + '</div></div>';
+  const f = HOME_FS.find(x => x[0] === HOME_F) || HOME_FS[0], items = f[0] === '_all' ? all : sorted(colItems(f[0]), 'new');
+  return head + '<div class="wrap">' + name + continueCookHTML()
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
-    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search ' + plural(all.length, 'Yum') + (canRead() ? ' or find new ones' : '') + '</span></button>'
-    + '<button class="bs-ing" data-go="cook">Ingredients</button></div>'
-    + '<div class="qacts"><button class="qa qa-cook" data-go="cook">' + icon('pot') + '<b>What can I cook?</b></button>'
-    + '<button class="qa qa-add" data-act="add">' + icon('plus') + '<b>Save a recipe</b></button>'
-    + '<button class="qa qa-list" data-go="list">' + icon('cart') + '<b>Shopping list' + (toBuy ? ' · ' + toBuy : '') + '</b></button></div>'
-    + homeForYouSec()
-    + homeHolSec(mine)
-    + sec('Recently saved', rowHTML(all.slice(0, 8), false, 'recent').replace('class="row scroll-x"', 'class="row scroll-x mini"'), {col:'_all'})
-    + homeBrowseSec(all)
-    + '</div>';
+    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search your recipes</span></button><button class="bs-ing" data-go="cook">' + icon('pot') + 'Ingredients</button></div>'
+    + '<div class="chips scroll-x hf" data-sx="hf">' + HOME_FS.map(x => '<button class="chip' + (x === f ? ' on' : '') + '" data-act="homef" data-k="' + x[0] + '" aria-pressed="' + (x === f) + '">' + x[1] + '</button>').join('') + '</div>'
+    + (f[0] === '_all' ? homeCollections(all) : '')
+    + '<section class="sec"><div class="sec-h"><h2>' + f[2] + '</h2>' + (items.length ? '<button class="link" data-col="' + f[0] + '">See all' + (items.length > 8 ? ' ' + items.length : '') + '</button>' : '') + '</div>'
+    + (items.length ? '<div class="grid hgrid2">' + items.slice(0, 8).map(homeCard).join('') + '</div>' : '<div class="empty small"><h3>Nothing here yet</h3><p>' + (f[0] === '_fav' ? 'Tap the heart on a recipe to keep it here.' : f[0] === '_quick' ? 'Recipes that take 30 minutes or less show up here.' : 'Recipes you haven\'t made yet show up here.') + '</p></div>')
+    + '</section></div>';
 };
-// Just for you on Home: the first lanes as chips, 4 ideas (8 on a tablet) from the one picked, Refresh and All
-let HOME_LANE = 'picked';
-function homeForYouSec(){
-  if (!canRead()) return '';
-  const f = DISC.feeds.foryou;
-  if (!f || !f.loading) setTimeout(() => loadFeed('foryou'), 0);
-  const items = feedItems('foryou');
-  if (!items.length && f && f.error) return '';
-  let chips = '', cards;
-  if (items.length) {
-    const L = YFor.buildLanes(items, forYouCtx()), lanes = L.lanes.filter(l => !l.lazy && l.items.length).slice(0, 4);
-    const lane = lanes.find(l => l.key === HOME_LANE) || lanes[0];
-    chips = '<div class="chips scroll-x fy-chips" data-sx="fyc">' + lanes.map(l => '<button class="chip' + (l === lane ? ' on' : '') + '" data-act="homelane" data-k="' + esc(l.key) + '" aria-pressed="' + (l === lane) + '">' + esc(l.label) + '</button>').join('') + '</div>';
-    cards = '<div class="grid fyp">' + (lane ? lane.items.slice(0, 8).map(it => dcard(it)).join('') : '') + '</div>';
-    // what Home shows (4 on a phone, 8 on a tablet): Refresh here moves these to the back
-    DISC.shownBy.home = lane ? lane.items.slice(0, innerWidth < 720 ? 4 : 8).map(it => normUrl(it.url)) : [];
-    return '<section class="sec"><div class="sec-h"><h2>Just for you</h2><span class="sec-acts"><button class="iconbtn sm" data-act="fyrefresh" data-s="home" aria-label="Refresh ideas">' + icon('swap') + '</button>'
-      + '<button class="link" data-go="discover">All ' + L.distinct + '</button></span></div>' + chips + cards + edamamNote(lane ? lane.items.slice(0, 8) : []) + '</section>';
-  }
-  return '<section class="sec"><div class="sec-h"><h2>Just for you</h2></div><div class="grid fyp">' + skelCards(4) + '</div></section>';
+function themePanel(){
+  let t = 'dark'; try { t = localStorage.getItem('yyt-theme') || 'dark'; } catch (e) {}
+  return '<section class="panel"><h2>Appearance</h2><div class="seg2" role="radiogroup" aria-label="Appearance">' + [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match phone']].map(x => '<button role="radio" aria-checked="' + (t === x[0]) + '"' + (t === x[0] ? ' class="on"' : '') + ' data-act="theme" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></section>';
 }
+function setTheme(t){
+  try { localStorage.setItem('yyt-theme', t); } catch (e) {}
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  themeBar(); refresh();
+}
+function themeBar(){ const m = $('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
 // one card for holidays (the next one and its countdown), one for the season; each opens its tab of Holidays & seasons
 function homeHolSec(all){
   const now = new Date(), next = HOLIDAYS.map(h => ({h:h, n:holNext(h, now)})).filter(x => x.n).sort((a, b) => a.n.start - b.n.start)[0], se = holSeason(now);
@@ -59,22 +68,7 @@ function homeHolSec(all){
     + '<button class="hsc hsc-hol" data-act="holhub" data-ht="holidays">' + icon('tree') + '<b>Holidays</b><span>' + esc(hl) + '</span></button>'
     + '<button class="hsc hsc-sea" data-act="holhub" data-ht="seasons">' + icon('snow') + '<b>Seasonal</b><span>' + esc(se.season.name + ' · through ' + fmtMD(se.until) + (sc ? ' · ' + sc + ' saved' : '')) + '</span></button></div></section>';
 }
-// Browse your Yums: the biggest categories and cuisine, then the smart lists, then All categories
-function homeBrowseSec(all){
-  const mine = all.filter(r => !r.sample);
-  if (!mine.length) return '';
-  const cats = CATS.map(c => [c[0], c[1], colItems('cat:' + c[0]).length]).filter(c => c[2]).sort((a, b) => b[2] - a[2]).slice(0, 3);
-  // the cuisine with the most recipes, named the way Yums names it (Mexican, Middle Eastern...)
-  const topCu = CUISINE_TILES.map(t => t[0]).map(n => [n, mine.filter(r => inCuisine(r, n)).length]).sort((a, b) => b[1] - a[1])[0];
-  const chips = cats.map(c => ['cat:' + c[0], c[1], c[2]])
-    .concat(topCu && topCu[1] >= 2 ? [['cui:' + topCu[0], topCu[0], colItems('cui:' + topCu[0]).length]] : [])
-    .concat([['_try', 'Want to try', colItems('_try').length], ['_made', 'Cook it again', colItems('_made').length], ['_quick', 'Under 30 min', colItems('_quick').length]])
-    .filter(c => c[2]);
-  return '<section class="sec"><div class="sec-h"><h2>Browse your Yums</h2></div><div class="wrapchips browse">'
-    + chips.map(c => '<button class="chip" data-col="' + esc(c[0]) + '">' + esc(c[1]) + ' · ' + c[2] + '</button>').join('')
-    + '<button class="chip" data-tab="yums">All categories</button></div></section>';
-}
-V.search = () => '<header class="topbar"><div class="wrap"><h1 class="title">Search</h1>'
+V.search = () => '<header class="topbar"><div class="wrap"><div class="pagehead"><button class="iconbtn" data-act="back" aria-label="Back">' + icon('back') + '</button><h1 class="title sm">Search</h1></div>'
   + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
   + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')
   + '<div class="chips scroll-x" id="schips"></div></div></header>'
@@ -84,12 +78,13 @@ V.yums = () => {
   const smart = Object.keys(SMART).map(id => { const s = SMART[id]; return '<button class="smart" data-col="' + id + '"><span class="dot t-' + s.tone + '">' + icon(s.ic) + '</span><span class="sm-t"><b>' + s.name + '</b><span>' + plural(colItems(id).length, 'recipe') + '</span></span></button>'; }).join('');
   const cols = customCols();
   const made = all.filter(r => r.madeCount > 0).length;
-  return '<header class="topbar"><div class="wrap headrow yhead"><div><h1 class="title">Your Yums</h1><p class="ph-sub">' + plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : '') + '</p></div><button class="btn ghost sm" data-act="newcol">' + icon('plus') + 'New</button></div></header>'
+  return rootHead('Recipes', plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : ''), '<button class="btn ghost sm" data-act="newcol">' + icon('plus') + 'New collection</button>')
     + '<div class="wrap">' + inboxSecHTML() + dupPairsHTML()
     + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'recipe') + '</span></button>' : '')
     + '<div class="smartgrid">' + smart + '</div>'
     + '<section class="sec"><div class="sec-h"><h2>Categories</h2></div>' + yumsCatsHTML(all) + '</section>'
     + yumsCuisinesHTML(all)
+    + homeHolSec(all.filter(r => !r.sample))
     + '<section class="sec"><div class="sec-h"><h2>My collections</h2><span class="muted">' + cols.length + '</span></div><div class="colgrid">' + cols.map(colTile).join('') + newColTile() + '</div></section></div>';
 };
 // your saved recipes by kind of dish; the ones with recipes first
@@ -144,21 +139,22 @@ V.recipe = (rt) => {
   const reading = READING.has(r.id);
   const wantsMore = !!r.url && r.platform !== 'none' && !r.sample && !r.igLocked && canRead() && !r.importedAt && (!nIng || !nSteps || !hasOwnPhoto(r));
   const times = [r.prepTime ? 'Prep ' + fmtTime(r.prepTime) : '', r.cookTime ? 'Cook ' + fmtTime(r.cookTime) : '', r.yieldText && !/^\d+$/.test(r.yieldText) ? 'Makes ' + r.yieldText.replace(/^(makes|yield[s]?:?)\s*/i, '') : ''].filter(Boolean).join(' · ');
-  let h = '<div class="hero">' + media(r, 'hero-media')
-    + '<div class="hero-bar"><button class="circ" data-act="back" aria-label="Back">' + icon('back') + '</button><span class="sp"></span>'
-    + (r.igLocked && r.platform === 'instagram' ? '<a class="circ" href="' + esc(igAppUrl(r.url)) + '"' + igTarget() + ' aria-label="Watch it in Instagram">' + icon('play') + '</a>'
-      : vidOf(r) ? '<button class="circ' + (VP && VP.id === r.id ? ' on' : '') + '" data-act="vplay" data-id="' + esc(r.id) + '" aria-pressed="' + !!(VP && VP.id === r.id) + '" aria-label="' + (VP && VP.id === r.id ? 'Close the video' : 'Play the video') + '">' + icon('play') + '</button>' : '')
-    + '<button class="circ" data-act="timers" aria-label="Timers">' + icon('timer') + '</button>'
-    + '<button class="circ' + (r.fav ? ' on' : '') + '" data-fav="' + esc(r.id) + '" aria-pressed="' + (!!r.fav) + '" aria-label="' + (r.fav ? 'Remove from Favorites' : 'Add to Favorites') + '">' + icon(r.fav ? 'heartf' : 'heart') + '</button>'
-    + '<button class="circ" data-act="more" data-id="' + esc(r.id) + '" aria-label="More options">' + icon('more') + '</button></div></div>';
-  h += '<div class="wrap dbody"><p class="eyebrow"><span class="pchip">' + icon(p.ic) + esc(p.name) + '</span>' + (src && src !== p.name ? '<span class="src">' + esc(src) + '</span>' : '') + '</p>'
+  const orig = origLink(r);
+  // 3.0: a bar with back, video, timers, favorite and more; a compact photo; name, time, servings and source; then the
+  // tabs. Ingredients, Directions and Cookware stay on one page (the tabs jump and follow along), so nothing is hidden.
+  let h = '<header class="topbar rbar"><div class="wrap brandbar"><button class="hbtn" data-act="back" aria-label="Back">' + icon('back') + '</button><span class="sp"></span>'
+    + (r.igLocked && r.platform === 'instagram' ? '<a class="hbtn circ" href="' + esc(igAppUrl(r.url)) + '"' + igTarget() + ' aria-label="Watch it in Instagram">' + icon('play') + '</a>'
+      : vidOf(r) ? '<button class="hbtn circ' + (VP && VP.id === r.id ? ' on' : '') + '" data-act="vplay" data-id="' + esc(r.id) + '" aria-pressed="' + !!(VP && VP.id === r.id) + '" aria-label="' + (VP && VP.id === r.id ? 'Close the video' : 'Play the video') + '">' + icon('play') + '</button>' : '')
+    + '<button class="hbtn circ" data-act="timers" aria-label="Timers">' + icon('timer') + '</button>'
+    + '<button class="hbtn circ' + (r.fav ? ' on' : '') + '" data-fav="' + esc(r.id) + '" aria-pressed="' + (!!r.fav) + '" aria-label="' + (r.fav ? 'Remove from Favorites' : 'Add to Favorites') + '">' + icon(r.fav ? 'heartf' : 'heart') + '</button>'
+    + '<button class="hbtn circ" data-act="more" data-id="' + esc(r.id) + '" aria-label="More options">' + icon('more') + '</button></div></header>';
+  h += '<div class="wrap dbody"><div class="hero">' + media(r, 'hero-media') + '</div>'
     + '<h1 class="dtitle">' + esc(r.title || 'Untitled') + '</h1>'
-    + (byline ? '<p class="byline">' + esc(byline) + '</p>' : '')
-    + (r.description ? '<p class="desc" data-act="desc">' + esc(r.description) + '</p>' : '')
-    + (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples from the Me tab.</p>' : '')
-    + '<div class="stats">' + stat(timeShort(r.time), 'Total time') + stat(r.servings || '—', 'Servings') + stat(nIng || '—', 'Ingredients') + stat(r.madeCount || 0, 'Times made') + '</div>'
+    + '<p class="rmeta">' + [r.time ? icon('clock') + esc(fmtTime(r.time)) : '', r.servings ? icon('user') + esc(/^\d+$/.test(String(r.servings)) ? plural(+r.servings, 'serving') : r.servings) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('') + '</p>'
     + (times ? '<p class="subtimes">' + esc(times) + '</p>' : '')
-    + (nSteps ? '<button class="btn primary wide startcook" data-act="cookstart" data-id="' + esc(r.id) + '">' + icon('pot') + (cookState() && cookState().id === r.id ? 'Continue cooking' : 'Start cooking') + '</button>' : '')
+    + '<div class="eyebrow"><span class="pchip">' + icon(p.ic) + esc(p.name) + '</span>' + (src && src !== p.name ? '<span class="src">' + esc(src) + '</span>' : '') + (byline ? '<span class="src">' + esc(byline) + '</span>' : '') 
+    + (orig || r.notes ? '<div class="rlinks">' + (orig ? '<a class="rlink" href="' + esc(orig.href) + '"' + orig.attrs + '>' + esc(orig.a + ' ' + orig.b) + icon('ext') + '</a>' : '') + (orig && orig.noLink ? '<button class="rlink" data-act="edit" data-id="' + esc(r.id) + '" aria-label="Add the post’s link">' + icon('link') + 'Add its link</button>' : '') + (r.notes ? '<button class="rlink" data-jump="sec-notes">' + icon('edit') + 'My notes</button>' : '') + '</div>' : '') + '</div>'
+    + (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples in Me.</p>' : '')
     + recipeReviewHTML(r);
   if (wantsMore) {
     const vid = isVideo(r);
@@ -167,16 +163,12 @@ V.recipe = (rt) => {
       + '</span></div><button class="btn primary sm" data-act="getdetails" data-id="' + esc(r.id) + '"' + (reading ? ' disabled' : '') + '>' + (reading ? '<span class="spin sm"></span>Reading' : 'Get it') + '</button></div>';
     if (CP_FAIL.has(r.id) && !reading) h += copyCardHTML('recipe', r.id);
   }
-  h += '<div class="rate"><span class="lbl2">Your rating</span><div class="stars">' + stars + '</div></div>'
-    + catLineHTML(r) + '<div class="duo"><button class="btn made" data-act="made">' + icon('pot') + (r.madeCount ? 'Made it again' : 'I made this') + '</button><button class="btn ghost" data-act="addto" data-id="' + esc(r.id) + '">' + icon('folder') + 'Collections</button></div>';
   const KH = toolsFor(r), GE = gearFor(r);
-  const jumps = [['sec-ing', 'Ingredients', nIng], ['sec-steps', 'Directions', nSteps], ['sec-tips', 'Notes & tips', tips.length], ['sec-equip', 'Cookware', GE.length + KH.tools.length + KH.extra.length + KH.temps.length], ['sec-nut', 'Nutrition', nut.length]].filter(x => x[2]);
-  if (jumps.length > 1) h += '<div class="jumps scroll-x">' + jumps.map(x => '<button class="chip" data-jump="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  h += '<!--rtabs-->';
   // ingredients
   const SW = nIng ? ingSwaps(ing) : [];
   if (nIng) h += '<div class="block" id="sec-ing"><h2>Ingredients <span class="muted">' + nIng + '</span>' + (scaleOf(r.id) !== 1 ? '<button class="linkbtn sm svorig" data-act="svorig">Show original</button>' : '') + '</h2>' + svHTML(r) + aiNoteHTML(r) + (hasKitchen() ? khaveHTML(kitchenMatch(r)) + swapNowHTML(SW) : '') + '<ul class="ing">'
     + ingRowsHTML(r, checked, SW) + '</ul>'
-    + '<button class="btn ghost wide tolist" data-act="tolist" data-id="' + esc(r.id) + '">' + icon('cart') + 'Add to grocery list</button>'
     + onListHTML(r)
     + (r.captionCut ? cutNote(r) : '') + '</div>';
   else if (!wantsMore) h += '<div class="block" id="sec-ing"><h2>Ingredients</h2><button class="addrow" data-act="edit" data-id="' + esc(r.id) + '">' + icon('plus') + 'Add the ingredients, or paste the recipe text</button></div>';
@@ -207,21 +199,44 @@ V.recipe = (rt) => {
   if (r.caption && (nIng || nSteps)) h += '<details class="block capbox"><summary>Full caption<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.caption) + '</p></details>';
   if (r.speech && nSteps) h += '<details class="block capbox"><summary>What they said in the video<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.speech) + '</p></details>';
   if (r.recipeUrl && r.platform !== 'web') h += '<div class="block"><a class="addrow" href="' + esc(r.recipeUrl.replace(/#.*$/, '') + (r.anchor ? '#' + encodeURIComponent(r.anchor) : '')) + '" target="_blank" rel="noopener noreferrer">' + icon('ext') + 'Full recipe on ' + esc(hostOf(r.recipeUrl)) + '</a></div>';
-  if (tips.length) h += '<div class="block" id="sec-tips"><h2>Notes, tips &amp; substitutions</h2><ul class="tips">' + tips.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   h += cookwareHTML(KH, GE, checked);
+  if (tips.length) h += '<div class="block" id="sec-tips"><h2>Notes, tips &amp; substitutions</h2><ul class="tips">' + tips.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   if (nut.length) h += '<div class="block" id="sec-nut"><h2>Nutrition</h2><div class="nut">' + nut.map(x => '<div><b>' + esc(x.value) + '</b><span>' + esc(x.label) + '</span></div>').join('') + '</div><p class="hint nutnote">Per serving, as listed by the recipe.</p></div>';
   h += r.notes
-    ? '<div class="block"><h2>My notes</h2><p class="notes">' + esc(r.notes) + '</p></div>'
+    ? '<div class="block" id="sec-notes"><h2>My notes</h2><p class="notes">' + esc(r.notes) + '</p></div>'
     : '<div class="block"><h2>My notes</h2><button class="addrow" data-act="edit" data-id="' + esc(r.id) + '">' + icon('edit') + 'Add a note: swaps, tweaks, who liked it</button></div>';
+  h += '<div class="block" id="sec-about"><h2>About this recipe</h2>' + (r.description ? '<p class="desc" data-act="desc">' + esc(r.description) + '</p>' : '')
+    + '<div class="rate"><span class="lbl2">Your rating</span><div class="stars">' + stars + '</div></div>'
+    + '<div class="duo"><button class="btn made" data-act="made">' + icon('pot') + (r.madeCount ? 'Made it again · ' + r.madeCount : 'I made this') + '</button><button class="btn ghost" data-act="addto" data-id="' + esc(r.id) + '">' + icon('folder') + 'Collections</button></div>' + catLineHTML(r) + '</div>';
   if (cols.length) h += '<div class="block"><h2>In collections</h2><div class="wrapchips">' + cols.map(c => '<button class="chip" data-col="' + esc(c.id) + '">' + icon('folder') + esc(c.name) + '</button>').join('') + '</div></div>';
   if (tags.length) h += '<div class="block"><h2>Tags</h2><div class="wrapchips">' + tags.map(t => '<button class="chip" data-tagq="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div></div>';
   h += '<p class="saved">Saved ' + fmtDate(r.createdAt) + (r.lastMade ? ' · Last made ' + fmtDate(r.lastMade) : '') + (r.cuisine ? ' · ' + esc(r.cuisine) : '') + (site && r.platform === 'web' ? ' · Recipe from ' + esc(site) : '') + '</p></div>';
-  const shotHome = !r.url && r.shot && r.shot.creator && profileUrl(r.shot);
-  if (shotHome) h += '<div class="cta-bar"><div class="cta-in"><a class="btn primary" href="' + esc(r.shot.app === 'instagram' ? igAppUrl(shotHome) : shotHome) + '"' + (r.shot.app === 'instagram' ? igTarget() : ' target="_blank" rel="noopener noreferrer"') + '><span class="cta-t"><small>See ' + esc(r.shot.creator) + ' on</small><b>' + esc(PLAT[r.shot.app].name) + '</b></span>' + icon('ext') + '</a><button class="btn ghost sq" data-act="edit" data-id="' + esc(r.id) + '" aria-label="Add the post’s link">' + icon('link') + '</button></div></div>';
-  if (r.url && r.platform === 'instagram') h += '<div class="cta-bar"><div class="cta-in"><a class="btn primary" href="' + esc(igAppUrl(jumpUrl(r))) + '"' + igTarget() + '><span class="cta-t"><small>' + esc(cta[0]) + '</small><b>' + esc(cta[1]) + '</b></span>' + icon('ext') + '</a><button class="btn ghost sq" data-act="copylink" data-id="' + esc(r.id) + '" aria-label="Copy link">' + icon('copy') + '</button></div></div>';
-  else if (r.url) h += '<div class="cta-bar"><div class="cta-in"><a class="btn primary" href="' + esc(jumpUrl(r)) + '" target="_blank" rel="noopener noreferrer"><span class="cta-t"><small>' + esc(cta[0]) + '</small><b>' + esc(cta[1]) + '</b></span>' + icon('ext') + '</a><button class="btn ghost sq" data-act="copylink" data-id="' + esc(r.id) + '" aria-label="Copy link">' + icon('copy') + '</button></div></div>';
-  return h;
+  // the tabs, for the parts this recipe has
+  const tabs = [['sec-ing', 'Ingredients'], ['sec-steps', 'Directions'], ['sec-equip', 'Cookware']].filter(x => h.indexOf('id="' + x[0] + '"') >= 0);
+  h = h.replace('<!--rtabs-->', () => tabs.length > 1 ? '<nav class="rtabs" aria-label="Parts of the recipe">' + tabs.map((x, i) => '<button class="chip' + (i ? '' : ' on') + '" data-jump="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav>' : '');
+  // always in reach: Add to list, and Start cooking (or the original, when there are no steps to cook from)
+  const main = nSteps ? '<button class="btn primary startcook" data-act="cookstart" data-id="' + esc(r.id) + '">' + icon('pot') + (cookState() && cookState().id === r.id ? 'Continue cooking' : 'Start cooking') + '</button>'
+    : orig ? '<a class="btn primary" href="' + esc(orig.href) + '"' + orig.attrs + '><span class="cta-t"><small>' + esc(orig.a) + '</small><b>' + esc(orig.b) + '</b></span>' + icon('ext') + '</a>'
+    : '<button class="btn primary" data-act="edit" data-id="' + esc(r.id) + '">' + icon('edit') + 'Add the directions</button>';
+  return h + '<div class="cta-bar"><div class="cta-in">' + (nIng ? '<button class="btn ghost tolist" data-act="tolist" data-id="' + esc(r.id) + '">' + icon('listck') + 'Add to list</button>' : '') + main + '</div></div>';
 };
+// where the recipe came from: {href, attrs, a, b} ("Watch on" "TikTok"), or null for your own recipe
+function origLink(r){
+  const blank = ' target="_blank" rel="noopener noreferrer"', cta = ctaParts(r);
+  if (r.url && r.platform === 'instagram') return {href:igAppUrl(jumpUrl(r)), attrs:igTarget(), a:cta[0], b:cta[1]};
+  if (r.url) return {href:jumpUrl(r), attrs:blank, a:cta[0], b:cta[1]};
+  const home = r.shot && r.shot.creator && profileUrl(r.shot);
+  return home ? {href:r.shot.app === 'instagram' ? igAppUrl(home) : home, attrs:r.shot.app === 'instagram' ? igTarget() : blank, a:'See ' + r.shot.creator + ' on', b:PLAT[r.shot.app].name, noLink:true} : null;
+}
+// the tab for the part you're reading is lit
+function recipeTabsNow(){
+  const b = $$('.rtabs [data-jump]'); if (!b.length) return;
+  const y = ($('.rtabs').getBoundingClientRect().bottom || 0) + 40; let on = b[0];
+  b.forEach(x => { const el = document.getElementById(x.dataset.jump); if (el && el.getBoundingClientRect().top <= y) on = x; });
+  if (innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && window.scrollY > 0 && document.getElementById(b[b.length - 1].dataset.jump).getBoundingClientRect().top < innerHeight) on = b[b.length - 1];
+  b.forEach(x => { x.classList.toggle('on', x === on); if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+}
+window.addEventListener('scroll', () => { if (cur().name === 'recipe') recipeTabsNow(); }, {passive:true});
 V.me = () => {
   const all = list();
   const vids = all.filter(isVideo).length;
@@ -235,10 +250,11 @@ V.me = () => {
       ? (onPhone() ? ['Saved on this phone', 'Your recipes and photos are stored right on this phone and work without internet. ' + (CLOUD.on ? 'Sync & backup keeps a copy in your private storage too, and the same recipes on your other devices.' : 'Turn on Sync & backup (or download a backup now and then) so nothing gets lost if the phone does.')] : ['Saved on this device only', 'Recipes live in this browser. Download a backup now and then so nothing gets lost.'])
       : ['Connecting', 'Loading your recipe box.'];
   const mini = (n, l) => '<div><b>' + n + '</b><span>' + l + '</span></div>';
-  return '<header class="topbar"><div class="wrap headrow"><h1 class="title">Me</h1></div></header><div class="wrap">'
+  return backBar('<div class="ph-t"><h1 class="title sm">Me</h1><p class="ph-sub">Settings, sync and backup</p></div>') + '<div class="wrap">'
     + '<div class="profile"><div class="avatar" aria-hidden="true">' + esc((nm.trim().charAt(0) || 'Y').toUpperCase()) + '</div><div class="field"><label class="lbl" for="myname">Your name</label><input class="inp" id="myname" maxlength="40" value="' + esc(nm) + '" autocomplete="given-name"></div></div>'
     + '<div class="statrow">' + mini(all.length, 'Recipes') + mini(Store.cols.size, 'Collections') + mini(vids, 'Videos') + mini(cooked, 'Times cooked') + '</div>'
     + (installEvt ? '<section class="panel"><h2>Put it on your home screen</h2><p>Installs YumYum as an app with its own icon. It also shows up when you tap Share in TikTok, Instagram, YouTube, or Chrome.</p><div class="acts"><button class="btn primary" data-act="install">' + icon('download') + 'Install app</button></div></section>' : '')
+    + themePanel()
     + tastePanel()
     + kitchenPanel()
     + geminiPanel()
@@ -250,7 +266,7 @@ V.me = () => {
     + (canBackup ? '' : '<p class="hint">Downloading a backup is not available in this view yet.</p>') + '</section>'
     + (hasEx ? '<section class="panel"><h2>Example recipes</h2><p>The recipes marked Example are here so you can see how things work. Remove them when you\'re ready to start fresh. Your own recipes stay put.</p><div class="acts"><button class="btn ghost" data-act="rmexamples">' + icon('trash') + 'Remove examples</button></div></section>' : '')
     + '<section class="panel"><h2>' + mode[0] + '</h2><p>' + mode[1] + '</p></section>'
-    + '<p class="ver">YumYum · version ' + APP_VER + (PREVIEW ? ' (0.5b preview)' : '') + '</p></div>';
+    + '<p class="ver">YumYum · version ' + APP_VER + (PREVIEW ? ' (preview)' : '') + '</p></div>';
 };
 function missingHTML(msg){ return backBar('') + '<div class="wrap"><div class="empty"><h3>' + esc(msg) + '</h3><button class="btn primary" data-tab="home">Go to Home</button></div></div>'; }
 

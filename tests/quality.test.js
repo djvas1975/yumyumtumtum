@@ -1,0 +1,22 @@
+// Discover's acceptance rules (3.0, lib/quality.js). Run: node tests/quality.test.js
+const Q = require('../lib/quality.js');
+let n = 0, fails = 0;
+const eq = (a, b, m) => { n++; if (a !== b) { fails++; console.log('FAIL ' + m + ' -> got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b)); } };
+const now = Date.parse('2026-12-26T12:00:00Z'), at = '2026-12-20T00:00:00Z', O = { approved: ['good.example'], now };
+const it = (rating, x) => Object.assign({ url: 'https://www.good.example/chile-verde/', title: 'Chile Verde', rating: Object.assign({ value: 4.8, count: 180, at }, rating) }, x);
+const why = (i, o) => { const r = Q.check(i, Object.assign({}, O, o)); return r.ok ? 'ok' : r.why; };
+eq(why(it()), 'ok', 'good'); eq(why(it({ value: 4.5, count: 50 })), 'ok', 'exactly on the line');
+eq(why(it({ value: 4.49 })), 'low', '4.49 is not rounded up'); eq(why(it({ value: 5, count: 49 })), 'few', '49 ratings');
+eq(why(it({ count: undefined })), 'count', 'no count'); eq(why(it({ count: undefined, reviewCount: 900 })), 'count', 'reviews are not ratings'); eq(why(it({ count: '1.2K' })), 'count', '"1.2K" is not guessed');
+eq(why(it({ value: undefined })), 'rating', 'unrated'); eq(why({ url: 'https://good.example/a', likes: 90000 }), 'rating', 'likes are not stars');
+eq(why(it({ value: 9.2, best: 10 })), 'ok', '9.2 of 10'); eq(why(it({ value: 8.9, best: 10 })), 'low', '8.9 of 10 is 4.45'); eq(why(it({ value: 96, best: 100 })), 'ok', 'percent');
+eq(why(it({ value: 4.8, best: 7 })), 'rating', 'unknown scale'); eq(why(it({ value: 9, best: 5 })), 'rating', 'more than its own best'); eq(why(it({ value: '4.8', count: '180' })), 'ok', 'numbers as text');
+eq(why(it({ at: '2026-10-01T00:00:00Z' })), 'stale', 'too old'); eq(why(it({ at: undefined })), 'stale', 'no date'); eq(why(it({ at: '2027-03-01T00:00:00Z' })), 'stale', 'from the future');
+for (const u of ['http://127.0.0.1/a', 'http://localhost/a', 'https://10.0.0.5/a', 'http://[::1]/a', 'file:///etc/passwd', 'javascript:alert(1)', 'https://good.example:8443/a', 'https://me:pw@good.example/a', 'http://db.internal/a', '', null]) eq(why(it({}, { url: u })), 'link', 'refused address ' + u);
+eq(why(it({}, { url: 'https://good.example.evil.example/a' })), 'source', 'look-alike'); eq(why(it({}, { url: 'https://notgood.example/a' })), 'source', 'ends the same, another site'); eq(why(it({}, { url: 'https://recipes.good.example/a' })), 'ok', 'a part of an approved site');
+eq(why(it(), { blocked: ['good.example'] }), 'blocked', 'blocked by the person'); eq(why(it({}, { videoOnly: true })), 'video', 'video with no written recipe');
+eq(why(it(), { saved: ['http://good.example/chile-verde?utm_source=x#card'] }), 'saved', 'already saved, tracking code ignored');
+eq(why(it(), { stars: 4.9 }), 'low', 'the person can ask for more'); eq(why(it({ value: 4.2 }), { stars: 3 }), 'low', 'nobody can ask for less'); eq(why(it({ count: 20 }), { count: 1 }), 'few', 'nor for fewer ratings');
+const s = Q.select([it(), it({}, { url: 'https://good.example/chile-verde?utm_medium=y' }), it({ count: 3 }, { url: 'https://good.example/b' })], O);
+eq(s.items.length, 1, 'each recipe once'); eq(JSON.stringify(s.hidden), '{"twice":1,"few":1}', 'why the others are hidden'); eq(Q.select([], O).items.length, 0, 'nothing in, nothing out');
+console.log(fails ? fails + ' of ' + n + ' failed' : 'quality: all ' + n + ' passed'); process.exit(fails ? 1 : 0);

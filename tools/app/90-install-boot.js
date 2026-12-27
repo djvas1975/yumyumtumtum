@@ -112,5 +112,6 @@ async function previewCleanup(){
   } catch (e) {}
 }
 $('#tabs').innerHTML = navHTML();
+try { themeBar(); } catch (e) {}
 boot();
 })();

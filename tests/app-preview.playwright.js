@@ -45,13 +45,15 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     return { p, c, reqs, errs };
   };
   const state = p => p.evaluate(() => ({ pv: window.YYT_PREVIEW, attr: document.documentElement.hasAttribute('data-preview'), manifest: !!document.querySelector('link[rel="manifest"]'), banner: getComputedStyle(document.body, '::before').content }));
-  const gotoMe = async p => { await p.click('[data-tab="me"]'); await p.waitForTimeout(500); };
+  const gotoMe = async p => { await p.click('[data-tab="home"]'); await p.waitForTimeout(300); await p.click('.hbtn[data-go="me"]'); await p.waitForTimeout(500); };
 
   // ---------- real addresses: unchanged ----------
   for (const base of REAL) {
     const { p, c, reqs, errs } = await open(base);
     const s = await state(p);
     ok(s.pv === false && !s.attr && s.manifest && (s.banner === 'none' || s.banner === 'normal'), base + ': runs as the real app (manifest kept, no banner)');
+    ok(!reqs.some(r => /\/api\/discover/.test(r)), base + ': Home searches nothing (3.0)');
+    await p.click('[data-tab="discover"]'); await p.waitForTimeout(400); await p.click('[data-act="dtold"]'); await p.waitForTimeout(1500);
     ok(reqs.some(r => /https:\/\/yumyumtumtum\.vercel\.app\/api\/discover/.test(r)), base + ': Just for you asks the real API as before');
     await gotoMe(p);
     ok(await p.$('[data-act="cloudon"]') !== null && await p.$('[data-act="shareapp"]') !== null, base + ': Sync & backup and Share the app as before');
@@ -66,6 +68,7 @@ const srv = http.createServer((q, r) => { const f = q.url === '/' || q.url.start
     const s = await state(p);
     ok(s.pv === true && s.attr && !s.manifest && /PREVIEW/.test(s.banner), base + ': runs as a preview (no manifest, banner on)');
     const origin = new URL(base).origin;
+    await p.click('[data-tab="discover"]'); await p.waitForTimeout(400); if (await p.$('[data-act="dtold"]')) { await p.click('[data-act="dtold"]'); await p.waitForTimeout(1500); } // 3.0: the ideas moved off Home
     const api = reqs.filter(r => /\/api\//.test(r));
     // plain http (localhost) turns the reader features off by design, so it may make no API call at all
     ok((api.length > 0 || base.indexOf('http:') === 0) && api.every(r => r.split(' ')[1].indexOf(origin + '/api/') === 0), base + ': every API call goes to its own address (' + api.length + ')');

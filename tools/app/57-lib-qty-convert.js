@@ -532,6 +532,154 @@ const YConv = (function () {
     return { text: r1.text + L.slice(d.br.start, d.br.end).replace(d.br.text, (about ? 'about ' : '') + b2) + L.slice(d.br.end), changed: true, ok: true, kind: p.kind, note: r1.note || r2.note || '' };
   }
 
+  // ---- weight mode (3.0, Dec 26, 2026) ----
+  // weight(text, {f, unit: 'g' | 'oz'}) -> {text, ok, basis, why, about, orig, now, src}
+  //   basis 'exact'   the recipe gave a weight (g, kg, lb, oz): changed exactly
+  //         'source'  the recipe gave a volume and a weight ("1 cup flour (125 g)"): its own weight is used
+  //         'density' a volume of a food in WEIGHTS: "about", from the cited household weight
+  //         ''        not an amount, or kept as written; then `why` says which:
+  //                   'count' (3 cloves), 'food' (no cited weight for this food), 'fluid' (ounces of a liquid: weight or
+  //                   fluid ounces can't be told), 'measure' (heaping, scant, sifted, cooked, not packed…), 'multi' (more
+  //                   than one amount), 'tiny' (too small to show), 'unread'
+  //   orig: the recipe's own words for the amount; now: the same amount at this size in the recipe's own units
+  // The amount is scaled once, from the recipe's own number, then changed, and rounded only when it's written. A line that
+  // is kept still follows the servings chosen, in the recipe's own units. Nothing here changes a saved recipe.
+  //
+  // The weights: USDA Agricultural Research Service, Nutritive Value of Foods, Home and Garden Bulletin 72 (2002), Table 9
+  // (a U.S. government work, public domain); `item` is the row's number there. g per US cup, or per teaspoon (`tsp`) when
+  // that's the only row. Read Dec 26, 2026 from www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf. Butter is two 113 g
+  // sticks a cup; water is 1 g a ml. King Arthur Baking's chart (flour 120, sugar 198, packed brown sugar 213, lard 226,
+  // honey 336, milk 227) differs a little, so these always say "about". Kosher and sea salt aren't table salt, and
+  // brown sugar needs "packed" in the line: otherwise they stay as written.
+  const WEIGHTS_VERSION = 'HG72-2002.1';
+  const NAMES_OF = id => STAPLES.find(x => x.id === id).names;
+  const WEIGHTS = [
+    { id: 'flour', names: NAMES_OF('flour'), g: 125, item: '666' },
+    { id: 'sugar', names: NAMES_OF('sugar'), g: 200, item: '1026' },
+    { id: 'brown-sugar', names: NAMES_OF('brown-sugar').concat(['packed light brown sugar', 'packed dark brown sugar', 'firmly packed brown sugar', 'lightly packed brown sugar']), g: 220, item: '1021', need: /\bpacked\b/i, not: /\b(?:lightly|loosely) packed\b/i },
+    { id: 'powdered-sugar', names: NAMES_OF('powdered-sugar'), g: 120, item: '1028' },
+    { id: 'butter', names: NAMES_OF('butter').concat(['melted butter', 'melted unsalted butter']), g: 226, item: '151' },
+    { id: 'lard', names: ['lard', 'manteca', 'manteca de cerdo', 'pork lard'], g: 205, item: '155' },
+    { id: 'honey', names: ['honey', 'miel', 'miel de abeja'], g: 339, item: '1005' },
+    { id: 'olive-oil', names: ['olive oil', 'extra virgin olive oil', 'extra virgin olive oil evoo', 'aceite de oliva'], g: 216, item: '175' },
+    { id: 'canola-oil', names: ['canola oil', 'corn oil', 'soybean oil', 'sunflower oil', 'sesame oil'], g: 218, item: '171, 173, 181, 183, 187' },
+    { id: 'peanut-oil', names: ['peanut oil'], g: 216, item: '177' },
+    { id: 'milk', names: ['milk', 'whole milk', '2% milk', 'leche', 'leche entera'], g: 244, item: '118, 119', liquid: true },
+    { id: 'buttermilk', names: ['buttermilk'], g: 245, item: '122', liquid: true },
+    { id: 'heavy-cream', names: ['heavy cream', 'heavy whipping cream'], g: 238, item: '91', liquid: true },
+    { id: 'half-and-half', names: ['half & half'], g: 242, item: '85', liquid: true },
+    { id: 'sour-cream', names: ['sour cream'], g: 230, item: '95' },
+    { id: 'rice', names: ['uncooked long grain white rice', 'long grain white rice', 'long grain rice', 'uncooked white rice', 'uncooked long grain rice'], g: 185, item: '635' },
+    { id: 'cocoa', names: ['unsweetened cocoa powder', 'cocoa powder', 'unsweetened cocoa'], g: 86, item: '1239' },
+    { id: 'cornstarch', names: ['cornstarch', 'corn starch', 'maicena'], g: 128, item: '555' },
+    { id: 'salt', names: ['salt', 'table salt', 'sal'], tsp: 6, item: '1266' },
+    { id: 'baking-powder', names: ['baking powder', 'double acting baking powder'], tsp: 5, item: '1226' },
+    { id: 'baking-soda', names: ['baking soda', 'bicarbonate of soda'], tsp: 5, item: '1229' },
+    { id: 'water', names: NAMES_OF('water'), g: 240, item: '', liquid: true, src: 'water: 1 ml weighs 1 g' },
+  ];
+  // foods written in "ounces" that are often fluid ounces
+  const LIQUID_NAME = /\b(?:water|milk|leche|buttermilk|cream|half and half|broth|stock|caldo|juice|jugo|wine|vino|beer|cerveza|cola|coke|soda|coffee|tea|vinegar|vinagre|oil|aceite|syrup|liquor|tequila|rum|vodka|bourbon|salsa|sauce|agua)\b/i;
+  const NOT_LIQUID = /\b(?:cream cheese|sour cream|ice cream|(?:milk|dark|white) chocolate\b.*|(?:coffee|tea|cocoa) (?:beans?|leaves|powder)|(?:milk|juice|coffee|broth|stock) powder|powdered milk|water chestnuts?)\b/g;
+  const LOOSE = /\b(?:sift\w*|cooked|leftover|heaping|heaped|scant|rounded|generous|unpacked|whipped|toasted)\b/i;
+  const G_OZ = Q.UNITS.oz[1];
+  function weightOf(text, list) {
+    const t = String(text || ''), name = nameOf(t);
+    if (!name || LOOSE.test(t)) return null;
+    const p = Q.parse(t), rest = p.parts.length ? p.line.slice(p.parts[p.parts.length - 1].end).replace(/\([^)]*\)/g, ' ') : '';
+    const hh = /\bhalf\s*(?:-|and|&)\s*(?:and\s*-?\s*)?half\b/i.test(rest) && !MIXED.test(rest.replace(/\bhalf\s*(?:-|and|&)\s*(?:and\s*-?\s*)?half\b/i, ' '));
+    if (!hh && MIXED.test(rest)) return null;
+    const nm = hh ? 'half & half' : name;
+    for (const w of (list || WEIGHTS)) {
+      if (w.names.indexOf(nm) < 0) continue;
+      if (w.need ? !w.need.test(t) : /\bpacked\b/i.test(t)) return null;
+      if (w.not && w.not.test(t)) return null;
+      return w;
+    }
+    return null;
+  }
+  const trim0 = s => s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  // grams as a kitchen scale shows them: whole from 10 g, one decimal under that, two under 1 g; '' when too small to show
+  function gText(g) { return g >= 10 ? String(Math.round(g)) : g >= 0.95 ? trim0(g.toFixed(1)) : g >= 0.1 ? trim0(g.toFixed(2)) : ''; }
+  function ozNum(g) { const o = g / G_OZ; return o >= 0.95 ? trim0(o.toFixed(1)) : o >= 0.01 ? trim0(o.toFixed(2)) : ''; }
+  function wText(lo, hi, unit) {
+    const one = unit === 'oz' ? ozNum : gText, a = one(lo), b = hi != null ? one(hi) : null;
+    if (!a || (hi != null && !b)) return '';
+    let s = a + (b != null && b !== a ? '\u2013' + b : '') + ' ' + unit;
+    if (unit === 'oz' && hi == null && +a >= 16) { // a pound and up says the pounds too
+      const lb = Math.floor(+a / 16), r = trim0((+a - lb * 16).toFixed(1));
+      s += ' (' + lb + ' lb' + (+r ? ' ' + r + ' oz' : '') + ')';
+    }
+    return s;
+  }
+  function weight(text, o) {
+    o = o || {};
+    const f = o.f == null ? 1 : +o.f, unit = o.unit === 'oz' ? 'oz' : 'g';
+    const p = Q.parse(text), L = p.line;
+    const keep = why => {
+      // kept in the recipe's own units, at the servings chosen
+      const r = f !== 1 ? line(text, { f: f }) : { text: L, ok: true };
+      return { text: r.text, ok: !why, basis: '', why: why, about: /^\s*about /.test(r.text), orig: '', now: '', src: '', unscaled: r.ok === false, scaleWhy: r.ok === false ? r.why || '' : '' };
+    };
+    if (p.kind === 'heading' || p.kind === 'fuzzy' || !(f > 0)) return keep('');
+    if (p.kind === 'none') return keep(p.hasNumber ? 'unread' : '');
+    if (p.kind === 'count') return keep(LOOSE.test(L) && Q.unitOf((L.slice(p.parts[0].end).match(/^\s*[a-z]+\s+([a-z]+)/i) || [])[1]) ? 'measure' : 'count');
+    const d = dualOf(p);
+    if (otherAmounts(p, d && !d.inline ? [[d.br.start, d.br.end]] : []).length) return keep('multi');
+    const a = p.parts[0], fam = x => Q.UNITS[x.unit][0], base = x => Q.UNITS[x.unit][1];
+    const w = weightOf(text, o.weights), perMl = w ? (w.g ? w.g / 240 : w.tsp / 5) : 0;
+    let start = a.start, end = a.end, use = null, basis = '', cutBr = null;
+    const lines = [a].concat(p.parts.filter(x => x.plus));
+    if (d) {
+      if (d.inline) { const cl = L.slice(d.b.end).match(/^\s*\)/); end = d.b.end + (cl ? cl[0].length : 0); } else cutBr = d.br;
+      // two weights ("1 lb / 450 g"): the recipe's own number in the unit shown
+      const both = fam(d.a) === 'wt' && fam(d.b) === 'wt';
+      const wt = both ? (SYS_OF(d.b.unit) === (unit === 'g' ? 'metric' : 'us') ? d.b : d.a) : fam(d.a) === 'wt' ? d.a : fam(d.b) === 'wt' ? d.b : null, vol = fam(d.a) === 'vol' ? d.a : fam(d.b) === 'vol' ? d.b : null;
+      if (wt && vol && wt.unit === 'oz') {
+        // "1 cup (8 oz) broth": 8 oz is also what a cup measures in fluid ounces. Only a cited weight that agrees tells them apart
+        const fl = vol.lo * base(vol) / 30, same = Math.abs(wt.lo - fl) <= fl * 0.03;
+        if (same && !(perMl && !w.liquid && Math.abs(vol.lo * base(vol) * perMl - wt.lo * G_OZ) <= wt.lo * G_OZ * 0.05)) { if (perMl) use = null; else return keep('fluid'); }
+        else use = wt;
+      } else use = wt;
+      if (use) basis = vol ? 'source' : 'exact';
+    } else if (lines.length > 1) end = lines[lines.length - 1].end;
+    if (!use && !basis && fam(a) === 'wt') {
+      const after = L.slice(end).replace(/\([^)]*\)/g, ' ').split(/[,;]/)[0];
+      if (a.unit === 'oz' && LIQUID_NAME.test(norm(after).replace(NOT_LIQUID, ' '))) return keep('fluid');
+      basis = 'exact';
+    }
+    let lo = 0, hi = null;
+    if (basis) {
+      const src = use ? [use] : lines;
+      if (src.length > 1 && src.some(x => x.hi != null)) return keep('unread');
+      lo = src.reduce((n, x) => n + x.lo * base(x), 0) * f;
+      if (src[0].hi != null) hi = src[0].hi * base(src[0]) * f;
+    } else {
+      if (/^(?:scant|heap|rounded|generous|up to)/i.test(a.qual || '') || LOOSE.test(L)) return keep('measure');
+      if (!w) return keep(/\bbrown sugar\b/i.test(L) || /\bpacked\b/i.test(L) ? 'measure' : 'food');
+      const v = d ? (fam(d.a) === 'vol' ? [d.a] : [d.b]) : lines;
+      if (v.length > 1 && v.some(x => x.hi != null)) return keep('unread');
+      if (w.tsp && v.some(x => !/^(?:tsp|tbsp)$/.test(x.unit))) return keep('measure'); // a teaspoon's weight isn't stretched to cups
+      lo = v.reduce((n, x) => n + x.lo * base(x), 0) * perMl * f;
+      if (v[0].hi != null) hi = v[0].hi * base(v[0]) * perMl * f;
+      basis = 'density';
+    }
+    const orig = (L.slice(a.start, end) + (cutBr ? ' ' + L.slice(cutBr.start, cutBr.end) : '')).replace(/\s+/g, ' ').trim();
+    const scaled = f !== 1 ? line(text, { f: f }) : null;
+    // the amount at this size in the recipe's own units ("4 lb"), when the line can be written that way
+    let now = f === 1 ? orig : '';
+    if (scaled && scaled.ok !== false) { const q = Q.parse(scaled.text.replace(/^\s*about /, '')), qd = dualOf(q); if (q.parts.length) { let e2 = q.parts[q.parts.length - 1].end; const c2 = q.line.slice(e2).match(/^\s*\)/); if (qd && qd.inline && c2) e2 += c2[0].length; now = (/^\s*about /.test(scaled.text) ? 'about ' : '') + q.line.slice(q.parts[0].start, e2).trim(); } }
+    const same = f === 1 && basis === 'exact' && !cutBr && end === a.end && a.unit === unit;
+    if (same) return { text: L, ok: true, basis: 'exact', why: '', about: !!a.qual, orig: '', now: '', src: '', g: lo };
+    const amt = wText(lo, hi, unit);
+    if (!amt) return keep('tiny');
+    const about = basis === 'density' || (cutBr && cutBr.approx);
+    let tail = L.slice(end);
+    if (cutBr) tail = L.slice(end, cutBr.start) + L.slice(cutBr.end);
+    const s = (L.slice(0, start) + (about && !a.qual ? 'about ' : '') + amt + (/^[\s,;.)]/.test(tail) || !tail ? '' : ' ') + tail).replace(/ {2,}/g, ' ').replace(/\s+([,.;)])/g, '$1').replace(/\s+$/, '');
+    return { text: s, ok: true, basis: basis, why: '', about: about || !!a.qual, orig: orig, now: now, g: lo,
+      src: basis === 'density' ? (w.src || 'USDA household weight: ' + (w.g ? w.g + ' g a cup' : w.tsp + ' g a teaspoon')) : '' };
+  }
+
   // temperatures: "350°F", "350 °F", "350 degrees F", "350F", "180 °C", "180ºC", "350-375°F", and since 2.9.2 signed and
   // one-digit ones: "-18 °C", "−18°C", "minus 18 °C", "0 °F", "4 °C" (a one-digit or signed one needs a degree mark or word)
   const T_RE = /(^|[^\w°º˚.\d\u2212-])((?:-|\u2212|minus\s*)?)(\d{1,3})(?:\s*(?:-|–|to)\s*((?:-|\u2212|minus\s*)?)(\d{1,3}))?\s*(°|º|˚|\s?degrees?|\s?deg\.?)?\s*(F|C)(?:ahrenheit|elsius)?\b(?!\s*\()/g;
@@ -732,8 +880,9 @@ const YConv = (function () {
     o = o || {};
     const t = String(text || ''), f = o.f == null ? 1 : +o.f;
     const system = o.system === 'us' || o.system === 'metric' ? o.system : '';
+    const wt = o.system === 'weight'; // 3.0: amounts tied to an ingredient become weights; temperatures stay as they are
     const parts = [];
-    if (/^##\s/.test(t) || ((f === 1 || !(f > 0)) && !system)) return { parts: [{ t: t, k: 'p' }], text: t, plain: t, marks: 0, changed: false };
+    if (/^##\s/.test(t) || ((f === 1 || !(f > 0)) && !system && !wt)) return { parts: [{ t: t, k: 'p' }], text: t, plain: t, marks: 0, changed: false };
     const NAMES = Array.isArray(ingredients) ? ingNames(ingredients) : (ingredients || new Set());
     let last = 0, marks = 0;
     // plain text: temperatures converted; one whose purpose isn't clear stays as written and is marked
@@ -776,7 +925,8 @@ const YConv = (function () {
       last = end; AMT_RE.lastIndex = end;
       if (head) {
         // a paired amount comes along in the fragment, and line() keeps the two in step
-        let r = null; try { r = line(frag, { f: f, system: system, scale: o.scale }); } catch (e) { r = null; }
+        let r = null; try { r = wt ? weight(frag, { f: f, unit: o.unit }) : line(frag, { f: f, system: system, scale: o.scale }); } catch (e) { r = null; }
+        if (wt && r) r = r.unscaled ? null : { ok: true, text: r.text }; // no weight for it: the recipe's own units, at this size
         if (r && r.ok !== false && r.text) { parts.push({ t: r.text, k: r.text === frag ? 'p' : 's', o: frag }); continue; }
       }
       // not tied to an ingredient, or it couldn't be read: kept exactly as written; marked when scaling, or when it has
@@ -796,7 +946,7 @@ const YConv = (function () {
   // kept for older callers: the name phrases (2.9.2; it used to be single words)
   const ingWords = ingNames;
 
-  return { STAPLES, staple, nameOf, line, temps, tempParts, step, ingNames, ingWords };
+  return { STAPLES, staple, nameOf, line, weight, weightOf, WEIGHTS, WEIGHTS_VERSION, temps, tempParts, step, ingNames, ingWords };
 })();
 /* ---- end convert ---- */
 

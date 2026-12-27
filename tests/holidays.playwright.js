@@ -44,9 +44,10 @@ function discover(q) {
   // a saved pumpkin pie belongs to Thanksgiving by its name
   await p.evaluate(() => { const t = Date.now(); window.__t.putRecipe({ id: 'pie1', title: 'Classic Pumpkin Pie', url: '', platform: 'none', source: '', meal: ['Dessert'], time: 0, servings: 0, cuisine: '', tags: [], collections: [], ingredients: ['1 can pumpkin'], steps: ['Bake.'], srcNotes: [], equipment: [], notes: '', photoId: null, photoKey: null, photoData: null, photoUrl: null, rating: 0, fav: false, madeCount: 0, createdAt: t, updatedAt: t, sample: false }); window.__t.refresh(); });
   await p.waitForTimeout(400);
-  // Batch 2: Home has one Holidays & seasons section with two cards (no tile row)
+  // 3.0: the section moved from Home to Recipes, the same two cards (no tile row)
+  await p.evaluate(() => window.__t.go({ name: 'yums' })); await p.waitForTimeout(400);
   const sec = await p.$$eval('.hsc', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-  ok(/Holidays & seasons/.test(await p.textContent('#view')), 'Home has a Holidays & seasons section');
+  ok(/Holidays & seasons/.test(await p.textContent('#view')), 'Recipes has a Holidays & seasons section');
   ok(sec.length === 2 && /^Holidays Thanksgiving in 5 days · 1 saved$/.test(sec[0]) && /^Seasonal Fall · through Dec 20/.test(sec[1]) && !(await p.$('[data-sx="hol"]')), 'two cards: Thanksgiving in 5 days (1 saved), Fall through Dec 20 -> ' + sec.join(' / '));
   await p.$eval('.hscards', el => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
   await shot(p, '01-home-holidays');
@@ -95,6 +96,7 @@ function discover(q) {
 
   // dark mode
   const d = await page('dark');
+  await d.evaluate(() => window.__t.go({ name: 'yums' })); await d.waitForTimeout(400);
   await d.click('.hsc-hol'); await d.waitForTimeout(500);
   await d.click('.holhero[data-holgo="thanksgiving"]'); await d.waitForTimeout(700);
   await shot(d, '04-thanksgiving-dark');
