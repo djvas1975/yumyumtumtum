@@ -68,6 +68,7 @@ async function fitsReal(p, where) {
 const place = (p, name) => p.locator('#tabs [data-tab="' + name + '"], .rootbar [data-go="' + name + '"]').filter({ visible: true }).first();
 const addBtn = p => p.locator('#tabs .addbtn, .rootbar [data-act="add"]').filter({ visible: true }).first();
 async function tab(p, name) {
+  await p.waitForFunction(() => document.body && document.body.getAttribute('data-route') && document.querySelector('#tabs .tab'), null, { timeout: 30000 }); // the app has drawn its first screen (a cold emulator can be slow)
   if (await p.evaluate(n => document.body.getAttribute('data-route') === n, name)) return; // already there
   for (let i = 0; i < 4 && !(await place(p, name).count()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
   const t = place(p, name);
