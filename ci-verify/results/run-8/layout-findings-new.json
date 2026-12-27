@@ -1,0 +1,873 @@
+{
+ "build": "new",
+ "checks": 450,
+ "fails": 112,
+ "findings": [
+  {
+   "size": "360x800",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "360x800-04-foryou.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "360x800-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "360x800",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "360x800-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "360x800-18-search-mine.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "360x800-19-search-new.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Butter 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "360x800-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "360x800-26-recipe-2x.jpg"
+  },
+  {
+   "size": "360x800",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "360x800-27-recipe-metric.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "360x800-dark-04-foryou.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "360x800-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "360x800-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "360x800-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "360x800-dark-19-search-new.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Butter 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "360x800-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "360x800-dark-26-recipe-2x.jpg"
+  },
+  {
+   "size": "360x800-dark",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "360x800-dark-27-recipe-metric.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "390x844-04-foryou.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "390x844-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "390x844",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "390x844-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "390x844-18-search-mine.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "390x844-19-search-new.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "390x844-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "390x844-26-recipe-2x.jpg"
+  },
+  {
+   "size": "390x844",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "390x844-27-recipe-metric.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "390x844-dark-04-foryou.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "390x844-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "390x844-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "390x844-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "390x844-dark-19-search-new.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "390x844-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "390x844-dark-26-recipe-2x.jpg"
+  },
+  {
+   "size": "390x844-dark",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "390x844-dark-27-recipe-metric.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "412x915-04-foryou.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "412x915-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "412x915",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Swaps for Onion 84x36"
+   ],
+   "shot": "412x915-12-recipe.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "412x915-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "412x915-18-search-mine.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "412x915-19-search-new.jpg"
+  },
+  {
+   "size": "412x915",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "412x915-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "412x915-dark-04-foryou.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "412x915-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Swaps for Onion 84x36"
+   ],
+   "shot": "412x915-dark-12-recipe.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "412x915-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "412x915-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "412x915-dark-19-search-new.jpg"
+  },
+  {
+   "size": "412x915-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "412x915-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "800x1280-04-foryou.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "800x1280-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "800x1280",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "800x1280-12-recipe.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "800x1280-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "800x1280-18-search-mine.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "800x1280-19-search-new.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "25-me-bottom",
+   "problems": [
+    "tap targets under 44 px: Add 57x38"
+   ],
+   "shot": "800x1280-25-me-bottom.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Butter 84x36"
+   ],
+   "shot": "800x1280-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "800x1280-26-recipe-2x.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "800x1280-27-recipe-metric.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "38-me-gemini",
+   "problems": [
+    "tap targets under 44 px: Add 57x38"
+   ],
+   "shot": "800x1280-38-me-gemini.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "800x1280-dark-04-foryou.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "800x1280-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "800x1280-dark-12-recipe.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "800x1280-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "800x1280-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "800x1280-dark-19-search-new.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "25-me-bottom",
+   "problems": [
+    "tap targets under 44 px: Add 57x38"
+   ],
+   "shot": "800x1280-dark-25-me-bottom.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Butter 84x36"
+   ],
+   "shot": "800x1280-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "800x1280-dark-26-recipe-2x.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "800x1280-dark-27-recipe-metric.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "38-me-gemini",
+   "problems": [
+    "tap targets under 44 px: Add 57x38"
+   ],
+   "shot": "800x1280-dark-38-me-gemini.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "1280x800-04-foryou.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "1280x800-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "1280x800",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "1280x800-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "1280x800-18-search-mine.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "1280x800-19-search-new.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "1280x800-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "38-me-gemini",
+   "problems": [
+    "tap targets under 44 px: Add 57x38"
+   ],
+   "shot": "1280x800-38-me-gemini.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "home-refresh",
+   "problems": [
+    "could not run: no Refresh button on Home"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "04-foryou",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "1280x800-dark-04-foryou.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "05-foryou-bottom",
+   "problems": [
+    "tap targets under 44 px: Food Network 154x34, Allrecipes 124x34, Simply Recipes 163x34, Serious Eats 143x34"
+   ],
+   "shot": "1280x800-dark-05-foryou-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "filter",
+   "problems": [
+    "could not run: no Filter button"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "idea",
+   "problems": [
+    "could not run: no idea card"
+   ]
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: A whole turkey roasted with herb b 688x22, Rate 1 out of 5 40x44, Rate 2 out of 5 40x44, Rate 3 out of 5 40x44, Rate 4 out of 5 40x44, Rate 5 out of 5 40x44, Main dishes 117x32, Change 55x19"
+   ],
+   "shot": "1280x800-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "18-search-mine",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "1280x800-dark-18-search-mine.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "19-search-new",
+   "problems": [
+    "tap targets under 44 px: Newest first 119x20"
+   ],
+   "shot": "1280x800-dark-19-search-new.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Swaps for Fresh herbs 84x36, Swaps for Fresh herbs 84x36"
+   ],
+   "shot": "1280x800-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "38-me-gemini",
+   "problems": [
+    "tap targets under 44 px: Add 57x38"
+   ],
+   "shot": "1280x800-dark-38-me-gemini.jpg"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+PASS the hostile EPUB is added (it isn't protected or damaged)
+PASS reading it in: nothing ran, nothing was asked for, the app didn't move -> []
+PASS page 1 keeps no scripts, frames, forms, handlers or outside addresses -> {"bad":[],"on":0,"evil":[]}
+PASS page 1: nothing ran, nothing was asked for, the app didn't move -> []
+PASS page 2 keeps no scripts, frames, forms, handlers or outside addresses -> {"bad":[],"on":0,"evil":[]}
+PASS page 2: nothing ran, nothing was asked for, the app didn't move -> []
+PASS page 3 keeps no scripts, frames, forms, handlers or outside addresses -> {"bad":[],"on":0,"evil":[]}
+PASS page 3: nothing ran, nothing was asked for, the app didn't move -> []
+PASS page 4 keeps no scripts, frames, forms, handlers or outside addresses -> {"bad":[],"on":0,"evil":[]}
+PASS page 4: nothing ran, nothing was asked for, the app didn't move -> []
+PASS Convert and search never see a script as words
+PASS reading its words: nothing ran, nothing was asked for, the app didn't move -> []
+PASS a hostile web page: nothing ran, nothing was asked for, the app didn't move -> []
+PASS an EPUB with two parts of one name -> This file has two parts with the same name, so YumYum can't tell which one is real.
+PASS an EPUB cut short -> This file is damaged or incomplete.
+PASS an EPUB with nothing in it -> This EPUB is missing its list of parts, so it can't be opened.
+PASS an EPUB with entities that grow -> This EPUB is missing its list of parts, so it can't be opened.
+PASS an EPUB that points outside itself -> This EPUB is missing its list of parts, so it can't be opened.
+PASS a CBZ with two pages of one name -> This file has two parts with the same name, so YumYum can't tell which one is real.
+PASS a CBZ with no pictures -> There are no pictures in this file.
+PASS a CBZ page of 3.6 billion dots is never unpacked, and says so -> This page didn't openThis picture is too big to open.hugePage 1 of 1Convert to YumYum recipe
+PASS a CBR cut short -> There are no pictures in this file.
+PASS a CBR with two pages of one name -> This CBR file couldn't be read. It may be damaged.
+PASS a PDF with nothing in it -> This PDF is damaged or incomplete.
+PASS a Word file with two bodies -> This file has two parts with the same name, so YumYum can't tell which one is real.
+PASS a picture too big for a phone is left out of an EPUB page, the rest shows
+PASS an unprotected AZW3 is added with its title, author and parts -> ["mobi","Pocket Kitchen","Test Author",3]
+PASS it reads, converts, and has all of its text -> {"r":["Charred Beans 3 2"],"z":300}
+PASS an AZW3: nothing ran, nothing was asked for, the app didn't move -> []
+PASS and a link inside it goes to its place
+PASS an AZW3 marked as protected -> This book is protected by the store that sold it (DRM). YumYum only opens books without it.
+PASS an AZW3 cut short -> This Kindle file couldn't be read. It may be damaged.
+PASS a 36 MB text book has every one of its 640,000 lines, first to last (it used to stop at 30 MB)
+PASS a web page over the limit is refused, not cut short -> This file is too big to open (32 MB). The most for a web page is 30 MB.
+PASS a PDF with scripts, a form and links opens
+PASS its links and form fields aren't live
+PASS a hostile PDF: nothing ran, nothing was asked for, the app didn't move -> []
+PASS a PDF with an enormous page is added
+PASS and drawn at a size a phone can hold -> 23472
+PASS a narrow list beside the method: every line is in a recipe or named as left over -> []
+PASS a narrow list beside the method: nothing that isn't on the page -> []
+PASS a list in two columns over numbered steps with big numbers: every line is in a recipe or named as left over -> []
+PASS a list in two columns over numbered steps with big numbers: nothing that isn't on the page -> []
+PASS a magazine page in three columns, two recipes: every line is in a recipe or named as left over -> []
+PASS a magazine page in three columns, two recipes: nothing that isn't on the page -> []
+PASS a cake with its frosting further down: every line is in a recipe or named as left over -> []
+PASS a cake with its frosting further down: nothing that isn't on the page -> []
+PASS the narrow list: one recipe, 6 ingredients, 3 steps, its warning kept -> Charred Corn Tostadas 6/3 warn,range,left
+PASS the two-column list: 8 ingredients, 3 steps, its times -> SHEET-PAN SAUSAGE AND PEPPERS 8/3 45 4
+PASS the magazine page: two recipes -> SMOKY TURKEY CHILI 4/2,GARLIC SHRIMP PASTA 4/1
+PASS the cake keeps its frosting -> Brown Butter Snack Cake 6/2 part
+PASS at the end: nothing ran, nothing was asked for, the app didn't move -> []
+PASS no page errors -> []
+all 53 passed
