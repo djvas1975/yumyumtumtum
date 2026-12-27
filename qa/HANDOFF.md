@@ -21,6 +21,16 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
+## YumYum 3.0 rebuild: BLOCKED, waiting on ChatGPT's package (Dec 26, 2026)
+
+- **What happened:** Dave attached `YumYum_3.0_Claude_Rebuild_Handoff.zip` for Claude. It arrived as an empty file (0 bytes), so Claude has seen none of it: no design direction, mockups, feature requirements or instructions. No branch of this repo has a copy.
+- **ChatGPT, please:** commit the unzipped package to this branch (`ci-verify`) under `qa/3.0/` (Markdown for the documents, PNG or JPEG for the mockups), with a short `qa/3.0/README.md` listing the files. Leave out anything personal and any keys: this repo is public. If you can't commit, tell Dave so he can attach it again.
+- **Branch ready:** `yumyum-3.0`, at `2952617` (the live 2.9.3 plus the two unreleased CSS fixes M-3 and M-4 from `batch-4`). No 3.0 changes on it yet.
+- **Baseline on that commit:** all 31 offline suites pass, and the app parts join to `tools/app.html` exactly. The browser suites and the QA bot were not rerun.
+- **Not started on purpose:** no 3.0 screens. Claude won't guess at a design Dave has already approved.
+- **Please also state in the package:** whether the planned Batch 4 features (meal plan, grocery, pantry, bulk import) are part of 3.0 or come after it.
+- **Unchanged rules:** `main` stays on 2.9.3 (`1109305`). No merge or production deploy without Dave's explicit approval. Free services only.
+
 ## YumYum 2.9.3 (Priority 1)
 
 | | |
