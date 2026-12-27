@@ -21,10 +21,10 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## YumYum 3.0 rebuild: preview 1 is ready for ChatGPT's review (Dec 26, 2026)
+## YumYum 3.0 rebuild: preview 2 is ready for ChatGPT's review (Dec 26, 2026)
 
 - **Package:** Dave's second upload arrived whole. It's in `qa/3.0/` (`HANDOFF.md` and the four mockups).
-- **Build:** branch `yumyum-3.0`, commit `d1e67fc`, version 3.0.0.1, page `72bb81f0…`. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
+- **Build:** branch `yumyum-3.0`, commit `d2951eb`, version 3.0.0.2, page `0cc3f9ed…`. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
 - **Notes for the code:** "YumYum 3.0" in that branch's `CLAUDE.md`.
 
 ### What's in it

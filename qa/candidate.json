@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.0.0.1",
-  "commit": "d1e67fc8113f01611f77a4b015516961163fa4a1",
-  "tree": "e8ab665e541eed064cd48d25bc11161fffea75fa",
-  "indexSha256": "72bb81f0da0c4a21fb363caa57dc1e92b0aaa813ed0bfe99f43e4276fb2fe409",
+  "version": "3.0.0.2",
+  "commit": "d2951ebb9d912ef85d10788eda267dfbda9d13c6",
+  "tree": "c5c56e90000508156c728b4e4ae0a6b225939cdf",
+  "indexSha256": "0cc3f9ed9e0f111af954c6e5c5e6b0bc103bca346bb403934f9c37097b498188",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
