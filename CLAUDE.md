@@ -287,10 +287,58 @@ Weight: `settings.units` can be `'weight'` (2.9.3 and older show that as As writ
   says rated recipes aren't connected yet. They go through the real rules: an approved site, 4.5+ stars, 50+ of the page's own ratings,
   checked within 30 days, not saved already; nothing guessed or rounded up. The older Discover (no ratings) is one tap below
   (route `discover` with a key), and is still what Search's New ideas and the tab's search box use.
-- **Next:** ChatGPT's review; a feasibility check of real rated sources (separate gate); then the other screens (Recipes, Search, Add,
-  Inbox, List, Cook, Me), which so far have the new look but not a new layout. Not built: a weight you type in for one ingredient.
+- **Preview 3 (3.0.0.3, Dec 27, 2026), after ChatGPT's review of preview 2 (approved for continued development, not release):**
+  - **One rule for every idea from outside** (`meetsBar` in 41-discover.js -> `YQual.check`): Discover, its search and tabs, holiday and
+    category ideas and What can I cook's web results show a recipe only when it's on an approved site (`YQual.SITES`, the 66 the
+    finder already asked) and its own page publishes 4.5+ of 5 from 50+ **ratings** (`aggregateRating.ratingCount`; a review count is
+    never used). `GET /api/discover?rated=1` reads up to 30 pages a search (3 a site) and answers only with those; the phone checks
+    again, so an old saved list can't get through. Edamam ideas never show (no rating of their own). Steps from a similar recipe is
+    not a recommendation and is unchanged. The Discover tab's own top list is still made-up examples, preview only.
+  - **Weight:** pourable foods in plain "oz" stay as written (honey, yogurt, mayonnaise, soup, spirits, anything melted: `LIQUID_NAME`);
+    foods changed in a way the cited weight isn't for (browned, clarified, frozen, grated, light, fat free: `CHANGED`) stay as written.
+  - **Links:** encoded values are compared encoded (`YQual.canon`, `YDup.linkKey`): `a=1%26b=2` is not `a=1&b=2`.
+  - **Sync tests:** `run()` in tests/sync.playwright.js waits for a sync already running (syncRun returns at once then); T-W1/T-W2 hold both
+    first saves until they meet. No check was loosened. T-W2 soak: 100 of 100 clean on 3.0.
+- **Next:** ChatGPT's review of preview 3; Dave's Microsoft app registration if he wants to browse OneDrive; new layouts for the other
+  screens (Recipes, Search, Add, Inbox, List, Cook, Me). Not built: a weight you type in for one ingredient. Deferred by Dave (Dec 27):
+  meal planning, pantry expansion, bulk import, until the redesign and approved features are stable.
 - Tests: tests/weight.test.js, tests/quality.test.js, tests/v3.playwright.js; home, holidays, inbox, video and app-preview .playwright.js follow the
   moved places. The quick list is every tests/*.test.js.
+
+## The Library and the reader (3.0 preview 3, Dec 27, 2026; branch `yumyum-3.0`, NOT released)
+Dave asked for his cookbooks, magazines and eBooks inside YumYum, from OneDrive or the device, read as printed, with Convert to YumYum
+recipe. Recipes tab > Books (route `books`); Home shows Continue reading once there's a book.
+- **Files:** lib/books.js (`YBook`, no screen or network, part 59c), 68-library.js (shelf, adding, OneDrive), 69-reader.js (engines, reader,
+  Convert). `vendor/r1/`: free libraries on our own address, loaded only when a book needs them (pdf.js, DOMPurify, mammoth, foliate-js's
+  MOBI reader, tesseract.js + English data, libarchive.js; versions and licenses in its README; about 12 MB). The service worker keeps
+  them in its own cache `yylib-1`, which app updates don't clear.
+- **Opens:** PDF (page by page from the file, never whole in memory), EPUB (flowing and fixed layout), MOBI/AZW (tested) and AZW3 (same library, **no
+  AZW3 file tested yet**), CBZ, CBR, DOCX, TXT, HTML, JPG/PNG (several picked together are one book). **Refused with the reason:** DRM (EPUB
+  rights/encryption, Kindle encryption flag), password PDFs, KFX, .doc, CB7, zip64. Protection is never worked around.
+- **Where things live:** book files and covers in their own IndexedDB `yumyum-books` on the device; never in the Blob store, a backup file or an AI
+  service. Synced in `settings`, one key per thing so two devices don't overwrite each other: `bk:<id>` (title, author, categories, favorite,
+  OneDrive item), `bp:<id>` (place, saved when a book is closed or the app goes to the background), `bm:<id>:<mark>`; removed ones become
+  `{gone}`. The id is a hash of the contents. 2.8.1 and 2.9.3 carry these keys along untouched (tests/library-sync.playwright.js).
+- **Safety:** a page is cleaned (no scripts, forms, frames, handlers; links lose their address, YumYum handles the tap), its styles lose every
+  outside address, then it's shown in `iframe sandbox="allow-same-origin"` (no scripts) with a CSP that loads nothing from outside; a frame
+  that navigates is removed (`stayPut`). The first version left `href="#"`, which could load the app inside the frame: found by the
+  hostile-page test and fixed. pdf.js runs no PDF scripts. The zip reader stops zip bombs and names that climb out.
+- **Convert** (`YBook.recipes`): only the book's own words, in this order: this page, more pages or chapters (12 at most), or selected text. Two
+  columns, wrapped lines, sub-headings, several recipes on a page. Every uncertainty is a flag on the form ("Check before you save"): no name, no
+  steps, cut off, no amount, misread amount, points to another page, a food in the steps that isn't in the list, and any line with an
+  amount that wasn't placed. Saved as `r.book = {id, t, a, fn, s, e, l, f?, q?}`; the recipe page has YumYum version / Original page.
+  Scanned pages: tesseract on the device (English), or Gemini only when tapped, and only those pages' pictures.
+- **OneDrive** (`OD`): Microsoft Graph, `Files.Read` only, PKCE, no server or secret. Access token in memory, refresh token in sessionStorage; never synced
+  or logged. Tested only against a pretend Microsoft. **It needs an app registration under Dave's own Microsoft account** (Entra portal; personal
+  accounts can't register an app without a directory since June 2024, so probably a free Azure account, which asks for a card; not done).
+  The client ID is typed in on the OneDrive screen and kept in localStorage `yyt-od-client`. Until then: Choose files.
+- **Tests:** tests/books.test.js, tests/library.playwright.js (74, every format, conversion, hostile page, pretend OneDrive), tests/library-sync.playwright.js,
+  the bot's `library` check. Books in tests/fixtures/books are invented (`tests/fixtures/make_books.py`).
+- **Real-book check (Dec 27):** a public-domain cookbook, *The Boston Cooking-School Cook Book* (Project Gutenberg 65061, its HTML, not kept in the
+  repo): 861 recipes found, 860 with a name, and all 9,856 lines returned are word for word in the book. Recipes written as plain
+  paragraphs with no ingredient list aren't recognized (on purpose: nothing is guessed); an old community cookbook written that way gave 3.
+- **Not done:** modern published cookbooks and magazines in PDF (layouts vary a lot), Dave's phone and tablet, sharing a PDF to YumYum, OCR in other languages,
+  PDFs in Chinese/Japanese/Korean that don't carry their own fonts.
 
 ## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; released with 0.5b on Dec 23, 2026)
 Part of the redesign plan worked out with ChatGPT (planning and independent QA) and approved step by step by Dave:

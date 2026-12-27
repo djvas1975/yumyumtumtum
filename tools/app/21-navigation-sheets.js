@@ -20,7 +20,7 @@ function back(){
   popRoute();
 }
 function popRoute(){ if (stack.length > 1) { stack.pop(); show(false); } }
-window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
+window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if (RD && !$('#sheet').hidden) { closeSheet(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
 
 function show(forward){
   const r = cur();
@@ -28,6 +28,7 @@ function show(forward){
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
   try { cookRoute(r); } catch (e) {}
+  try { readRoute(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -40,6 +41,7 @@ function mountView(r){
   if (r.name === 'discover') { if (discTab(r)) mountDiscoverTab(); else mountDiscover(r); return; }
   if (r.name === 'cook') { mountCook(r); return; }
   if (r.name === 'list') { mountList(r); return; }
+  if (r.name === 'books' || r.name === 'od') { libMount(r); return; }
   if (r.name === 'cookmode') { cookWakeOn(); return; }
   if (r.name === 'cat') { loadFeed('k:' + r.key); return; }
   if (r.name === 'hol') { if (r.key !== '_all' && holById(r.key)) loadFeed(holKey(r)); return; }
@@ -58,7 +60,7 @@ function refresh(){
     rq = 0;
     const r = cur();
     if (r.name === 'search' && $('#results')) renderResults();
-    else if (!(document.activeElement && ['myname', 'dq', 'dtq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote'].indexOf(document.activeElement.id) >= 0)) {
+    else if (!(document.activeElement && ['myname', 'dq', 'dtq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote', 'lq', 'odid'].indexOf(document.activeElement.id) >= 0)) {
       const y = window.scrollY; const sx = {};
       $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
       $('#view').innerHTML = (V[r.name] || V.home)(r);
@@ -83,7 +85,7 @@ function navHTML(){
     + '<button class="tab rail-only" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){
-  const n = cur().name; const active = n === 'col' || n === 'cat' || n === 'hol' ? 'yums' : n;
+  const n = cur().name; const active = n === 'col' || n === 'cat' || n === 'hol' || n === 'books' || n === 'od' || n === 'read' ? 'yums' : n;
   $$('.tab').forEach(b => { const on = b.dataset.tab === active; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const lb = $('#lbadge'); if (lb) { const n = groceryList().filter(x => !x.done).length; lb.hidden = !n; lb.textContent = n > 99 ? '99+' : n; }
   // the Inbox's count: in the bar on top (phones, rootHead) and on the rail's Inbox (tablets)

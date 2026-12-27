@@ -305,6 +305,9 @@ function saveEditor(){
   // details that came with the link (byline, nutrition, jump spot) stay with that link
   const sameLink = base && base.url && d && normUrl(base.url) === normUrl(d.url);
   if (!sameLink) ['description', 'author', 'siteName', 'anchor', 'caption', 'captionCut', 'recipeUrl', 'nutrition', 'prepTime', 'cookTime', 'yieldText', 'importedAt', 'impSig', 'speech', 'speechChecked', 'similar', 'video', 'mediaUrl', 'videoCk'].forEach(k => { delete r[k]; });
+  // 3.0: a recipe made from a book keeps where it came from, and the times and yield the book gave
+  if (F.book) { r.book = F.book.ref; ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (F.book[k]) r[k] = F.book[k]; }); if (!r.source) r.source = String(F.book.ref.t || '').slice(0, 80); }
+  else if (r.book && base) { ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (base[k]) r[k] = base[k]; }); if (!d) r.source = base.source; }
   // steps from a similar recipe that were changed by hand are the person's own now
   if (base && base.stepsFrom && JSON.stringify(base.steps || []) !== JSON.stringify(r.steps)) delete r.stepsFrom;
   // Gemini wrote it from a video: the recipe page says so, until both the ingredients and the steps are changed by hand

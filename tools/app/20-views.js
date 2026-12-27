@@ -39,7 +39,7 @@ V.home = () => {
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
     + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search your recipes</span></button><button class="bs-ing" data-go="cook">' + icon('pot') + 'Ingredients</button></div>'
     + '<div class="chips scroll-x hf" data-sx="hf">' + HOME_FS.map(x => '<button class="chip' + (x === f ? ' on' : '') + '" data-act="homef" data-k="' + x[0] + '" aria-pressed="' + (x === f) + '">' + x[1] + '</button>').join('') + '</div>'
-    + (f[0] === '_all' ? homeCollections(all) : '')
+    + (f[0] === '_all' ? homeCollections(all) + homeBooks() : '')
     + '<section class="sec"><div class="sec-h"><h2>' + f[2] + '</h2>' + (items.length ? '<button class="link" data-col="' + f[0] + '">See all' + (items.length > 8 ? ' ' + items.length : '') + '</button>' : '') + '</div>'
     + (items.length ? '<div class="grid hgrid2">' + items.slice(0, 8).map(homeCard).join('') + '</div>' : '<div class="empty small"><h3>Nothing here yet</h3><p>' + (f[0] === '_fav' ? 'Tap the heart on a recipe to keep it here.' : f[0] === '_quick' ? 'Recipes that take 30 minutes or less show up here.' : 'Recipes you haven\'t made yet show up here.') + '</p></div>')
     + '</section></div>';
@@ -79,7 +79,7 @@ V.yums = () => {
   const cols = customCols();
   const made = all.filter(r => r.madeCount > 0).length;
   return rootHead('Recipes', plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : ''), '<button class="btn ghost sm" data-act="newcol">' + icon('plus') + 'New collection</button>')
-    + '<div class="wrap">' + inboxSecHTML() + dupPairsHTML()
+    + '<div class="wrap">' + bookSeg('yums') + inboxSecHTML() + dupPairsHTML()
     + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'recipe') + '</span></button>' : '')
     + '<div class="smartgrid">' + smart + '</div>'
     + '<section class="sec"><div class="sec-h"><h2>Categories</h2></div>' + yumsCatsHTML(all) + '</section>'
@@ -155,7 +155,7 @@ V.recipe = (rt) => {
     + '<div class="eyebrow"><span class="pchip">' + icon(p.ic) + esc(p.name) + '</span>' + (src && src !== p.name ? '<span class="src">' + esc(src) + '</span>' : '') + (byline ? '<span class="src">' + esc(byline) + '</span>' : '') 
     + (orig || r.notes ? '<div class="rlinks">' + (orig ? '<a class="rlink" href="' + esc(orig.href) + '"' + orig.attrs + '>' + esc(orig.a + ' ' + orig.b) + icon('ext') + '</a>' : '') + (orig && orig.noLink ? '<button class="rlink" data-act="edit" data-id="' + esc(r.id) + '" aria-label="Add the post’s link">' + icon('link') + 'Add its link</button>' : '') + (r.notes ? '<button class="rlink" data-jump="sec-notes">' + icon('edit') + 'My notes</button>' : '') + '</div>' : '') + '</div>'
     + (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples in Me.</p>' : '')
-    + recipeReviewHTML(r);
+    + bookLineHTML(r) + recipeReviewHTML(r);
   if (wantsMore) {
     const vid = isVideo(r);
     h += '<div class="getcard"><div><b>' + (vid ? 'Get the recipe from the video' : 'Get the full recipe') + '</b><span>'

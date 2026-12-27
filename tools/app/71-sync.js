@@ -13,7 +13,7 @@
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.2', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.0.0.3', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -191,7 +191,8 @@ function syncNotes(m){
   Object.keys(rv).forEach(k => { const x = rv[k]; if (x.id && !Store.recipes.get(x.id)) delete rv[k]; });
   if (rv.mass) { rv.mass.ids = rv.mass.ids.filter(id => SY.held[id] && Store.recipes.get(id)); if (!rv.mass.ids.length) delete rv.mass; }
   m.logs.forEach(x => {
-    if (x.setting) syncLog('Setting “' + x.setting + '” was changed on two devices. Kept the newer one.');
+    if (x.setting && /^b[kpm]:/.test(x.setting)) syncLog('A book was changed on two devices. Kept the newer one.');
+    else if (x.setting) syncLog('Setting “' + x.setting + '” was changed on two devices. Kept the newer one.');
     else if (x.col) syncLog('A collection was renamed on two devices. Kept “' + x.kept + '”.');
     else if (x.field) syncLog('Edited on two devices: ' + t(x) + ' (' + fieldName(x.field) + '). Kept ' + JSON.stringify(x.kept === undefined ? '' : x.kept).slice(0, 60) + ' over ' + JSON.stringify(x.other === undefined ? '' : x.other).slice(0, 60) + '.');
   });

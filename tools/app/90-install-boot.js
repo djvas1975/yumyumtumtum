@@ -87,6 +87,7 @@ async function boot(){
   show(true);
   if (share && share.importCarnitas) importMagazineCarnitas();
   tmLoad(); tmSchedule(); tmRender();
+  try { if (await OD.landed()) return bootEnd(); } catch (e) {}
   if (share && share.timers) openTimers();
   else if (share && share.go && !share.add) go({name:share.go});
   else if (share && share.cook && !share.add) go({name:'cook'});
@@ -95,6 +96,9 @@ async function boot(){
   else if (share && !share.timers && !share.importCarnitas && !share.add && !PREVIEW && (shareLink(share) || share.image || share.video) && !draftJoins(share) && await inboxAddShare(share)) { /* in the Inbox */ }
   else if (share && !share.timers && !share.importCarnitas) { if (!resumeDraft(share)) openEditor(null, (share.title || share.text || share.url || share.video || share.image) ? share : null); }
   else if (!share) resumeDraft(null);
+  bootEnd();
+}
+function bootEnd(){
   setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500);
   if ('serviceWorker' in navigator && PREVIEW) previewCleanup();
   else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
