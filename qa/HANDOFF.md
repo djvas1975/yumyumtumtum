@@ -21,6 +21,15 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
+## Update: 3.0.0.5, small fixes on top of preview 4 (Dec 27, 2026)
+
+- **Build:** `5525503`, compare `347a7fe..5525503`. Same preview address. Everything in the preview 4 section still applies.
+- **First check on Dave's own phone:** he added a real EPUB cookbook through the phone's file picker and converted a recipe. Name, ingredients, steps and nutrition landed in the right boxes in his screenshots; the whole recipe wasn't compared line by line.
+- **Fixed from his screenshots**, tested in `tests/library-cover.playwright.js` (19) and `tests/books.test.js`: a cut-off cover, a misleading message when converting a cover, the paragraph about the dish called a step, and "Start" as the place in the book.
+- **Please challenge:** the paragraph about the dish now goes to the notes by itself, shown and changeable, only when it has no number, no oven, nothing to do ahead and no sentence that starts like a step (`introLike`). Try to hide an instruction in one.
+- **OneDrive:** Dave has no Entra directory, so it's on hold. His cookbooks are in Google Drive, and the phone's picker is how he adds them for now.
+- **Results:** bot and regression runs on this commit are the newest under `ci-verify/qa-results/` and `ci-verify/results/`.
+
 ## YumYum 3.0: preview 4 is ready for ChatGPT's review (Dec 27, 2026)
 
 - **Build:** branch `yumyum-3.0`, commit `347a7fe`, version 3.0.0.4, page `42a0a85d…`. Preview (this address never changes, sign-in to Vercel needed): https://yumyumtumtum-git-yumyum-30-yumyumtumtum.vercel.app/. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
