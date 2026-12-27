@@ -305,6 +305,31 @@ Weight: `settings.units` can be `'weight'` (2.9.3 and older show that as As writ
 - Tests: tests/weight.test.js, tests/quality.test.js, tests/v3.playwright.js; home, holidays, inbox, video and app-preview .playwright.js follow the
   moved places. The quick list is every tests/*.test.js.
 
+## Preview 4 (3.0.0.4, Dec 27, 2026; branch `yumyum-3.0`, NOT released)
+After ChatGPT's review of preview 3 (`qa/review/2026-12-27-preview3.md` on `ci-verify`: approved for development, not release). What changed since the
+preview 3 notes below, which stay true otherwise:
+- **Convert accounts for every line** (lib/books.js `recipes`, `missed`): each recipe has `left` = lines on its part of the page that fit nowhere (`why`: warn,
+  amount, num, step, text, page), and the answer has `outside` = lines around the recipes. Warnings above the list go to the notes and are said; a safety
+  heading's lines and steps after nutrition facts are directions; nutrition facts go to the notes; a number on its own is asked about (pages are joined with
+  `\f`, so a number at a page's top or bottom is named as a page number). Ranges keep the book's words (`times`, `yieldText`, `book.tm`). A glaze or sauce with its
+  own list stays with its dish when it's a bare name ("Glaze") or the dish speaks of "the glaze" (`part`, with a button to split); otherwise kept apart and said
+  (`near`). Boston cookbook: 851 recipes, 10,477 lines, none that isn't in the book.
+- **The form won't save** while a line has no place or the list hasn't been ticked (`bookFormStop`; `book.ok`). **Compare** (`compareOpen`, `#cmp`): page and recipe side by
+  side, one above the other on a phone.
+- **OneDrive** (68-library.js `OD`, `ODV`): every sign-out, sign-in and ID change starts a new `gen`; anything older is aborted and its answer dropped (`stale`). One
+  token renewal at a time (`fresh`). A bad connection or 5xx isn't a sign-out; 401 twice or 403 is. `od.d` = the drive (account) a book came from; another account's
+  is refused. Adding makes a reference only (`o<hash>` id), nothing downloads; title, cover and length are learned on first open (`bookLearn`). Paging, search, the
+  cookbook folder (`settings.odhome`), progress, Cancel, size and storage checks, `cTag` for changed files. The preview address to register:
+  `https://yumyumtumtum-git-yumyum-30-yumyumtumtum.vercel.app/` (the branch's own, `OD_TEST`; it never changes). `OD_CLIENT` takes the ID once there is one.
+- **Files that aren't what they say** are refused: zip (duplicate names, sizes, counts, overlaps, CRC, bombs), CBR (duplicates, `__proto__` names, sizes), picture sizes read
+  before unpacking (`dims`), PDF canvas caps. Text files aren't cut at 30 MB any more (whole up to 80 MB; web pages up to 30 MB, else refused with the reason).
+- **Discover** (67-discover-tab.js): no made-up examples left. Sources: `YQual.ACTIVE` (47 of the 66; the 19 off are listed with why in lib/quality.js, checked with
+  `/api/discover?op=verify&sites=`), the sites saved recipes came from (`savedSites`, sent as host names in `mine=`), and saved YouTube creators' own sites. `provenance`:
+  every redirect must stay on approved sites and end on the same site, or there's no rating. `settings.dsites` = hidden sites. `READER_V` 19.
+- **Screens:** Recipes (chips, then the newest as rows, then categories), Search (rows), Save a recipe (four ways in; The recipe, Details, Keep it organized), Inbox (empty
+  state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
+- **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
+
 ## The Library and the reader (3.0 preview 3, Dec 27, 2026; branch `yumyum-3.0`, NOT released)
 Dave asked for his cookbooks, magazines and eBooks inside YumYum, from OneDrive or the device, read as printed, with Convert to YumYum
 recipe. Recipes tab > Books (route `books`); Home shows Continue reading once there's a book.

@@ -10,7 +10,7 @@ const { setup, rec } = require('./lib/devices');
 const env = setup({ sp: process.argv[2] });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
-const SITES = require('../lib/quality').SITES.filter(s => !/marinad|bak/.test(s)).slice(0, 20); // 3.0: only approved sites with a real rating may show
+const SITES = require('../lib/quality').ACTIVE.filter(s => !/marinad|bak/.test(s)).slice(0, 20); // 3.0: only approved sites with a real rating may show
 const RATING = { value: 4.8, best: 5, count: 240, at: new Date().toISOString() };
 const it = (title, i, extra) => Object.assign({ title: title, url: 'https://' + SITES[i % 20] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 20], sourceName: 'Site ' + (i % 20 + 1), image: '', rating: RATING }, extra || {});
 // made-up ideas; a few carry recipe-card facts (time, cuisine) the way some sites send them

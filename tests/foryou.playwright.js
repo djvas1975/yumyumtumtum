@@ -8,7 +8,7 @@ const { setup, rec } = require('./lib/devices');
 const env = setup({ sp: process.argv[2] });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
-const SITES = require('../lib/quality').SITES.filter(s => !/marinad|bak/.test(s)).slice(0, 30); // 3.0: only approved sites with a real rating may show
+const SITES = require('../lib/quality').ACTIVE.filter(s => !/marinad|bak/.test(s)).slice(0, 30); // 3.0: only approved sites with a real rating may show
 const RATING = { value: 4.8, best: 5, count: 240, at: new Date().toISOString() };
 const it = (title, i, extra) => Object.assign({ title: title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '', rating: RATING }, extra || {});
 const CARN = ['Carnitas', 'Easy Carnitas', 'Slow Cooker Carnitas', 'Instant Pot Carnitas', 'Pork Carnitas', 'Crispy Carnitas', 'Carnitas Tacos', 'Carnitas Burrito Bowls', 'Carnitas Quesadillas', 'Carnitas Enchiladas'];

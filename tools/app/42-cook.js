@@ -304,8 +304,8 @@ function kcardWeb(x){
 }
 V.cook = (rt) => {
   const t = '<div class="ph-t"><h1 class="title sm">What can I cook?</h1><p class="ph-sub">With what\'s in your kitchen</p></div>';
-  const head = stack.length > 1 ? backBar(t) : rootHead('What can I cook?', 'With what\'s in your kitchen', '<button class="btn ghost sm" data-act="timers">' + icon('timer') + 'Timers</button>');
-  return head + '<div class="wrap">'
+  const head = stack.length > 1 ? backBar(t) : rootHead('Cook', 'What you can make with what you have', '<button class="btn ghost sm" data-act="timers">' + icon('timer') + 'Timers</button>');
+  return head + '<div class="wrap">' + continueCookHTML()
     + '<form class="searchbox addbox" id="pqform" autocomplete="off">' + icon('plus') + '<input id="pq" type="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" maxlength="200" placeholder="Add food, like chicken, rice, cheese" aria-label="Add food you have"><button type="submit" class="btn sm primary">Add</button></form>'
     + '<div id="psug" class="wrapchips psug"></div>'
     + '<div id="pkit">' + kitchenHTML(rt) + '</div>'

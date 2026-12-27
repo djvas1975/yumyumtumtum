@@ -72,16 +72,17 @@ V.search = () => '<header class="topbar"><div class="wrap"><div class="pagehead"
   + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
   + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')
   + '<div class="chips scroll-x" id="schips"></div></div></header>'
-  + '<div class="wrap"><div class="resbar"><span id="rescount"></span><button class="sortbtn" data-act="sort">' + icon('sort') + '<span id="sortlbl"></span></button></div><div class="grid" id="results"></div></div>';
+  + '<div class="wrap"><div class="resbar"><span id="rescount"></span><button class="sortbtn" data-act="sort">' + icon('sort') + '<span id="sortlbl"></span></button></div><div class="rowgrid" id="results"></div></div>';
 V.yums = () => {
   const all = list();
-  const smart = Object.keys(SMART).map(id => { const s = SMART[id]; return '<button class="smart" data-col="' + id + '"><span class="dot t-' + s.tone + '">' + icon(s.ic) + '</span><span class="sm-t"><b>' + s.name + '</b><span>' + plural(colItems(id).length, 'recipe') + '</span></span></button>'; }).join('');
+  const smart = Object.keys(SMART).map(id => { const s = SMART[id]; const n = colItems(id).length; return '<button class="chip smart" data-col="' + id + '" aria-label="' + s.name + ', ' + plural(n, 'recipe') + '">' + icon(s.ic) + s.name + ' <span class="cn">' + n + '</span></button>'; }).join(''), recent = sorted(all, 'new').slice(0, 6);
   const cols = customCols();
   const made = all.filter(r => r.madeCount > 0).length;
-  return rootHead('Recipes', plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : ''), '<button class="btn ghost sm" data-act="newcol">' + icon('plus') + 'New collection</button>')
+  return rootHead('Recipes', plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : ''))
     + '<div class="wrap">' + bookSeg('yums') + inboxSecHTML() + dupPairsHTML()
     + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'recipe') + '</span></button>' : '')
-    + '<div class="smartgrid">' + smart + '</div>'
+    + '<div class="chips scroll-x smartrow" data-sx="smart">' + smart + '</div>'
+    + (recent.length ? '<section class="sec ylist"><div class="sec-h"><h2>Newest</h2><button class="link" data-col="_all">See all ' + all.length + '</button></div><div class="rowgrid">' + recent.map(r => card(r)).join('') + '</div></section>' : '')
     + '<section class="sec"><div class="sec-h"><h2>Categories</h2></div>' + yumsCatsHTML(all) + '</section>'
     + yumsCuisinesHTML(all)
     + homeHolSec(all.filter(r => !r.sample))
@@ -237,6 +238,7 @@ function recipeTabsNow(){
   b.forEach(x => { x.classList.toggle('on', x === on); if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
 }
 window.addEventListener('scroll', () => { if (cur().name === 'recipe') recipeTabsNow(); }, {passive:true});
+const ME_PARTS = [['look', 'Appearance'], ['sync', 'Your data'], ['cook', 'Your cooking'], ['app', 'Sharing']];
 V.me = () => {
   const all = list();
   const vids = all.filter(isVideo).length;
@@ -254,16 +256,15 @@ V.me = () => {
     + '<div class="profile"><div class="avatar" aria-hidden="true">' + esc((nm.trim().charAt(0) || 'Y').toUpperCase()) + '</div><div class="field"><label class="lbl" for="myname">Your name</label><input class="inp" id="myname" maxlength="40" value="' + esc(nm) + '" autocomplete="given-name"></div></div>'
     + '<div class="statrow">' + mini(all.length, 'Recipes') + mini(Store.cols.size, 'Collections') + mini(vids, 'Videos') + mini(cooked, 'Times cooked') + '</div>'
     + (installEvt ? '<section class="panel"><h2>Put it on your home screen</h2><p>Installs YumYum as an app with its own icon. It also shows up when you tap Share in TikTok, Instagram, YouTube, or Chrome.</p><div class="acts"><button class="btn primary" data-act="install">' + icon('download') + 'Install app</button></div></section>' : '')
-    + themePanel()
-    + tastePanel()
-    + kitchenPanel()
-    + geminiPanel()
-    + sharePanel()
-    + cloudPanel()
+    + '<nav class="mejump scroll-x" aria-label="Parts of this page">' + ME_PARTS.map(x => '<button class="chip" data-act="mejump" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav>'
+    + '<h2 class="megroup" id="me-look">Appearance</h2>' + themePanel()
+    + '<h2 class="megroup" id="me-sync">Your data</h2>' + cloudPanel()
     + '<section class="panel"><h2>Backup file</h2><p>One file with every recipe, collection, and photo. Keep a copy somewhere safe, like Google Drive or iCloud.</p><div class="acts">'
     + (canBackup ? '<button class="btn primary" data-act="export">' + icon('download') + 'Download backup</button>' : '')
     + '<label class="btn ghost" for="restore">' + icon('upload') + 'Restore a backup</label><input type="file" id="restore" class="vh" accept=".json,application/json"></div>'
     + (canBackup ? '' : '<p class="hint">Downloading a backup is not available in this view yet.</p>') + '</section>'
+    + '<h2 class="megroup" id="me-cook">Your cooking</h2>' + kitchenPanel() + tastePanel()
+    + '<h2 class="megroup" id="me-app">Sharing</h2>' + geminiPanel() + sharePanel()
     + (hasEx ? '<section class="panel"><h2>Example recipes</h2><p>The recipes marked Example are here so you can see how things work. Remove them when you\'re ready to start fresh. Your own recipes stay put.</p><div class="acts"><button class="btn ghost" data-act="rmexamples">' + icon('trash') + 'Remove examples</button></div></section>' : '')
     + '<section class="panel"><h2>' + mode[0] + '</h2><p>' + mode[1] + '</p></section>'
     + '<p class="ver">YumYum · version ' + APP_VER + (PREVIEW ? ' (preview)' : '') + '</p></div>';

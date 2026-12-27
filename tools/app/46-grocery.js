@@ -76,10 +76,10 @@ const listView = rt => rt.lview || Store.settings.listView || 'aisle';
 function gitemsHTML(items){ return items.map(gitemHTML).join(''); }
 function listBodyHTML(rt){
   const all = groceryList(); const todo = all.filter(x => !x.done), done = all.filter(x => x.done);
-  if (!all.length) return '<div class="empty small"><h3>Your list is empty</h3><p>Add things here, or tap <b>Add to list</b> on any recipe. What you already have gets checked off for you.</p></div>';
+  if (!all.length) return '<div class="empty small"><span class="eart">' + icon('cart') + '</span><h3>Your list is empty</h3><p>Add things here, or tap <b>Add to list</b> on any recipe. What you already have gets checked off for you.</p></div>';
   const withRecipes = all.some(x => (x.recipes || []).length);
   const v = withRecipes ? listView(rt) : 'aisle';
-  let h = '<p class="gsum">' + plural(todo.length, 'thing') + ' to get' + (done.length ? ' · ' + done.length + ' in the cart' : '') + '</p>';
+  let h = '<div class="gprog"><p class="gsum">' + (todo.length ? plural(todo.length, 'thing') + ' to get' : 'Everything\'s in the cart') + (done.length ? ' · ' + done.length + ' in the cart' : '') + '</p><span class="bkbar" aria-hidden="true"><i style="width:' + Math.round(done.length / all.length * 100) + '%"></i></span></div>';
   if (withRecipes) h += '<div class="chips lview">' + [['aisle', 'By aisle'], ['recipe', 'By recipe']].map(x => '<button class="chip' + (v === x[0] ? ' on' : '') + '" data-lview="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
   if (v === 'recipe') {
     const groups = []; const other = [];

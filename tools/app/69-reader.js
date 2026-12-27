@@ -134,15 +134,18 @@ async function openMobi(file){
   if (enc) throw Object.assign(new Error('This book is protected by the store that sold it (DRM). YumYum only opens books without it.'), {drm:true});
   const M = await vmodule('mobi.js'); let bk; try { bk = await new M.MOBI({unzlib:inflateAll}).open(file); } catch (e) { throw new Error('This Kindle file couldn\'t be read. It may be damaged.'); }
   const secs = bk.sections.filter(s => s.linear !== 'no'), md = bk.metadata || {}, idx = s => secs.indexOf(bk.sections[s]);
+  const place = async h => { if (!/^(?:filepos|kindle):/i.test(h || '')) return null; try { let r = null; try { r = await bk.resolveHref(h); } catch (e) { const m = h.match(/^kindle:pos:fid:(\w+)/i); if (m && bk.getIndexByFID) r = {index:bk.getIndexByFID(parseInt(m[1], 32))}; } const i = r ? idx(r.index) : -1; return i >= 0 ? {s:i, id:/^filepos:/.test(h) ? 'filepos' + h.slice(8) : ''} : null; } catch (e) { return null; } };
   const page = async s => {
     const u = await secs[s].load(), t = await (await fetch(u)).text();
     const own = async h => /^blob:/i.test(h) ? h : '', css = async (x, want) => want === 'css' ? (/^blob:/i.test(x) ? cleanCSS(await (await fetch(x)).text(), own) : '') : own(x);
     const d = new DOMParser().parseFromString(t, 'text/html');
     d.querySelectorAll('[filepos]').forEach(a => { a.setAttribute('href', 'filepos:' + a.getAttribute('filepos')); });
-    return safePage(d, css, h => { try { const r = !/^(?:https?|mailto):/i.test(h) && bk.resolveHref(h), i = r ? idx(r.index) : -1; return i >= 0 ? {s:i, id:/^filepos:/.test(h) ? 'filepos' + h.slice(8) : ''} : null; } catch (e) { return null; } });
+    // AZW3 finds a link's place by reading the book, so the links are looked up first
+    const to = new Map(); for (const a of Array.from(d.querySelectorAll('a[href]')).slice(0, 3000)) { const h = a.getAttribute('href'); if (to.has(h)) continue; to.set(h, await place(h)); }
+    return safePage(d, css, h => to.get(h) || null);
   };
-  const toc = []; const add = (l, d) => (l || []).forEach(x => { let i = -1; try { i = idx(bk.resolveHref(x.href).index); } catch (e) {} if (i >= 0 && (x.label || '').trim()) toc.push({t:x.label.trim(), s:i, id:/^filepos:/.test(x.href) ? 'filepos' + x.href.slice(8) : '', d:d}); add(x.subitems, d + 1); });
-  try { add(bk.toc, 0); } catch (e) {}
+  const toc = []; const add = async (l, d) => { for (const x of l || []) { if (toc.length > 1500) return; const w = await place(x.href); if (w && (x.label || '').trim()) toc.push({t:x.label.trim(), s:w.s, id:w.id, d:d}); await add(x.subitems, d + 1); } };
+  try { await add(bk.toc, 0); } catch (e) {}
   const au = md.author; return {mode:'flow', n:secs.length, title:typeof md.title === 'string' ? md.title : '', author:Array.isArray(au) ? au.map(x => x && x.name || x).join(', ') : au || '', toc:toc, page:page, cover:async () => bk.getCover ? bk.getCover() : null, close(){ try { if (bk.destroy) bk.destroy(); } catch (e) {} }};
 }
 async function openComic(k, file){
