@@ -1,0 +1,11 @@
+PASS identical boxes: no differences
+PASS an ignored field (updatedAt) is skipped, and only when asked
+PASS a dropped unknown field is caught: a.x_future: expected {"deep":[1,{"k":true}]}, got missing
+PASS a change deep inside a field is caught: a.x_future.deep: expected [1,{"k":true}], got [1,{"k":false}]
+PASS an intended change passes only for that record and field
+PASS an intended change on another record doesn't hide this one
+PASS a missing record is caught
+PASS an extra record is caught
+PASS a value set to undefined counts as missing
+PASS key order doesn't matter
+All preserve checker tests passed
