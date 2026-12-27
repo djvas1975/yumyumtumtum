@@ -8995,6 +8995,18 @@ const YQual = (function () {
     if (!(value > 0) || !(count > 0) || Math.floor(count) !== count || !(best > 0)) return null;
     return { value: value, best: best, count: count, at: at || new Date().toISOString() };
   }
+  // is a rating read on the page `to` really this recipe's? Every address on the way has to be on an approved site, the page
+  // has to be on the site the idea came from, and the recipe card has to be about that page (a card can name another one)
+  function sameSite(a, b) { const x = hostOf(a), y = hostOf(b); return !!x && !!y && (x === y || x.endsWith('.' + y) || y.endsWith('.' + x)); }
+  function provenance(hops, card, approved) {
+    const h = (hops || []).filter(Boolean), end = h[h.length - 1]; if (!end || !canon(end)) return { ok: false, why: 'link', url: '' };
+    if (h.some(u => !onList(hostOf(u), approved))) return { ok: false, why: 'left', url: canon(end) }; // sent through, or on to, a site nobody approved
+    if (!sameSite(h[0], end)) return { ok: false, why: 'moved', url: canon(end) }; // ended on another site, approved or not: not its rating
+    if (canon(h[0]) !== canon(end) && !/[^/]/.test(new URL(end).pathname)) return { ok: false, why: 'home', url: canon(end) }; // the recipe is gone and the front page came instead
+    const named = [card && card.url, card && card.mainEntityOfPage && (card.mainEntityOfPage['@id'] || card.mainEntityOfPage.url || card.mainEntityOfPage)].filter(u => typeof u === 'string' && /^https?:/.test(u));
+    if (named.some(u => !sameSite(u, end))) return { ok: false, why: 'card', url: canon(end) }; // the card says it's another site's recipe
+    return { ok: true, why: '', url: end };
+  }
   const MIN = { stars: 4.5, count: 50, days: 30 };
   const SCALES = [5, 10, 100]; // published scales that can be read as stars
   const num = v => (typeof v === 'number' ? v : typeof v === 'string' && /^\s*\d+(?:\.\d+)?\s*$/.test(v) ? +v : NaN);
@@ -9046,7 +9058,7 @@ const YQual = (function () {
     });
     return { items: out, hidden: hidden };
   }
-  return { MIN, SITES, fromPage, stars, canon, hostOf, check, select };
+  return { MIN, SITES, provenance, sameSite, fromPage, stars, canon, hostOf, check, select };
 })();
 /* ---- end quality ---- */
 
