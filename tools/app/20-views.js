@@ -138,7 +138,7 @@ V.recipe = (rt) => {
   const byline = [r.author ? 'By ' + r.author.replace(/^by\s+/i, '') : '', r.platform === 'web' && site && site !== src ? site : ''].filter(Boolean).join(' · ');
   const reading = READING.has(r.id);
   const wantsMore = !!r.url && r.platform !== 'none' && !r.sample && !r.igLocked && canRead() && !r.importedAt && (!nIng || !nSteps || !hasOwnPhoto(r));
-  const times = [r.prepTime ? 'Prep ' + fmtTime(r.prepTime) : '', r.cookTime ? 'Cook ' + fmtTime(r.cookTime) : '', r.yieldText && !/^\d+$/.test(r.yieldText) ? 'Makes ' + r.yieldText.replace(/^(makes|yield[s]?:?)\s*/i, '') : ''].filter(Boolean).join(' · ');
+  const times = [r.prepTime ? 'Prep ' + fmtTime(r.prepTime) : '', r.cookTime ? 'Cook ' + fmtTime(r.cookTime) : '', yieldSays(r.yieldText)].filter(Boolean).join(' · ');
   const orig = origLink(r);
   // 3.0: a bar with back, video, timers, favorite and more; a compact photo; name, time, servings and source; then the
   // tabs. Ingredients, Directions and Cookware stay on one page (the tabs jump and follow along), so nothing is hidden.

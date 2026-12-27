@@ -20,7 +20,7 @@ function back(){
   popRoute();
 }
 function popRoute(){ if (stack.length > 1) { stack.pop(); show(false); } }
-window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if (RD && !$('#sheet').hidden) { closeSheet(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
+window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if ($('#cmp')) { compareClose(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (RD && !$('#sheet').hidden) { closeSheet(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
 
 function show(forward){
   const r = cur();

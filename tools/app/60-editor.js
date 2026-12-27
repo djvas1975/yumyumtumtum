@@ -276,6 +276,7 @@ function saveEditor(){
   let title = $('#f-title').value.trim();
   if (!title && d) title = d.title || (d.platform === 'web' ? d.host : PLAT[d.platform].name + ' recipe');
   if (!title) { $('#f-title').classList.add('err'); $('#f-title').focus(); toast('Give it a name or paste a link.'); return; }
+  if (F.book && bookFormStop()) return; // 3.0: a book's open questions are answered before it's saved
   if (typeof dupFormCheck === 'function' && dupFormCheck()) return; // Batch 3: looks like one you have? ask first
   const base = F.id ? Store.recipes.get(F.id) : null;
   const num = (v, max) => { const n = Math.round(parseFloat(v)); return n > 0 ? Math.min(n, max) : 0; };

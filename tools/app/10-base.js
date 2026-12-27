@@ -492,4 +492,5 @@ function sec(title, body, link){
 }
 const rowHTML = (items, big, key) => '<div class="row scroll-x" data-sx="' + key + '">' + items.map(r => card(r, big)).join('') + '</div>';
 const backBar = (inner) => '<header class="topbar"><div class="wrap pagehead"><button class="iconbtn" data-act="back" aria-label="Back">' + icon('back') + '</button>' + (inner || '') + '</div></header>';
-
+// a yield in the recipe's own words: "Serves 6 to 8" stays that, "24 cookies" and "Yield: 24" get "Makes"
+const yieldSays = y => { const t = String(y || '').trim(); return !t || /^\d+$/.test(t) || /^(?:serves?|servings?|feeds|para)\s*:?\s*\d+$/i.test(t) ? '' /* the servings line already says it */ : /^(?:serves?|servings?|feeds|para|enough)\b/i.test(t) ? t.replace(/^([A-Z])([A-Z]+)\b/, (m, a, b) => a + b.toLowerCase()) : 'Makes ' + t.replace(/^(?:makes|yields?)\s*:?\s*/i, ''); };
