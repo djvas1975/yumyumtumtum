@@ -63,16 +63,21 @@ async function fitsReal(p, where) {
   if (m.full > m.screen + 1 && m.real <= m.screen + 1) NOTES.push(where + ': only the preview-only pretend-cloud buttons (.pvtools) make the page ' + m.full + ' px wide on a ' + m.screen + ' px screen; they don\'t exist in the real app (long labels don\'t wrap with wide fonts or bigger text)');
   assert.ok(m.real <= m.screen + 1, where + ' is wider than the screen: ' + JSON.stringify(m));
 }
+// 3.0 moved Add, the Inbox and Me from the bottom bar to a bar on top (phones); on tablets they stay in the side rail. Older
+// builds (the self-check's) still have them in the bottom bar, so each place is looked for in both.
+const place = (p, name) => p.locator('#tabs [data-tab="' + name + '"], .rootbar [data-go="' + name + '"]').filter({ visible: true }).first();
+const addBtn = p => p.locator('#tabs .addbtn, .rootbar [data-act="add"]').filter({ visible: true }).first();
 async function tab(p, name) {
-  for (let i = 0; i < 4 && !(await p.locator('#tabs [data-tab="' + name + '"]').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
-  const t = p.locator('#tabs [data-tab="' + name + '"]');
+  if (await p.evaluate(n => document.body.getAttribute('data-route') === n, name)) return; // already there
+  for (let i = 0; i < 4 && !(await place(p, name).count()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
+  const t = place(p, name);
   if (await t.getAttribute('aria-current') === 'page') return; // already there
   await tapStable(p, t, 'tab "' + name + '"', OUT, DEV);
   await p.waitForTimeout(300);
 }
 async function paste(p, fixture, name) {
-  for (let i = 0; i < 3 && !(await p.locator('#tabs .addbtn').isVisible()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
-  await p.locator('#tabs .addbtn').click();
+  for (let i = 0; i < 4 && !(await addBtn(p).count()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
+  await addBtn(p).click();
   await p.locator('[data-act="f-pastetext"]').click();
   await p.locator('#f-paste').fill(fixture);
   // Chrome for Android sorts a paste by itself (v2.1.1: 40+ characters with line breaks typed at once); desktop needs the tap
@@ -99,6 +104,8 @@ const TESTS = {
   cards: 'three technique cards via recipe UI',
   cooking: 'cooking mode, then landscape',
   rail: 'tablet: side rail',
+  weight: 'Weight mode: exact, the recipe\'s own, and as written; grams and ounces; nothing saved changes (3.0)',
+  discover: 'Discover tab: only labelled examples that meet the rating rule, and no requests (3.0)',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
   gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
   mefits: 'Me page fits the screen width',
@@ -108,6 +115,7 @@ const TESTS = {
 // ctx: {page, dev, run, mark, out, w, h, version, print(p, dev, layout) -> checks the print output, rotate(p) -> turns
 // to landscape and back, gemini: true to run the consent checks (needs https), st}
 async function checklist(ctx) {
+  ctx.only3 = /^3\./.test(ctx.version); // checks for screens that exist from 3.0 on
   const { page: p, dev, run, out, w } = ctx; OUT = out; DEV = dev; MARK = ctx.mark || null;
   // after a failure, close any open sheet or cooking screen so the next test starts clean
   const reset = async () => { for (let i = 0; i < 3; i++) { const c = p.locator('#sheet:not([hidden]) [data-act="closesheet"]'); if (await c.count()) await c.last().click().catch(() => {}); } if (await p.locator('[data-act="cookleave"]').count()) await p.locator('[data-act="cookleave"]').first().click().catch(() => {}); };
@@ -124,6 +132,8 @@ async function checklist(ctx) {
   });
   await R('preview', async () => {
     await p.goto(ctx.url); await p.waitForLoadState('domcontentloaded');
+    // 3.0 is dark unless a person picks otherwise: follow the device's own setting, so the light devices test the light look
+    await p.evaluate(() => localStorage.setItem('yyt-theme', 'auto')); await p.reload(); await p.waitForLoadState('domcontentloaded');
     ctx.w = await p.evaluate(() => innerWidth); // measured on the page (a blank tab reports 980 on Android)
     await tab(p, 'me');
     assert.ok(await p.locator('html[data-preview]').count() === 1, 'not in preview mode');
@@ -157,6 +167,23 @@ async function checklist(ctx) {
     }
     await scale(p, 1);
   }, ['paste']);
+  if (ctx.only3) await R('weight', async () => {
+    await scale(p, 1); await unit(p, 'weight');
+    await H.match(p, '#sec-ing', /125 g flour\s*The recipe's own weight · Original: 1 cup \(125 g\)/); await H.match(p, '#sec-ing', /about 14 g butter\s*About, by USDA/);
+    await H.match(p, '#sec-ing', /1\/32 tsp cayenne\s*Weight unavailable · as written/); await H.match(p, '#sec-ing', /½ cup sugar plus 2 tbsp cornstarch\s*As written · more than one amount/);
+    await H.match(p, 'body', /Bake at 350°F for 20 minutes/); await H.noOverflow(p);
+    await H.shot(p, path.join(out, dev + '-weight.png'), ctx.fullShots !== false);
+    await p.locator('[data-act="svwt"][data-wt="oz"]').click(); await scale(p, 2); await H.match(p, '#sec-ing', /8\.8 oz flour/);
+    await p.locator('[data-act="svwt"][data-wt="g"]').click(); await scale(p, 1); await unit(p, 'asis'); await H.match(p, '#sec-ing', /1 cup flour \(125 g\)/);
+    assert.ok(!/Original:|about /.test(await p.locator('#sec-ing .ing').innerText()), 'As written still shows a changed amount');
+  }, ['paste']);
+  if (ctx.only3) await R('discover', async () => {
+    await tab(p, 'discover'); await H.match(p, 'body', /Example results\. These recipes and ratings are made up/);
+    const seen = await p.locator('.dtc').allInnerTexts(); assert.ok(seen.length >= 3, 'no examples'); assert.ok(!seen.some(t => /Hidden/.test(t)), 'an example that fails the rating rule is showing');
+    for (const t of seen) { const m = t.match(/(\d\.\d)\s*·\s*(\d+) ratings/); assert.ok(m && +m[1] >= 4.5 && +m[2] >= 50, 'below 4.5 stars or 50 ratings: ' + t.replace(/\s+/g, ' ')); }
+    await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-discover.png'), false);
+    await tab(p, 'home'); await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-home3.png'), false);
+  }, ['preview']);
   await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');
     const cards = [['Thawing meat and poultry safely', /^(?=[\s\S]*40°F \(4°C\) or below)(?=[\s\S]*one exception is a slow cooker)/i], ['Slow cooker food safety', /165°F[\s\S]*140°F/], ['Instant Pot says', /fully depressurized/i]];
