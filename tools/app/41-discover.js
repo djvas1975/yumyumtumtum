@@ -9,7 +9,7 @@ async function fetchDiscover(q, outer){
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 29000);
   if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
-    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&rated=1&v=' + READER_V, {signal:ctrl.signal});
+    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=12&rated=1' + (savedSites().ask.length ? '&mine=' + encodeURIComponent(savedSites().ask.join(',')) : '') + '&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
     if (!j.ok) throw new Error(j.error || "Couldn't load recipes.");
     const items = (j.items || []).filter(x => x && x.url && x.title).map(x => Object.assign({}, x, {q:q || ''}));
@@ -26,6 +26,7 @@ async function buildFeed(key){
   const P = tasteProfile();
   let queries, opts = {};
   if (key === 'foryou') { const f = forYouQueries(P); queries = YFor.plan({taste:f.queries.filter(x => x !== f.seasonal), seasonal:f.seasonal, protein:f.protein}); opts.seasonal = f.seasonal; opts.season = f.season; }
+  else if (key === 'more') queries = moreQueries(P);
   else if (key === 'new') queries = [''];
   else if (key.indexOf('c:') === 0) { const c = key.slice(2); queries = [CUISINE_Q[c] || c.toLowerCase()]; }
   else if (key.indexOf('k:') === 0) { opts.cat = key.slice(2); queries = catFeedQueries(opts.cat, P); }
@@ -84,7 +85,7 @@ function restoreFeed(){
 // 3.0: every idea from outside the cookbook goes through the same rule, wherever it shows (Discover, its search and tabs,
 // Holidays, a category's new ideas, What can I cook): an approved site, and its own page's rating of 4.5+ from 50+
 // ratings, read in the last 30 days (lib/quality.js). One without that never shows, however it got here (an old saved list too).
-const meetsBar = it => YQual.check(it, {approved:YQual.SITES}).ok;
+const meetsBar = it => { const h = hiddenSites(); return YQual.check(it, {approved:savedSites().ok, blocked:h}).ok; };
 const starsOf = it => (Math.floor(YQual.stars(it.rating) * 10 + 1e-6) / 10).toFixed(1);
 const rateLine = it => it.rating ? '<p class="meta rl">' + icon('star') + '<b>' + starsOf(it) + '</b> · ' + it.rating.count.toLocaleString('en-US') + ' ratings</p>' : '';
 function feedItems(key){
@@ -98,6 +99,7 @@ function redrawDiscover(){
   if (r.name === 'cook') { redrawCook(); return; }
   if (r.name === 'cat') { const b = $('#catfeed'); if (b) b.innerHTML = catFeedHTML(r); return; }
   if (r.name === 'hol') { const b = $('#holfeed'); if (b) b.innerHTML = holFeedHTML(r); return; }
+  if (r.name === 'discover' && $('#dtlist')) { dtRedraw(); return; }
   if (r.name === 'discover' && $('#dfeed')) { $('#dfeed').innerHTML = discFeedHTML(r); return; }
   if (r.name === 'home') refresh();
 }
@@ -134,7 +136,7 @@ V.discover = (rt) => {
   if (!canRead()) return head + '<div class="wrap"><div class="empty"><h3>Open the app on your phone</h3><p>Discover finds new recipes from Delish, Tasty, and popular recipe blogs. It works in the YumYum app on your home screen.</p></div></div>';
   return head + '<div class="wrap">'
     + (q ? '<div class="seg2" role="tablist" aria-label="Where to search" style="margin:0 0 10px"><button role="tab" aria-selected="false" data-act="smine" data-q="' + esc(q) + '">My Yums</button><button role="tab" aria-selected="true" class="on">New ideas</button></div>' : '')
-    + '<div class="searchbox">' + icon('search') + '<input id="dq" type="search" enterkeyhint="search" placeholder="Search Delish, Tasty, and 30 more" autocomplete="off" aria-label="Search recipe sites" value="' + esc(q) + '"></div>'
+    + '<div class="searchbox">' + icon('search') + '<input id="dq" type="search" enterkeyhint="search" placeholder="Search recipe sites" autocomplete="off" aria-label="Search recipe sites" value="' + esc(q) + '"></div>'
     + '<div class="chips scroll-x" data-sx="dtabs">' + (q ? '<button class="chip on" data-dk="foryou" aria-label="Clear search">' + esc(q) + icon('x') + '</button>' : '')
     + DISC_TABS.map(t => '<button class="chip' + (!q && key === t[0] ? ' on' : '') + '" data-dk="' + esc(t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>'
     + '<div id="dfeed">' + discFeedHTML(rt) + '</div></div>';
@@ -200,6 +202,7 @@ function previewHTML(it){
   let body = '<div class="pv-media">' + artHTML(ART._) + (img ? '<img data-dimg src="' + esc(img) + '" alt="" referrerpolicy="no-referrer">' : '') + '</div>'
     + '<p class="eyebrow" style="margin-top:14px"><span class="pchip">' + icon('globe') + esc(site) + '</span>' + (j && j.author ? '<span class="src">By ' + esc(j.author.replace(/^by\s+/i, '')) + '</span>' : '') + '</p>'
     + '<h3 class="pv-title">' + esc((j && j.title) || it.title) + '</h3>'
+    + (it.rating ? '<p class="dtc-r big">' + icon('star') + '<i>' + starsOf(it) + '</i> · ' + it.rating.count.toLocaleString('en-US') + ' ratings</p><p class="hint">' + esc(site) + '\'s own rating: ' + esc(it.rating.value) + ' out of ' + esc(it.rating.best || 5) + ', read ' + esc(fmtDate(it.rating.at)) + '</p>' : '')
     + (it.why ? '<p class="pv-why">' + esc(it.whyLong || it.why) + '</p>' : '');
   if (st.loading) body += '<p class="readst"><span class="spin sm"></span>Reading the recipe from ' + esc(site) + '…</p>';
   else if (st.error) body += '<p class="readst bad">' + esc(st.error) + ' You can still save it, or open it on ' + esc(site) + '.</p>';
@@ -218,7 +221,7 @@ function previewHTML(it){
     }
     if (!nI && !nS) body += '<p class="readst">No recipe card on that page. Open it on ' + esc(site) + ' to read it.</p>';
   }
-  if (!sid) body += '<div class="pv-fb"><button class="chip" data-act="dmorel" data-id="' + esc(it.id) + '">More like this</button><button class="chip" data-act="dlessl" data-id="' + esc(it.id) + '">Less like this</button><button class="chip" data-act="dskip" data-id="' + esc(it.id) + '">Skip for now</button><button class="chip" data-dnope="' + esc(it.id) + '">Not for me</button></div>'
+  if (!sid) body += '<div class="pv-fb"><button class="chip" data-act="dmorel" data-id="' + esc(it.id) + '">More like this</button><button class="chip" data-act="dlessl" data-id="' + esc(it.id) + '">Less like this</button><button class="chip" data-act="dskip" data-id="' + esc(it.id) + '">Skip for now</button><button class="chip" data-dnope="' + esc(it.id) + '">Not for me</button><button class="chip" data-act="dtblock" data-id="' + esc(it.id) + '">Hide this site</button></div>'
     + (it.timeText ? '<p class="hint">' + esc(it.timeText + (it.method ? ' · ' + it.method : '')) + '</p>' : '');
   return '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>Recipe</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>'
     + '<div class="sh-body">' + body + '</div>'
@@ -363,7 +366,7 @@ function fyLabel(g, v){
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 function fyFilterSheetHTML(){
-  const sel = DISC.fsel, F = YFor.filterIdeas(feedItems('foryou'), sel, fyCtx());
+  const sel = DISC.fsel, F = YFor.filterIdeas(dtOn() ? dtBySource(dtPool()) : feedItems('foryou'), sel, fyCtx());
   const groups = YFor.FGROUPS.map(x => {
     const g = x[0], on = sel[g] || [], c = F.counts[g];
     let vals = Array.from(new Set(Object.keys(c).concat(on)));
@@ -380,9 +383,9 @@ function fySet(g, v, on){
   if (a.length) DISC.fsel[g] = a; else delete DISC.fsel[g];
   DISC.fshown = 24;
   const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML();
-  redrawDiscover();
+  if (dtOn()) refresh(); else redrawDiscover();
 }
-function fyClear(){ DISC.fsel = {}; DISC.fshown = 24; const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML(); redrawDiscover(); }
+function fyClear(){ DISC.fsel = {}; DISC.fshown = 24; if (dtOn()) refresh(); const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML(); redrawDiscover(); }
 const fmtAgo = t => { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 60 ? plural(Math.max(1, m), 'minute') + ' ago' : m < 1440 ? plural(Math.round(m / 60), 'hour') + ' ago' : new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
 // "Use what you have": nothing is searched until it's opened; then it's What can I cook's own search and 6-hour cache
 function useWhatLaneHTML(){

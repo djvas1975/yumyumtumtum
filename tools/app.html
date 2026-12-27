@@ -1223,6 +1223,8 @@ html[data-preview]{--pv:22px}
 .dtc-m,.dtc-v{display:inline-flex;align-items:center;gap:6px}
 .dtc-m .ic,.dtc-v .ic{width:16px;height:16px}
 .dtc-t em{color:var(--ink)}
+.dtc-no{position:absolute;right:4px;bottom:4px;width:44px;height:44px;display:grid;place-items:center;color:var(--ink-3)}.dtc-no .ic{width:18px;height:18px}
+.dtc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dtc-t em{padding-right:34px}.dtc.skel .dtc-pic,.dtc .sk-line{background:var(--sunk)}.dtc .sk-line{display:block;width:150px;height:16px;border-radius:6px}.dtc .sk-line.short{width:90px}.dtcu{flex-wrap:wrap}.dth{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
 .dtc-save{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
 .dtg{margin:8px 0 18px}
 .dtold{margin-top:22px;border-color:var(--edge)}
@@ -3513,7 +3515,7 @@ async function fetchDiscover(q, outer){
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 29000);
   if (outer) { if (outer.aborted) ctrl.abort(); else outer.addEventListener('abort', () => ctrl.abort()); }
   try {
-    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=8&rated=1&v=' + READER_V, {signal:ctrl.signal});
+    const res = await fetch(READER + '/api/discover?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'n=12&rated=1' + (savedSites().ask.length ? '&mine=' + encodeURIComponent(savedSites().ask.join(',')) : '') + '&v=' + READER_V, {signal:ctrl.signal});
     const j = await res.json();
     if (!j.ok) throw new Error(j.error || "Couldn't load recipes.");
     const items = (j.items || []).filter(x => x && x.url && x.title).map(x => Object.assign({}, x, {q:q || ''}));
@@ -3530,6 +3532,7 @@ async function buildFeed(key){
   const P = tasteProfile();
   let queries, opts = {};
   if (key === 'foryou') { const f = forYouQueries(P); queries = YFor.plan({taste:f.queries.filter(x => x !== f.seasonal), seasonal:f.seasonal, protein:f.protein}); opts.seasonal = f.seasonal; opts.season = f.season; }
+  else if (key === 'more') queries = moreQueries(P);
   else if (key === 'new') queries = [''];
   else if (key.indexOf('c:') === 0) { const c = key.slice(2); queries = [CUISINE_Q[c] || c.toLowerCase()]; }
   else if (key.indexOf('k:') === 0) { opts.cat = key.slice(2); queries = catFeedQueries(opts.cat, P); }
@@ -3588,7 +3591,7 @@ function restoreFeed(){
 // 3.0: every idea from outside the cookbook goes through the same rule, wherever it shows (Discover, its search and tabs,
 // Holidays, a category's new ideas, What can I cook): an approved site, and its own page's rating of 4.5+ from 50+
 // ratings, read in the last 30 days (lib/quality.js). One without that never shows, however it got here (an old saved list too).
-const meetsBar = it => YQual.check(it, {approved:YQual.SITES}).ok;
+const meetsBar = it => { const h = hiddenSites(); return YQual.check(it, {approved:savedSites().ok, blocked:h}).ok; };
 const starsOf = it => (Math.floor(YQual.stars(it.rating) * 10 + 1e-6) / 10).toFixed(1);
 const rateLine = it => it.rating ? '<p class="meta rl">' + icon('star') + '<b>' + starsOf(it) + '</b> · ' + it.rating.count.toLocaleString('en-US') + ' ratings</p>' : '';
 function feedItems(key){
@@ -3602,6 +3605,7 @@ function redrawDiscover(){
   if (r.name === 'cook') { redrawCook(); return; }
   if (r.name === 'cat') { const b = $('#catfeed'); if (b) b.innerHTML = catFeedHTML(r); return; }
   if (r.name === 'hol') { const b = $('#holfeed'); if (b) b.innerHTML = holFeedHTML(r); return; }
+  if (r.name === 'discover' && $('#dtlist')) { dtRedraw(); return; }
   if (r.name === 'discover' && $('#dfeed')) { $('#dfeed').innerHTML = discFeedHTML(r); return; }
   if (r.name === 'home') refresh();
 }
@@ -3638,7 +3642,7 @@ V.discover = (rt) => {
   if (!canRead()) return head + '<div class="wrap"><div class="empty"><h3>Open the app on your phone</h3><p>Discover finds new recipes from Delish, Tasty, and popular recipe blogs. It works in the YumYum app on your home screen.</p></div></div>';
   return head + '<div class="wrap">'
     + (q ? '<div class="seg2" role="tablist" aria-label="Where to search" style="margin:0 0 10px"><button role="tab" aria-selected="false" data-act="smine" data-q="' + esc(q) + '">My Yums</button><button role="tab" aria-selected="true" class="on">New ideas</button></div>' : '')
-    + '<div class="searchbox">' + icon('search') + '<input id="dq" type="search" enterkeyhint="search" placeholder="Search Delish, Tasty, and 30 more" autocomplete="off" aria-label="Search recipe sites" value="' + esc(q) + '"></div>'
+    + '<div class="searchbox">' + icon('search') + '<input id="dq" type="search" enterkeyhint="search" placeholder="Search recipe sites" autocomplete="off" aria-label="Search recipe sites" value="' + esc(q) + '"></div>'
     + '<div class="chips scroll-x" data-sx="dtabs">' + (q ? '<button class="chip on" data-dk="foryou" aria-label="Clear search">' + esc(q) + icon('x') + '</button>' : '')
     + DISC_TABS.map(t => '<button class="chip' + (!q && key === t[0] ? ' on' : '') + '" data-dk="' + esc(t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>'
     + '<div id="dfeed">' + discFeedHTML(rt) + '</div></div>';
@@ -3704,6 +3708,7 @@ function previewHTML(it){
   let body = '<div class="pv-media">' + artHTML(ART._) + (img ? '<img data-dimg src="' + esc(img) + '" alt="" referrerpolicy="no-referrer">' : '') + '</div>'
     + '<p class="eyebrow" style="margin-top:14px"><span class="pchip">' + icon('globe') + esc(site) + '</span>' + (j && j.author ? '<span class="src">By ' + esc(j.author.replace(/^by\s+/i, '')) + '</span>' : '') + '</p>'
     + '<h3 class="pv-title">' + esc((j && j.title) || it.title) + '</h3>'
+    + (it.rating ? '<p class="dtc-r big">' + icon('star') + '<i>' + starsOf(it) + '</i> · ' + it.rating.count.toLocaleString('en-US') + ' ratings</p><p class="hint">' + esc(site) + '\'s own rating: ' + esc(it.rating.value) + ' out of ' + esc(it.rating.best || 5) + ', read ' + esc(fmtDate(it.rating.at)) + '</p>' : '')
     + (it.why ? '<p class="pv-why">' + esc(it.whyLong || it.why) + '</p>' : '');
   if (st.loading) body += '<p class="readst"><span class="spin sm"></span>Reading the recipe from ' + esc(site) + '…</p>';
   else if (st.error) body += '<p class="readst bad">' + esc(st.error) + ' You can still save it, or open it on ' + esc(site) + '.</p>';
@@ -3722,7 +3727,7 @@ function previewHTML(it){
     }
     if (!nI && !nS) body += '<p class="readst">No recipe card on that page. Open it on ' + esc(site) + ' to read it.</p>';
   }
-  if (!sid) body += '<div class="pv-fb"><button class="chip" data-act="dmorel" data-id="' + esc(it.id) + '">More like this</button><button class="chip" data-act="dlessl" data-id="' + esc(it.id) + '">Less like this</button><button class="chip" data-act="dskip" data-id="' + esc(it.id) + '">Skip for now</button><button class="chip" data-dnope="' + esc(it.id) + '">Not for me</button></div>'
+  if (!sid) body += '<div class="pv-fb"><button class="chip" data-act="dmorel" data-id="' + esc(it.id) + '">More like this</button><button class="chip" data-act="dlessl" data-id="' + esc(it.id) + '">Less like this</button><button class="chip" data-act="dskip" data-id="' + esc(it.id) + '">Skip for now</button><button class="chip" data-dnope="' + esc(it.id) + '">Not for me</button><button class="chip" data-act="dtblock" data-id="' + esc(it.id) + '">Hide this site</button></div>'
     + (it.timeText ? '<p class="hint">' + esc(it.timeText + (it.method ? ' · ' + it.method : '')) + '</p>' : '');
   return '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>Recipe</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>'
     + '<div class="sh-body">' + body + '</div>'
@@ -3867,7 +3872,7 @@ function fyLabel(g, v){
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 function fyFilterSheetHTML(){
-  const sel = DISC.fsel, F = YFor.filterIdeas(feedItems('foryou'), sel, fyCtx());
+  const sel = DISC.fsel, F = YFor.filterIdeas(dtOn() ? dtBySource(dtPool()) : feedItems('foryou'), sel, fyCtx());
   const groups = YFor.FGROUPS.map(x => {
     const g = x[0], on = sel[g] || [], c = F.counts[g];
     let vals = Array.from(new Set(Object.keys(c).concat(on)));
@@ -3884,9 +3889,9 @@ function fySet(g, v, on){
   if (a.length) DISC.fsel[g] = a; else delete DISC.fsel[g];
   DISC.fshown = 24;
   const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML();
-  redrawDiscover();
+  if (dtOn()) refresh(); else redrawDiscover();
 }
-function fyClear(){ DISC.fsel = {}; DISC.fshown = 24; const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML(); redrawDiscover(); }
+function fyClear(){ DISC.fsel = {}; DISC.fshown = 24; if (dtOn()) refresh(); const sh = $('#sheet .sheet'); if (sh && !$('#sheet').hidden && sh.querySelector('[data-act="fyfpick"]')) sh.innerHTML = fyFilterSheetHTML(); redrawDiscover(); }
 const fmtAgo = t => { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 60 ? plural(Math.max(1, m), 'minute') + ' ago' : m < 1440 ? plural(Math.round(m / 60), 'hour') + ' ago' : new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
 // "Use what you have": nothing is searched until it's opened; then it's What can I cook's own search and 6-hour cache
 function useWhatLaneHTML(){
@@ -8974,6 +8979,13 @@ const YQual = (function () {
     'the-girl-who-ate-everything.com', 'theanthonykitchen.com', 'thecountrycook.net', 'theendlessmeal.com',
     'thekitchenmagpie.com', 'thepioneerwoman.com', 'thewoksoflife.com', 'vietworldkitchen.com'
   ];
+  // Checked Dec 27, 2026 from Vercel (api/discover op=verify, up to 6 of each site's own recipe pages). Turned off for now:
+  // blocked us: Damn Delicious, Mexico in My Kitchen, Divas Can Cook, The Country Cook, Ambitious Kitchen. No count of
+  // ratings on the pages read: the rest here. A site comes back when a new check finds ratings on it.
+  const OFF = ['ambitiouskitchen.com', 'blessthismessplease.com', 'butterbeready.com', 'coopcancook.com', 'damndelicious.net', 'delish.com', 'dimitrasdishes.com',
+    'divascancook.com', 'inspiredtaste.net', 'joyfulhealthyeats.com', 'mexicoinmykitchen.com', 'mygreekdish.com', 'pickledplum.com', 'pinchofyum.com',
+    'sixsistersstuff.com', 'thecountrycook.net', 'theendlessmeal.com', 'thepioneerwoman.com', 'vietworldkitchen.com'];
+  const ACTIVE = SITES.filter(s => OFF.indexOf(s) < 0);
   // the rating a recipe page publishes for that recipe (schema.org aggregateRating). ratingCount only: a review count is
   // a different number, so a page that gives just that has no rating count here
   function fromPage(ar, at) {
@@ -9046,7 +9058,7 @@ const YQual = (function () {
     });
     return { items: out, hidden: hidden };
   }
-  return { MIN, SITES, provenance, sameSite, fromPage, stars, canon, hostOf, check, select };
+  return { MIN, SITES, ACTIVE, provenance, sameSite, fromPage, stars, canon, hostOf, check, select };
 })();
 /* ---- end quality ---- */
 
@@ -11060,68 +11072,82 @@ function tipSheet(id){
     + '<div class="sh-foot"><button class="btn primary wide" data-act="closesheet">Got it</button></div>', {full: true, label: tipLabel(c)});
 }
 Object.assign(B3_ACTS, { tipopen: t => tipSheet(t.dataset.tip) });
-/* ---------- Discover tab (3.0 preview): the new screen, with made-up examples until real sources are approved ---------- */
-// The rules for what may show are the real ones (lib/quality.js, copied in as YQual); the examples go through them, and the
-// ones that fail stay hidden, as they will for real. Examples only ever show in a preview (PREVIEW). On the real app the
-// tab says rated recipes aren't connected yet. Nothing here makes a request. The older Discover (ideas from the recipe
-// sites) is one tap below and is what the search box uses; since preview 3 it goes through the same rule (meetsBar).
-const DT = {src:'all', stars:4.5, count:50, f:{}, nope:new Set(), blocked:new Set()};
-const DT_SITES = ['sample-kitchen.example', 'sample-creator.example', 'sample-family.example'];
-function dtExamples(){
-  const at = new Date(Date.now() - 864e5).toISOString();
-  const x = (id, title, site, value, count, time, cuisine, method, main, why, more) => Object.assign({id:'ex-' + id, title:title, url:'https://' + site + '/' + id, rating:{value:value, best:5, count:count, at:at}, time:time, cuisine:cuisine, method:method, main:main, why:why}, more);
-  const K = DT_SITES[0], C = DT_SITES[1], M = DT_SITES[2];
-  return [
-    x('chile-verde', 'Chile Verde', K, 4.8, 180, 90, 'Mexican', 'Stovetop', 'Pork', 'Similar to your carnitas'),
-    x('barbacoa', 'Shredded Beef Barbacoa', C, 4.7, 256, 270, 'Mexican', 'Instant Pot', 'Beef', 'Matches your Instant Pot recipes', {video:true}),
-    x('tinga', 'Chicken Tinga', K, 4.6, 112, 45, 'Mexican', 'Stovetop', 'Chicken', 'Similar to your carnitas'),
-    x('tres-leches', 'Tres Leches Cake', M, 4.9, 640, 60, 'Mexican', 'Oven', 'Dessert', 'You save a lot of desserts', {mine:true}),
-    x('garlic-noodles', '15-Minute Garlic Noodles', C, 4.6, 88, 15, 'Asian', 'Stovetop', 'Noodles', 'Quick, like your weeknight picks', {video:true}),
-    x('short-ribs', 'Braised Short Ribs', M, 9.4, 73, 210, 'American', 'Oven', 'Beef', 'You cook beef often', {mine:true, rating:{value:9.4, best:10, count:73, at:at}}),
-    // these must never show: too few ratings, no count, under 4.5, a site nobody approved, video only
-    x('few', 'Hidden: 12 ratings', K, 5, 12, 30, 'Mexican', 'Oven', 'Pork', ''),
-    x('nocount', 'Hidden: no count', K, 4.9, undefined, 30, 'Mexican', 'Oven', 'Pork', ''),
-    x('low', 'Hidden: 4.4 stars', K, 4.4, 900, 30, 'Mexican', 'Oven', 'Pork', ''),
-    x('unknown', 'Hidden: unknown site', 'not-reviewed.example', 4.9, 900, 30, 'Mexican', 'Oven', 'Pork', ''),
-    x('video', 'Hidden: video only', C, 4.9, 900, 30, 'Mexican', 'Oven', 'Pork', '', {videoOnly:true})
-  ];
+/* ---------- Discover tab (3.0): real recipes from the approved sites, each with its page's own rating ---------- */
+// Nothing here is made up. A recipe shows only when its own page publishes 4.5 of 5 or better from 50 or more ratings, read
+// in the last 30 days, on an approved site (lib/quality.js, checked by the finder and again here). There's a goal of 30 to
+// 60, but the bar is never lowered to reach it: fewer show instead. What's searched for comes from the taste profile (what's
+// saved, cooked, rated, opened and skipped), then, if that found too few, from the dishes cooked most.
+const DT = {src:'all', stars:4.5, count:50, shown:24};
+const DT_GOAL = 30, DT_MAX = 60;
+// the sites a person's own recipes came from, and the ones YouTube creators they saved link to for the written recipe
+let DTS = {at:0, n:-1};
+function savedSites(){
+  if (Date.now() - DTS.at < 3000 && DTS.n === Store.recipes.size) return DTS;
+  const mine = new Map(), yt = new Set(), skip = /(?:^|\.)(?:tiktok|instagram|facebook|fb|youtube|youtu|pinterest|pin|google|twitter|reddit)\.[a-z.]+$/;
+  list().forEach(r => { if (r.sample) return; [r.url, r.recipeUrl].forEach((u, i) => { const h = u ? YQual.hostOf(u) : ''; if (!h || skip.test(h)) return; mine.set(h, (mine.get(h) || 0) + 1); if (i && r.platform === 'youtube') yt.add(h); }); });
+  const hosts = Array.from(mine.keys()).sort((a, b) => mine.get(b) - mine.get(a));
+  DTS = {at:Date.now(), n:Store.recipes.size, hosts:hosts, set:mine, yt:yt, ask:hosts.filter(h => YQual.SITES.indexOf(h) < 0).slice(0, 6), ok:YQual.ACTIVE.concat(hosts.filter(h => YQual.SITES.indexOf(h) < 0).slice(0, 6))};
+  return DTS;
 }
-const DT_GROUPS = [['cuisine', 'Cuisine'], ['method', 'Method'], ['main', 'Main ingredient'], ['time', 'Time']];
-const dtTime = m => m <= 30 ? '30 min or less' : m <= 60 ? '1 hour or less' : 'Over 1 hour';
-const dtVal = (it, g) => g === 'time' ? dtTime(it.time) : it[g];
-function dtPicked(){ return DT_GROUPS.reduce((n, g) => n + (DT.f[g[0]] || []).length, 0); }
+const siteHas = (set, h) => set.has(h);
+const hiddenSites = () => { const l = Store.settings.dsites; return Array.isArray(l) ? l : []; };
+// a second round of searches, only when the first found too few: the dishes cooked and rated most, then plain meals
+function moreQueries(P){
+  const had = new Set(forYouQueries(P).queries), short = t => String(t || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(?:the|a|an|best|easy|my|mom'?s|grandma'?s|homemade|perfect|recipe|quick|simple|authentic|ever|style)\b/g, ' ').replace(/[^a-z0-9ñáéíóú ]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ');
+  const own = list().filter(r => !r.sample && ((r.madeCount || 0) > 0 || (r.rating || 0) >= 4 || r.fav)).sort((a, b) => (b.madeCount || 0) * 2 + (b.rating || 0) - (a.madeCount || 0) * 2 - (a.rating || 0)).map(r => short(r.title));
+  return own.slice(0, 4).concat(['chicken dinner', 'soup', 'cookies', 'beef', 'pasta', 'chocolate cake']).filter((q, i, a) => q.length > 2 && a.indexOf(q) === i && !had.has(q) && !neverHit(q)).slice(0, 6);
+}
 function dtPool(){
-  if (!PREVIEW) return {items:[], hidden:{}};
-  return YQual.select(dtExamples(), {approved:DT_SITES, blocked:DT.blocked, saved:list().map(r => r.url).filter(Boolean), stars:DT.stars, count:DT.count});
+  const seen = new Set(), out = [];
+  feedItems('foryou').concat(feedItems('more')).forEach(it => { const k = YQual.canon(it.url); if (seen.has(k)) return; seen.add(k); if (YQual.check(it, {approved:savedSites().ok, stars:DT.stars, count:DT.count}).ok) out.push(it); });
+  return out.sort((a, b) => (DISC.views.get(normUrl(a.url)) || 0) - (DISC.views.get(normUrl(b.url)) || 0)).slice(0, DT_MAX * 2);
 }
-function dtItems(pool){
-  return pool.items.filter(it => !DT.nope.has(it.id) && (DT.src === 'all' || (DT.src === 'mine' ? it.mine : DT.src === 'youtube' ? it.video : !it.mine && !it.video))
-    && DT_GROUPS.every(g => { const on = DT.f[g[0]]; return !on || !on.length || on.indexOf(dtVal(it, g[0])) >= 0; }));
+function dtBySource(l){
+  const s = savedSites(); if (DT.src === 'all') return l;
+  return l.filter(it => { const h = YQual.hostOf(it.url); return DT.src === 'mine' ? siteHas(s.set, h) : DT.src === 'youtube' ? siteHas(s.yt, h) : YQual.ACTIVE.indexOf(h) >= 0; });
 }
-const dtStars = it => (Math.floor(it.stars * 10 + 1e-6) / 10).toFixed(1);
+const dtItems = () => { const F = YFor.filterIdeas(dtBySource(dtPool()), DISC.fsel, fyCtx()); return {items:F.items.slice(0, DT_MAX), active:F.active}; };
+const dtOn = () => { const r = cur(); return r.name === 'discover' && discTab(r); };
+function dtMeta(it){ const m = it.totalTime || 0; return m ? '<span class="dtc-m">' + icon('clock') + esc(fmtTime(m)) + '</span>' : ''; }
 function dtCard(it){
-  return '<article class="dtc"><button class="dtc-go" data-act="dtopen" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title + ', ' + dtStars(it) + ' stars from ' + it.rating.count + ' ratings') + '"><span class="dtc-pic">' + artHTML(ART._) + '</span>'
-    + '<span class="dtc-t"><b>' + esc(it.title) + '</b><span class="dtc-r">' + icon('star') + '<i>' + dtStars(it) + '</i> · ' + it.rating.count + ' ratings</span>'
-    + '<span class="dtc-s">on ' + (it.video ? 'Sample creator website' : it.mine ? 'Sample site you save from' : 'Sample recipe site') + '</span>'
-    + (it.video ? '<span class="dtc-v">' + icon('play') + 'Creator video</span>' : '')
-    + '<span class="dtc-m">' + icon('clock') + esc(fmtTime(it.time)) + '</span><em>' + esc(it.why) + '</em></span></button>'
-    + '<button class="dtc-save" data-act="dtsave" aria-label="Save ' + esc(it.title) + '">' + icon('bookmark') + '</button></article>';
+  const r = it.rating, sid = savedIdFor(it), h = YQual.hostOf(it.url), yt = siteHas(savedSites().yt, h);
+  return '<article class="dtc" data-id="' + esc(it.id) + '"><button class="dtc-go" data-dopen="' + esc(it.id) + '" aria-label="' + esc(it.title + ', ' + starsOf(it) + ' stars from ' + r.count + ' ratings, ' + (it.sourceName || h)) + '"><span class="dtc-pic">' + artHTML(ART._) + (it.image ? '<img data-dimg src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>'
+    + '<span class="dtc-t"><b>' + esc(it.title) + '</b><span class="dtc-r">' + icon('star') + '<i>' + starsOf(it) + '</i> · ' + r.count.toLocaleString('en-US') + ' ratings</span>'
+    + '<span class="dtc-s">' + esc(it.sourceName || h) + ' · checked ' + esc(fmtDate(r.at)) + '</span>' + (yt ? '<span class="dtc-v">' + icon('play') + 'A creator you save from</span>' : '') + dtMeta(it) + (it.why ? '<em>' + esc(it.why) + '</em>' : '') + '</span></button>'
+    + '<button class="dtc-save" data-dsave="' + esc(it.id) + '" aria-label="' + (sid ? 'Saved. Open ' : 'Save ') + esc(it.title) + '"' + (sid ? ' aria-pressed="true"' : '') + '>' + icon(sid ? 'check' : 'bookmark') + '</button>'
+    + (sid ? '' : '<button class="dtc-no" data-dnope="' + esc(it.id) + '" aria-label="Not for me: ' + esc(it.title) + '">' + icon('x') + '</button>') + '</article>';
+}
+function dtLoad(force){
+  if (!canRead()) return;
+  loadFeed('foryou', force); const f = DISC.feeds.foryou || {};
+  if (!f.loading && f.items && dtPool().length < DT_GOAL) loadFeed('more', force);
+}
+function dtListHTML(){
+  const f = DISC.feeds.foryou || {}, m = DISC.feeds.more || {}, busy = !!(f.loading || m.loading), D = dtItems(), pool = D.items, show = pool.slice(0, DT.shown), n = D.active;
+  setTimeout(() => { if (dtOn() && !(DISC.feeds.foryou || {}).loading) dtLoad(); }, 0);
+  let h = '<section class="sec"><div class="sec-h dth"><div><h2>Recommended for you</h2><p class="ph-sub">' + (pool.length ? plural(pool.length, 'recipe') + (n ? ' match' + (pool.length === 1 ? 'es' : '') : '') : busy ? 'Reading each recipe\'s own page for its rating' : 'Rated by the people who cooked them') + '</p></div>'
+    + '<button class="btn ghost sm" data-act="dtrefresh"' + (busy ? ' disabled' : '') + '>' + icon('swap') + 'Refresh</button></div>';
+  if (n) h += '<div class="chips scroll-x fy-on" data-sx="fyon">' + YFor.FGROUPS.map(x => (DISC.fsel[x[0]] || []).map(v => '<button class="chip on" data-act="fyfx" data-g="' + x[0] + '" data-v="' + esc(v) + '" aria-label="Remove ' + esc(fyLabel(x[0], v)) + '">' + esc(fyLabel(x[0], v)) + icon('x') + '</button>').join('')).join('') + '<button class="chip" data-act="fyfclear">Clear all</button></div>';
+  if (f.stale && !f.loading) h += '<p class="readst">Saved from ' + esc(fmtAgo(f.t)) + '. ' + (navigator.onLine === false ? 'You\'re offline.' : '') + '</p>';
+  if (busy) h += '<p class="readst" role="status"><span class="spin sm"></span>' + (show.length ? 'Finding more…' : 'Finding recipes. This can take half a minute…') + '</p>';
+  if (show.length) h += '<div class="dtl">' + show.map(dtCard).join('') + '</div>' + (pool.length > show.length ? '<div class="morebar"><button class="btn ghost" data-act="dtmore">Show more</button></div>' : '');
+  else if (busy) h += '<div class="dtl">' + Array.from({length:4}, () => '<div class="dtc skel" aria-hidden="true"><div class="dtc-go"><span class="dtc-pic"></span><span class="dtc-t"><span class="sk-line"></span><span class="sk-line short"></span></span></div></div>').join('') + '</div>';
+  else if (f.error && !(f.items || []).length) h += '<div class="empty small"><h3>Couldn\'t load recipes</h3><p>' + esc(f.error) + '</p><button class="btn ghost" data-act="dtretry">Try again</button></div>';
+  else if (DT.src === 'youtube' && !savedSites().yt.size) h += '<div class="empty small"><h3>No creator websites yet</h3><p>When you save a YouTube cooking video that links to the creator\'s own written recipe, YumYum looks for more on their website. Only written recipes with ratings show, never a video by itself.</p></div>';
+  else if (DT.src === 'mine' && !savedSites().hosts.length) h += '<div class="empty small"><h3>No sites of yours yet</h3><p>Save a recipe from a website and its other well-rated recipes can show up here.</p></div>';
+  else h += '<div class="empty small"><h3>Nothing meets the bar right now</h3><p>YumYum only shows recipes with ' + DT.stars + ' stars or more from ' + DT.count + ' or more ratings on their own page, and it won\'t lower that to fill the list. Try fewer filters or a search.</p><button class="btn ghost" data-act="dtclear">Clear filters</button></div>';
+  DISC.shownBy.dt = show.map(it => normUrl(it.url));
+  return h + '</section>';
 }
 function discoverTabHTML(){
-  const pool = dtPool(), items = dtItems(pool), n = dtPicked();
-  const src = [['all', 'All sources'], ['mine', 'My sources'], ['trusted', 'Trusted sites'], ['youtube', 'YouTube']];
-  let h = rootHead('Discover', 'Recipes matched to your cookbook') + '<div class="wrap">'
-    + '<div class="bigsearch dtsearch">' + icon('search') + '<input id="dtq" type="search" enterkeyhint="search" maxlength="80" placeholder="Search recipes online" autocomplete="off" aria-label="Search recipes online"><button class="bs-ing dtf' + (n ? ' on' : '') + '" data-act="dtfilter" aria-label="Filters' + (n ? ', ' + n + ' on' : '') + '">' + icon('sliders') + (n || '') + '</button></div>'
+  const n = Object.keys(DISC.fsel).reduce((a, k) => a + DISC.fsel[k].length, 0), src = [['all', 'All sources'], ['mine', 'My sources'], ['trusted', 'Trusted sites'], ['youtube', 'YouTube creators']];
+  let h = rootHead('Discover', 'Well-rated recipes, matched to your cookbook') + '<div class="wrap">';
+  if (!canRead()) return h + '<div class="empty small"><h3>Open the app on your phone</h3><p>Discover looks for recipes online. It works in the YumYum app on your home screen.</p></div></div>';
+  h += '<div class="bigsearch dtsearch">' + icon('search') + '<input id="dtq" type="search" enterkeyhint="search" maxlength="80" placeholder="Search recipes online" autocomplete="off" aria-label="Search recipes online"><button class="bs-ing dtf' + (n ? ' on' : '') + '" data-act="fyfilter" aria-label="Filters' + (n ? ', ' + n + ' on' : '') + '">' + icon('sliders') + (n || '') + '</button></div>'
     + '<div class="chips scroll-x hf" data-sx="dts">' + src.map(s => '<button class="chip' + (DT.src === s[0] ? ' on' : '') + '" data-act="dtsrc" data-k="' + s[0] + '" aria-pressed="' + (DT.src === s[0]) + '">' + s[1] + '</button>').join('') + '</div>'
-    + '<button class="chip dtq" data-act="dtquality">' + icon('sliders') + DT.stars + '+ stars · ' + DT.count + '+ ratings' + icon('back', 'down') + '</button>';
-  if (!PREVIEW) h += '<div class="empty small"><h3>Rated recipes aren\'t connected yet</h3><p>This is where recipes with 4.5 stars or more, from 50 or more ratings, will show up.</p></div>';
-  else {
-    h += '<section class="sec"><div class="sec-h dth"><div><h2>Recommended for you</h2><p class="ph-sub">Example results. These recipes and ratings are made up.</p></div></div>';
-    if (items.length) h += '<div class="dtl">' + items.map(dtCard).join('') + '</div>';
-    else h += '<div class="empty small"><h3>Nothing meets the bar right now</h3><p>YumYum only shows recipes with ' + DT.stars + ' stars or more from ' + DT.count + ' or more ratings, and it won\'t lower that to fill the page. Try fewer filters or a search.</p><button class="btn ghost" data-act="dtclear">Clear filters</button></div>';
-    h += '</section>';
-  }
-  return h + (canRead() ? '<button class="uwopen dtold" data-act="dtold">' + icon('globe') + '<span><b>Browse ideas from recipe sites</b><small>Real recipes with 4.5+ stars from 50+ ratings on their own page</small></span>' + icon('back', 'flip') + '</button>' : '') + '</div>';
+    + '<button class="chip dtq" data-act="dtquality">' + icon('sliders') + DT.stars + '+ stars · ' + DT.count + '+ ratings' + icon('back', 'down') + '</button><div id="dtlist">' + dtListHTML() + '</div>'
+    + '<section class="sec"><div class="sec-h"><h2>Browse by cuisine</h2></div><div class="chips dtcu">' + CUISINE_TILES.map(t => '<button class="chip" data-act="dtcui" data-k="' + esc(t[0]) + '">' + esc(t[0]) + '</button>').join('') + '</div></section>';
+  return h + '<button class="uwopen dtold" data-act="dtold">' + icon('layers') + '<span><b>Browse in lanes</b><small>Quick, new to you, sides, for your equipment, in season</small></span>' + icon('back', 'flip') + '</button></div>';
 }
 const DISC_OLD_VIEW = V.discover;
 const discTab = rt => !!rt.tab && !rt.key;
@@ -11129,40 +11155,29 @@ V.discover = rt => discTab(rt) ? discoverTabHTML() : DISC_OLD_VIEW(rt);
 function mountDiscoverTab(){
   const q = $('#dtq'); if (!q) return;
   q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const v = q.value.trim(); q.blur(); if (v) go({name:'discover', key:'q:' + v}); });
+  dtLoad();
 }
-function dtFilterHTML(){
-  const all = dtPool().items;
-  return sheetHead('Filters') + '<div class="sh-body">' + DT_GROUPS.map(g => {
-    const on = DT.f[g[0]] || [], vals = Array.from(new Set(all.map(it => dtVal(it, g[0])).concat(on))).sort();
-    return '<p class="gsub">' + g[1] + '</p><div class="wrapchips dtg">' + vals.map(v => '<button class="chip' + (on.indexOf(v) >= 0 ? ' on' : '') + '" data-act="dtpick" data-g="' + g[0] + '" data-v="' + esc(v) + '" aria-pressed="' + (on.indexOf(v) >= 0) + '">' + esc(v) + '</button>').join('') + '</div>';
-  }).join('') + '</div><div class="sh-foot"><button class="btn ghost" data-act="dtclear">Clear</button><button class="btn primary" data-act="closesheet">Show ' + plural(dtItems(dtPool()).length, 'recipe') + '</button></div>';
-}
+function dtRedraw(){ const e = $('#dtlist'); if (e && dtOn()) e.innerHTML = dtListHTML(); }
 function dtQualityHTML(){
-  const row = (g, label, vals, suf) => '<p class="gsub">' + label + '</p><div class="wrapchips dtg">' + vals.map(v => '<button class="chip' + (DT[g] === v ? ' on' : '') + '" data-act="dtmin" data-g="' + g + '" data-v="' + v + '" aria-pressed="' + (DT[g] === v) + '">' + v + suf + '</button>').join('') + '</div>';
-  return sheetHead('Quality') + '<div class="sh-body"><p class="dhint">4.5 stars and 50 ratings is the lowest YumYum goes. Recipes with no rating, or no rating count, never show.</p>' + row('stars', 'Stars', [4.5, 4.7, 4.9], '+') + row('count', 'Number of ratings', [50, 100, 500], '+') + '</div><div class="sh-foot"><button class="btn primary wide" data-act="closesheet">Show ' + plural(dtItems(dtPool()).length, 'recipe') + '</button></div>';
+  const row = (g, label, vals, suf) => '<p class="gsub">' + label + '</p><div class="wrapchips dtg">' + vals.map(v => '<button class="chip' + (DT[g] === v ? ' on' : '') + '" data-act="dtmin" data-g="' + g + '" data-v="' + v + '" aria-pressed="' + (DT[g] === v) + '">' + v + suf + '</button>').join('') + '</div>', hid = hiddenSites();
+  return sheetHead('Quality') + '<div class="sh-body"><p class="dhint">4.5 stars and 50 ratings is the lowest YumYum goes. Recipes with no rating, or no rating count, never show.</p>' + row('stars', 'Stars', [4.5, 4.7, 4.9], '+') + row('count', 'Number of ratings', [50, 100, 500], '+')
+    + (hid.length ? '<p class="gsub">Sites you\'ve hidden</p><div class="wrapchips dtg">' + hid.map(h => '<button class="chip" data-act="dtunhide" data-k="' + esc(h) + '" aria-label="Show ' + esc(h) + ' again">' + esc(h) + icon('x') + '</button>').join('') + '</div>' : '')
+    + '</div><div class="sh-foot"><button class="btn primary wide" data-act="closesheet">Show ' + plural(dtItems().items.length, 'recipe') + '</button></div>';
 }
-function dtRedraw(html){ const b = $('#sheet .sheet'); if (html && b) b.innerHTML = html(); refresh(); }
-function dtOpen(id){
-  const it = dtPool().items.find(x => x.id === id); if (!it) return;
-  const r = it.rating;
-  openSheet(sheetHead(it.title) + '<div class="sh-body"><p class="exnote">This is a made-up example, so there\'s nothing to open or save.</p><p class="dtc-r big">' + icon('star') + '<i>' + dtStars(it) + '</i> · ' + r.count + ' ratings</p>'
-    + '<ul class="tiplist"><li>The site\'s own rating: ' + esc(r.value) + ' out of ' + esc(r.best) + ', checked ' + esc(fmtDate(r.at)) + '</li><li>From ' + esc(YQual.hostOf(it.url)) + (it.video ? ', the creator\'s own website, with their video' : '') + '</li><li>Why it\'s here: ' + esc(it.why) + '</li></ul></div>'
-    + '<div class="sh-foot"><button class="btn ghost" data-act="dtnope" data-id="' + esc(id) + '">Not for me</button><button class="btn ghost" data-act="dtblock" data-id="' + esc(id) + '">Hide this site</button></div>', {label:it.title});
-}
+function dtSheet(){ const b = $('#sheet .sheet'); if (b && !$('#sheet').hidden) b.innerHTML = dtQualityHTML(); refresh(); }
 Object.assign(B3_ACTS, {
-  dtsrc: t => { DT.src = t.dataset.k; refresh(); },
-  dtfilter: () => openSheet(dtFilterHTML(), {label:'Filters'}),
+  dtsrc: t => { DT.src = t.dataset.k; DT.shown = 24; refresh(); },
   dtquality: () => openSheet(dtQualityHTML(), {label:'Quality'}),
-  dtpick: t => { const g = t.dataset.g, v = t.dataset.v, a = DT.f[g] || []; DT.f[g] = a.indexOf(v) >= 0 ? a.filter(x => x !== v) : a.concat(v); dtRedraw(dtFilterHTML); },
-  dtmin: t => { DT[t.dataset.g] = +t.dataset.v; dtRedraw(dtQualityHTML); },
-  dtclear: () => { DT.f = {}; DT.src = 'all'; DT.stars = 4.5; DT.count = 50; dtRedraw($('#sheet').hidden ? null : dtFilterHTML); },
-  dtopen: t => dtOpen(t.dataset.id),
-  dtsave: () => toast('Just an example. Saving comes with real sources.'),
-  dtnope: t => { const id = t.dataset.id; DT.nope.add(id); closeSheet(); refresh(); toast('You won\'t see that one.', {label:'Undo', fn:() => { DT.nope.delete(id); refresh(); }}); },
-  dtblock: t => { const it = dtExamples().find(x => x.id === t.dataset.id), h = it && YQual.hostOf(it.url); if (!h) return; DT.blocked.add(h); closeSheet(); refresh(); toast('Hid that site.', {label:'Undo', fn:() => { DT.blocked.delete(h); refresh(); }}); },
+  dtmin: t => { DT[t.dataset.g] = +t.dataset.v; dtSheet(); },
+  dtclear: () => { DISC.fsel = {}; DT.src = 'all'; DT.stars = 4.5; DT.count = 50; refresh(); },
+  dtmore: () => { DT.shown += 24; dtRedraw(); }, dtretry: () => { dtLoad(true); dtRedraw(); },
+  // what's showing goes to the back; new searches only when the list is over 3 hours old
+  dtrefresh: () => { (DISC.shownBy.dt || []).forEach(k => DISC.views.set(k, (DISC.views.get(k) || 0) + 1)); DT.shown = 24; const old = Date.now() - ((DISC.feeds.foryou || {}).t || 0) > 3 * 3600e3; if (old) dtLoad(true); dtRedraw(); window.scrollTo(0, 0); toast(old ? 'Looking for new recipes.' : 'New picks first. The ones you just saw go to the back.'); },
+  dtblock: t => { const it = DISC.byId.get(t.dataset.id), h = it && YQual.hostOf(it.url); if (!h) return; const was = hiddenSites(); putSettings({dsites:was.concat(h).slice(-60)}); closeSheet(); refresh(); toast('Hid ' + h + '.', {label:'Undo', fn:() => { putSettings({dsites:was}); refresh(); }}); },
+  dtunhide: t => { putSettings({dsites:hiddenSites().filter(x => x !== t.dataset.k)}); dtSheet(); },
+  dtcui: t => go({name:'discover', key:'c:' + t.dataset.k}),
   dtold: () => go({name:'discover', key:'foryou'})
 });
-
 /* ---------- the Library (3.0 preview 3): your own cookbooks, magazines and eBooks ---------- */
 // The books themselves stay on this device (IndexedDB "yumyum-books", apart from the recipes) or in OneDrive; they are never
 // sent to YumYum's cloud, to Gemini or anywhere else. What syncs between the phone and the tablet is small and rides in the

@@ -66,7 +66,7 @@ PARTS = [
     ('64-inbox.js', ('prefix', '/* ---------- recipe inbox (Batch 3', 1)),
     ('65-dupes-ui.js', ('prefix', '/* ---------- duplicate check (Batch 3', 1)),
     ('66-tips.js', ('prefix', '/* ---------- technique and troubleshooting tips', 1)),
-    ('67-discover-tab.js', ('prefix', '/* ---------- Discover tab (3.0 preview)', 1)),
+    ('67-discover-tab.js', ('prefix', '/* ---------- Discover tab (3.0)', 1)),
     ('68-library.js', ('prefix', '/* ---------- the Library (3.0 preview 3)', 1)),
     ('69-reader.js', ('prefix', '/* ---------- the reader (3.0 preview 3)', 1)),
     ('70-backup.js', ('line', '/* ---------- backup ---------- */', 1)),

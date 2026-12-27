@@ -39,7 +39,8 @@ module.exports = async (req, res) => {
   const kitchen = K.makePantry(have.map(h => K.LABEL[h] ? { id: h } : K.lookupFood(h)), basics);
 
   // 1. search the sites: the main ones, the extra general ones, the cuisine sites that fit, and any asked for
-  const siteFor = q => SOURCES.filter(s => !s.trial && (s.core || s.wide || extra.indexOf(s.id) >= 0 || (s.topics && (s.topics.test(q) || extra.some(x => s.topics.test(x))))));
+  // (3.0) only the sites that publish ratings: the others' recipes could never be shown
+  const siteFor = q => SOURCES.filter(s => !s.trial && s.home && YQual.ACTIVE.includes(YQual.hostOf(s.home)) && (s.core || s.wide || extra.indexOf(s.id) >= 0 || (s.topics && (s.topics.test(q) || extra.some(x => s.topics.test(x))))));
   const jobs = [];
   qs.forEach((q, qi) => siteFor(q).forEach(s => jobs.push({ q, qi, s })));
   const found = await Promise.all(jobs.map(async j => {
