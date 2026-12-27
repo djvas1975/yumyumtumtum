@@ -1251,10 +1251,14 @@ html[data-preview]{--pv:22px}
   .svr,.svr.svrow{grid-template-columns:minmax(0,1fr)}
   .svr.svrow{grid-template-columns:minmax(0,1fr) auto auto auto}
   .svr.svrow .lbl2{display:none}
-  .rtabs{gap:6px}.rtabs .chip{font-size:13.5px}
+  .rtabs{gap:5px}.rtabs .chip{flex:1 1 auto;min-width:0;padding:0 5px;font-size:12.5px}
   .cta-in .btn{font-size:14.5px;gap:5px;padding:0 6px;white-space:normal;line-height:1.15;text-align:center}
   .bigsearch .bs-ing:not(.dtf) .ic{display:none}
-  .rootbar .wordmark{font-size:20px;margin-left:4px}
+  .rootbar .wordmark{font-size:19px;margin-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .rootbar .logo{width:36px;height:36px}
+  .dtq{max-width:100%;padding:0 10px;font-size:13px}
+  .dtc-t,.dtc-t b{overflow-wrap:anywhere;max-width:100%}
+  .dtc-r{flex-wrap:wrap}
   .tab{font-size:11px}
   .roothead{flex-wrap:wrap}
   .dtc-pic{flex-basis:30%}
@@ -10581,7 +10585,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.0.0.2', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
