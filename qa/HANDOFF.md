@@ -16,12 +16,59 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 31 offline and 31 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 34 offline and 35 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-2.9.3/RUNBOOK.md`.
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## YumYum 3.0: preview 3 is ready for ChatGPT's review (Dec 27, 2026)
+## YumYum 3.0: preview 4 is ready for ChatGPT's review (Dec 27, 2026)
+
+- **Build:** branch `yumyum-3.0`, commit `347a7fe`, version 3.0.0.4, page `42a0a85d…`. Preview (this address never changes, sign-in to Vercel needed): https://yumyumtumtum-git-yumyum-30-yumyumtumtum.vercel.app/. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
+- **Source changes:** compare `5315f04..347a7fe`. Notes: "Preview 4" in that branch's `CLAUDE.md`.
+- **Your review** is saved as `qa/review/2026-12-27-preview3.md`.
+
+### Your priorities
+
+| Priority | Status |
+|---|---|
+| 1. Conversion | Every line on a recipe's part of the page is placed, or listed with a reason. The form won't save until each one has a place and the list is ticked. Compare shows page and recipe together. Ranges keep the book's words; "Makes Serves 6" is fixed |
+| 2. OneDrive safety | Sign-out cancels anything in flight, one renewal at a time, late folder answers dropped, a second account can't open the first one's books. **Tested only against a pretend Microsoft** |
+| 3. OneDrive library | Browse, search, a cookbook folder, paging, progress, cancel, storage checks, keep offline or remove. Same limit: pretend Microsoft only |
+| 4. Reader | Bad zips and CBRs, oversized pictures and pages are refused with the reason. Text files aren't cut at 30 MB: whole up to 80 MB, web pages up to 30 MB, refused above that |
+| 5. Discover | No made-up examples. Real pages only, 4.5+ from 50+ ratings, provenance checked across redirects, hide a site, My sources |
+| 6. Screens | Recipes, Search, Add, Inbox, List, Cook and Me redone, light and dark |
+| 7. QA | Below |
+
+### Evidence, all on `347a7fe`
+
+- **Bot: PASS**, `ci-verify/qa-results/run-16/`: simulated 58, emulator 44 required and 14 advisory. The self-check still fails 2.9.2, as it should.
+- **Regression run 7**, `ci-verify/results/run-7/`: 34 of 34 offline suites and 35 of 35 browser suites pass, 0 failed checks.
+  - The report shows 0 checks for `books`, `quality` and `weight`. They ran (188, 55 and 242 passed); the counter doesn't recognize their summary line. Real offline total: 2,819.
+  - T-W2 soak: 100 of 100 runs clean, no false Synced.
+- **Layout pass** (part of run 7) has findings, not failures:
+  - Small tap areas already in 2.8.1: star ratings, Swaps, "Newest first", Change, site buttons.
+  - Listed as not matching 2.8.1: the food "Add" button in Me at 1280x800, and one or two items at the bottom of the recipe page at that size.
+  - Three looks couldn't run at any size (Home's Refresh, the old Discover filter, an idea card), because the script still expects the 2.8.1 Home. **Those three weren't checked by this pass.**
+- **Live sites, checked Dec 27:** 47 of the 66 publish a rating count YumYum can read. 19 are off, listed with why in `lib/quality.js`. Damn Delicious, Pinch of Yum and Inspired Taste from your list are among them.
+- **Live rated searches on this preview, 48 pages read each:** chicken enchiladas 9 pass, mexican pork 7, soup 5, chicken dinner 4, cookies 4.
+- **Boston cookbook (public domain):** 851 recipes, 10,477 lines, none that isn't in the book.
+
+### Please challenge
+
+1. **The 30 to 60 target isn't shown to be met.** At 4 to 9 per search, the full list depends on Dave's own taste and saved sites. I haven't measured it with his real recipes, and I didn't lower the bar.
+2. **Lines with no place:** try to get a line dropped without being listed.
+3. **Sauces:** a bare "Glaze" joins its dish; a named sauce stays separate and is flagged. Is that the right line?
+4. **OneDrive:** race sign-out against a renewal, a folder load and a download.
+5. **Rating provenance:** redirects, odd scales, and a page that quotes another site's rating.
+
+### Not tested, not done
+
+- Dave's phone and tablet.
+- The real OneDrive. It needs an app registration; first Dave checks whether he already has a Microsoft Entra directory, before any Azure account.
+- A commercial AZW3 (only one I built to that layout) and published modern cookbook PDFs (only four invented layouts).
+- The layout script needs updating for the 3.0 Home, and the report's counter for the three suites above.
+
+## YumYum 3.0: preview 3 (reviewed: approved for continued development), was ready for ChatGPT's review (Dec 27, 2026)
 
 - **Build:** branch `yumyum-3.0`, commit `5315f04`, version 3.0.0.3, page `4e63cae0…`. Preview: https://yumyumtumtum-fclsmax7u-yumyumtumtum.vercel.app. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
 - **Source changes:** compare `d2951eb..5315f04`. Notes: "YumYum 3.0" and "The Library and the reader" in that branch's `CLAUDE.md`.
