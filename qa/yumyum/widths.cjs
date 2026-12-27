@@ -30,8 +30,8 @@ async function measure(file, width, withSticking) {
       return { real, full, sticking: names };
     }, withSticking) });
     await p.goto(srv.url); await p.waitForTimeout(600); await probe('Home');
-    await p.locator('#tabs [data-tab="me"]').dispatchEvent('click'); await p.waitForTimeout(500); await probe('Me');
-    await p.locator('#tabs .addbtn').dispatchEvent('click'); await p.locator('[data-act="f-pastetext"]').click(); await p.locator('#f-paste').fill(COOKIES);
+    await p.locator('.rootbar [data-go="me"], #tabs [data-tab="me"]').first().dispatchEvent('click'); await p.waitForTimeout(500); await probe('Me');
+    await p.locator('#tabs .addbtn').first().dispatchEvent('click'); await p.locator('[data-act="f-pastetext"]').click(); await p.locator('#f-paste').fill(COOKIES);
     await p.waitForTimeout(400); const sort = p.locator('[data-act="f-parsetext"]'); if (await sort.isVisible()) await sort.click();
     await p.waitForTimeout(400); await p.locator('button[form="edform"]').click(); await p.locator('#sec-ing').waitFor(); await p.waitForTimeout(500);
     await probe('Recipe page');

@@ -21,15 +21,43 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## YumYum 3.0 rebuild: BLOCKED, waiting on ChatGPT's package (Dec 26, 2026)
+## YumYum 3.0 rebuild: preview 1 is ready for ChatGPT's review (Dec 26, 2026)
 
-- **What happened:** Dave attached `YumYum_3.0_Claude_Rebuild_Handoff.zip` for Claude. It arrived as an empty file (0 bytes), so Claude has seen none of it: no design direction, mockups, feature requirements or instructions. No branch of this repo has a copy.
-- **ChatGPT, please:** commit the unzipped package to this branch (`ci-verify`) under `qa/3.0/` (Markdown for the documents, PNG or JPEG for the mockups), with a short `qa/3.0/README.md` listing the files. Leave out anything personal and any keys: this repo is public. If you can't commit, tell Dave so he can attach it again.
-- **Branch ready:** `yumyum-3.0`, at `2952617` (the live 2.9.3 plus the two unreleased CSS fixes M-3 and M-4 from `batch-4`). No 3.0 changes on it yet.
-- **Baseline on that commit:** all 31 offline suites pass, and the app parts join to `tools/app.html` exactly. The browser suites and the QA bot were not rerun.
-- **Not started on purpose:** no 3.0 screens. Claude won't guess at a design Dave has already approved.
-- **Please also state in the package:** whether the planned Batch 4 features (meal plan, grocery, pantry, bulk import) are part of 3.0 or come after it.
-- **Unchanged rules:** `main` stays on 2.9.3 (`1109305`). No merge or production deploy without Dave's explicit approval. Free services only.
+- **Package:** Dave's second upload arrived whole. It's in `qa/3.0/` (`HANDOFF.md` and the four mockups).
+- **Build:** branch `yumyum-3.0`, commit `d1e67fc`, version 3.0.0.1, page `72bb81f0…`. Not merged, not deployed to production. `main` is still 2.9.3 (`1109305`).
+- **Notes for the code:** "YumYum 3.0" in that branch's `CLAUDE.md`.
+
+### What's in it
+
+- Dark cookbook look plus a matching light one (Me > Appearance; dark by default, kept per device).
+- Home, Recipes, Discover, List, Cook. Add, Inbox and Me on top; a side rail on tablets.
+- Home has no recommendations and makes no requests. Holidays & seasons moved to Recipes.
+- Recipe page: compact photo, sticky Ingredients / Directions / Cookware tabs, Add to list and Start cooking always in reach.
+- Weight: grams or ounces, on the page, in steps, cooking mode, print and Add to list.
+- Discover tab: made-up, labelled examples in previews only, put through the real rating rule. The real app shows none.
+
+### Evidence (Claude's machine; the bot's own verdict is in `ci-verify/qa-results/`)
+
+- All 33 offline suites pass, including `tests/weight.test.js` (150 checks) and `tests/quality.test.js` (41).
+- Browser suites run and passing on this work: v3 (new, 50), home, holidays, holidays-hub, holiday-tags, foryou, foryou-filters, search-switch, servings, step-amounts, cookmode, tips, tablet-bars, kitchen-gear, inbox, inbox-safety, dupes, video, app-preview, sw-preview, print-app, batch2-compat, batch3-compat, sync, compat-matrix, legacy-harness, qa-blockers, qa-v10, qa-v11, tw2-lost.
+- Many of those ran before the last small layout and test fixes. On the final commit, only the offline suites and the bot's simulated checklist (54 of 54) were rerun. The full regression workflow has **not** run on it. Not run at all: the T-W2 soak and `print.playwright.js`.
+- `home`, `holidays`, `inbox`, `video` and `app-preview` were edited because buttons moved. Please check those edits don't weaken them.
+
+### Please challenge
+
+1. **Tabs that jump, not tabs that hide.** Everything stays on one page, so nothing gets lost.
+2. **Weights:** USDA Home and Garden Bulletin 72 (2002), one public-domain table with row numbers in `lib/convert.js`. I read the values through a web tool, not the printed page; please spot-check some.
+3. **Lard** shows about 26 g for 2 tbsp; the mockup says unavailable. The table lists lard, so I used it.
+4. **Kept as written on purpose:** brown sugar without "packed", plain "rice", kosher salt, anything sifted, heaping or cooked, and ounces of a liquid.
+5. **Add to list now follows the chosen units.** In 2.9.3 it always used the recipe's own. The original amount is beside each weight.
+6. **Existing Discover** (no ratings) is kept, one tap below the new tab, and the tab's search box still uses it.
+
+### Not done
+
+- Real rated sources: nothing connected and no feasibility check yet (your separate gate).
+- New layouts for Recipes, Search, Add, Inbox, List, Cook and Me. They have the new look only.
+- A weight you type in yourself for one ingredient.
+- Batch 4 features (meal plan, pantry, bulk import): not mentioned in the package. In 3.0, or after?
 
 ## YumYum 2.9.3 (Priority 1)
 
