@@ -46,7 +46,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
         if (book.cover) {
           const m = await p.evaluate(() => { const d = document.querySelector('.rd-flow').contentDocument, i = d.querySelector('img,svg'), r = i.getBoundingClientRect(), f = document.querySelector('.rd-flow'); return { w: r.width, h: r.height, l: r.left, W: f.clientWidth, H: f.clientHeight }; });
           assert.ok(Math.abs(m.w / m.h - 0.75) < 0.03 && m.l >= -1 && m.l + m.w <= m.W + 1 && m.h <= m.H + 1 && m.w > m.W * 0.5, 'the cover is cut off or tiny: ' + JSON.stringify(m));
-          await convert(); await H.match(p, '#sheet', /cover|no recipe|turn to a page/i); await p.locator('#sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350);
+          await convert(); await H.match(p, '#sheet', /cover|no recipe|turn to a page/i); await p.locator('#sheet .sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350);
         }
       }, ['network']);
       await T('convert', async () => {
@@ -55,7 +55,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
           const who = x.r ? x.r.title : 'page ' + x.at + ' #' + x.i; if (!(await p.locator('[data-act="rdconvert"]').count())) await openBook(); await goTo(x.at, x.n || spine); const text = x.r ? '' : await words(); await convert();
           const names = await p.locator('#sheet [data-act="cvuse"] b').allTextContents(), at = x.r ? names.findIndex(t => n(t).toLowerCase() === n(x.r.title).toLowerCase()) : x.i;
           if (x.r && names.length !== x.of) bad.push({ who, wrong: ['found ' + names.length + ' recipes on the page, the book has ' + x.of + ' (' + names.join(', ') + ')'], asked: [] });
-          if (at < 0) { log.push({ dev, who, wrong: ['not found'], asked: [] }); bad.push({ who, wrong: ['not found; YumYum offers: ' + (names.join(', ') || 'nothing')], asked: [] }); await p.screenshot({ path: path.join(out, dev + '-MISS.png') }); await p.locator('#sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350); continue; }
+          if (at < 0) { log.push({ dev, who, wrong: ['not found'], asked: [] }); bad.push({ who, wrong: ['not found; YumYum offers: ' + (names.join(', ') || 'nothing')], asked: [] }); await p.screenshot({ path: path.join(out, dev + '-MISS.png') }); await p.locator('#sheet .sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350); continue; }
           await p.locator('#sheet [data-act="cvuse"]').nth(at).click(); await p.locator('#f-book').waitFor(); await p.waitForTimeout(60);
           const got = await form(), v = x.r ? judge(x.r, got, book.o) : rules(got, text); log.push({ dev, who, ...v }); if (v.wrong.length) { bad.push({ who, ...v }); if (bad.length < 4) await shot('WRONG-' + who.replace(/\W+/g, '-').slice(0, 30)); }
           const f = await save(), s = await saved(), strip = l => l.map(n).filter(Boolean);
@@ -75,7 +75,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
 
     // real books: a spread of recipes across the book
     async function realPlan() {
-      const all = []; for (let k = 4; k < 96 && all.length < 20; k += 3) { await goTo(k, 100); await convert(); const c = await p.locator('#sheet [data-act="cvuse"]').count(); if (c) all.push({ at: k, n: 100, i: Math.floor(c / 2) }); await p.locator('#sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350); }
+      const all = []; for (let k = 4; k < 96 && all.length < 20; k += 3) { await goTo(k, 100); await convert(); const c = await p.locator('#sheet [data-act="cvuse"]').count(); if (c) all.push({ at: k, n: 100, i: Math.floor(c / 2) }); await p.locator('#sheet .sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350); }
       assert.ok(all.length >= 5, 'recipes found in only ' + all.length + ' places in a real cookbook'); rec.result.notes = (rec.result.notes || []).concat(dev + ': ' + all.length + ' recipes from different places in the book converted and saved'); return all;
     }
   }

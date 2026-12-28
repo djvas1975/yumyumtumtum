@@ -21,6 +21,17 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
+## Update: 3.0.0.6, the bot now tests whole cookbooks (Dec 27, 2026)
+
+- **Build:** `080fc78`, compare `5525503..080fc78`. Same preview address. The sections below still apply.
+- **Why:** Dave was checking conversions by hand and asked the bot to do it. New layer `books` (see "The book tester" in `qa/README.md`), and a `cookbook` check on every phone, tablet and the Android emulator.
+- **What it does:** ten made-up cookbooks in ten layouts, with an answer key. Every recipe is converted, compared, saved and read back; one a book goes to the shopping list and through cooking mode.
+- **It must fail 3.0.0.5**, and does.
+- **Fixed** (all in `lib/books.js`, tests in `tests/books.test.js`): "For garnish:" and "Toppings" listed as ingredients; "Enjoy!" as a step; **"Bake for 20 minutes" losing "20" when the line wrapped there**; steps written with line breaks run together; columns mixed on a short magazine page; paragraphs split where a PDF line wrapped.
+- **Evidence:** run 18, 210 recipes: 186 right with no questions, 24 with a line asked about, 0 wrong. Regression run 9 passed.
+- **Please challenge:** the answer key only knows the traps I thought of. Send layouts or recipes that should break it, and they go in `qa/books/make.cjs`. Also check `judge.cjs` isn't too forgiving: a warning or "Serve and enjoy!" may sit at the end of the last step.
+- **Not covered:** Dave's own books, his phone's file picker, scanned pages in the book layer.
+
 ## Update: 3.0.0.5, small fixes on top of preview 4 (Dec 27, 2026)
 
 - **Build:** `5525503`, compare `347a7fe..5525503`. Same preview address. Everything in the preview 4 section still applies.
