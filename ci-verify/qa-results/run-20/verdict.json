@@ -1,0 +1,64 @@
+{
+  "app": "yumyum",
+  "version": "3.0.0.7",
+  "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
+  "tree": "67c0586c9cda499f366c75b3df94740f83c96a1c",
+  "indexSha256": "9e84ac539e1a9886648846eb99dd3d631aac2b0c948135d0c6c0310b2cfada45",
+  "runId": "52231692105",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/52231692105",
+  "verdict": "PASS",
+  "problems": [],
+  "advisories": [
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-zoom-130/cookbook",
+      "detail": "AssertionError [ERR_ASSERTION]: cooking mode: the steps shown aren't the recipe's (screenshot emu-phone-zoom-130-FAIL-cookbook.png)"
+    }
+  ],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 62,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 47,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 14,
+        "failed": 1,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    },
+    "books": {
+      "required": {
+        "passed": 91,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 105,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}

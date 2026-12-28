@@ -1,0 +1,132 @@
+{
+  "app": "yumyum",
+  "layer": "books",
+  "startedAt": "2026-12-28T05:53:32.806Z",
+  "meta": {
+    "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
+    "tree": "67c0586c9cda499f366c75b3df94740f83c96a1c",
+    "indexSha256": "c8856d60f771260ef6ce8ed8fa0e016731c116b3eb4951394edccb7721fd5914",
+    "version": "3.0.0.6",
+    "runId": "52231692105",
+    "browser": "desktop Chromium (Playwright) at phone size: not Android, not Samsung",
+    "seed": 0
+  },
+  "tests": [
+    {
+      "device": "epub-one-line",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 191
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 209
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92665
+    },
+    {
+      "device": "epub-one-line",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 93002
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: 11 of 12 went wrong: Weeknight Carrot Stew: \"Enjoy!\" is gone; directions line 5: the book says \"Shred the chicken with two forks and stir it back in. Garnish with the parsley.\", YumYum has nothing; the nutrition line is gone: \"Nutritional Information: 359.2 calories, 29 g prot…\"; servings: the book says 4, YumYum has nothing || Green Chile Pork: directions line 2: the book says \"Put the pork, sauce, jalapeños and onion in a Dutch oven.\", YumYum has \"Put the pork, sauce, jalapeños and onion in a Dutch oven. Cover and cook at 300°F for 3 hours, until the pork is tender. Shred the pork and serve it in the tortillas with the lime wedges.\"; a note that isn't in the book: \"Shred the chicken with two forks and stir it back in. Garnis\"; a note that isn't in the book: \"Nutritional Information: 359.2 calories, 29 g protein, 23.5 \"; servings: the book says 6, YumYum has nothing || Skillet Cornbread: ingredients line 3: the book says \"1 tablespoon baking powder\", YumYum has \"1 tablespoon baking powder COOKS & CORNERS COOKS & CORNERS COOKS & CORNERS\"; servings: the book says 8, YumYum has nothing || Lemon Garlic Shrimp: ingredients line 1: the book says \"For the shrimp\", YumYum has \"1 pound large shrimp, peeled Serve and enjoy!\"; directions line 4: the book says \"Stir in the lemon juice, then return the shrimp and season to taste.\", YumYum has \"A Made-Up Kitchen Table 2\"; servings: the book says 4, YumYum has nothing || Overnight Bean Pot: ingredients line ",
+      "screenshot": "pdf-boxes-FAIL-convert.png",
+      "ms": 44163
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "epub-one-line",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: 12 of 12 went wrong: Weeknight Carrot Stew: ingredients line 10: the book says nothing more, YumYum has \"1 Peel the carrots and slice them into coins.\"; directions line 1: the book says \"Peel the carrots and slice them into coins.\", YumYum has \"5 Shred the chicken with two forks and stir it back in. Garnish with the parsley.\"; servings: the book says 4, YumYum has nothing || Green Chile Pork: ingredients line 10: the book says nothing more, YumYum has \"1 Season the pork with the salt and cumin.\"; directions line 1: the book says \"Season the pork with the salt and cumin.\", YumYum has nothing; the note is gone: \"The pork keeps in the refrigerator for three days.…\"; servings: the book says 6, YumYum has nothing || Skillet Cornbread: servings: the book says 8, YumYum has nothing || Lemon Garlic Shrimp: ingredients line 9: the book says \"Salt and pepper, to taste\", YumYum has nothing; directions line 1: the book says \"Toss the shrimp with the oil and paprika.\", YumYum has \"Salt and pepper, to taste\"; servings: the book says 4, YumYum has nothing || Overnight Bean Pot: servings: the book says 6, YumYum has nothing || Sheet Pan Fajitas: ingredients line 10: the book says nothing more, YumYum has \"1 Heat the oven to 425°F.\"; directions line 1: the book says \"Heat the oven to 425°F.\", YumYum has \"2 Toss the chicken, peppers and onion with the oil and chili powder on a sheet pan.\"; servings: the book says 4, YumYum has nothing || Apple Cinnamon Muffins: ",
+      "screenshot": "epub-one-line-FAIL-convert.png",
+      "ms": 43939
+    },
+    {
+      "device": "epub-one-line",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "epub-one-line",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-one-line",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-one-line",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "recipes": {
+    "converted": 24,
+    "right": 2,
+    "asked": 0,
+    "wrong": 22
+  },
+  "summary": {
+    "passed": 12,
+    "failed": 2,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-28T05:55:50.210Z"
+}
