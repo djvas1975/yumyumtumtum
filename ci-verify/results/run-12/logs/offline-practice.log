@@ -1,0 +1,25 @@
+PASS every string found within 3 cents (worst 0.25 cents)
+PASS plucked strings: right note, no octave jumps -> [["82.4","82.4"],["110.0","110.0"],["196.3","196.3"],["329.9","329.9"],["391.8","391.9"]]
+PASS A string 12 cents sharp reads +12 -> 12.0
+PASS high E 30 cents flat reads -30 -> -29.9
+PASS too quiet: no reading
+PASS hiss with no note: no reading
+PASS 44.1 kHz microphones read right too -> 196.00
+PASS one reading takes 1.3 ms on this computer
+PASS note numbers
+PASS string pitches (E2 82.41 Hz, G4 392 Hz)
+PASS note names
+PASS guitar: 111 Hz is the A string, 16 cents sharp -> ["A2",16]
+PASS ukulele G and banjo 4th string
+PASS banjo open G (gDGBD) and ukulele GCEA
+PASS trumpet: concert B♭ shows as written C
+PASS taps half a second apart = 120 BPM
+PASS a long pause starts over -> 80
+PASS one tap is not a tempo yet
+PASS streak still alive this morning before practicing -> {"days":4,"today":0,"doneToday":false}
+PASS practicing today adds a day -> {"days":5,"today":15,"doneToday":true}
+PASS a missed day ends it
+PASS best streak
+PASS the week, ending today -> ["T0","F0","S0","S20","M12","T15","W30"]
+PASS minutes in words
+all passed

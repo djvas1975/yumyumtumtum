@@ -1,0 +1,37 @@
+PASS the oven comes first -> Heat the oven to 375°F
+PASS dice, mince, chop and juice in the recipe's own words and amounts -> Heat the oven to 375°F | Dice 1 small onion | Mince 2 cloves garlic | Chop 1/4 cup fresh cilantro | Juice 1 lime | Chop sliced green onions
+PASS a can of diced tomatoes isn't prep
+PASS shredded (not on the list), shredded cheese and "to taste" aren't prep
+PASS a garnish under "To serve" is still prep, marked optional
+PASS every item says which line or step it came from (so the app can show scaled amounts)
+PASS "Heat oven to 350 degrees" -> Heat the oven to 350°F
+PASS softened butter and a room-temperature egg -> Soften 1 cup butter (leave it out to reach room temperature) | Soften 1 egg (leave it out to reach room temperature)
+PASS "zest of 1 lemon" and "1 tsp lemon zest" -> Zest 1 lemon | Zest the lemon (1 tsp zest)
+PASS "grated zest of 1 orange" and "1 lime, zested and juiced" (both) -> Zest 1 orange|Zest 1 lime|Juice 1 lime
+PASS "2 tbsp fresh lemon juice" isn't juicing (the recipe doesn't say to)
+PASS a step that says "measure out" is on the list
+PASS thawing first, with the safe-thawing card -> Thaw 1 lb shrimp (if frozen)
+PASS a step that says to thaw is on the list -> Thaw 1 lb shrimp (if frozen) | Thaw the chicken
+PASS "frozen peas" alone isn't thawing
+PASS a recipe that says none of these gets an empty list (nothing guessed)
+PASS the air fryer and the oven each once
+PASS step 2 uses the onion, oil, garlic and cumin -> 2 tbsp olive oil | 1 small onion, diced | 2 cloves garlic, minced | 1 tsp cumin
+PASS step 4 uses the chicken and the lime
+PASS step 5 uses the tortillas and the cheese
+PASS step 1 (heat the oven, grease the dish) uses no ingredients
+PASS "the beans and the broth" find "black beans" and "chicken broth" (food families) -> 1,2
+PASS "the spices" -> the spice lines -> 4,5,6
+PASS "all the topping ingredients" -> the Topping group -> 8,9
+PASS a food that isn't in the list isn't made up
+PASS slow cooker card on step 2 only; "Instant Pot" and "Pot Roast" in the title match nothing -> {"2":["slow-cooker-safety"]}
+PASS a checked card shows in the app
+PASS cards still being checked (drafts) are never shown in the app
+PASS thawing card on the step that says thaw
+PASS the Burn card on at most 2 steps -> {"1":["thaw-safely"],"2":["pressure-cooker-burn"],"3":["pressure-cooker-burn"]}
+PASS at most 2 cards on a step
+PASS "Grilled Cheese" gets no cards
+PASS the recipe's own cookware list (no step names it) puts the card before the steps -> {"0":["slow-cooker-safety"]}
+PASS "frozen peas" doesn't bring the thawing card
+
+34 passed, 0 failed
+All cooking helper tests passed
