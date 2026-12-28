@@ -52,6 +52,7 @@ const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
         const ctx = { page: p, dev, run: rec.run, mark: rec.mark, out, w, h, url: srv.url, version, st, gemini: dev === 'phone-light' && !dbgOff, geminiOffline: dbgOff,
           only: process.env.QA_TESTS ? process.env.QA_TESTS.split(',') : null, before: dbgOff ? async id => { if (id === 'gemoff') await c.setOffline(true); } : null,
           print: async (pg, d, layout) => { await pg.pdf({ path: path.join(out, d + '-' + layout + '.pdf'), preferCSSPageSize: true, printBackground: false }); await pg.keyboard.press('Escape').catch(() => {}); },
+          turn: async (pg, look) => { await pg.setViewportSize({ width: h, height: w }); await pg.waitForTimeout(500); await look(); await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(500); },
           rotate: w >= 768 ? async (pg, look) => { await pg.setViewportSize({ width: h, height: w }); await look(); await pg.setViewportSize({ width: w, height: h }); } : null };
         await checklist(ctx);
         if (ctx.notes) rec.result.notes = (rec.result.notes || []).concat(ctx.notes);

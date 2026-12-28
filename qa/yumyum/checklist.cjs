@@ -9,7 +9,8 @@ const { H, assert, netProbe } = require('../lib/harness.cjs');
 // a made-up cookbook laid out like the first real one Dave opened (plain paragraphs, bold headings with colons, a cover that is
 // a picture inside a drawing), with its answer key
 const BOOK = require('../books/make.cjs').epub('epub-paragraphs', 0), { judge, n: same } = require('../books/judge.cjs'), person = require('../books/person.cjs');
-const MADE = { 'made.epub': BOOK.bytes };
+const touch = require('./boxes.cjs');
+const MADE = { 'made.epub': BOOK.bytes, [touch.BOOK.name]: touch.BOOK.bytes };
 
 const COOKIES = `Test Spice Cookies
 Ingredients
@@ -118,6 +119,7 @@ const TESTS = {
   discover: 'Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)',
   library: 'Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can\'t run anything (3.0)',
   cookbook: 'A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)',
+  boxes: 'Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book\'s (3.0)',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
   gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
   mefits: 'Me page fits the screen width',
@@ -202,7 +204,7 @@ async function checklist(ctx) {
     // the phone's own file picker can't be driven, so the picker's input is handed the made-up books instead
     await p.evaluate(() => { const real = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.id !== 'bkfile') return real.call(this); const i = this; (async () => { const d = new DataTransfer(); for (const n of ['sample-kitchen.epub', 'sample-cookbook.pdf']) d.items.add(new File([await (await fetch('/qa-books/' + n)).blob()], n)); i.files = d.files; i.dispatchEvent(new Event('change')); })(); }; });
     await p.locator('.empty [data-act="bkadd"]').click(); await p.locator('[data-act="bkpick"]').click();
-    await p.locator('#shelf .bk').nth(1).waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {}); await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-books.png'), false);
+    await p.locator('#shelf .bk').nth(1).waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'hidden', timeout: 60000 }).catch(() => {}); await H.noOverflow(p); await H.shot(p, path.join(out, dev + '-books.png'), false);
     // the PDF: page 3 from the contents, then Convert
     await p.locator('#shelf .bk-go').filter({ hasText: 'Sample Sunday Kitchen' }).click(); await p.locator('.rd-page canvas').first().waitFor({ timeout: 60000 }); await H.match(p, '.rd-pl', /Page 1 of 5/);
     await p.locator('[data-act="rdmenu"]').click(); await p.locator('.rdl button').filter({ hasText: 'Orange Pork' }).first().click(); await p.waitForFunction(() => /Page (?:3|2–3) of 5/.test((document.querySelector('.rd-pl') || {}).textContent || ''), null, { timeout: 30000 }); await H.shot(p, path.join(out, dev + '-reader-pdf.png'), false);
@@ -220,7 +222,7 @@ async function checklist(ctx) {
   if (ctx.only3) await R('cookbook', async () => {
     const me = person(p, BOOK, out, dev); await me.shelf();
     await p.evaluate(() => { window.__qaBooks = ['made.epub']; const real = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.id !== 'bkfile' || !window.__qaBooks) return real.call(this); const i = this, l = window.__qaBooks; window.__qaBooks = null; (async () => { const d = new DataTransfer(); for (const n of l) d.items.add(new File([await (await fetch('/qa-books/' + n)).blob()], n)); i.files = d.files; i.dispatchEvent(new Event('change')); })(); }; });
-    await p.locator('[data-act="bkadd"]').filter({ visible: true }).first().click(); await p.locator('[data-act="bkpick"]').click(); await p.locator('#shelf .bk-go').filter({ hasText: BOOK.title }).first().waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+    await p.locator('[data-act="bkadd"]').filter({ visible: true }).first().click(); await p.locator('[data-act="bkpick"]').click(); await p.locator('#shelf .bk-go').filter({ hasText: BOOK.title }).first().waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'hidden', timeout: 60000 }).catch(() => {});
     await me.openBook(); await me.goTo(0, 1); const m = await p.evaluate(() => { const f = document.querySelector('.rd-flow'), r = f.contentDocument.querySelector('img,svg').getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, W: f.clientWidth, H: f.clientHeight }; });
     assert.ok(Math.abs(m.w / m.h - 0.75) < 0.03 && m.l >= -1 && m.l + m.w <= m.W + 1 && m.h <= m.H + 1, 'the cover is cut off: ' + JSON.stringify(m)); await me.shot('cookbook-cover');
     const all = BOOK.where.length + 2, wrong = [];
@@ -228,6 +230,14 @@ async function checklist(ctx) {
       judge(r, await me.form(), BOOK.o).wrong.forEach(x => wrong.push(r.title + ': ' + x)); const f = await me.save(), s = await me.saved(); assert.deepEqual(s.ing.map(same), f.ing.map(same), 'saved ingredients'); assert.deepEqual(s.steps.map(same), f.steps.map(same), 'saved directions'); await H.noOverflow(p);
       if (!k) { await me.shot('cookbook-saved'); await me.extras(f); assert.equal(me.ex.list, 'ok', 'shopping list: ' + me.ex.list); assert.equal(me.ex.cook, 'ok', 'cooking mode: ' + me.ex.cook); for (let q = 2; q <= 3; q++) assert.equal(await me.cook(f), 'ok', 'cooking mode, time ' + q + ': ' + me.ex.cook); } }
     assert.deepEqual(wrong, []); await tab(p, 'home');
+  }, ['library']);
+  if (ctx.only3) await R('boxes', async () => {
+    await touch.boxes(ctx, async name => {
+      const me = person(p, { title: 'touch', type: 'pdf' }, out, dev); await me.shelf();
+      await p.evaluate(name => { window.__qaBooks = [name]; const real = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.id !== 'bkfile' || !window.__qaBooks) return real.call(this); const i = this, l = window.__qaBooks; window.__qaBooks = null; (async () => { const d = new DataTransfer(); for (const n of l) d.items.add(new File([await (await fetch('/qa-books/' + n)).blob()], n)); i.files = d.files; i.dispatchEvent(new Event('change')); })(); }; }, name);
+      await p.locator('[data-act="bkadd"]').filter({ visible: true }).first().click(); await p.locator('[data-act="bkpick"]').click(); await p.locator('#shelf .bk-go').filter({ hasText: 'touch' }).first().waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'hidden', timeout: 60000 }).catch(() => {});
+    });
+    await tab(p, 'home');
   }, ['library']);
   await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');

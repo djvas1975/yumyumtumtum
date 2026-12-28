@@ -8,7 +8,7 @@
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const { _android } = require('playwright');
 const { startServer, recorder, identity, netProbe, H, assert } = require('./lib/harness.cjs');
-const { MADE, checklist, makeApi } = require('./yumyum/checklist.cjs');
+const { MADE, checklist, makeApi } = require('./yumyum/checklist.cjs'), { adbFinger } = require('./yumyum/boxes.cjs');
 
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/emulator');
 const page = fs.readFileSync(path.join(root, 'index.html')), sha = H.sha256(page);
@@ -84,6 +84,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
         sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(density ? 'wm density ' + density : D.size ? 'wm density ' + D.size[1] : 'wm density reset');
         sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));
         sh('settings put system font_scale ' + (D.font || 1.0));
+        try { sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); } catch (e) {} // no swipe-from-the-edge gestures under the finger tests
         sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0');
         await sleep(1500);
         await device.shell('am force-stop com.android.chrome');
@@ -123,7 +124,9 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
             assert.doesNotMatch(f, /printspooler/i, 'the print screen did not close');
             await sleep(800);
           },
-          rotate: async (pg, look) => { sh('settings put system user_rotation 1'); await sleep(2500); await look(); sh('settings put system user_rotation 0'); await sleep(2000); } };
+          rotate: async (pg, look) => { sh('settings put system user_rotation 1'); await sleep(2500); await look(); sh('settings put system user_rotation 0'); await sleep(2000); },
+          finger: pg => adbFinger(pg, sh) };
+        ctx.turn = ctx.rotate;
         await checklist(ctx);
         if (ctx.notes) rec.result.notes = (rec.result.notes || []).concat(ctx.notes);
         screencap(path.join(out, D.dev + '-end.png'));

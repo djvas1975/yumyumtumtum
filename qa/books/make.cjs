@@ -49,7 +49,11 @@ const R = [
   // asks = lines printed as if they were ingredients: they have to be asked about, or be directions, and never be on the shopping list
   { title: 'Soft Dinner Rolls', trap: 'The dough should rest at room temperature until it doubles in size before continuing with the recipe.', serves: 8, time: 90, asks: ['Do not reuse the egg wash'],
     groups: [['', ['3 cups bread flour', '2 teaspoons yeast', '1 cup warm milk', '3 tablespoons butter, softened', '1 egg, beaten']]],
-    steps: ['Mix the flour, yeast, milk and butter into a soft dough.', 'Shape the dough into 12 rolls.', 'Brush the rolls with the egg.', 'Bake at 375°F for 20 minutes, until golden.'] },
+    steps: ['Mix the flour, yeast, milk and butter into a soft dough.', 'Shape the dough into 12 rolls.', 'Brush the rolls with the egg.', 'Bake at 375°F for 20 minutes, until golden.'] },  // a food with no amount whose name starts like a step, a line that could be a food or something to do, and a two-word step
+  // (ChatGPT's review of 3.0.0.9)
+  { title: 'Church Supper Chicken', serves: 6, time: 60, asks: ['Warm water'],
+    groups: [['', ['3 cups cooked chicken, chopped', 'Cream of mushroom soup', '1 cup sour cream', '2 cups frozen peas', '1 1/2 cups crushed crackers']]],
+    steps: ['Grease pan', 'Stir the chicken, soup, sour cream and peas together.', 'Spread it in the pan and cover it with the crackers.', 'Bake at 350°F for 45 minutes, until bubbly.'] },
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');

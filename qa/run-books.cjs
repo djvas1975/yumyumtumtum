@@ -41,7 +41,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
       if (!await T('network', async () => { await p.goto(srv.url); await p.waitForFunction(() => document.querySelector('#tabs .tab')); const r = await netProbe(p); assert.deepEqual(Object.entries(r).filter(([, v]) => v !== 'refused'), []); })) return;
       await T('open', async () => {
         await shelf(); await p.locator('.empty [data-act="bkadd"]').click(); const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('[data-act="bkpick"]').click()]);
-        await fc.setFiles({ name: book.file, mimeType: book.type === 'pdf' ? 'application/pdf' : 'application/epub+zip', buffer: book.bytes }); await p.locator('#shelf .bk').first().waitFor({ timeout: 90000 }); await p.locator('.bkbusy').waitFor({ state: 'detached', timeout: 90000 }).catch(() => {});
+        await fc.setFiles({ name: book.file, mimeType: book.type === 'pdf' ? 'application/pdf' : 'application/epub+zip', buffer: book.bytes }); await p.locator('#shelf .bk').first().waitFor({ timeout: 90000 }); await p.locator('.bkbusy').waitFor({ state: 'hidden', timeout: 90000 }).catch(() => {});
         if (book.title) await H.match(p, '#shelf', new RegExp(book.title)); await openBook(); await goTo(0, 1); await shot('1-first-page');
         if (book.cover) {
           const m = await p.evaluate(() => { const d = document.querySelector('.rd-flow').contentDocument, i = d.querySelector('img,svg'), r = i.getBoundingClientRect(), f = document.querySelector('.rd-flow'); return { w: r.width, h: r.height, l: r.left, W: f.clientWidth, H: f.clientHeight }; });

@@ -142,6 +142,19 @@ const fails = (v, re) => { assert.equal(v.verdict, 'FAIL', 'expected FAIL'); ass
     assert.equal(scanDir(d).length, 1, 'a text chunk with an email was missed');
   });
 
+  // the Android finger: it finds where the page is from two taps, whatever the bar, zoom or rotation, and refuses a bad answer
+  await t('Android finger: measured from two taps, upright and sideways, at any zoom', async () => {
+    const { adbFinger } = require('../yumyum/boxes.cjs');
+    for (const [wide, k, ax, ay] of [[false, 2.625, 0, 213], [false, 3.4125, 0, 240], [true, 2.625, 136, 150]]) {
+      const glass = [], cmds = [], page = { evaluate: async f => /innerWidth/.test(String(f)) ? wide : /return|=> window\.__qaGlass$/.test(String(f)) ? glass : undefined, waitForFunction: async () => {}, waitForTimeout: async () => {} };
+      const f = adbFinger(page, c => { cmds.push(c); const m = c.match(/^input tap (\d+) (\d+)$/); if (m) glass.push([(m[1] - ax) / k, (m[2] - ay) / k]); return c === 'wm size' ? 'Physical size: 1080x2400' : ''; });
+      await f.calibrate(); const m = f.map(); assert.ok(Math.abs(m.k - k) < 0.01 && Math.abs(m.ax - ax) < 1 && Math.abs(m.ay - ay) < 1, JSON.stringify(m));
+      await f.drag({ x: 10, y: 20 }, { x: 100, y: 200 }); const w = cmds.pop().split(' '); assert.equal(w.slice(0, 2).concat(w[6]).join(' '), 'input swipe 700'); [ax + 10 * k, ay + 20 * k, ax + 100 * k, ay + 200 * k].forEach((v, i) => assert.ok(Math.abs(+w[i + 2] - v) <= 1.5, 'within a pixel or so'));
+      await f.drag({ x: 10, y: 20 }, { x: 100, y: 200 }, 'cancel'); assert.match(cmds.pop(), /^input motionevent DOWN .*MOVE .*CANCEL \d+ \d+$/);
+    }
+    const bad = adbFinger({ evaluate: async f => /innerWidth/.test(String(f)) ? false : [[10, 10], [11, 400]], waitForFunction: async () => {}, waitForTimeout: async () => {} }, () => 'Physical size: 1080x2400'); await assert.rejects(bad.calibrate(), /isn't where the taps say/);
+  });
+
   // the candidate file in the repo is itself well formed
   await t('qa/candidate.json is complete', () => {
     const c = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'candidate.json'), 'utf8'));
