@@ -38,6 +38,13 @@ const R = [
   { title: 'Baked Ziti with Sausage', serves: 8, time: 70,
     groups: [['', ['1 pound ziti', '1 pound Italian sausage, casings removed', '1 (24-ounce) jar marinara sauce', '15 ounces ricotta cheese', '1 egg', '2 cups shredded mozzarella cheese, plus more for the top if you like it extra cheesy']]],
     steps: [{ h: 'Make the filling' }, 'Boil the ziti for 2 minutes less than the package says. Drain it.', 'Brown the sausage and stir in the marinara.', 'Mix the ricotta with the egg.', { h: 'Bake it' }, 'Layer the ziti, ricotta, sauce and mozzarella in a baking dish.', 'Bake at 375°F for 30 minutes, until bubbly.', 'Let it rest for 10 minutes.'], warning: 'Do not leave the baked ziti out for more than 2 hours.' },
+  // the list ends in foods with no amounts and no heading over them, a wrapped line starts with a time, and a food starts like a step
+  { title: 'Grilled Corn Tacos', serves: 4, time: 30,
+    groups: [['', ['4 ears corn', '2 tablespoons mayonnaise', '1/2 cup crumbled cotija cheese', '8 corn tortillas', '1 teaspoon ancho chili powder', 'Salt', 'Vegetable oil, for brushing', 'Lime wedges (optional)']]],
+    steps: ['Brush the corn with oil, set it on a hot grill, cover it and cook 10 minutes or until tender, turning it often.', 'Cut the corn off the cobs.', 'Stir the corn with the mayonnaise, cheese and chili powder.', 'Warm the tortillas and fill them. Serve with the lime wedges.'] },
+  { title: 'Brown Rice Bowls with Mushrooms', serves: 2, time: 25,
+    groups: [['', ['2 cups cooked brown rice', '8 ounces mushrooms, sliced', '4 egg yolks', '1 tablespoon sesame oil', 'Black pepper']], ['For the sauce', ['2 tablespoons soy sauce', '1 teaspoon honey', 'Few sprigs cilantro, to garnish']]],
+    steps: ['Cook the mushrooms in the sesame oil for 6 minutes.', 'Whisk the soy sauce and honey together.', 'Divide the rice between two bowls and top it with the mushrooms, egg yolks and sauce.', 'Finish with black pepper and the cilantro.'] },
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -49,10 +56,10 @@ const mt = m => m >= 60 ? Math.floor(m / 60) + ' hour' + (m >= 120 ? 's' : '') +
 function recipeHTML(r, o) {
   const f = o.uni ? uni : x => x, H = o.head || ((n, t) => '<h' + n + '>' + esc(t) + '</h' + n + '>'), c = o.colon ? ':' : '', P = t => '<p>' + esc(f(t)) + '</p>';
   const items = l => o.list === 'ul' ? '<ul>' + l.map(x => '<li>' + esc(f(x)) + '</li>').join('') + '</ul>' : o.list === 'br' ? '<p>' + l.map(x => esc(f(x))).join('<br/>') + '</p>' : o.list === 'table' ? '<table>' + l.map(x => '<tr><td>' + esc(f(x)) + '</td></tr>').join('') + '</table>' : l.map(x => o.list === 'div' ? '<div class="ing">' + esc(f(x)) + '</div>' : P(x)).join('');
-  const serv = o.servP ? o.servP(r) : r.makes || 'Serves ' + r.serves, time = 'Total time: ' + mt(r.time);
-  let top = H(2, o.up ? r.title.toUpperCase() : r.title) + (r.intro ? P(r.intro) : '') + (r.trap ? P(r.trap) : '') + P(serv) + P(time);
+  const serv = o.servP ? o.servP(r) : r.makes || 'Serves ' + r.serves, time = 'Total time: ' + mt(r.time), meta = o.metaLine ? P('Start to Finish: ' + mt(r.time) + ' \u2022 ' + (r.makes ? r.makes.replace('Makes', 'Makes:') : 'Makes: ' + r.serves + ' servings')) : P(serv) + P(time);
+  let top = H(2, o.up ? r.title.toUpperCase() : r.title) + (r.intro ? P(r.intro) : '') + (r.trap ? P(r.trap) : '') + meta;
   let ing = (o.noHeads ? '' : H(3, (o.ingWord || 'Ingredients') + c)) + r.groups.map(g => (g[0] ? H(4, g[0] + (o.colon || o.list !== 'ul' ? ':' : '')) : '') + items(g[1])).join('');
-  let st = '', run = []; const n = { v: 0 }, flush = () => { if (!run.length) return; st += o.steps === 'ol' ? '<ol' + (n.v ? ' start="' + (n.v + 1) + '"' : '') + '>' + run.map(x => '<li>' + esc(f(x)) + '</li>').join('') + '</ol>' : o.steps === 'br' ? '<p>' + run.map(x => esc(f(x))).join('<br/>') + '</p>' : run.map((x, i) => P((o.steps === 'num' ? (n.v + i + 1) + '. ' : '') + x)).join(''); n.v += run.length; run = []; };
+  let st = '', run = []; const n = { v: 0 }, flush = () => { if (!run.length) return; st += o.steps === 'ol' ? '<ol' + (n.v ? ' start="' + (n.v + 1) + '"' : '') + '>' + run.map(x => '<li>' + esc(f(x)) + '</li>').join('') + '</ol>' : o.steps === 'br' ? '<p>' + run.map(x => esc(f(x))).join('<br/>') + '</p>' : run.map((x, i) => P((o.steps === 'num' ? (n.v + i + 1) + '. ' : o.steps === 'bare' ? (n.v + i + 1) + ' ' : '') + x)).join(''); n.v += run.length; run = []; };
   r.steps.forEach(s => { if (s.h) { flush(); st += H(4, s.h + (o.colon ? ':' : '')); } else run.push(s); }); flush();
   let dir = (o.noHeads && !r.steps.some(s => s.h) ? '' : H(3, (o.stepWord || 'Directions') + c)) + st + (r.end ? P(r.end) : '') + (r.warning ? P(r.warning) : '') + (r.note ? P('Note: ' + r.note) : '') + (r.nutrition ? P(r.nutrition) : '');
   return { top, ing, dir };
@@ -66,11 +73,16 @@ const EPUBS = {
   'epub-table': { name: 'Ingredients in a table, fractions as symbols', o: { list: 'table', steps: 'ol', uni: true, stepWord: 'Preparation' }, per: 1, toc: true },
   'epub-capitals': { name: 'Names in capitals, several recipes in a chapter', o: { list: 'ul', steps: 'num', up: true, uni: true, stepWord: 'Method' }, per: 3, toc: true },
   'epub-no-headings': { name: 'No Ingredients or Directions headings', o: { list: 'ul', steps: 'ol', noHeads: true }, per: 1, toc: true },
+  'epub-one-line': { name: 'Time and servings on one line, no headings, step numbers with no dot', o: { list: 'p', steps: 'bare', noHeads: true, metaLine: true, head: plain }, per: 1, toc: true },
 };
 const PDFS = {
   'pdf-one-column': { name: 'One column', o: { list: 'ul', steps: 'ol' }, css: '', two: false },
   'pdf-side-by-side': { name: 'Ingredients left, directions right', o: { list: 'p', steps: 'num', colon: false }, css: '.b{display:grid;grid-template-columns:38% 1fr;gap:26px}.b p{margin:3px 0}', two: true },
   'pdf-magazine': { name: 'Magazine: narrow columns, symbols, capitals', o: { list: 'p', steps: 'p', up: true, uni: true, stepWord: 'Method' }, css: 'body{font:10.5pt/1.4 Georgia}.b{display:grid;grid-template-columns:42% 1fr;gap:24px}.b p{margin:3px 0}h2{letter-spacing:1px}', two: true },
+  // two recipes in boxes on a page, each name over the left side only, the directions running from the left column into the right
+  'pdf-boxes': { name: 'Two boxed recipes on a page, text running on into the next column', o: { list: 'p', steps: 'p', noHeads: true, metaLine: true }, css: 'body{font:8.6pt/1.3 Georgia}h2{font-size:12pt;margin:0 0 8px}.box{height:4.35in;margin-bottom:.35in}.b{columns:2;column-gap:24px;column-fill:auto;height:2.35in}.b p{margin:1px 0}h4{font-size:8.6pt;margin:3px 0 0}.edge{position:absolute;right:0;top:1in;writing-mode:vertical-rl;font-size:6pt}', boxes: true },
+  // every recipe starts on one page and ends on the next, under a running header with the page's number in it
+  'pdf-over-page': { name: 'Recipes that run over onto the next page, with a running header', o: { list: 'ul', steps: 'ol' }, css: 'ol:last-of-type li:last-child{break-before:page}', over: true },
 };
 
 function zip(files) { // a plain zip, stored; the epub's mimetype is first, as the format asks
@@ -104,10 +116,13 @@ function epub(id, seed) {
   const files = [['mimetype', 'application/epub+zip'], ['META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'], ['OPS/book.opf', opf], ['OPS/nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol>' + toc.map(t => '<li><a href="c' + t[0] + '.xhtml">' + esc(t[1]) + '</a></li>').join('') + '</ol></nav></body></html>'], ['OPS/cover.png', png(300, 400, [180, 90, 40])]].concat(pages.map((p, i) => ['OPS/c' + i + '.xhtml', X('p', p[1])]));
   return { id, title, file: title.replace(/ /g, '-') + '.epub', type: 'epub', bytes: zip(files), style: st.name, cover: true, where: ch.map((c, i) => ({ at: i + 2, recipes: c.rs })), o: st.o };
 }
+const FOOT = '<div style="font-size:9px;width:100%;text-align:center">A Made-Up Kitchen Table <span class="pageNumber"></span></div>';
 async function pdf(id, seed, browser) {
   const st = PDFS[id], rs = R.map(r => vary(r, seed)), title = 'QA Book ' + id;
   const html = '<!doctype html><meta charset="utf-8"><title>' + title + '</title><style>@page{size:letter;margin:.7in}body{font:11pt/1.45 Helvetica,Arial;margin:0}section{break-after:page}h2{font-size:20pt;margin:0 0 6px}h3{font-size:13pt;margin:10px 0 4px}h4{font-size:11pt;margin:8px 0 3px}ul,ol{margin:0;padding-left:20px}p{margin:5px 0}' + st.css + '</style>' + rs.map(r => { const h = recipeHTML(r, st.o); return '<section>' + h.top + '<div class="b"><div>' + h.ing + '</div><div>' + h.dir + '</div></div></section>'; }).join('');
-  const p = await browser.newPage(); await p.setContent(html); const bytes = await p.pdf({ preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:9px;width:100%;text-align:center"><span class="pageNumber"></span></div>' }); await p.close();
-  return { id, title, file: title.replace(/ /g, '-') + '.pdf', type: 'pdf', bytes, style: st.name, cover: false, where: rs.map((r, i) => ({ at: i, recipes: [r] })), o: st.o };
+  const page2 = () => { const out = []; for (let i = 0; i < rs.length; i += 2) out.push(rs.slice(i, i + 2)); return out; };
+  if (st.boxes) { const b = r => { const h = recipeHTML(r, st.o); return '<div class="box">' + h.top + '<div class="b">' + h.ing + h.dir + '</div></div>'; }, h2 = html.slice(0, html.indexOf('<section>')) + page2().map(g => '<section style="position:relative"><div class="edge">COOKS &amp; CORNERS COOKS &amp; CORNERS COOKS &amp; CORNERS</div>' + g.map(b).join('') + '</section>').join(''); const p = await browser.newPage(); await p.setContent(h2); const bytes = await p.pdf({ preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: FOOT }); await p.close(); return { id, title, file: title.replace(/ /g, '-') + '.pdf', type: 'pdf', bytes, style: st.name, cover: false, where: page2().map((g, i) => ({ at: i, recipes: g })), o: st.o }; }
+  const p = await browser.newPage(); await p.setContent(html); const bytes = await p.pdf({ preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: st.over ? FOOT : '<div style="font-size:9px;width:100%;text-align:center"><span class="pageNumber"></span></div>' }); await p.close();
+  return { id, title, file: title.replace(/ /g, '-') + '.pdf', type: 'pdf', bytes, style: st.name, cover: false, where: rs.map((r, i) => ({ at: st.over ? i * 2 : i, recipes: [r] })), o: st.o };
 }
 module.exports = { R, EPUBS, PDFS, epub, pdf, uni };

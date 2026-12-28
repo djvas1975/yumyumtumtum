@@ -13,7 +13,7 @@ const M = require('./books/make.cjs'), { judge, n } = require('./books/judge.cjs
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/books');
 const page = fs.readFileSync(path.join(root, 'index.html')), sha = H.sha256(page);
 if (process.env.EXPECTED_INDEX_SHA256) assert.equal(sha, process.env.EXPECTED_INDEX_SHA256, 'candidate index.html hash');
-const version = process.env.EXPECT_VERSION || '3.0.0.6', only = (process.env.QA_BOOKS || '').split(',').filter(Boolean), seed = +(process.env.QA_SEED || 1);
+const version = process.env.EXPECT_VERSION || '3.0.0.7', only = (process.env.QA_BOOKS || '').split(',').filter(Boolean), seed = +(process.env.QA_SEED || 1);
 const NAMES = { network: 'network isolation verified before testing', open: 'the book is added and opens; its cover shows whole; Convert on a page with no recipe says so', convert: 'every recipe converts right, or asks', saved: 'every saved recipe reads back the same from its own page', list: 'the shopping list gets the foods and nothing else', cook: 'cooking mode shows every step once, and only steps', errors: 'no uncaught app errors' };
 
 (async () => {

@@ -67,6 +67,6 @@ the answer key, saves it, reads the saved page back, then uses the shopping list
 - `qa/books/make.cjs`: ten made-up cookbooks (7 EPUB and 3 PDF layouts). To cover a new problem, add a recipe or a layout here.
 - `qa/books/judge.cjs`: each part is right, asked (YumYum wasn't sure and said so) or WRONG. One WRONG fails the book.
 - `-new` books have new numbers every run; `real-` books are public-domain cookbooks fetched on GitHub, checked by rules. Both are advisory.
-- It must fail 3.0.0.5, where Dave found the first problems by hand. `node qa/selftest/books.test.cjs` checks the judge itself.
+- It must fail 3.0.0.6, which mixed up or lost lines in the layouts added after Dave's own cookbooks were tried. `node qa/selftest/books.test.cjs` checks the judge itself.
 - Every phone, tablet and the Android emulator also run one book (`cookbook`).
 - It can't reach Dave's own books, his phone's file picker, or a layout nobody has made yet.

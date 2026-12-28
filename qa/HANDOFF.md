@@ -21,6 +21,15 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
+## Update: 3.0.0.7, Dave's own cookbooks (Dec 27, 2026)
+Dave connected Google Drive, so the converter was run on ten of his own cookbooks (5 EPUB, 5 PDF, 1,207 recipes), read only. No title, file or line from them is in this repo.
+- **Build:** `b257f72`, compare `080fc78..b257f72`. Same preview address. Production is still 2.9.3.
+- **Worst things found, all silent in 3.0.0.6:** foods with no amount at the end of a list became step 1 (109 of 389 recipes in one book); a wrapped line with a time in it ("cover and cook 10 minutes") was dropped from the directions; two boxed recipes on a magazine page swapped directions; nutrition tables became recipes.
+- **New:** recipes that run over onto the next page are read whole; running headers and page numbers are known by the pages around them.
+- **Bot:** three new layouts (`epub-one-line`, `pdf-boxes`, `pdf-over-page`) and two new recipes. 3.0.0.6 gets 22 of 24 wrong on two of them, and must fail.
+- **Not proven:** the real books have no answer key. They were checked with rules (nothing invented, nothing lost, suspicious lines counted) and by reading about 30 recipes. Files over 10 MB couldn't be fetched. Dave's phone hasn't run this build.
+- **Please challenge:** `furniture` (what it may remove), `whole` (reading one page further), `boxes` and `few` in `pageText`, and `foody`/`runsOn` (a food taken for a step or the reverse). Paragraphs above a list now go to the notes with a flag unless they hold something to do; is that still safe enough?
+
 ## Update: 3.0.0.6, the bot now tests whole cookbooks (Dec 27, 2026)
 
 - **Build:** `080fc78`, compare `5525503..080fc78`. Same preview address. The sections below still apply.

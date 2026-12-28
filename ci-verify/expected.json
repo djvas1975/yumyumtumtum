@@ -1,6 +1,6 @@
 {
- "candidate": "YumYum 3.0.0.6 (branch yumyum-3.0): a preview, not a release candidate",
- "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
+ "candidate": "YumYum 3.0.0.7 (branch yumyum-3.0): a preview, not a release candidate",
+ "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
  "baseline": "2.8.1",
  "baselineCommit": "96613b6",
  "source": "Claude's own run, Dec 27, 2026: every tests/*.test.js on this commit; browser counts from the same evening's local runs (null = not run locally on this code, so only pass or fail is checked)",

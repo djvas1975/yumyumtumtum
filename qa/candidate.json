@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.0.0.6",
-  "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
-  "tree": "0c37c38338db07972ff66326f0c48ee07da8d5b4",
-  "indexSha256": "c8856d60f771260ef6ce8ed8fa0e016731c116b3eb4951394edccb7721fd5914",
+  "version": "3.0.0.7",
+  "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
+  "tree": "67c0586c9cda499f366c75b3df94740f83c96a1c",
+  "indexSha256": "9e84ac539e1a9886648846eb99dd3d631aac2b0c948135d0c6c0310b2cfada45",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -193,7 +193,7 @@
       ]
     },
     "books": {
-      "label": "Whole cookbooks (made-up books with an answer key, in 10 layouts)",
+      "label": "Whole cookbooks (made-up books with an answer key, in 13 layouts)",
       "devices": {
         "epub-lists": [
           "network",
@@ -284,6 +284,33 @@
           "list",
           "cook",
           "errors"
+        ],
+        "epub-one-line": [
+          "network",
+          "open",
+          "convert",
+          "saved",
+          "list",
+          "cook",
+          "errors"
+        ],
+        "pdf-boxes": [
+          "network",
+          "open",
+          "convert",
+          "saved",
+          "list",
+          "cook",
+          "errors"
+        ],
+        "pdf-over-page": [
+          "network",
+          "open",
+          "convert",
+          "saved",
+          "list",
+          "cook",
+          "errors"
         ]
       },
       "evidence": [
@@ -292,7 +319,8 @@
         "epub-paragraphs-2-saved.png",
         "epub-paragraphs-3-list.png",
         "epub-paragraphs-4-cooking.png",
-        "pdf-magazine-2-saved.png"
+        "pdf-magazine-2-saved.png",
+        "pdf-boxes-2-saved.png"
       ],
       "advisoryDevices": {
         "epub-lists-new": [
@@ -402,6 +430,33 @@
           "list",
           "cook",
           "errors"
+        ],
+        "epub-one-line-new": [
+          "network",
+          "open",
+          "convert",
+          "saved",
+          "list",
+          "cook",
+          "errors"
+        ],
+        "pdf-boxes-new": [
+          "network",
+          "open",
+          "convert",
+          "saved",
+          "list",
+          "cook",
+          "errors"
+        ],
+        "pdf-over-page-new": [
+          "network",
+          "open",
+          "convert",
+          "saved",
+          "list",
+          "cook",
+          "errors"
         ]
       }
     }
@@ -439,15 +494,14 @@
     "Your tablet's own screen and One UI settings (font size, screen zoom)"
   ],
   "bookcheck": {
-    "version": "3.0.0.5",
-    "commit": "552550336c9e315e076ca519d2eed9177a3267fc",
+    "version": "3.0.0.6",
+    "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
     "books": [
-      "epub-paragraphs"
+      "epub-one-line",
+      "pdf-boxes"
     ],
     "mustFail": [
-      "convert",
-      "list",
-      "cook"
+      "convert"
     ]
   }
 }
