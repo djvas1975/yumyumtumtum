@@ -1,0 +1,132 @@
+{
+  "app": "yumyum",
+  "layer": "books",
+  "startedAt": "2026-12-28T08:44:37.681Z",
+  "meta": {
+    "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
+    "tree": "54f77e529b713c5404c3dae9edf21514dd113857",
+    "indexSha256": "9e84ac539e1a9886648846eb99dd3d631aac2b0c948135d0c6c0310b2cfada45",
+    "version": "3.0.0.7",
+    "runId": "52255206914",
+    "browser": "desktop Chromium (Playwright) at phone size: not Android, not Samsung",
+    "seed": 0
+  },
+  "tests": [
+    {
+      "device": "pdf-boxes",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 258
+    },
+    {
+      "device": "epub-lists",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 300
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92725
+    },
+    {
+      "device": "epub-lists",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 93072
+    },
+    {
+      "device": "epub-lists",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: 1 of 13 went wrong: Soft Dinner Rolls: ingredients line 6: the book says nothing more, YumYum has \"Do not reuse the egg wash\"; the instruction above the list (\"The dough should rest at room temperature until it doubles in size before continuing with the recipe.\") is in the notes without asking; \"Do not reuse the egg wash\" is on the shopping list\n\n1 !== 0\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:68:16\n    at async Object.run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async one (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:52:7)\n    at async go (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:63)\n    at async Promise.all (index 0)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:92",
+      "screenshot": "epub-lists-FAIL-convert.png",
+      "ms": 46850
+    },
+    {
+      "device": "epub-lists",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: 1 of 13 went wrong: Soft Dinner Rolls: ingredients line 6: the book says nothing more, YumYum has \"Do not reuse the egg wash\"; the instruction above the list (\"The dough should rest at room temperature until it doubles in size before continuing with the recipe.\") is in the notes without asking; \"Do not reuse the egg wash\" is on the shopping list\n\n1 !== 0\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:68:16\n    at async Object.run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async one (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:52:7)\n    at async go (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:63)\n    at async Promise.all (index 1)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:92",
+      "screenshot": "pdf-boxes-FAIL-convert.png",
+      "ms": 49352
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-boxes",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "recipes": {
+    "converted": 26,
+    "right": 22,
+    "asked": 2,
+    "wrong": 2
+  },
+  "summary": {
+    "passed": 12,
+    "failed": 2,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-28T08:47:00.356Z"
+}
