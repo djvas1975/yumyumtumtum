@@ -1,0 +1,64 @@
+{
+  "app": "yumyum",
+  "version": "3.0.0.6",
+  "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
+  "tree": "0c37c38338db07972ff66326f0c48ee07da8d5b4",
+  "indexSha256": "c8856d60f771260ef6ce8ed8fa0e016731c116b3eb4951394edccb7721fd5914",
+  "runId": "52215704357",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/52215704357",
+  "verdict": "PASS",
+  "problems": [],
+  "advisories": [
+    {
+      "what": "test failed",
+      "where": "books/real-boston/cook",
+      "detail": "Error: locator.click: Timeout 20000ms exceeded. (screenshot real-boston-FAIL-cook.png)"
+    }
+  ],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 62,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 47,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 15,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    },
+    "books": {
+      "required": {
+        "passed": 70,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 83,
+        "failed": 1,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
