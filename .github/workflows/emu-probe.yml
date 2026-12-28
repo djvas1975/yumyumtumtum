@@ -1,0 +1,45 @@
+name: emu-probe
+# A quick emulator-only run (about 10 minutes): how Android's own taps reach Chrome, then one device's touch check on the candidate.
+# Runs when ci-verify/probe/run.txt changes. It proves nothing about a release; only qa-bot does.
+on:
+  push:
+    branches: [ci-verify]
+    paths: ['ci-verify/probe/run.txt']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: node -p "'commit=' + require('./qa/candidate.json').commit + '\nversion=' + require('./qa/candidate.json').version" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.c.outputs.commit }}', path: candidate, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: sed -i "s/finger: pg => adbFinger(pg, sh) };/finger: pg => adbFinger(pg, sh), only: process.env.QA_TESTS ? process.env.QA_TESTS.split(',') : null };/" qa/run-android.cjs
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          EXPECT_VERSION: ${{ steps.c.outputs.version }}
+          QA_TESTS: preview,library,boxes
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -dns-server 127.0.0.1
+          script: PATH=$ANDROID_HOME/platform-tools:$PATH bash ci-verify/probe/run.sh
+      - if: always()
+        run: |
+          mkdir -p ci-verify/probe/out; cp emu/*.json emu/*boxes*.png emu/*touch* emu/*-end.png ci-verify/probe/out/ 2>/dev/null || true
+          git config user.name qa-bot; git config user.email qa-bot@users.noreply.github.com
+          git add ci-verify/probe/out; git commit -qm "emu-probe results [skip ci]"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done

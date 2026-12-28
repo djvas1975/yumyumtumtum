@@ -1,0 +1,2 @@
+which devices to try, on the last line
+emu-phone-light
