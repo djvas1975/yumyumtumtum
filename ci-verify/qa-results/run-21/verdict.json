@@ -1,0 +1,78 @@
+{
+  "app": "yumyum",
+  "version": "3.0.0.8",
+  "commit": "25fadc929d1da27915e1ab0502a803f1ef54cda0",
+  "tree": "fdf159275e12a15feada754f31e7571031fe5ec8",
+  "indexSha256": "e2463eb1a90f28115069d1f4e929c814fc759d4ff24a15f8188b942475bdc1f3",
+  "runId": "52249855095",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/52249855095",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/scale",
+      "detail": "AssertionError [ERR_ASSERTION]: the page is wider than the screen: {\"page\":309,\"layout\":309,\"screen\":300} (screenshot phone-zoom-130-FAIL-scale.png)"
+    },
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/weight",
+      "detail": "AssertionError [ERR_ASSERTION]: the page is wider than the screen: {\"page\":309,\"layout\":309,\"screen\":300} (screenshot phone-zoom-130-FAIL-weight.png)"
+    },
+    {
+      "what": "test failed",
+      "where": "simulated/phone-zoom-130/library",
+      "detail": "AssertionError [ERR_ASSERTION]: the page is wider than the screen: {\"page\":309,\"layout\":309,\"screen\":300} (screenshot phone-zoom-130-FAIL-library.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "simulated/phone-zoom-130/cookbook",
+      "detail": "needs: library"
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "simulated/phone-zoom-130-cooking.json",
+      "detail": ""
+    }
+  ],
+  "advisories": [],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 58,
+        "failed": 3,
+        "blocked": 1,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 62,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "books": {
+      "required": {
+        "passed": 91,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 105,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
