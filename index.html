@@ -9293,15 +9293,21 @@ const YBook = (function () {
         // what's above or below the columns: the rows that cross, and everything past them
         const ry = R0.map(i => i.y).sort((p, q) => p - q), mid = ry[Math.floor(ry.length / 2)];
         const up = cross.filter(i => i.y < mid).map(i => i.y), dn = cross.filter(i => i.y >= mid).map(i => i.y), aY = up.length ? hi(up) + H * 0.5 : -1e9, bY = dn.length ? lo(dn) - H * 0.5 : 1e9;
-        const z = list.filter(i => i.y > aY && i.y < bY), L = z.filter(i => !side(i)), R = z.filter(side);
+        let z = list.filter(i => i.y > aY && i.y < bY), L = z.filter(i => !side(i)), R = z.filter(side), aZ = aY;
         if (rowsIn(L) < 4 || rowsIn(R) < 4) return;
-        const gap = lo(R.map(i => i.x)) - hi(L.map(i => i.x + i.w)); if (gap < H * 0.9) return;
+        let gap = lo(R.map(i => i.x)) - hi(L.map(i => i.x + i.w));
+        // a long name over both columns that almost reaches the right one: only what stands beside the right column counts
+        if (gap < H * 0.9) { aZ = lo(R.map(i => i.y)) - H * 0.6; L = L.filter(i => i.y > aZ); if (rowsIn(L) < 4) return; gap = lo(R.map(i => i.x)) - hi(L.map(i => i.x + i.w)); }
+        if (gap < H * 0.9) return;
         const score = 3 * (rowsIn(L) + rowsIn(R)) + Math.min(3, gap / H); // as much of the page in the columns as fits, then the wider strip
-        if (!best || score > best.score) best = { score: score, L: L, R: R, above: list.filter(i => i.y <= aY), below: list.filter(i => i.y >= bY) };
+        if (!best || score > best.score) best = { score: score, L: L, R: R, above: list.filter(i => i.y <= aZ), below: list.filter(i => i.y >= bY) };
       });
       return best;
     };
-    const join = ls => { const gaps = ls.slice(1).map((l, i) => l.y - ls[i].y).filter(g => g > 0), g = gaps.length ? gaps.slice().sort((x, y) => x - y)[Math.floor((gaps.length - 1) * 0.3)] : 0; /* the usual gap inside a paragraph, not between them */ return ls.map((l, i) => (i && g && l.y - ls[i - 1].y > g * 1.32 ? '\n' : '') + l.s).join('\n'); };
+    const join = ls => { const gaps = ls.slice(1).map((l, i) => l.y - ls[i].y).filter(g => g > 0), g = gaps.length ? gaps.slice().sort((x, y) => x - y)[Math.floor((gaps.length - 1) * 0.3)] : 0; /* the usual gap inside a paragraph, not between them */ let far = g * 1.32;
+      // print is exact to a hair (a scan isn't): when the gaps come in two sizes a little apart, the bigger one is between paragraphs
+      const near = gaps.filter(x => x > H * 0.9 && x < H * 2.2).sort((x, y) => x - y); if (near.length > 3) { let at = 0, jump = 0; for (let i = 1; i < near.length && !at; i++) if (near[i] - near[i - 1] > near[0] * 0.075) { at = i; jump = near[i] - near[i - 1]; } const lowN = near.slice(0, at), hiN = near.slice(at); if (at && lowN[lowN.length - 1] - lowN[0] <= jump && hiN.length > 1) far = Math.min(far, (lowN[lowN.length - 1] + hiN[0]) / 2); }
+      return ls.map((l, i) => (i && g && l.y - ls[i - 1].y > far ? '\n' : '') + l.s).join('\n'); };
     const c = split(body);
     // a heading left at the bottom of the left column over lines that run the whole width belongs to those lines
     if (c && c.below.length) for (let k = 0; k < 2; k++) { const y = hi(c.L.map(i => i.y)), row = c.L.filter(i => Math.abs(i.y - y) < H * 0.5), t = row.sort((a, b) => a.x - b.x).map(i => i.s).join(' ').replace(/\s+/g, ' ').trim(); if (c.L.length <= row.length || !(STEPS.test(t) || NOTES.test(t) || EQUIP.test(t) || STOPAT.test(t) || (caps(t) && t.length < 40 && !/\d/.test(t))) || c.R.some(i => i.y > y + H * 0.5)) break; c.L = c.L.filter(i => row.indexOf(i) < 0); c.below = row.concat(c.below); }
@@ -9321,13 +9327,19 @@ const YBook = (function () {
   const SERV = /^(?:(?:serves?|servings?|makes|yields?|yield|feeds|para)\b\s*:?\s*)(?:about\s+|approximately\s+)?(.{1,70})$/i;
   const SERV_IN = /\b(?:serves|servings|yields?|makes)\s*:?\s*(\d[\w\s\/\u2013-]{0,24}?)(?=\s*(?:$|[|\u00b7\u2022,;]|(?:total|prep|active|hands|cook|bak|start|ready)\w*\b))/i;
   const TIME = /\b(total|prep(?:aration)?|active|hands[- ]on|cook(?:ing)?|bak(?:e|ing)|start to finish|ready in)(?:\s+time)?\s*:?\s*((?:about\s+)?(?:\d+(?:\s*(?:[-\u2013]|to)\s*\d+)?(?:\s+\d\/\d)?|\u00bd|[\d]?[\u00bc\u00bd\u00be])\s*(?:hours?|hrs?\.?|h|minutes?|mins?\.?|m)\b(?:\s*(?:and\s+)?\d+\s*(?:minutes?|mins?\.?|m)\b)?)/gi;
-  const NUMSTEP = /^(?:step\s*)?(\d{1,2})\s*[.):\u2014-]?\s+(?=[A-Z\u00c0-\u00dd"'\u201c(])/i;
+  // a step's number: "3. Whisk", "3 Whisk", "Step 3: whisk"; never the end of the line above ("Bake for / 20 minutes.")
+  const NUMSTEP = /^(?:(?:[Ss][Tt][Ee][Pp]\s*(\d{1,2})\s*[.):\u2014-]?|(\d{1,2})\s*[.):])\s+(?=[A-Za-z\u00c0-\u00ff"'\u201c(])|(\d{1,2})\s*[\u2014-]?\s+(?=[A-Z\u00c0-\u00dd"'\u201c(]))/;
   const SUB = /^(?:for (?:the |a |an )?[^.]{2,50}|to (?:serve|finish|garnish)|(?:the )?[a-z][^.\d]{1,40}):?$/i;
   // words a cook must not miss, and headings over them
   const WARN = /\b(?:do not|don['\u2019]?t|never|caution|warning|danger(?:ous)?|careful(?:ly)?|unsafe|raw (?:meat|chicken|poultry|pork|beef|fish|seafood|eggs?|marinade)|thorough(?:ly)?|internal temperature|botulism|allerg(?:y|ies|ic|ens?)|choking|poison(?:ous)?|scald|discard (?:any|the|all) (?:leftover|unopened|used|remaining))\b/i;
   const SAFETY = /^(?:(?:food|kitchen|cooking|canning|important)\s+)*(?:safety|warnings?|cautions?|important|danger|attention)(?:\s+(?:tips?|notes?|first|information|warnings?))?\s*[:!]?$/i;
   // a part of a dish that books often give its own small list: "Glaze", "For the sauce", "Lemon glaze"
   const PART = /^(?:(?:for|to make)\s+)?(?:the\s+)?((?:[a-z\u00e0-\u00ff'\u2019-]+\s+){0,3}(?:glaze|sauce|marinade|dressing|frosting|icing|filling|topping|crust|dough|gravy|salsa|rub|syrup|vinaigrette|batter|streusel|crumble|slaw|relish|brine|pesto|aioli|garnish|drizzle|stuffing))s?\s*:?$/i;
+  // headings that often stand over things with no amount: "For garnish:", "Toppings:", "Optional:"
+  const OPT = /^(?:optional(?: (?:toppings?|garnish(?:es)?|add-ins|extras))?|(?:for (?:the )?|to )?(?:toppings?|garnish(?:ing|es)?|serve|serving|decorate)|accompaniments?|add-ins|serving suggestions?)\s*:?$/i;
+  const TAILHEAD = l => OPT.test(l.replace(/^# /, '')) || (/^# /.test(l) && SUB.test(l.slice(2)) && !looksStep(l.slice(2)) && !STEPS.test(l.slice(2)));
+  // closing words are not something to do; they stay at the end of the last step
+  const BYE = /^(?:enjoy|bon app[e\u00e9]tit|buen provecho|dig in|happy (?:cooking|baking|eating))(?:\s+(?:it|them|your \w+))?\s*[!.]*$/i;
   const NUTR = /\b\d[\d.,]*\s*(?:g|mg|mcg|kcal|cal|calories|%)(?![a-z])|\b(?:calories|protein|carbohydrates?|carbs|sodium|cholesterol|fiber|fibre|saturated|sugars?|fat|vitamin|potassium|iron|calcium)\b\s*:?\s*\d|^(?:calories|protein|(?:total |net )?carb\w*|sodium|cholesterol|(?:dietary )?fib(?:er|re)|(?:saturated |total |trans )?fat|sugars?)$/i;
   const RANGE = /\d\s*(?:to|-|\u2013|or)\s*\d/i;
   const squash = x => String(x || '').toLowerCase().replace(/^## /, '').replace(/[^\p{L}\p{N}]+/gu, '');
@@ -9355,7 +9367,7 @@ const YBook = (function () {
   const looksStep = l => (VERB.test(l) && l.split(' ').length > 3) || (l.length > 75 && /[.;]/.test(l)) || (NUMSTEP.test(l) && /^\d{1,2}\s*[.):]/.test(l));
 
   function recipes(text, o) {
-    o = o || {};
+    o = o || {}; // o.flow: an e-book, where a new line is always the book's own, never the page being too narrow
     const N = new Map(), L = tidy2(text, N), out = []; // N: lines that are only a number
     // 1. where ingredient lists are: a heading, or two lines with amounts close together
     const blocks = [];
@@ -9366,15 +9378,20 @@ const YBook = (function () {
       else if (amounty(L[i])) { let k = i + 1, n = 0; while (k < L.length && k <= i + 4) { if (L[k] && amounty(L[k])) { n++; break; } k++; } if (n) a = i; }
       if (a < 0) continue;
       // 2. the list runs until steps start
-      let b = a, blank = 0, last = a;
+      let b = a, blank = 0, last = a, tail = false;
       for (; b < L.length; b++) {
         const l = L[b];
         if (!l) { if (!N.has(b)) blank++; continue; }
         if (STEPS.test(l) || STOPAT.test(l) || (b > a && ING.test(l)) || NOTES.test(l) || EQUIP.test(l) || EQUIP_IN.test(l)) break;
         if (looksStep(l) && !amounty(l)) break;
-        if (blank && !amounty(l) && !head && !L.slice(b + 1, b + 4).some(amounty)) break;
+        // "For garnish", "To serve", "Toppings": what follows needs no amounts to belong to the list
+        if (TAILHEAD(l) && b > a && L.slice(b + 1).some(x => x)) { const nx = L.slice(b + 1).find(x => x); if (!looksStep(nx) && !STEPS.test(nx) && !STOPAT.test(nx) && !/^# /.test(nx) && nx.length < 60) { tail = true; blank = 0; continue; } }
+        if (tail && !amounty(l) && ((VERB.test(l) && /[.!]$/.test(l)) || /^# /.test(l) || BYE.test(l))) break;
+        if (blank && !amounty(l) && !head && !tail && !L.slice(b + 1, b + 4).some(amounty)) break;
         blank = 0; last = b;
       }
+      // with no "Ingredients" over it, a list can start with its own small heading ("For the shrimp")
+      if (!head) { let k = a - 1; while (k >= 0 && !L[k]) k--; const t = k >= 0 ? L[k].replace(/^# /, '') : ''; if (/^for (?:the |a |an )?[a-z' -]{3,30}:?$/i.test(t) && k > (blocks.length ? blocks[blocks.length - 1].b : -1)) a = k; }
       const amts = L.slice(a, last + 1).filter(amounty).length;
       if (amts >= 2 || (head && amts >= 1)) blocks.push({ a: a, b: last, from: head ? i : a });
     }
@@ -9405,10 +9422,10 @@ const YBook = (function () {
       before.forEach((l, i) => { if (i && l && WARN.test(l) && !looksTitle(l, r)) r.notes.push(l.replace(/^# /, '').replace(BUL, '')); });
       const early = r.notes.length;
       r.ingredients = listOf(L.slice(bk.a, bk.b + 1), r); if (sub) r.ingredients.unshift('## ' + sub);
-      let stop = bk.b + 1 + stepsOf(L.slice(bk.b + 1, main), r);
+      let stop = bk.b + 1 + stepsOf(L.slice(bk.b + 1, main), r, o);
       parts.forEach((q, i) => {
         r.ingredients.push('## ' + q.part.name); r.ingredients = r.ingredients.concat(listOf(L.slice(q.a, q.b + 1), r));
-        const at = r.steps.length; stop = q.b + 1 + stepsOf(L.slice(q.b + 1, i + 1 < parts.length ? parts[i + 1].part.at : end), r); if (r.steps.length > at) r.steps.splice(at, 0, '## ' + q.part.name);
+        const at = r.steps.length; stop = q.b + 1 + stepsOf(L.slice(q.b + 1, i + 1 < parts.length ? parts[i + 1].part.at : end), r, o); if (r.steps.length > at) r.steps.splice(at, 0, '## ' + q.part.name);
       });
       const after = L.slice(stop, end).filter(Boolean);
       flagsFor(r, L.slice(top, stop).join('\n'), o);
@@ -9432,7 +9449,7 @@ const YBook = (function () {
   // every line of the recipe's part of the page is in the recipe, or it's in this list
   function missed(L, N, a, b, r, list0) {
     let used = '|' + [r.title, r.yieldText].concat(r.times, r.ingredients, r.steps, r.notes, r.equipment).map(squash).join('|') + '|';
-    const list = [], out = [];
+    const list = [], out = [], whyOf = (l, i) => WARN.test(l) ? 'warn' : amounty(l) ? 'amount' : i < list0 && introLike(l) ? 'intro' : VERB.test(l) || looksStep(l) ? 'step' : 'text';
     const heads = l => ING.test(l) || STEPS.test(l) || NOTES.test(l) || EQUIP.test(l) || /^(?:and|or)$/i.test(l);
     for (let i = a; i < b; i++) { const l = (L[i] || '').replace(/^# /, ''); if (l && !heads(l)) list.push({ i: i, t: l }); else if (!l && N.has(i)) out.push({ i: i, t: N.get(i).t, why: N.get(i).edge ? 'page' : 'num' }); }
     const take = q => { const k = q ? used.indexOf(q) : -1; if (k < 0) return false; used = used.slice(0, k) + '~' + used.slice(k + q.length); return true; };
@@ -9442,8 +9459,11 @@ const YBook = (function () {
       // "Serves 6 · Prep time: 20 minutes": the serving line and the times are kept apart
       let q = squash(l); [r.yieldText].concat(r.times).map(squash).filter(Boolean).sort((p, z) => z.length - p.length).forEach(p => { q = q.replace(p, ''); });
       if (!q && squash(l)) return;
-      out.push({ i: x.i, t: l, why: WARN.test(l) ? 'warn' : amounty(l) ? 'amount' : x.i < list0 && introLike(l) ? 'intro' : VERB.test(l) || looksStep(l) ? 'step' : 'text' });
+      out.push({ i: x.i, t: l, why: whyOf(l, x.i) });
     });
+    // a paragraph that didn't fit on one line of the page is one thing to look at, not several
+    out.sort((x, y) => x.i - y.i);
+    for (let k = 1; k < out.length; k++) { const x = out[k - 1], y = out[k]; if (x.why === 'page' || y.why === 'page' || x.why === 'num' || y.why === 'num') continue; if (/^[a-z(]/.test(y.t) && !/[.!?:]$/.test(x.t) && !L.slice((x.e || x.i) + 1, y.i).some(l => l)) { const t = (/[a-z]-$/.test(x.t) ? x.t.slice(0, -1) : x.t + ' ') + y.t; out.splice(k - 1, 2, { i: x.i, e: y.i, t: t, why: whyOf(t, x.i) }); k--; } }
     const rank = { warn: 0, amount: 1, num: 1, step: 2, text: 3, intro: 4, page: 5 };
     return out.sort((x, y) => rank[x.why] - rank[y.why] || x.i - y.i).map(x => ({ t: x.t, why: x.why }));
   }
@@ -9493,20 +9513,23 @@ const YBook = (function () {
       if (SERV.test(l) && /\d/.test(l) && !am) { if (!r.yieldText) r.yieldText = l; return; } // a second one is reported, not dropped
       // the end of the line above, when the page was too narrow for it
       if (prev && !am && !/^## /.test(prev) && lines[i - 1] && !BUL.test(l0) && (/^(?:\(|(?:and|or|plus|with|for|cut|to)\b)/.test(l) || (/^[a-z]/.test(l) && lines[i - 1].length > Math.max(24, wide * 0.6)) || /(?:,|\bor|\band|\bof|\bfor|\bwith|\bplus|\bthe|\binto|\bin|-)$/i.test(prev))) { out[out.length - 1] = (/[a-z]-$/.test(prev) ? prev.slice(0, -1) : prev + ' ') + l; return; }
-      const nextAm = lines.slice(i + 1).find(x => x), sub = !am && SUB.test(l) && nextAm && amounty(nextAm.replace(BUL, '')) && (/:$/.test(l) || /^(?:for|to)\b/i.test(l) || caps(l) || PART.test(l) || /^# /.test(l0));
+      const nextAm = lines.slice(i + 1).find(x => x), next = nextAm && nextAm.replace(BUL, ''), sub = !am && SUB.test(l) && next && (amounty(next) || (!/:$/.test(next) && (OPT.test(l) || (/:$/.test(l) && (/^(?:for|to)\b/i.test(l) || PART.test(l))) || (/^# /.test(l0) && !looksStep(next))))) && (/:$/.test(l) || /^(?:for|to)\b/i.test(l) || caps(l) || PART.test(l) || /^# /.test(l0) || OPT.test(l));
       out.push(sub ? '## ' + l.replace(/:$/, '') : l);
     });
     return out;
   }
-  function stepsOf(lines, r) {
-    const wide = Math.max.apply(null, lines.map(x => x.length).concat([1])); let mode = 'steps', numbered = lines.some(l => /^(?:step\s*)?1\s*[.):]?\s+[A-Z]/i.test(l) && NUMSTEP.test(l)), cur = '', lastBlank = true, used = lines.length;
-    const flush = () => { if (!cur) return; const t = cur.trim(); cur = ''; if (!t) return; (mode === 'notes' || mode === 'nutri' ? r.notes : mode === 'equip' ? r.equipment : r.steps).push(t); };
+  function stepsOf(lines, r, o) {
+    const wide = Math.max.apply(null, lines.map(x => x.length).concat([1])), full = lines.filter(x => x);
+    // nearly every line ends a sentence: these are whole steps, one to a line, not a paragraph that wrapped
+    if (!o.flow && full.length > 2 && full.filter(x => /[.!?][)"'\u201d]?$/.test(x)).length >= full.length * 0.7) o = Object.assign({}, o, { flow: true });
+    let mode = 'steps', numbered = lines.some(l => /^(?:step\s*)?1\s*[.):]?\s+[A-Z]/i.test(l) && NUMSTEP.test(l)), cur = '', lastBlank = true, used = lines.length;
+    const flush = () => { if (!cur) return; const t = cur.trim(); cur = ''; if (!t) return; if (mode === 'steps' && BYE.test(t.replace(NUMSTEP, ''))) { const k = r.steps.length - 1; if (k >= 0 && !/^## /.test(r.steps[k])) r.steps[k] += ' ' + t.replace(NUMSTEP, ''); else r.notes.push(t); return; } (mode === 'notes' || mode === 'nutri' ? r.notes : mode === 'equip' ? r.equipment : r.steps).push(t); };
     for (let i = 0; i < lines.length; i++) {
       let l = lines[i];
       if (!l) { if (!numbered || mode !== 'steps' || /[.!?)"\u201d]$/.test(cur)) flush(); lastBlank = true; continue; }
       let m, hd = false;
       // a line that stops well short of the others, at the end of a sentence, is the end of its paragraph
-      if (mode === 'steps' && !numbered && cur && /[.!?]$/.test(cur) && lines[i - 1] && lines[i - 1].length < wide * 0.72 && /^[A-Z]/.test(l)) flush();
+      if (mode === 'steps' && cur && /[.!?][)"'\u201d]?$/.test(cur) && lines[i - 1] && (o.flow || (!numbered && lines[i - 1].length < wide * 0.72)) && /^[A-Z\u00c0-\u00dd"\u201c]/.test(l)) flush();
       if (/^# /.test(l)) {
         l = l.slice(2);
         // a heading after the directions that isn't a part of this recipe ("For the glaze", "Notes", "Finish the soup") is the
@@ -9523,8 +9546,10 @@ const YBook = (function () {
       if ((m = l.match(NOTE_IN))) { flush(); mode = 'notes'; cur = m[2]; continue; }
       TIME.lastIndex = 0;
       if (l.length < 70 && ((SERV.test(l) && /\d/.test(l)) || (TIME.test(l) && !looksStep(l)))) { flush(); continue; }
-      if (mode === 'nutri') { if (NUTR.test(l) && !VERB.test(l)) { cur = l; flush(); lastBlank = false; continue; } mode = 'steps'; }
+      if (mode === 'nutri') { if (NUTR.test(l) && !VERB.test(l)) { const k = r.notes.length - 1; if (!o.flow && !lastBlank && k >= 0 && /^[a-z(\d]/.test(l) && !/[.!]$/.test(r.notes[k]) && lines[i - 1] && lines[i - 1].length > wide * 0.6) { r.notes[k] += ' ' + l; continue; } cur = l; flush(); lastBlank = false; continue; } mode = 'steps'; }
       const num = NUMSTEP.exec(l);
+      // a short line of its own between two sentences, over a new step: "Make the filling"
+      if (mode === 'steps' && !num && l.length < Math.min(45, wide * 0.6) && /^[A-Z\u00c0-\u00dd]/.test(l) && !/[.!?,;]$/.test(l) && !/\d/.test(l) && (!cur || /[.!?][)"'\u201d]?$/.test(cur)) && (numbered ? NUMSTEP.test(lines.slice(i + 1).find(x => x) || '') : VERB.test(lines[i + 1] || '') && /^[A-Z]/.test(lines[i + 1] || ''))) { flush(); r.steps.push('## ' + l.replace(/:$/, '')); lastBlank = false; continue; }
       if (mode === 'steps' && num && (numbered || /^\d{1,2}\s*[.):]/.test(l))) { flush(); numbered = true; cur = l.slice(num[0].length); }
       else if (mode === 'equip' || BUL.test(l)) { flush(); cur = l.replace(BUL, ''); }
       else if (mode === 'steps' && (lastBlank || hd) && (hd || l.length < 50) && !/[.!?]$/.test(l) && (hd || caps(l) || /:$/.test(l)) && lines.slice(i + 1).some(x => x)) { flush(); r.steps.push('## ' + l.replace(/:$/, '')); }
@@ -12016,7 +12041,7 @@ async function convertRead(){
   const c = CV, my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; c.busy = 'Reading…'; c.err = ''; c.ocr = false; convertNow();
   try {
     let t = ''; if (c.how === 'sel') t = c.sel; else for (let i = c.s; i <= c.e; i++) { t += (t ? '\f' : '') + await sectionText(c.R, i); if (!live()) return; }
-    c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {split:c.split});
+    c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {split:c.split, flow:c.R.b.mode === 'flow'});
   } catch (e) { if (!live()) return; c.found = []; c.err = (e && e.message) || 'That didn\'t work.'; }
   if (live()) { c.busy = ''; convertNow(); }
 }
@@ -12169,7 +12194,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.5', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.0.0.6', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code

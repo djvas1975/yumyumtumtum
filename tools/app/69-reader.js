@@ -395,7 +395,7 @@ async function convertRead(){
   const c = CV, my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; c.busy = 'Reading…'; c.err = ''; c.ocr = false; convertNow();
   try {
     let t = ''; if (c.how === 'sel') t = c.sel; else for (let i = c.s; i <= c.e; i++) { t += (t ? '\f' : '') + await sectionText(c.R, i); if (!live()) return; }
-    c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {split:c.split});
+    c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {split:c.split, flow:c.R.b.mode === 'flow'});
   } catch (e) { if (!live()) return; c.found = []; c.err = (e && e.message) || 'That didn\'t work.'; }
   if (live()) { c.busy = ''; convertNow(); }
 }

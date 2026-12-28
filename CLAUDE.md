@@ -330,6 +330,15 @@ preview 3 notes below, which stay true otherwise:
   state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
 - **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
 
+## 3.0.0.6 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): the bot tests whole cookbooks
+Dave: "Have the bot run these tests and if not capable, rebuild bot". On `ci-verify`: `qa/books/make.cjs` (made-up cookbooks with an answer key, 7 EPUB and
+3 PDF layouts, numbers that change with a seed), `judge.cjs` (right / asked / WRONG), `person.cjs` (the steps), `qa/run-books.cjs` (the `books` layer), and a
+`cookbook` check on every phone, tablet and the Android emulator. It must fail 3.0.0.5. Never put a real, copyrighted cookbook in the repo. What it found, fixed in lib/books.js:
+- "For garnish:" / "Toppings" over items with no amount is a heading (`OPT`, `TAILHEAD`), not something to buy. "Enjoy!" stays with the last step (`BYE`).
+- `NUMSTEP` took "20 minutes." at the start of a wrapped line for step 20 and dropped the 20. Lower-case words now need "20." or "Step 20".
+- `recipes(t, {flow})`: in e-books a new line is the book's own, so steps written with line breaks aren't run together.
+- PDFs: paragraph gaps only a little bigger than line gaps are seen; a long name that nearly reaches the right column no longer mixes the columns.
+
 ## 3.0.0.5 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): Dave's first real cookbook on his phone
 His Samsung's file picker showed OneDrive and he added an EPUB (his cookbooks are in **Google Drive**, djvas2@gmail, not OneDrive). It opened, and a
 recipe converted with name, ingredients, steps and nutrition. Fixed from his screenshots, kept as tests/library-cover.playwright.js:
