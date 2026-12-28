@@ -330,6 +330,17 @@ preview 3 notes below, which stay true otherwise:
   state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
 - **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
 
+## 3.0.0.10 (Dec 28, 2026; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.9
+Review: `qa/review/2026-12-28-preview9.md` on `ci-verify`. Four silent mistakes, each reproduced on 3.0.0.9, fixed, and kept in tests/books.test.js ("ChatGPT's review of 3.0.0.9").
+- **Food or something to do** (`either`, `foodName`): "Warm water", "Brown onions", "Roast chicken" with no amount are asked about in the list and in the directions (`why: 'either'`).
+  "Roll dough", "Chill" are steps, never `##` headings; with no number between numbered steps they're asked about. "Cream of mushroom soup" stays in the list. A food on its own among the directions is asked about.
+- **Capitals at the edge of a page** go by the same rules as other lines (`matters`, `care`): "REFRIGERATION REQUIRED", "CHICKEN BROTH" stay. "CHICKEN RECIPES", "THE 20-MINUTE TABLE" are still headers.
+- **Pages YumYum adds by itself** always leave a `pages` flag naming them (`joinedFlag`), which has to be ticked; it stays when the person adds another page (`c.auto`).
+  Directions beside a recipe that may be a note next to it get an `aside` flag (`beside`; `ASIDE` is an invisible mark in the text that `tidy` removes).
+- **Boxes that overlap** (`inBoxes`): each word is read once, known by page and place in the page's list, not by its text. A second finger isn't a box; the boxes are redrawn when the phone turns.
+- **Bot:** `boxes` check on every device, with Android's own touch input on the emulator (`qa/yumyum/boxes.cjs`); a new made-up recipe found two more (a first step "1 Grease pan" on the list; steps run together under it).
+- Old rules against new on the public-domain Boston cookbook: 7 of 854 recipes changed, each one a line now asked about.
+
 ## 3.0.0.8 and 3.0.0.9 (Dec 27-28, 2026; 3.0.0.9 = the rating row wraps on a 300 px wide screen; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.7
 Review: `qa/review/2026-12-27-preview7.md` on `ci-verify`. Every reproduction in it failed on 3.0.0.7, was fixed, and is kept in tests/books.test.js and
 tests/library-pages.playwright.js (a PDF written at exact coordinates by tests/lib/pdf.js, and a 400-page, 61 MB one).

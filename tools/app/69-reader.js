@@ -338,7 +338,7 @@ function gestures(on, el){
 function zoomTo(z, px, py){ const R = RD, el = $('.rd-scroll'); if (!R || !el) return; const b = el.getBoundingClientRect(); px = (px == null ? b.width / 2 : px - b.left); py = (py == null ? b.height / 2 : py - b.top); R.zc = {x:(el.scrollLeft + px) / el.scrollWidth, y:(el.scrollTop + py) / el.scrollHeight, px:px, py:py}; R.z = Math.max(1, Math.min(6, z)); readerDraw(); }
 function readerKey(e){ if (!RD || !$('#sheet').hidden || /^(?:INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? -1 : 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? 1 : -1); } else if (e.key === 'Escape') back(); }
 document.addEventListener('keydown', readerKey);
-let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) readerDraw(); }, 200); });
+let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
 async function leaveTo(u){ let h = ''; try { h = new URL(u).hostname; } catch (e) { return; } if (await confirmBox({title:'Open a web page?', msg:'This link in the book goes to ' + h + '.', ok:'Open it', danger:false})) window.open(u, '_blank', 'noopener,noreferrer'); }
 
 /* contents, bookmarks, look, search */
@@ -415,11 +415,13 @@ async function partDraw(){
   const put = (b, n) => { const d = document.createElement('div'); d.className = 'cvbox'; d.style.cssText = 'left:' + b.x * k + 'px;top:' + b.y * k + 'px;width:' + b.w * k + 'px;height:' + b.h * k + 'px'; d.innerHTML = '<span>' + n + '</span>'; w.appendChild(d); return d; };
   (c.boxes || []).forEach((b, i) => { if (b.p === p) put(b, i + 1); }); e.replaceChildren(w); let t0 = null, el = null;
   const at = ev => { const r = w.getBoundingClientRect(); return {x:Math.max(0, Math.min(z.w, (ev.clientX - r.left) / k)), y:Math.max(0, Math.min(z.h, (ev.clientY - r.top) / k))}; }, box = (a, b) => ({p:p, x:Math.min(a.x, b.x), y:Math.min(a.y, b.y), w:Math.abs(a.x - b.x), h:Math.abs(a.y - b.y)});
-  w.addEventListener('pointerdown', ev => { ev.preventDefault(); t0 = at(ev); try { w.setPointerCapture(ev.pointerId); } catch (x) {} });
-  w.addEventListener('pointermove', ev => { if (!t0) return; if (el) el.remove(); el = put(box(t0, at(ev)), (c.boxes || []).length + 1); });
+  w.addEventListener('pointerdown', ev => { ev.preventDefault(); if (ev.isPrimary === false) { t0 = null; if (el) el.remove(); el = null; return; } // a second finger isn't a box
+    t0 = at(ev); try { w.setPointerCapture(ev.pointerId); } catch (x) {} });
+  w.addEventListener('pointermove', ev => { if (!t0 || ev.isPrimary === false) return; if (el) el.remove(); el = put(box(t0, at(ev)), (c.boxes || []).length + 1); });
   const up = ev => { if (!t0) return; const b = box(t0, at(ev)); t0 = null; if (el) el.remove(); el = null; if (ev.type === 'pointercancel' || b.w * k < 24 || b.h * k < 14) return; (c.boxes || (c.boxes = [])).push(b); convertRead(); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
 }
-async function partText(c){ const out = []; for (const b of c.boxes || []) { const it = (await c.R.b.items(b.p)).filter(i => { const x = i.x + i.w / 2, y = i.y - i.h / 3; return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }); out.push(YBook.pageText(it)); } return out.join('\n\n'); }
+// boxes may overlap: a word inside two of them is read once, with the first one drawn (YBook.inBoxes)
+const partText = async c => (await YBook.inBoxes(c.boxes, p => c.R.b.items(p))).t;
 async function convertRead(){
   const c = CV, my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; if (c.how === 'part' && !(c.boxes || []).length) c.found = null; c.busy = c.how === 'part' && !(c.boxes || []).length ? '' : 'Reading…'; c.err = ''; c.ocr = false; c.maybe = []; convertNow();
   try {
@@ -427,8 +429,10 @@ async function convertRead(){
     const o = {split:c.split, flow:c.R.b.mode === 'flow'}; c.more = '';
     if (c.how === 'here' && c.R.b.pdf) { // a recipe that starts on the page before, or ends on the next
       const s = c.R.s, e = s + (c.R.spread === 2 && s + 1 < c.R.b.n ? 1 : 0), w = await YBook.whole(async i => { if (i < 0 || i >= c.R.b.n) return ''; try { return await pageWords(c.R, i); } catch (x) { if (i >= s && i <= e) throw x; return ''; } }, s, e, o); if (!live()) return;
-      c.s = w.from; c.e = w.to; c.text = w.text; c.noText = w.text.replace(/\s/g, '').length < 25; c.found = w.found; c.maybe = w.maybe || []; if (w.from < s || w.to > e) c.more = 'This recipe runs over, so YumYum read pages ' + (w.from + 1) + ' to ' + (w.to + 1) + '.';
-    } else { c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, o); }
+      c.s = w.from; c.e = w.to; c.text = w.text; c.noText = w.text.replace(/\s/g, '').length < 25; c.found = w.found; c.maybe = w.maybe || []; c.auto = w.joined || []; if (w.from < s || w.to > e) c.more = 'This recipe runs over, so YumYum read pages ' + (w.from + 1) + ' to ' + (w.to + 1) + '. Check that they\'re all this recipe.';
+    } else { c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, o);
+      // pages YumYum had added by itself stay marked when the person adds one more next to them
+      const auto = c.how === 'range' ? (c.auto || []).filter(p => p >= c.s && p <= c.e) : []; if (auto.length && c.found.length) { const f = auto.filter(p => p < c.R.s), a = auto.filter(p => p > c.R.s); if (c.found.length === 1) YBook.joinedFlag(c.found[0], auto); else { YBook.joinedFlag(c.found[0], f); YBook.joinedFlag(c.found[c.found.length - 1], a); } } }
   } catch (e) { if (!live()) return; c.found = []; c.err = c.R.b.pdf && !(e instanceof TypeError) ? 'The file is damaged on this page, so its words can\'t be read. Another copy of the book may work.' : (e && e.message) || 'That didn\'t work.'; }
   if (live()) { c.busy = ''; convertNow(); }
 }
@@ -468,7 +472,7 @@ function bookForm(r, ref, text, photo, off){
 }
 const titleCaseBook = t => /[a-z]/.test(t || '') ? t || '' : String(t || '').toLowerCase().replace(/(^|[\s(\-"\u201c])([a-z\u00e0-\u00ff])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (And|Or|The|Of|With|In|On|For|To|A|An|De|La|Con|Y)(?= )/g, m => m.toLowerCase());
 const BK_PUT = [['steps', 'Directions'], ['ing', 'Ingredients'], ['notes', 'Notes'], ['skip', 'Leave out']], BK_BOX = {steps:'#f-steps', ing:'#f-ing', notes:'#f-srcnotes'};
-const BK_WHY = {warn:'Looks like a warning', amount:'Has an amount', num:'A number on its own', step:'Looks like a step', page:'The page number', edge:'A number at the edge of the page. It may be the page number', side:'Printed up the side of the page', intro:'About the dish. YumYum put it in the notes', text:''};
+const BK_WHY = {either:'Could be a food or something to do', warn:'Looks like a warning', amount:'Has an amount', num:'A number on its own', step:'Looks like a step', page:'The page number', edge:'A number at the edge of the page. It may be the page number', side:'Printed up the side of the page', intro:'About the dish. YumYum put it in the notes', text:''};
 function bookFormCard(){
   const box = $('#f-det'), k = F && F.book; if (!box || !k) return; const b = k.ref, left = k.left || [], open = left.filter(x => !x.to).length, fl = k.flags || [];
   let e = $('#f-book'); if (!e) { e = document.createElement('div'); e.id = 'f-book'; const f = $('#edform'); f.insertBefore(e, f.firstChild); }

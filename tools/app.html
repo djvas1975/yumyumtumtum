@@ -9253,6 +9253,7 @@ const YBook = (function () {
   // ---------- a PDF page's words, back in reading order ----------
   // items: {s, x, y, w, h} with y from the top. Lines are words at one height; a wide empty strip down the page splits it
   // into columns, read left to right; a bigger gap than usual between lines becomes a blank line.
+  const ASIDE = '\u2063'; // (it can't be seen) before directions taken from beside a recipe, when only their place on the page says they're its own
   const SIDE = '\u21bb ', WIDE = '\t'; // words printed sideways; a wide gap inside one line (two columns that may not have been told apart)
   function pageText(items) {
     let it = (items || []).filter(i => i && i.s && i.s.trim() && i.h > 0).map(i => Object.assign({}, i));
@@ -9290,6 +9291,9 @@ const YBook = (function () {
     // right part starts with step 1 or step 3. That says more than how many lines there are
     const stepNo = t => { const m = t.match(/^(\d{1,2})\s*[.)]\s+(?=[A-Z])/); return m ? +m[1] : 0; };
     const cue = (L, R) => { const l = lines(L).map(x => x.s.replace(/^# /, '')), r = lines(R).map(x => x.s.replace(/^# /, '')), n = stepNo(r[0] || ''); if (!l.length || !r.length) return false; if (!n) return l.some(x => STEPS.test(x)) && l.some(amounty) && !r.some(x => amounty(x) || ING.test(x)) && (VERB.test(r[0]) || instr(r[0])) && /[.!?]$/.test(r[r.length - 1]); const had = l.map(stepNo).filter(Boolean), last = had[had.length - 1] || 0; return n === last + 1 && r.map(stepNo).filter(Boolean).every((v, k) => v === n + k) && (last > 0 || STEPS.test(l[l.length - 1]) || l.some(amounty)); };
+    // a note beside a recipe can look just like the end of its directions. It's read as part of the recipe, and said, when it's short, when
+    // it starts again at 1 though the recipe has steps already, or when it names nothing that's in the list. Under a "Directions" heading with nothing else under it, it's the recipe's own
+    const beside = (L, R) => { const l = lines(L).map(x => x.s.replace(/^# /, '')), r = lines(R).map(x => x.s.replace(/^# /, '')), at = l.findIndex(x => STEPS.test(x)); if (!r.length || !l.some(amounty) || r.some(x => amounty(x) || ING.test(x)) || /^[a-z(]/.test(r[0]) || !(stepNo(r[0]) || VERB.test(r[0]) || instr(r[0])) || (at >= 0 && at === l.length - 1)) return false; const has = new Set([].concat.apply([], l.filter(amounty).map(x => FOODS.foodsIn(x)))); return r.length < 4 || (at >= 0 && stepNo(r[0]) === 1) || !r.some(x => FOODS.foodsIn(x).some(f => has.has(f))); };
     const split = list => {
       if (list.length < 5) return null;
       const X0 = lo(list.map(i => i.x)), W = hi(list.map(i => i.x + i.w)) - X0; if (W < H * 20) return null;
@@ -9314,8 +9318,9 @@ const YBook = (function () {
         if (gap < min) { aZ = lo(R.map(i => i.y)) - H * 0.6; L = L.filter(i => i.y > aZ); if (rowsIn(L) < (sure ? 2 : 4)) return; gap = lo(R.map(i => i.x)) - hi(L.map(i => i.x + i.w)); }
         if (gap < min) return;
         const score = 3 * (rowsIn(L) + rowsIn(R)) + Math.min(3, gap / H) + (sure ? 1.5 : 0); // as much of the page in the columns as fits, then the wider strip
-        if (!best || score > best.score) best = { score: score, L: L, R: R, above: list.filter(i => i.y <= aZ), below: list.filter(i => i.y >= bY) };
+        if (!best || score > best.score) best = { score: score, aside: beside(L, R), L: L, R: R, above: list.filter(i => i.y <= aZ), below: list.filter(i => i.y >= bY) };
       });
+      if (best && best.aside) { const y = lo(best.R.map(i => i.y)), f = best.R.filter(i => i.y - y < H * 0.5).sort((p, q) => p.x - q.x)[0]; best.R = best.R.map(i => i === f ? Object.assign({}, i, { s: ASIDE + i.s }) : i); }
       return best;
     };
     const join = ls => { const gaps = ls.slice(1).map((l, i) => l.y - ls[i].y).filter(g => g > 0), g = gaps.length ? gaps.slice().sort((x, y) => x - y)[Math.floor((gaps.length - 1) * 0.3)] : 0; /* the usual gap inside a paragraph, not between them */ let far = g * 1.32;
@@ -9375,7 +9380,9 @@ const YBook = (function () {
     const edges = t => { const l = String(t || '').split('\n').map((x, i) => ({ i: i, t: x.replace(/^# /, '').trim() })).filter(x => x.t && x.t.indexOf(SIDE.trim()) !== 0); return l.slice(0, 2).concat(l.slice(Math.max(2, l.length - 2))).map(x => Object.assign(x, { end: x.i === (l[0] || {}).i || x.i === (l[l.length - 1] || {}).i })); };
     // "4 egg yolks" here and "2 egg yolks" two pages back is not a page number: anything that could be food, a measure or a serving line stays
     const food = x => FOODS.foodsIn(x).length > 0 || /^(?:serves|makes|yields?|servings)\b/i.test(x.trim()) || /\b(?:servings?|portions?|people|persons|dozen|cups?|tablespoons?|teaspoons?|tbsp|tsp|ounces?|oz|pounds?|lbs?|grams?|g|ml|minutes?|mins?|hours?|cloves?|cans?|packages?|jars?|slices?|pieces?|large|medium|small|inch|degrees?|oven|temperature|internal)\b|[\u00b0]/i.test(x);
-    const matters = x => food(x) || WARN.test(x) || instr(x) || /[.!?;,]["\u201d)]?$/.test(x) || ING.test(x) || STEPS.test(x) || NOTES.test(x) || EQUIP.test(x) || SERV.test(x) || STOPAT.test(x) || SAFETY.test(x) || /^source\b/i.test(x);
+    // words about keeping, handling or serving food safely, however short the line: "REFRIGERATION REQUIRED", "CONTAINS NUTS"
+    const care = x => /\b(?:refrigerat\w*|requir\w*|perishable|keep|stor(?:e|ed|age)|freez\w*|frozen|thaw\w*|chill\w*|contains?|allergens?|gloves|wash\w*|safe\w*|hazard\w*|risk|raw|undercooked|(?:fully|well|pre)[- ]?cooked|discard\w*|expir\w*|use by|important|attention|notice|flammable|supervis\w*|do not|must|(?:no|without) (?:added|substitut\w*|salt|sugar)|overnight|rest(?:ing)?|only|hot|sharp|careful\w*|caution|(?:for|not for) (?:adults|children|infants)|[a-z]+[- ]free|pressure|dough|batter|starter|foil|parchment|sprinkles|spice (?:mix|rub))\b/i.test(x) || PART.test(x);
+    const matters = x => food(x) || care(x) || WARN.test(x) || instr(x) || /[.!?;,]["\u201d)]?$/.test(x) || ING.test(x) || STEPS.test(x) || NOTES.test(x) || EQUIP.test(x) || SERV.test(x) || STOPAT.test(x) || SAFETY.test(x) || /^source\b/i.test(x);
     const num = x => (x.match(/^(?:page\s+)?(\d{1,4})$/i) || [])[1], key = x => x.toLowerCase().replace(/[^\p{L}]+/gu, ''), N = (near || []).map(n => ({ d: n.d, e: edges(n.t) })), L = String(text || '').split('\n'), off = [];
     const gone = (i, t, why, by) => { off.push({ t: t, line: i, why: why, by: by }); L[i] = ''; };
     // the line next to a number asks for one ("Heat the oven to / 350"): then it's never a page number
@@ -9384,7 +9391,9 @@ const YBook = (function () {
       const v = num(x.t), by = f => N.filter(n => n.e.some(f(n))).map(n => n.d);
       if (v) { const w = by(n => y => y.end && +num(y.t) === +v + n.d); if (x.end && w.length >= (wants(x.i) ? 3 : 2)) gone(x.i, x.t, 'number', w); return; }
       // the book's own name in capitals, word for word on two other pages ("THE 20-MINUTE KITCHEN"), even with a number in it
-      if (x.end && caps(x.t) && x.t.length > 5 && !WARN.test(x.t) && !instr(x.t) && !amounty(x.t) && !SERV.test(x.t) && !ING.test(x.t) && !STEPS.test(x.t) && !NOTES.test(x.t) && !EQUIP.test(x.t) && !STOPAT.test(x.t) && !SAFETY.test(x.t) && !/^source\b/i.test(x.t)) { const c = by(n => y => y.end && y.t === x.t); if (c.length >= 2) { gone(x.i, x.t, 'heading', c); return; } }
+      // (the time in it aside, it goes by the same rules as every other line: a food, a measure, a warning or something to do stays,
+      // unless the line itself says it's a book's or a chapter's name: "CHICKEN RECIPES")
+      if (x.end && caps(x.t) && x.t.length > 5 && !amounty(x.t)) { const t = x.t.replace(/\b\d+(?:-MINUTES?| MINUTE)\b/g, ' ').replace(/\b(?:RECIPES|COOKBOOK|COOKERY|MAGAZINE)\b/g, '~'), named = t.indexOf('~') >= 0 && !care(t) && !WARN.test(t) && !instr(x.t) && !SERV.test(t); if (named || !matters(t.trim() || x.t)) { const c = by(n => y => y.end && y.t === x.t); if (c.length >= 2) { gone(x.i, x.t, 'heading', c); return; } } }
       // "80 A Kitchen Book", "quick breads 29", or the same words with no number
       const w = x.t.replace(/^\d{1,4}\s+|\s+\d{1,4}$/g, ''), a = (x.t.match(/^(\d{1,4})\s|\s(\d{1,4})$/) || []).filter(Boolean)[1];
       if (key(w).length < 4 || w.length >= 70 || matters(w) || (/\d/.test(w) && !/^chapter\b/i.test(w))) return;
@@ -9397,7 +9406,7 @@ const YBook = (function () {
   }
 
   // ---------- recipes in a book's text ----------
-  const tidy = s => String(s || '').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').replace(/[\u200b\u00ad\ufeff]/g, '').replace(/(\d)\s*\u2044\s*(\d)/g, '$1/$2').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl').replace(/\ufb00/g, 'ff').replace(/\ufb03/g, 'ffi').replace(/[ \t]+/g, ' ').trim();
+  const tidy = s => String(s || '').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').replace(/[\u200b\u00ad\ufeff\u2063]/g, '').replace(/(\d)\s*\u2044\s*(\d)/g, '$1/$2').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl').replace(/\ufb00/g, 'ff').replace(/\ufb03/g, 'ffi').replace(/[ \t]+/g, ' ').trim();
   const BUL = /^(?:[\u2022\u25aa\u25a0\u25a1\u2610\u25e6\u25cf\u25cb\u2023\u00b7\u2713]|[-\u2013*](?=\s))\s*/;
   const ING = /^(?:the\s+)?(?:ingredients?|ingredientes|what you(?:['\u2019]ll)? need)\s*:?$/i;
   const STEPS = /^(?:the\s+)?(?:instructions?|directions?|method|steps|preparation|to (?:make|prepare|cook)(?: (?:it|the dish))?|how to make it|procedure|preparaci[o\u00f3]n|instrucciones)\s*:?$/i;
@@ -9439,14 +9448,19 @@ const YBook = (function () {
   const ODD = /^(?:[lI|O]|Y[24])\s+(?:cups?|tablespoons?|teaspoons?|tbsp|tsp|pounds?|lb|oz|ounces?|cloves?)\b/;
   // something to do or a warning, even when it's short and names a food: "Toss with salt", "Stir well", "Keep chicken cold",
   // "Do not reuse raw marinade". Never an ingredient. TWOWAY are words that also start a food's name ("Brown sugar", "Cream cheese")
-  const DO = /^(?:reserve|refreeze|freeze|defrost|scrub|dry (?:the|well|with|off)|measure|pound|soften|store(?!-)|handle|avoid|wear|check|test|watch|hold|allow|pulse|process|grind|fluff|score|truss|frost|punch|skim|reheat|start|wait|eat|save|season(?!ing|al|ed)|marinate|discard|refrigerate|always|never|only|note|please|remember|stop|follow|read|clean|tent|butterfly|debone|blanch|smooth|scald|sterilize|sanitize|label|double|adjust|plate|flatten|knock|proof|bring|get|put|give|go|be|see|use|not|contains|unsafe|safe)\b/i;
-  const TWOWAY = /^(?:cream(?: of\b| cheese| puffs?)|brown (?:sugar|rice|butter|mustard|eggs?|lentils?|bread|gravy|onions?$)|(?:warm|cool|cold|hot|boiling) (?:water|milk|broth|stock|coffee)$|cool whip|toast points|roast(?:ed)? (?:beef|chicken|pork|turkey|peppers?)$|garnish(?:es)?:|dip mix|batter\b|roll (?:dough|mix)|season(?:ed|ing|al)|chop suey|steam(?:ed)|grill(?:ed)|line caught|coat(?:ed|ing)|(?:sprinkle|splash|drizzle|squeeze|dash|pinch|drop|dusting|spread|scoop) of\b|(?:rub|drop|slice|grate|shred)(?:ped|d|ded|ed)\b)/i;
+  const DO = /^(?:reserve|refreeze|freeze|defrost|scrub|dry (?:the|well|with|off)|measure|pound|soften|store(?!-)|handle|avoid|wear|check|test|watch|hold|allow|pulse|process|grind|fluff|score|truss|frost|punch|skim|reheat|start|wait|eat|save|season(?!ing|al|ed)|marinate|discard|refrigerate|always|never|only|note|please|remember|stop|follow|read|clean|tent|butterfly|debone|blanch|smooth|scald|sterilize|sanitize|label|double|adjust|plate|flatten|knock|proof|bring|get|put|give|go|be|see|use|not|contains|unsafe|safe|mince|whip(?! from)|smoke|pop|dress|crumble|stack|grind|(?:flour|salt|butter|oil|pepper) (?:the )?(?:chicken|fish|meat|pork|beef|steaks?|pan|dish|skillet|griddle))\b(?!ed|ing)/i;
+  const TWOWAY = /^(?:cream(?: of\b| cheese| puffs?| soda| crackers?)|brown (?:sugar|rice|mustard|eggs?|lentils?|bread|gravy)|(?:cold|hot|boiling) (?:water|milk|broth|stock|coffee)$|cool whip|toast points|garnish(?:es)?:|dip mix|batter\b|roll mix|season(?:ed|ing|al)|chop suey|steam(?:ed)|grill(?:ed)|line caught|coat(?:ed|ing)|(?:sprinkle|splash|drizzle|squeeze|dash|pinch|drop|dusting|spread|scoop) of\b|(?:rub|drop|slice|grate|shred)(?:ped|d|ded|ed)\b)/i;
+  // a food's name that starts like a step ("Cream of mushroom soup"), with nothing in it that says what to do with it
+  const foodName = l => TWOWAY.test(l) && !/[.!?;]$/.test(l) && !/\b(?:in|into|until|over|on|then|with the)\b/i.test(l);
+  // two words that are a food and something to do in equal measure: "Warm water", "Brown onions", "Roast chicken". Nothing in the
+  // words can settle it, so with no amount and nothing after them ("for the dough") a person is asked, in the list and in the directions
+  const either = l => /^(?:warm|cool|brown|roast|cream|toast|stew)\s+[\p{L}'\u2019-]+(?:\s+[\p{L}'\u2019-]+)?$/iu.test(l) && !TWOWAY.test(l) && !PART.test(l) && !titled(l) && !/\b(?:the|your|it|them|well|gently|slightly|completely|and)\b/i.test(l);
   const TOIT = /^(?:salt|pepper|oil|butter|flour|water|sugar|zest|juice|pit|core|stem|seed|egg|sauce|ice|top|scale|bone|skin|shell|husk|fillet|glaze|crumb|bread|dress)\s+(?:the|your|both|each|all|them|it|well|lightly|generously|again)\b|^(?:top|fill|dress|stuff|ice|glaze|bread) with\b|,? then [a-z]+/i;
   const HOW = /\b(?:well|gently|thoroughly|cold|hot|dry|clean|aside|again|separately|immediately|overnight|slowly|carefully|constantly|frequently|occasionally|until\b.*|before (?:serving|using|cooking)|after (?:handling|use|cooking))$/i;
   const MUST = /\b(?:must|should|do not|don['\u2019]?t|never|cannot|can['\u2019]?t|be sure|make sure)\b/i;
   function instr(l0) {
     const l = String(l0 || '').replace(BUL, '').trim(); if (!l || /^# /.test(l0) || /^[(\d]/.test(l) || /:$/.test(l) || amounty(l)) return false;
-    if (WARN.test(l) || MUST.test(l) || /^[A-Z].*,? then [a-z]+/.test(l)) return true;
+    if (WARN.test(l) || MUST.test(l) || /^[A-Z].*,? then [a-z]+/.test(l) || either(l)) return true;
     if (PART.test(l) && !DO.test(l) && (!VERB.test(l) || TWOWAY.test(l) || /^(?:cream|roast|brown|warm|cool|toast|garnish|dip|batter|grill|to make)\b/i.test(l))) return false;
     if (OPT.test(l) || STEPS.test(l) || ING.test(l) || NOTES.test(l) || EQUIP.test(l) || EQUIP_IN.test(l) || STOPAT.test(l) || (SERV.test(l) && (/\d/.test(l) || !/^serve\b/i.test(l))) || BYE.test(l) || TWOWAY.test(l)) return false;
     if (timeLine(l) || ROW.test(l)) return false; const v = VERB.test(l) && !/^[a-z]+-/i.test(l);
@@ -9475,7 +9489,7 @@ const YBook = (function () {
   const titled = l => { const w = l.replace(/[^\p{L}\s'\u2019-]/gu, ' ').split(/\s+/).filter(Boolean), big = w.filter(x => x.length > 3 && !/^(?:with|from|over|into|your|style|and|for)$/.test(x)); return w.length > 2 && w.length < 13 && l.length < 80 && !/[.!?;,:]$/.test(l) && !/\d/.test(l) && big.length > 1 && w.slice(1).some(x => /^[A-Z]/.test(x) && x.length > 3) && big.every(x => /^[A-Z\u00c0-\u00dd]/.test(x)); };
   // sentences about a dish that start like a step but aren't something to do: "When you want a light meal…", "Serve it with…"
   const SOFT = /^(?:serve|when|while|once|with|using|working|in the|in a|on the|on a|after|make this|make it|to make|to serve|use it|finish|repeat|return|warm|cool|cream|season|spread|set|brown|toast|rest|open|let your|let the)\b/i;
-  const looksStep = l => (VERB.test(l) && l.split(' ').length > 3 && !titled(l)) || (l.length > 75 && /[.;]/.test(l)) || (NUMSTEP.test(l) && /^\d{1,2}\s*[.):]/.test(l)) || (/^\d{1,2}\s+[A-Z]/.test(l) && /[.!]$/.test(l) && VERB.test(l.replace(/^\d+\s+/, '')) && l.split(' ').length > 4);
+  const looksStep = l => !foodName(l) && (VERB.test(l) && l.split(' ').length > 3 && !titled(l)) || (l.length > 75 && /[.;]/.test(l)) || (NUMSTEP.test(l) && /^\d{1,2}\s*[.):]/.test(l)) || (/^\d{1,2}\s+[A-Z]/.test(l) && /[.!]$/.test(l) && VERB.test(l.replace(/^\d+\s+/, '')) && l.split(' ').length > 4);
 
   // "Fresh coriander leaves", "Salt", "Lime wedges (optional)", "Vegetable oil, for deep frying": a food with no amount
   const SEASON = /^(?:(?:kosher|sea|table|coarse|fine|freshly|ground|cracked|black|white|and|salt|pepper|water|oil|butter|sugar)\b[\s,-]*)+$/i;
@@ -9485,7 +9499,7 @@ const YBook = (function () {
     TIME.lastIndex = 0; if (TIME.test(l)) return false;
     if (SEASON.test(l) || FOR.test(l) || /\(optional\)/i.test(l)) return true;
     if (/^(?:a\s+)?(?:few|some|handful|pinch|dash|sprigs?)\b/i.test(l) || /\b(?:skewers|toothpicks)\b/i.test(l) && l.length < 60) return true;
-    return !(VERB.test(l) && l.split(' ').length > 3 && !titled(l)) && (l.split(' ').length > 1 || !!prev && SEASON.test(prev)) && !/^(?:for|to|the|make)\b/i.test(l) && FOODS.foodsIn(l).length > 0;
+    return !(VERB.test(l) && l.split(' ').length > 3 && !titled(l) && !foodName(l)) && (l.split(' ').length > 1 || !!prev && SEASON.test(prev)) && !/^(?:for|to|the|make)\b/i.test(l) && FOODS.foodsIn(l).length > 0;
   }
   // the list's last lines often have no amounts. They're part of it when only lines like that stand between it and the first step
   const opened = x => (x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length;
@@ -9497,7 +9511,7 @@ const YBook = (function () {
   // the end of the line above, set on a line of its own: "…seeded and / sliced", "(about / 1 lb/500 g), shredded"
   let NARROW = false; // reading a printed page, where lines end because the column does
   const MEAS = /^[\d\s\/.\u00bc-\u00be\u2150-\u215e\u2013-]+\s*(?:cups?|tablespoons?|teaspoons?|tbsp|tsp|ounces?|oz|pounds?|lbs?|g|ml|cloves?|cans?|packages?)\.?$/i; // an amount whose food is on the next line
-  const goesOn = (l, prev) => !!prev && !(instr(l) && (WARN.test(l) || MUST.test(l) || /^[A-Z]/.test(l)) && !opened(prev) && !/^(?:and|or|plus|with)\b/.test(l)) && (MEAS.test(prev) && !amounty(l) && l.length < 60 && !looksStep(l) && !/^# |:$/.test(l) || NARROW && /^[a-z]/.test(l) && !amounty(l) && !SEASON.test(l) && !/[.;:!?]$/.test(prev) && !/^## /.test(prev) && prev.length > 12 && !looksStep(l) && (!FOODS.foodsIn(l).length || /(?:[,(-]|\b(?:and|or|of|for|with|plus|the|dried|fresh|ground|minced|large|small|medium|thinly|finely|chopped|sliced|canned|frozen|cooked|cold|warm|hot|white|black|red|green|yellow|low|sodium|fat|free))$/i.test(prev)) || goesOn1(l, prev));
+  const goesOn = (l, prev) => !!prev && !(instr(l) && (WARN.test(l) || MUST.test(l) || /^[A-Z]/.test(l)) && !opened(prev) && !/^(?:and|or|plus|with)\b/.test(l) && !(MEAS.test(prev) && either(l))) && (MEAS.test(prev) && !amounty(l) && l.length < 60 && !looksStep(l) && !/^# |:$/.test(l) || NARROW && /^[a-z]/.test(l) && !amounty(l) && !SEASON.test(l) && !/[.;:!?]$/.test(prev) && !/^## /.test(prev) && prev.length > 12 && !looksStep(l) && (!FOODS.foodsIn(l).length || /(?:[,(-]|\b(?:and|or|of|for|with|plus|the|dried|fresh|ground|minced|large|small|medium|thinly|finely|chopped|sliced|canned|frozen|cooked|cold|warm|hot|white|black|red|green|yellow|low|sodium|fat|free))$/i.test(prev)) || goesOn1(l, prev));
   const goesOn1 = (l, prev) => !/^(?:# |[A-Z].*[.!?]$)/.test(l) && ((opened(prev) && /^[^(]*\)/.test(l)) || (/^[a-z(+)]/.test(l) && !amounty(l) && (/(?:,|\b(?:and|or|of|for|with|plus|the|into|in|to|cut|finely|chopped|sliced)|-)$/i.test(prev) || /^(?:\(|\)|(?:and|or|plus|with|for|cut|to)\b)/.test(l) || (amounty(prev) && !FOODS.foodsIn(prev).length))));
   function runsOn(L, b, prev) {
     for (let i = b, n = 0; i < L.length && n < 14; i++) { const l = L[i]; if (!l) continue; n++; if (amounty(l) || foody(l, prev) || goesOn(l, prev)) { prev = l; continue; } if (i > b && l.length < 40 && !/[.!?;,]$/.test(l) && /^[A-Z]/.test(l) && !looksStep(l) && amounty(L.slice(i + 1).find(x => x) || '')) return true; TIME.lastIndex = 0; if (i > b && l.length < 90 && (SERV.test(l) && /\d/.test(l) || TIME.test(l))) continue; return n > 1 && (STEPS.test(l) || instr(l) || (looksStep(l) && !/^# /.test(l)) || NUMSTEP.test(l) || (SUB.test(l.replace(/^# /, '')) && (PART.test(l.replace(/^# /, '')) || OPT.test(l.replace(/^# /, ''))))); }
@@ -9507,7 +9521,7 @@ const YBook = (function () {
   function recipes(text, o) {
     o = o || {}; // o.flow: an e-book, where a new line is always the book's own, never the page being too narrow
     // words printed up the side of a page are looked at on their own; a wide gap in a line is remembered
-    const sides = [], gaps = []; text = String(text || '').split('\n').map(l => { if (l.indexOf(SIDE.trim()) === 0) { sides.push(tidy(l.slice(1))); return ''; } if (l.indexOf(WIDE) > 0) { const q = l.split(WIDE).map(tidy).filter(Boolean); if (q.length > 1 && q.slice(1).some(x => /^\d{1,2}\s*[.)]\s+[A-Z]/.test(x) || (looksStep(x) && !amounty(x)) || (amounty(x) && amounty(q[0])))) gaps.push(tidy(l.replace(/\t/g, ' '))); } return l; }).join('\n');
+    const sides = [], gaps = [], near = []; text = String(text || '').split('\n').map(l => { if (l.indexOf(ASIDE) >= 0) near.push(tidy(l).replace(/^# /, '')); if (l.indexOf(SIDE.trim()) === 0) { sides.push(tidy(l.slice(1))); return ''; } if (l.indexOf(WIDE) > 0) { const q = l.split(WIDE).map(tidy).filter(Boolean); if (q.length > 1 && q.slice(1).some(x => /^\d{1,2}\s*[.)]\s+[A-Z]/.test(x) || (looksStep(x) && !amounty(x)) || (amounty(x) && amounty(q[0])))) gaps.push(tidy(l.replace(/\t/g, ' '))); } return l; }).join('\n');
     NARROW = !o.flow; const N = new Map(), L = tidy2(text, N), out = []; // N: lines that are only a number
     // a page of the book's index ("basil, 120, 221") has no recipes on it, though it's full of foods and numbers
     { const f = L.filter(Boolean); if (f.length > 14 && f.filter(l => /[a-z\])*=-],?\s*\d{1,3}(?:\s*(?:,|[-\u2013])\s*\d{1,3})*,?$|^[\d,\s\u2013-]+$/i.test(l) && !amounty(l)).length > f.length * 0.35) { const none = []; none.outside = f; none.parts = false; return none; } } // N: lines that are only a number
@@ -9527,9 +9541,11 @@ const YBook = (function () {
         const l = L[b];
         if (!l) { if (!N.has(b)) blank++; continue; }
         if (STEPS.test(l) || STOPAT.test(l) || (b > a && ING.test(l)) || NOTES.test(l) || EQUIP.test(l) || EQUIP_IN.test(l)) break;
+        // "1 Grease pan" with "2 Stir the ..." under it: step numbers, not amounts
+        if (b > a && /^1 [A-Z]/.test(l) && (VERB.test(l.slice(2)) || instr(l.slice(2))) && /^2 [A-Z]/.test(L.slice(b + 1).find(x => x) || '') && (x => VERB.test(x) || instr(x))(L.slice(b + 1).find(x => x).slice(2))) break;
         // something to do in the middle of the list, or a short one right under it with no full stop, is never an ingredient. It's asked
         // about, unless it's plainly the start of the first step, broken where the column ended ("Preheat oven to / 350")
-        if (b > a && instr(l) && !(/^[a-z]/.test(l) && goesOn(l, L[last]))) {
+        if (b > a && instr(l) && !((/^[a-z]/.test(l) || MEAS.test(L[last])) && goesOn(l, L[last]))) {
           const nx = L[b + 1] || '', on = (nx && /^[a-z(\d\u00b0]/.test(nx) && !amounty(nx)) || /(?:,|-|\b(?:to|the|a|an|and|or|of|in|into|with|for|at|until|over|on|from|about|reserving|adding|using|\d+))$/i.test(l), more = (() => { for (let k = b + 1; k < L.length; k++) { const x = L[k]; if (!x) return false; if (amounty(x)) return true; if (!instr(x) || looksStep(x)) return false; } return false; })();
           const words = l.split(' ').length, whole1 = /[.!?]["\u201d)]?$/.test(l); if (!on && l.length < 60 && words < 8 && (more || !whole1)) { ask.add(b); last = b; blank = 0; continue; }
           break;
@@ -9579,10 +9595,10 @@ const YBook = (function () {
       before.concat(L.slice(bk.b + 1, Math.min(end, bk.b + 8))).forEach(l => { if (l && l.length < 90 && r.notes.indexOf(l) < 0 && /^(?:source|recipe (?:from|by|courtesy of)|adapted from|oven|(?:chill|stand|marinat\w*|roast|grill|broil|freez\w*|cool)(?: time)?)\s*:\s*\S/i.test(l)) r.notes.push(l); });
       const list = q => L.slice(q.a, q.b + 1).map((x, i) => q.ask.has(q.a + i) ? '' : x), asks = new Set([].concat.apply([], [bk].concat(parts).map(q => Array.from(q.ask))));
       r.ingredients = listOf(list(bk), r); if (sub) r.ingredients.unshift('## ' + sub);
-      let stop = bk.b + 1 + stepsOf(L.slice(bk.b + 1, main), r, o);
+      let stop = bk.b + 1 + stepsOf(L.slice(bk.b + 1, main), r, o, asks, bk.b + 1);
       parts.forEach((q, i) => {
         r.ingredients.push('## ' + q.part.name); r.ingredients = r.ingredients.concat(listOf(list(q), r));
-        const at = r.steps.length; stop = q.b + 1 + stepsOf(L.slice(q.b + 1, i + 1 < parts.length ? parts[i + 1].part.at : end), r, o); if (r.steps.length > at) r.steps.splice(at, 0, '## ' + q.part.name);
+        const at = r.steps.length; stop = q.b + 1 + stepsOf(L.slice(q.b + 1, i + 1 < parts.length ? parts[i + 1].part.at : end), r, o, asks, q.b + 1); if (r.steps.length > at) r.steps.splice(at, 0, '## ' + q.part.name);
       });
       const after = L.slice(stop, end).filter(Boolean);
       // the book's words about the dish, over its list: kept in the notes and said, once there are directions besides them
@@ -9594,6 +9610,7 @@ const YBook = (function () {
       if (odd || (own.length && own[0] > 1)) r.flags.unshift({ k: 'order', t: 'The step numbers on the page run ' + own.slice(0, 8).join(', ') + ', so directions may be missing, or from another recipe or column. Look at the page, and use Part of this page if they\'re mixed up.' });
       // the same heading twice on one line, or a second amount in the middle of an ingredient: two recipes side by side, read straight across
       if (!across.length) L.slice(top, stop).forEach(l => { const d = (l || '').replace(/^# /, '').match(/^(\S.*?)\s*:?\s+\1\s*:?$/i); if ((d && (ING.test(d[1]) || STEPS.test(d[1]))) || (l && r.ingredients.indexOf(l) >= 0 && /[a-z)]{3,}\s+(?:\d+(?:[\s\/.]\d+)*|[\u00bc-\u00be])\s+(?:cups?|tablespoons?|teaspoons?|tbsp|tsp|pounds?|lbs?|ounces?|oz)\b/i.test(l) && !/[(,;]|\b(?:plus|and|or|about|to|with|minus|from|of)\s+(?:\d|[\u00bc-\u00be])|\beach$/i.test(l.slice(3)))) across.push(l); });
+      near.filter(n => L.slice(top, stop).some(l => l && l.replace(/^# /, '').indexOf(n) === 0)).forEach(n => r.flags.unshift({ k: 'aside', t: 'Some directions are printed beside this recipe, not under it: "' + n.slice(0, 70) + '". Check on the page that they belong to it.' }));
       if (across.length) r.flags.unshift({ k: 'order', t: 'YumYum couldn\'t tell whether this line is one line or two columns: "' + across[0].slice(0, 90) + '". Look at the page, and use Part of this page to pick just the recipe.' });
       r.left = missed(L, N, top, stop, r, bk.a, asks).concat(sides.filter(l => WARN.test(l) || instr(l) || /[.!?]$/.test(l)).map(l => ({ t: l, why: 'side' })));
       if (early) r.flags.unshift({ k: 'warn', t: 'The book has a warning before the ingredients. It\'s in the notes: ' + r.notes.slice(0, early).map(x => '"' + x.slice(0, 90) + '"').join(', ') });
@@ -9611,6 +9628,11 @@ const YBook = (function () {
     sides.filter(l => !out.length || !(WARN.test(l) || instr(l) || /[.!?]$/.test(l))).forEach(l => res.outside.push(l));
     res.parts = blocks.some(b => b.part);
     return res;
+  }
+  // the pages YumYum added by itself, in words. It stays on the recipe until a person has checked it
+  function joinedFlag(r, pages) {
+    if (!r || !pages || !pages.length) return; const l = pages.map(p => p + 1).sort((a, b) => a - b), say = (l.length > 1 ? 'pages ' : 'page ') + l.join(' and '); r.flags = r.flags.filter(f => f.k !== 'pages');
+    r.flags.unshift({ k: 'pages', t: 'This recipe looks like it runs over, so YumYum added ' + say + ' by itself. Check that everything from ' + say + ' belongs to this recipe.' });
   }
   // a recipe that starts on the page before or ends on the page after. page(i) -> that page's text ('' past the ends).
   // -> {from, to, text, found: the recipes that are on page s (or s to e), maybe: [{page, side, line}]}
@@ -9635,12 +9657,12 @@ const YBook = (function () {
       if (is(r, 'cut') || (is(r, 'steps') && (amounty(l) || foody(l, end) || looksStep(l) || instr(l) || SUB.test(l)))) return 'said'; if (amounty(l)) return '';
       return looksStep(l) || instr(l) || is(r, 'steps') ? 'maybe' : '';
     };
-    let c = await read(s, e); const first = (await lines(s))[0] || '';
+    let c = await read(s, e); const first = (await lines(s))[0] || '', joined = [];
     // backward: nothing here but the rest of a recipe, or a list with no name over it
     if (s > 0 && (!c.found.length || !c.found[0].title || num(first) > 1)) for (let k = 1; k <= 2 && s - k >= 0; k++) {
       const link = await goes(s - k, null), b = link || c.found.length ? await read(s - k, e, !c.found.length) : null, y = b && b.found[0];
       const named = y && y.title && c.found.length && !c.found[0].title && b.found.length >= c.found.length && y.ingredients.length >= c.found[0].ingredients.length;
-      if (named || (y && y.title && link === 'sure' && !c.found.length)) { c = b; break; }
+      if (named || (y && y.title && link === 'sure' && !c.found.length)) { c = b; for (let q = s - k; q < s; q++) joined.push(q); break; }
       if (y && link && y.title) { maybe.push({ page: s - k, side: 'before', line: y.title }); break; }
       if (link !== 'sure') break; // the page before is itself in the middle of something: look one more back
     }
@@ -9648,9 +9670,23 @@ const YBook = (function () {
       const x = c.found[c.found.length - 1], link = await goes(c.to, x); if (!link) break;
       const b = await read(c.from, c.to + 1, !c.found.some(has)), y = b.found[b.found.length - 1]; if (!y || b.found.length !== c.found.length || y.title !== x.title || len(y) <= len(x) || is(y, 'steps')) break;
       if (link === 'maybe') { maybe.push({ page: c.to + 1, side: 'after', line: ((await lines(c.to + 1))[0] || '').replace(/^# /, '').slice(0, 90) }); break; }
-      if (link === 'said') y.flags.unshift({ k: 'pages', t: 'This recipe goes on on the next page, so YumYum read page ' + (c.to + 2) + ' too. Check that what came from there belongs to it.' }); c = b;
+      c = b; joined.push(c.to);
     }
+    // the next number or a sentence that runs on makes it likely, never certain, that a page belongs: it's always said, and has to be checked
+    c.joined = joined; if (joined.length) { const at = joined[0] < s ? 0 : c.found.length - 1; joinedFlag(c.found[at], joined); if (joined[0] < s && joined[joined.length - 1] > e && c.found.length > 1) joinedFlag(c.found[c.found.length - 1], joined); }
     c.maybe = maybe; return c;
+  }
+  // the words inside boxes a person drew, box by box in the order they were drawn. A word belongs to the first box it's in: where boxes
+  // overlap it's read once. It's known by its own place in the page's list, not by what it says, so a line the book really prints twice
+  // stays twice. items(p) -> that page's words, always in the same order. -> {t, twice: how many were in more than one box}
+  async function inBoxes(boxes, items) {
+    const used = new Set(), pages = new Map(), out = []; let twice = 0;
+    for (const b of boxes || []) {
+      if (!pages.has(b.p)) pages.set(b.p, await items(b.p));
+      const mine = pages.get(b.p).filter((i, k) => { const x = i.x + i.w / 2, y = i.y - i.h / 3; if (!(x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)) return false; const id = b.p + ':' + k; if (used.has(id)) { if (i.s.trim()) twice++; return false; } used.add(id); return true; });
+      if (mine.length) out.push(pageText(mine));
+    }
+    return { t: out.join('\n\n'), twice: twice };
   }
   const looksTitle = (l, r) => r.title && r.title.indexOf(l.replace(/^# /, '').replace(/\s*[:.]$/, '')) >= 0;
   // every line of the recipe's part of the page is in the recipe, or it's in this list
@@ -9658,7 +9694,7 @@ const YBook = (function () {
     let used = '|' + [r.title, r.yieldText].concat(r.times, r.ingredients, r.steps, r.notes, r.equipment).map(squash).join('|') + '|';
     const list = [], out = [], whyOf = (l, i) => WARN.test(l) ? 'warn' : amounty(l) ? 'amount' : i < list0 && introLike(l) ? 'intro' : VERB.test(l) || looksStep(l) || instr(l) || (i < list0 && NEEDED.test(l) && /[.!?]$/.test(l)) ? 'step' : 'text';
     const heads = l => ING.test(l) || STEPS.test(l) || NOTES.test(l) || EQUIP.test(l) || /^(?:and|or)$/i.test(l);
-    for (let i = a; i < b; i++) { const l = (L[i] || '').replace(/^# /, ''); if (l && asks && asks.has(i)) out.push({ i: i, t: l.replace(BUL, ''), why: WARN.test(l) ? 'warn' : 'step', a: 1 }); else if (l && !heads(l)) list.push({ i: i, t: l }); else if (!l && N.has(i)) out.push({ i: i, t: N.get(i).t, why: /^page \d+$/i.test(N.get(i).t) && N.get(i).edge ? 'page' : N.get(i).edge ? 'edge' : 'num' }); }
+    for (let i = a; i < b; i++) { const l = (L[i] || '').replace(/^# /, ''); if (l && asks && asks.has(i)) out.push({ i: i, t: l.replace(BUL, ''), why: WARN.test(l) ? 'warn' : either(l) || foodName(l) ? 'either' : 'step', a: 1 }); else if (l && !heads(l)) list.push({ i: i, t: l }); else if (!l && N.has(i)) out.push({ i: i, t: N.get(i).t, why: /^page \d+$/i.test(N.get(i).t) && N.get(i).edge ? 'page' : N.get(i).edge ? 'edge' : 'num' }); }
     // "1 cup milk" isn't found inside "11 cups milk", nor "5 cups" inside "1.5 cups"
     const take = q => { if (!q) return false; let k = -1; do k = used.indexOf(q, k + 1); while (k >= 0 && ((/^[\d\u0001-\u0007]/.test(q) && /[\d\u0001-\u0007]/.test(used[k - 1] || '')) || (/\d$/.test(q) && /[\d\u0002-\u0007]/.test(used[k + q.length] || '')))); if (k < 0) return false; used = used.slice(0, k) + '~' + used.slice(k + q.length); return true; };
     list.slice().sort((x, y) => y.t.length - x.t.length).forEach(x => {
@@ -9672,7 +9708,7 @@ const YBook = (function () {
     // a paragraph that didn't fit on one line of the page is one thing to look at, not several
     out.sort((x, y) => x.i - y.i);
     for (let k = 1; k < out.length; k++) { const x = out[k - 1], y = out[k]; if (/^(?:page|num|edge)$/.test(x.why) || /^(?:page|num|edge)$/.test(y.why) || x.a || y.a) continue; if (/^[a-z(]/.test(y.t) && !/[.!?:]$/.test(x.t) && !L.slice((x.e || x.i) + 1, y.i).some(l => l)) { const t = (/[a-z]-$/.test(x.t) ? x.t.slice(0, -1) : x.t + ' ') + y.t; out.splice(k - 1, 2, { i: x.i, e: y.i, t: t, why: whyOf(t, x.i) }); k--; } }
-    const rank = { warn: 0, amount: 1, num: 1, step: 2, edge: 3, text: 3, intro: 4, page: 5 };
+    const rank = { warn: 0, amount: 1, num: 1, step: 2, either: 2, edge: 3, text: 3, intro: 4, page: 5 };
     return out.sort((x, y) => rank[x.why] - rank[y.why] || x.i - y.i).map(x => ({ t: x.t, why: x.why }));
   }
   // tables and rows that books set in pieces: "Fat / 46.2 g", "Start to Finish: 30 minutes \u2022 Oven: 400\u00b0F \u2022 Makes: 8 servings", "=== SOUP ==="
@@ -9744,10 +9780,10 @@ const YBook = (function () {
     });
     return out;
   }
-  function stepsOf(lines, r, o) {
-    const wide = Math.max.apply(null, lines.map(x => x.length).concat([1])), full = lines.filter(x => x);
+  function stepsOf(lines, r, o, asks, from) {
+    const wide = Math.max.apply(null, lines.map(x => x.length).concat([1])), full = lines.filter(x => x), whole = full.filter(x => !STEPS.test(x) && !(x.split(' ').length < 4 && !/[.!?]$/.test(x) && (VERB.test(x) || DO.test(x)))); // (a two-word step has no full stop)
     // nearly every line ends a sentence: these are whole steps, one to a line, not a paragraph that wrapped
-    if (!o.flow && full.length > 2 && full.filter(x => /[.!?][)"'\u201d]?$/.test(x)).length >= full.length * 0.7) o = Object.assign({}, o, { flow: true });
+    if (!o.flow && full.length > 2 && (full.filter(x => /[.!?][)"'\u201d]?$/.test(x)).length >= full.length * 0.7 || (whole.length > 2 && whole.every(x => /[.!?][)"'\u201d]?$/.test(x))))) o = Object.assign({}, o, { flow: true });
     let mode = 'steps', numbered = lines.some(l => /^(?:step\s*)?1\s*[.):]?\s+[A-Z]/i.test(l) && NUMSTEP.test(l)), cur = '', lastBlank = true, used = lines.length;
     const flush = () => { if (!cur) return; const t = cur.trim(); cur = ''; if (!t) return; if (mode === 'steps' && BYE.test(t.replace(NUMSTEP, ''))) { const k = r.steps.length - 1; if (k >= 0 && !/^## /.test(r.steps[k])) r.steps[k] += ' ' + t.replace(NUMSTEP, ''); else r.notes.push(t); return; } (mode === 'notes' || mode === 'nutri' ? r.notes : mode === 'equip' ? r.equipment : r.steps).push(t); };
     for (let i = 0; i < lines.length; i++) {
@@ -9776,7 +9812,16 @@ const YBook = (function () {
       if (l.length < 70 && ((SERV.test(l) && /\d/.test(l) && !instr(l)) || /^\d{1,3}(?:\s*(?:to|-|\u2013)\s*\d{1,3})?\s+(?:servings?|portions?)\.?$/i.test(l) || timeLine(l)) && (!cur || /[.!?:)"\u201d]$/.test(cur))) { flush(); continue; }
       if (mode === 'nutri') { if (NUTR.test(l) && !VERB.test(l)) { const k = r.notes.length - 1; if (!o.flow && !lastBlank && k >= 0 && /^[a-z(\d]/.test(l) && !/[.!]$/.test(r.notes[k]) && lines[i - 1] && lines[i - 1].length > wide * 0.6) { r.notes[k] += ' ' + l; continue; } cur = l; flush(); lastBlank = false; continue; } mode = 'steps'; }
       const num = NUMSTEP.exec(l);
-      // a short line of its own between two sentences, over a new step: "Make the filling"
+      // a short line of its own that starts with something to do is a step, not a heading: "Roll dough", "Chill". One that could just as
+      // well be a food ("Warm water") is asked about, and so is one with no number between numbered steps. "Make the filling" is a heading
+      if (mode === 'steps' && !num && asks && /^[A-Z\u00c0-\u00dd]/.test(l) && l.length < 45 && l.split(' ').length < 5 && !/[.!?,;:\d]/.test(l) && !BUL.test(l) && !/(?:,|-|\b(?:to|the|a|an|and|or|of|in|into|with|for|at|until|over|on|from|about))$/i.test(cur) && !/(?:-|\b(?:to|the|a|an|and|or|of|in|into|with|for|at|until|over|on|from|about))$/i.test(l)) {
+        // ("Fresh basil" on its own between two sentences is a food or a heading: nothing says which)
+        const nx = lines.slice(i + 1).find(x => x) || '', both = either(l) || (VERB.test(l) && foodName(l)) || (!hd && !caps(l) && (!lastBlank || i === 0 || lines[i - 1]) && !PART.test(l) && !/^(?:for|to|the|make|prepare|assemble|finish)\b/i.test(l) && !VERB.test(l) && !DO.test(l) && FOODS.foodsIn(l).length > 0 && (!cur || /[.!?][)"'\u201d]?$/.test(cur)));
+        if (both && !(lines[i + 1] && /^[a-z(]/.test(lines[i + 1]))) { flush(); asks.add(from + i); lastBlank = false; continue; }
+        if (!hd && !caps(l) && !/^[a-z(\d\u00b0]/.test(nx.replace(NUMSTEP, 'X')) && (VERB.test(l) || DO.test(l)) && !titled(l) && !/^(?:for|to)\b/i.test(l)) { flush(); const v = l.split(' ')[0].toLowerCase(), said = lines.slice(i + 1, i + 9).some(x => x.replace(NUMSTEP, '').split(' ')[0].toLowerCase() === v && x.length > l.length); // "Bake it" over "Bake for 9 minutes" names what's under it
+          if (/^(?:make|prepare|assemble|finish)$/.test(v) || (said && / /.test(l))) r.steps.push('## ' + l); else if (numbered) asks.add(from + i); else r.steps.push(l); lastBlank = false; continue; }
+      }
+      // a short line of its own between two sentences, over a new step: "For the filling"
       if (mode === 'steps' && !num && l.length < Math.min(45, wide * 0.6) && /^[A-Z\u00c0-\u00dd]/.test(l) && !/[.!?,;]$/.test(l) && !/\d/.test(l) && (!cur || /[.!?][)"'\u201d]?$/.test(cur)) && (numbered ? NUMSTEP.test(lines.slice(i + 1).find(x => x) || '') : (x => VERB.test(x) && /^[A-Z]/.test(x) && looksStep(x))(lines.slice(i + 1).find(x => x) || ''))) { flush(); r.steps.push('## ' + l.replace(/:$/, '')); lastBlank = false; continue; }
       if (mode === 'steps' && num && (numbered || /^\d{1,2}\s*[.):]/.test(l))) { flush(); numbered = true; cur = l.slice(num[0].length); }
       else if (mode === 'equip' || BUL.test(l)) { flush(); cur = l.replace(BUL, ''); }
@@ -9806,7 +9851,7 @@ const YBook = (function () {
     if (st.length && miss.length) f('food', 'The directions mention ' + miss.slice(0, 4).map(id => String(FOODS.LABEL[id] || id).toLowerCase()).join(', ') + ', which ' + (miss.length === 1 ? 'isn\'t' : 'aren\'t') + ' in the ingredients found.');
     if (o.ocr) f('ocr', 'These words were read from a picture of the page, so check the numbers against the original.');
   }
-  return { kind, NAMES, titleFrom, zip, dims, picFits, pics, natural, epub, within, pageText, furniture, recipes, whole, amounty, tidy, squash, instr };
+  return { kind, NAMES, titleFrom, zip, dims, picFits, pics, natural, epub, within, pageText, furniture, recipes, whole, joinedFlag, inBoxes, amounty, tidy, squash, instr };
 })();
 /* ---- end books ---- */
 
@@ -12213,7 +12258,7 @@ function gestures(on, el){
 function zoomTo(z, px, py){ const R = RD, el = $('.rd-scroll'); if (!R || !el) return; const b = el.getBoundingClientRect(); px = (px == null ? b.width / 2 : px - b.left); py = (py == null ? b.height / 2 : py - b.top); R.zc = {x:(el.scrollLeft + px) / el.scrollWidth, y:(el.scrollTop + py) / el.scrollHeight, px:px, py:py}; R.z = Math.max(1, Math.min(6, z)); readerDraw(); }
 function readerKey(e){ if (!RD || !$('#sheet').hidden || /^(?:INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? -1 : 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? 1 : -1); } else if (e.key === 'Escape') back(); }
 document.addEventListener('keydown', readerKey);
-let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) readerDraw(); }, 200); });
+let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
 async function leaveTo(u){ let h = ''; try { h = new URL(u).hostname; } catch (e) { return; } if (await confirmBox({title:'Open a web page?', msg:'This link in the book goes to ' + h + '.', ok:'Open it', danger:false})) window.open(u, '_blank', 'noopener,noreferrer'); }
 
 /* contents, bookmarks, look, search */
@@ -12290,11 +12335,13 @@ async function partDraw(){
   const put = (b, n) => { const d = document.createElement('div'); d.className = 'cvbox'; d.style.cssText = 'left:' + b.x * k + 'px;top:' + b.y * k + 'px;width:' + b.w * k + 'px;height:' + b.h * k + 'px'; d.innerHTML = '<span>' + n + '</span>'; w.appendChild(d); return d; };
   (c.boxes || []).forEach((b, i) => { if (b.p === p) put(b, i + 1); }); e.replaceChildren(w); let t0 = null, el = null;
   const at = ev => { const r = w.getBoundingClientRect(); return {x:Math.max(0, Math.min(z.w, (ev.clientX - r.left) / k)), y:Math.max(0, Math.min(z.h, (ev.clientY - r.top) / k))}; }, box = (a, b) => ({p:p, x:Math.min(a.x, b.x), y:Math.min(a.y, b.y), w:Math.abs(a.x - b.x), h:Math.abs(a.y - b.y)});
-  w.addEventListener('pointerdown', ev => { ev.preventDefault(); t0 = at(ev); try { w.setPointerCapture(ev.pointerId); } catch (x) {} });
-  w.addEventListener('pointermove', ev => { if (!t0) return; if (el) el.remove(); el = put(box(t0, at(ev)), (c.boxes || []).length + 1); });
+  w.addEventListener('pointerdown', ev => { ev.preventDefault(); if (ev.isPrimary === false) { t0 = null; if (el) el.remove(); el = null; return; } // a second finger isn't a box
+    t0 = at(ev); try { w.setPointerCapture(ev.pointerId); } catch (x) {} });
+  w.addEventListener('pointermove', ev => { if (!t0 || ev.isPrimary === false) return; if (el) el.remove(); el = put(box(t0, at(ev)), (c.boxes || []).length + 1); });
   const up = ev => { if (!t0) return; const b = box(t0, at(ev)); t0 = null; if (el) el.remove(); el = null; if (ev.type === 'pointercancel' || b.w * k < 24 || b.h * k < 14) return; (c.boxes || (c.boxes = [])).push(b); convertRead(); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
 }
-async function partText(c){ const out = []; for (const b of c.boxes || []) { const it = (await c.R.b.items(b.p)).filter(i => { const x = i.x + i.w / 2, y = i.y - i.h / 3; return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }); out.push(YBook.pageText(it)); } return out.join('\n\n'); }
+// boxes may overlap: a word inside two of them is read once, with the first one drawn (YBook.inBoxes)
+const partText = async c => (await YBook.inBoxes(c.boxes, p => c.R.b.items(p))).t;
 async function convertRead(){
   const c = CV, my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; if (c.how === 'part' && !(c.boxes || []).length) c.found = null; c.busy = c.how === 'part' && !(c.boxes || []).length ? '' : 'Reading…'; c.err = ''; c.ocr = false; c.maybe = []; convertNow();
   try {
@@ -12302,8 +12349,10 @@ async function convertRead(){
     const o = {split:c.split, flow:c.R.b.mode === 'flow'}; c.more = '';
     if (c.how === 'here' && c.R.b.pdf) { // a recipe that starts on the page before, or ends on the next
       const s = c.R.s, e = s + (c.R.spread === 2 && s + 1 < c.R.b.n ? 1 : 0), w = await YBook.whole(async i => { if (i < 0 || i >= c.R.b.n) return ''; try { return await pageWords(c.R, i); } catch (x) { if (i >= s && i <= e) throw x; return ''; } }, s, e, o); if (!live()) return;
-      c.s = w.from; c.e = w.to; c.text = w.text; c.noText = w.text.replace(/\s/g, '').length < 25; c.found = w.found; c.maybe = w.maybe || []; if (w.from < s || w.to > e) c.more = 'This recipe runs over, so YumYum read pages ' + (w.from + 1) + ' to ' + (w.to + 1) + '.';
-    } else { c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, o); }
+      c.s = w.from; c.e = w.to; c.text = w.text; c.noText = w.text.replace(/\s/g, '').length < 25; c.found = w.found; c.maybe = w.maybe || []; c.auto = w.joined || []; if (w.from < s || w.to > e) c.more = 'This recipe runs over, so YumYum read pages ' + (w.from + 1) + ' to ' + (w.to + 1) + '. Check that they\'re all this recipe.';
+    } else { c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, o);
+      // pages YumYum had added by itself stay marked when the person adds one more next to them
+      const auto = c.how === 'range' ? (c.auto || []).filter(p => p >= c.s && p <= c.e) : []; if (auto.length && c.found.length) { const f = auto.filter(p => p < c.R.s), a = auto.filter(p => p > c.R.s); if (c.found.length === 1) YBook.joinedFlag(c.found[0], auto); else { YBook.joinedFlag(c.found[0], f); YBook.joinedFlag(c.found[c.found.length - 1], a); } } }
   } catch (e) { if (!live()) return; c.found = []; c.err = c.R.b.pdf && !(e instanceof TypeError) ? 'The file is damaged on this page, so its words can\'t be read. Another copy of the book may work.' : (e && e.message) || 'That didn\'t work.'; }
   if (live()) { c.busy = ''; convertNow(); }
 }
@@ -12343,7 +12392,7 @@ function bookForm(r, ref, text, photo, off){
 }
 const titleCaseBook = t => /[a-z]/.test(t || '') ? t || '' : String(t || '').toLowerCase().replace(/(^|[\s(\-"\u201c])([a-z\u00e0-\u00ff])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (And|Or|The|Of|With|In|On|For|To|A|An|De|La|Con|Y)(?= )/g, m => m.toLowerCase());
 const BK_PUT = [['steps', 'Directions'], ['ing', 'Ingredients'], ['notes', 'Notes'], ['skip', 'Leave out']], BK_BOX = {steps:'#f-steps', ing:'#f-ing', notes:'#f-srcnotes'};
-const BK_WHY = {warn:'Looks like a warning', amount:'Has an amount', num:'A number on its own', step:'Looks like a step', page:'The page number', edge:'A number at the edge of the page. It may be the page number', side:'Printed up the side of the page', intro:'About the dish. YumYum put it in the notes', text:''};
+const BK_WHY = {either:'Could be a food or something to do', warn:'Looks like a warning', amount:'Has an amount', num:'A number on its own', step:'Looks like a step', page:'The page number', edge:'A number at the edge of the page. It may be the page number', side:'Printed up the side of the page', intro:'About the dish. YumYum put it in the notes', text:''};
 function bookFormCard(){
   const box = $('#f-det'), k = F && F.book; if (!box || !k) return; const b = k.ref, left = k.left || [], open = left.filter(x => !x.to).length, fl = k.flags || [];
   let e = $('#f-book'); if (!e) { e = document.createElement('div'); e.id = 'f-book'; const f = $('#edform'); f.insertBefore(e, f.firstChild); }
@@ -12458,7 +12507,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.9', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.0.0.10', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
