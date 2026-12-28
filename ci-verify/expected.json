@@ -1,13 +1,13 @@
 {
- "candidate": "YumYum 3.0.0.7 (branch yumyum-3.0): a preview, not a release candidate",
- "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
+ "candidate": "YumYum 3.0.0.8 (branch yumyum-3.0): a preview, not a release candidate",
+ "commit": "25fadc929d1da27915e1ab0502a803f1ef54cda0",
  "baseline": "2.8.1",
  "baselineCommit": "96613b6",
- "source": "Claude's own run, Dec 27, 2026: every tests/*.test.js on this commit; browser counts from the same evening's local runs (null = not run locally on this code, so only pass or fail is checked)",
+ "source": "Claude's own run, Dec 27-28, 2026: every tests/*.test.js on this commit; browser counts from local runs (null = not run locally on this code, so only pass or fail is checked)",
  "offline": {
   "backup.contract": 33,
   "backup": 38,
-  "books": 0,
+  "books": 328,
   "captions": 63,
   "convert": 210,
   "cook": 77,
@@ -29,7 +29,7 @@
   "qa-v10": 47,
   "qa-v11": 35,
   "qty": 149,
-  "quality": 0,
+  "quality": 55,
   "reader": 50,
   "similar": 17,
   "supplies": 34,
@@ -38,7 +38,7 @@
   "techniques": 69,
   "timers": 17,
   "video": 68,
-  "weight": 0
+  "weight": 242
  },
  "browser": {
   "servings": 96,
@@ -76,6 +76,7 @@
   "library": 102,
   "library-sync": 9,
   "library-hostile": 53,
-  "library-cover": 19
+  "library-cover": 19,
+  "library-pages": 27
  }
 }

@@ -23,8 +23,10 @@ const BASE = '2.8.1';
 let fails = 0, checks = 0; const findings = [];
 const ok = (c, m) => { checks++; console.log((c ? 'PASS ' : BUILD === 'prev' ? 'NOTE ' : 'FAIL ') + m); if (!c) fails++; };
 
-const SITES = Array.from({ length: 30 }, (_, i) => 'site' + (i + 1) + '.com');
-const it = (title, i) => ({ title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '' });
+// 3.0 shows an idea only from an approved site whose own page publishes 4.5 stars from 50 ratings, so the pretend ideas say so
+const YQ = (() => { try { return require('../lib/quality.js').SITES; } catch (e) { return null; } })(), V3 = BUILD === 'new' && !!YQ;
+const SITES = V3 ? YQ.slice(0, 30) : Array.from({ length: 30 }, (_, i) => 'site' + (i + 1) + '.com');
+const it = (title, i) => ({ title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '', rating: { value: 4.8, best: 5, count: 210, at: new Date(2026, 11, 24, 9).toISOString() } });
 const MIX = ['Chicken Tikka Masala', 'Lasagna Roll Ups', 'Beef Stir Fry', 'Easy Fried Rice', '30-Minute Chicken Fajitas', 'Instant Pot Pot Roast', '20 Minute Shrimp Tacos', 'Instant Pot Chili',
   'Chocolate Chip Cookies', 'Peach Cobbler', 'Mashed Potatoes', 'Beef Stew', 'Chicken Noodle Soup', 'Greek Chicken Bowls', 'Teriyaki Chicken', 'Pozole Verde', 'Carnitas', 'Birria Tacos',
   '15-Minute Garlic Noodles', 'Potato Soup', 'Meatball Subs', 'Baked Ziti', 'Orange Chicken', 'Tuna Casserole', 'Stuffed Peppers', 'Horchata', 'Roasted Vegetables', 'Banana Bread',
@@ -44,6 +46,7 @@ const SAVED = [
     const p = await c.newPage();
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) cons.push(m.text().slice(0, 200)); });
+    await p.route(u => u.hostname !== 'localhost', r => r.abort()); // nothing outside this machine is ever asked for anything
     await p.route(/vercel\.app\/api\/backup/, env.apiRoute);
     await p.route(/vercel\.app\/api\/discover/, r => { const q = new URL(r.request().url()).searchParams.get('q') || ''; r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: MIX.map((t, i) => it(t, i * 7 + q.length)) }) }); });
     await p.route(/fonts\.g|vercel\.app\/api\/(recipe|cook|image|similar|video)/, r => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":true,"items":[]}' }));
@@ -116,7 +119,9 @@ const SAVED = [
     const step = async (name, fn) => { try { await fn(); } catch (e) { ok(false, tag + ' ' + name + ' -> could not run: ' + String(e.message || e).split('\n')[0]); findings.push({ size: tag, screen: name, problems: ['could not run: ' + String(e.message || e).split('\n')[0]] }); } };
 
     await step('home', async () => { await go({ name: 'home' }, 1400); await look('01-home', 'top'); await bottom(); await look('02-home-bottom', 'scrolled to the end'); await top(); });
-    await step('home-refresh', async () => { if (!await click('[data-act="fyrefresh"][data-s="home"]', 600)) throw new Error('no Refresh button on Home'); await T(() => { const e = document.querySelector('[data-act="fyrefresh"]'); if (e) e.scrollIntoView({ block: 'start' }); }); await look('03-home-refresh', 'after Refresh'); });
+    await step('home-refresh', async () => { // 3.0: Home has no ideas on purpose; Refresh is on the ideas screen
+      if (V3) { ok(!await p.$('[data-act="fyrefresh"]'), tag + ' Home asks for no ideas (3.0)'); await go({ name: 'discover', key: 'foryou' }, 1500); }
+      if (!await click(V3 ? '[data-act="fyrefresh"]' : '[data-act="fyrefresh"][data-s="home"]', 600)) throw new Error('no Refresh button'); await T(() => { const e = document.querySelector('[data-act="fyrefresh"]'); if (e) e.scrollIntoView({ block: 'start' }); }); await look('03-home-refresh', 'after Refresh'); });
     await step('discover', async () => { await go({ name: 'discover', key: 'foryou' }, 1500); await look('04-foryou'); await bottom(); await look('05-foryou-bottom'); await top(); });
     await step('filter', async () => {
       if (!await click('[data-act="fyfilter"]', 600)) throw new Error('no Filter button');

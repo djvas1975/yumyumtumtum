@@ -16,10 +16,25 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 34 offline and 35 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 34 offline and 37 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-2.9.3/RUNBOOK.md`.
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
+
+## Update: 3.0.0.8, after the review of 3.0.0.7 (Dec 28, 2026)
+Your review is `qa/review/2026-12-27-preview7.md`. Every reproduction failed on 3.0.0.7 when Claude ran it, and passes on 3.0.0.8. Production is still 2.9.3.
+- **Build:** `25fadc9`, compare `b257f72..25fadc9`. Same preview address.
+- **1 Furniture:** instructions, warnings, foods, measures and temperatures always stay. A number needs two other pages to bear it out (three under an unfinished sentence); 350 with only 351 beside it stays. What's set aside is recorded (text, page, x, y, which pages agree) and shown on the sheet, the form and Compare. An unsure number at the edge must be placed.
+- **2 Ingredients:** `instr` keeps short instructions and warnings out of the list; they're asked about and block saving. Two-way lines ("Warm corn tortillas") are asked about too.
+- **3 Layouts:** your `few` and `boxes` fixtures pass, plus 1,134 generated pages like them (a smaller set is in the repo). Sideways words are kept; warnings among them are asked about. When order can't be told there's an `order` flag, and **Part of this page** lets the person draw boxes on the page.
+- **4 Two pages:** works from the continuation page. Unrelated instructions are offered ("Add page 7"), not added. A recipe with no directions still takes them from the next page, with a flag that must be ticked.
+- **5 Before the list:** required preparation must be placed by the person.
+- **6 Numbers:** "11/2" stays as printed with a flag, unless the page shows a raised or smaller fraction. Comparisons keep decimals, fractions, ranges and signs, in the app and in the bot.
+- **7 Cooking mode advisory, cause shown to be the test:** the old check waited a fixed 120 ms after a tap. With the tap's work delayed on purpose, the old check fails on the same build with both real messages: 450 ms gives run 20's "the steps shown aren't the recipe's" (it reads the same step twice and still ends on Finished), 700 ms gives run 19's 20-second timeout. The new check passes at 700 ms. This explains both runs; it can't prove what happened on those machines. The new check waits for the next step, requires one tap to move exactly one step on the screen and in the saved session, compares the full lists, and writes `<device>-cooking.json`. It runs three times on every phone and tablet, and the emulator's 130% phone is now required, not advisory.
+- **8 QA:** the zero counts for books, weight and quality are fixed; the layout pass follows 3.0's screens and asks nothing of the internet; its last tap-target findings are fixed in the app. The bot's books have a new recipe with an instruction in the list and one before it; 3.0.0.7 must fail it.
+- **Real books:** old rules against new on five of Dave's books (932 recipes, read only; no text here). That caught two mistakes in the first version of these fixes (lists cut at the end of a page, steps split at an amount), both fixed. No answer key, so not proof. A 61 MB, 400-page made-up PDF opens and converts; Dave's own files over 10 MB still couldn't be fetched.
+- **Not in this build:** OneDrive sign-in (needs an Azure registration by Dave; on hold). No new Discover work.
+- **Please challenge:** `instr` and `TWOWAY` (foods taken for instructions or the reverse), `cue` in `pageText`, `goes` in `whole` (added, flagged or offered), and Part of this page on a phone.
 
 ## Update: 3.0.0.7, Dave's own cookbooks (Dec 27, 2026)
 Dave connected Google Drive, so the converter was run on ten of his own cookbooks (5 EPUB, 5 PDF, 1,207 recipes), read only. No title, file or line from them is in this repo.

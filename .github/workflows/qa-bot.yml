@@ -248,7 +248,7 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           # keep only small files in the repo: results, verdict, bug reports, and screenshots of failures and refused taps
           for L in simulated emulator selfcheck books bookcheck; do
-            if [ -f dl/qa-*/$L/results.json ]; then mkdir -p "$d/$L"; cp dl/qa-*/$L/results.json "$d/$L/"; cp dl/qa-*/$L/*FAIL*.png dl/qa-*/$L/NOTE-*.png "$d/$L/" 2>/dev/null || true; fi
+            if [ -f dl/qa-*/$L/results.json ]; then mkdir -p "$d/$L"; cp dl/qa-*/$L/results.json "$d/$L/"; cp dl/qa-*/$L/*FAIL*.png dl/qa-*/$L/NOTE-*.png "$d/$L/" 2>/dev/null || true; cp dl/qa-*/$L/*-cooking.json "$d/$L/" 2>/dev/null || true; fi
           done
           [ -f dl/qa-books/books/recipes.json ] && cp dl/qa-books/books/recipes.json dl/qa-books/books/*WRONG*.png "$d/books/" 2>/dev/null || true
           [ -f dl/qa-simulated/widths.json ] && cp dl/qa-simulated/widths.json "$d/" || true

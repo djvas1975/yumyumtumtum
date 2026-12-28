@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.0.0.7",
-  "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
-  "tree": "67c0586c9cda499f366c75b3df94740f83c96a1c",
-  "indexSha256": "9e84ac539e1a9886648846eb99dd3d631aac2b0c948135d0c6c0310b2cfada45",
+  "version": "3.0.0.8",
+  "commit": "25fadc929d1da27915e1ab0502a803f1ef54cda0",
+  "tree": "fdf159275e12a15feada754f31e7571031fe5ec8",
+  "indexSha256": "e2463eb1a90f28115069d1f4e929c814fc759d4ff24a15f8188b942475bdc1f3",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -102,7 +102,9 @@
         "phone-light-reader-pdf.png",
         "tablet-reader-epub.png",
         "phone-dark-compare.png",
-        "tablet-compare.png"
+        "tablet-compare.png",
+        "phone-light-cooking.json",
+        "phone-zoom-130-cooking.json"
       ],
       "advisoryDevices": {}
     },
@@ -161,9 +163,7 @@
           "mefits",
           "errors",
           "netend"
-        ]
-      },
-      "advisoryDevices": {
+        ],
         "emu-phone-zoom-130": [
           "network",
           "preview",
@@ -182,6 +182,7 @@
           "netend"
         ]
       },
+      "advisoryDevices": {},
       "evidence": [
         "results.json",
         "emu-phone-light-print-standard.png",
@@ -189,7 +190,9 @@
         "emu-phone-dark-print-standard.png",
         "emu-tablet-print-standard.png",
         "emu-phone-light-scaled.png",
-        "emu-tablet-home.png"
+        "emu-tablet-home.png",
+        "emu-phone-light-cooking.json",
+        "emu-phone-zoom-130-cooking.json"
       ]
     },
     "books": {
@@ -461,7 +464,7 @@
       }
     }
   },
-  "advisoryWhy": "YumYum 3.0 preview build, not a release candidate. The simulated 130% zoom phone is required from this build on. The emulator's zoom phone stays advisory until it has passed once. The width probe compares each finding with the live 2.9.3. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
+  "advisoryWhy": "YumYum 3.0 preview build, not a release candidate. Both 130% zoom phones, simulated and emulator, are required from this build on (the emulator one was advisory until 3.0.0.7). The width probe compares each finding with the live 2.9.3. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
   "notRunApproved": [],
   "selfcheck": {
     "version": "2.9.2",
@@ -494,10 +497,10 @@
     "Your tablet's own screen and One UI settings (font size, screen zoom)"
   ],
   "bookcheck": {
-    "version": "3.0.0.6",
-    "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
+    "version": "3.0.0.7",
+    "commit": "b257f72e092022b7e6f489efac8daf053346cef9",
     "books": [
-      "epub-one-line",
+      "epub-lists",
       "pdf-boxes"
     ],
     "mustFail": [

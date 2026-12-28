@@ -226,7 +226,7 @@ async function checklist(ctx) {
     const all = BOOK.where.length + 2, wrong = [];
     for (const k of [0, 4]) { const w = BOOK.where[k], r = w.recipes[0]; if (!(await p.locator('[data-act="rdconvert"]').count())) await me.openBook(); await me.goTo(w.at, all); await me.convert(); await p.locator('#sheet [data-act="cvuse"]').first().click({ timeout: 30000 }); await p.locator('#f-book').waitFor(); await p.waitForTimeout(100);
       judge(r, await me.form(), BOOK.o).wrong.forEach(x => wrong.push(r.title + ': ' + x)); const f = await me.save(), s = await me.saved(); assert.deepEqual(s.ing.map(same), f.ing.map(same), 'saved ingredients'); assert.deepEqual(s.steps.map(same), f.steps.map(same), 'saved directions'); await H.noOverflow(p);
-      if (!k) { await me.shot('cookbook-saved'); await me.extras(f); assert.equal(me.ex.list, 'ok', 'shopping list: ' + me.ex.list); assert.equal(me.ex.cook, 'ok', 'cooking mode: ' + me.ex.cook); } }
+      if (!k) { await me.shot('cookbook-saved'); await me.extras(f); assert.equal(me.ex.list, 'ok', 'shopping list: ' + me.ex.list); assert.equal(me.ex.cook, 'ok', 'cooking mode: ' + me.ex.cook); for (let q = 2; q <= 3; q++) assert.equal(await me.cook(f), 'ok', 'cooking mode, time ' + q + ': ' + me.ex.cook); } }
     assert.deepEqual(wrong, []); await tab(p, 'home');
   }, ['library']);
   await R('cards', async () => {

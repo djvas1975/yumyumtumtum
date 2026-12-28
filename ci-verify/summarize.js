@@ -24,6 +24,8 @@ const count = log => {
   if (m) return { pass: +m[1], fail: +m[2] };
   const all = log.match(/^All (\d+) [^\n]*passed/m); // suites that print only failures and "All 108 amount tests passed"
   if (all && !/^(PASS|FAIL) /m.test(log)) return { pass: +all[1], fail: 0 };
+  const own = log.match(/^[a-z][\w-]*: all (\d+) passed/m); if (own && !/^(PASS|FAIL) /m.test(log)) return { pass: +own[1], fail: 0 }; // "books: all 244 passed"
+  const part = log.match(/^(\d+) of (\d+) failed/m); if (part && !/^PASS /m.test(log)) return { pass: +part[2] - +part[1], fail: +part[1] };
   return { pass: (log.match(/^PASS /gm) || []).length, fail: (log.match(/^FAIL /gm) || []).length, note: (log.match(/^NOTE /gm) || []).length, info: (log.match(/^INFO /gm) || []).length };
 };
 const L = [], rows = [];

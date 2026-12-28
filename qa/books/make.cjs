@@ -45,6 +45,11 @@ const R = [
   { title: 'Brown Rice Bowls with Mushrooms', serves: 2, time: 25,
     groups: [['', ['2 cups cooked brown rice', '8 ounces mushrooms, sliced', '4 egg yolks', '1 tablespoon sesame oil', 'Black pepper']], ['For the sauce', ['2 tablespoons soy sauce', '1 teaspoon honey', 'Few sprigs cilantro, to garnish']]],
     steps: ['Cook the mushrooms in the sesame oil for 6 minutes.', 'Whisk the soy sauce and honey together.', 'Divide the rice between two bowls and top it with the mushrooms, egg yolks and sauce.', 'Finish with black pepper and the cilantro.'] },
+  // something to do first, said like a description, and a warning with no full stop at the end of the list (ChatGPT's review of 3.0.0.7).
+  // asks = lines printed as if they were ingredients: they have to be asked about, or be directions, and never be on the shopping list
+  { title: 'Soft Dinner Rolls', trap: 'The dough should rest at room temperature until it doubles in size before continuing with the recipe.', serves: 8, time: 90, asks: ['Do not reuse the egg wash'],
+    groups: [['', ['3 cups bread flour', '2 teaspoons yeast', '1 cup warm milk', '3 tablespoons butter, softened', '1 egg, beaten']]],
+    steps: ['Mix the flour, yeast, milk and butter into a soft dough.', 'Shape the dough into 12 rolls.', 'Brush the rolls with the egg.', 'Bake at 375°F for 20 minutes, until golden.'] },
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -58,7 +63,7 @@ function recipeHTML(r, o) {
   const items = l => o.list === 'ul' ? '<ul>' + l.map(x => '<li>' + esc(f(x)) + '</li>').join('') + '</ul>' : o.list === 'br' ? '<p>' + l.map(x => esc(f(x))).join('<br/>') + '</p>' : o.list === 'table' ? '<table>' + l.map(x => '<tr><td>' + esc(f(x)) + '</td></tr>').join('') + '</table>' : l.map(x => o.list === 'div' ? '<div class="ing">' + esc(f(x)) + '</div>' : P(x)).join('');
   const serv = o.servP ? o.servP(r) : r.makes || 'Serves ' + r.serves, time = 'Total time: ' + mt(r.time), meta = o.metaLine ? P('Start to Finish: ' + mt(r.time) + ' \u2022 ' + (r.makes ? r.makes.replace('Makes', 'Makes:') : 'Makes: ' + r.serves + ' servings')) : P(serv) + P(time);
   let top = H(2, o.up ? r.title.toUpperCase() : r.title) + (r.intro ? P(r.intro) : '') + (r.trap ? P(r.trap) : '') + meta;
-  let ing = (o.noHeads ? '' : H(3, (o.ingWord || 'Ingredients') + c)) + r.groups.map(g => (g[0] ? H(4, g[0] + (o.colon || o.list !== 'ul' ? ':' : '')) : '') + items(g[1])).join('');
+  let ing = (o.noHeads ? '' : H(3, (o.ingWord || 'Ingredients') + c)) + r.groups.map(g => (g[0] ? H(4, g[0] + (o.colon || o.list !== 'ul' ? ':' : '')) : '') + items(g === r.groups[r.groups.length - 1] ? g[1].concat(r.asks || []) : g[1])).join('');
   let st = '', run = []; const n = { v: 0 }, flush = () => { if (!run.length) return; st += o.steps === 'ol' ? '<ol' + (n.v ? ' start="' + (n.v + 1) + '"' : '') + '>' + run.map(x => '<li>' + esc(f(x)) + '</li>').join('') + '</ol>' : o.steps === 'br' ? '<p>' + run.map(x => esc(f(x))).join('<br/>') + '</p>' : run.map((x, i) => P((o.steps === 'num' ? (n.v + i + 1) + '. ' : o.steps === 'bare' ? (n.v + i + 1) + ' ' : '') + x)).join(''); n.v += run.length; run = []; };
   r.steps.forEach(s => { if (s.h) { flush(); st += H(4, s.h + (o.colon ? ':' : '')); } else run.push(s); }); flush();
   let dir = (o.noHeads && !r.steps.some(s => s.h) ? '' : H(3, (o.stepWord || 'Directions') + c)) + st + (r.end ? P(r.end) : '') + (r.warning ? P(r.warning) : '') + (r.note ? P('Note: ' + r.note) : '') + (r.nutrition ? P(r.nutrition) : '');

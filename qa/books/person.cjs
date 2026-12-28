@@ -30,11 +30,33 @@ module.exports = function person(p, book, out, dev) {
         for (let i = 0; i < 60; i++) { const b = p.locator('#sheet .tlrow[aria-pressed="false"]'); if (!(await b.count())) break; await b.first().click(); }
         await p.locator('#sheet [data-act="tladd"]').click(); await p.waitForTimeout(400); await nav('list'); const got = await p.locator('#glist .gtext b').allTextContents(), jk = got.filter(junk); assert.ok(got.length, 'nothing on the list'); assert.deepEqual(jk, [], 'not foods: ' + jk); await shot('3-list'); ex.list = 'ok';
       } catch (e) { ex.list = String(e.message || e).split('\n')[0]; await shot('LIST'); const x = p.locator('#sheet .sheet [data-act="closesheet"]'); if (await x.count()) await x.first().click().catch(() => {}); await p.waitForTimeout(400); }
-      try {
-        await nav('yums'); const s = p.locator('[data-act="segyums"]'); if (await s.count()) await s.first().click(); await p.locator('#view [data-open],#view [data-act="open"]').filter({ hasText: f.title }).first().click(); await p.locator('[data-act="cookstart"]').click(); await p.locator('.cm-body').waitFor(); const seen = [];
-        for (let i = 0; i < 40; i++) { if (await p.locator('.cm-text').count()) { seen.push(n(await p.locator('.cm-text').innerText())); if (seen.length === 1) await shot('4-cooking'); } if (await p.locator('.cm-fin').count()) break; await p.locator('.cm-foot [data-act="cooknext"]').last().click(); await p.waitForTimeout(120); }
-        assert.deepEqual(seen, steps, 'the steps shown aren\'t the recipe\'s'); assert.ok(!seen.some(t => /^enjoy/i.test(t)), 'a screen for closing words'); await p.locator('[data-act="cookleave"],[data-act="cookdone"]').first().click(); await p.waitForTimeout(300); ex.cook = 'ok';
-      } catch (e) { ex.cook = String(e.message || e).split('\n')[0]; await shot('COOK'); }
+      await cook(f);
     }
-    return { nav, shelf, openBook, goTo, convert, form, save, saved, extras, words, ex, shot };
+    // cooking mode, one tap at a time. Every run is written down in <device>-cooking.json: the steps the recipe has, the ones on the
+    // screen, the saved recipe's own, and for every tap when it landed and which step was there before and after it
+    const runs = [];
+    async function cook(f) {
+      const steps = f.steps.filter(x => !/^## /.test(x)).map(n), trace = ex.trace = { title: f.title, expected: f.steps.filter(x => !/^## /.test(x)).map(n), run: runs.length + 1, saved: null, seen: [], taps: [], diff: '' }; runs.push(trace);
+      try {
+        await nav('yums'); const s = p.locator('[data-act="segyums"]'); if (await s.count()) await s.first().click(); await p.locator('#view [data-open],#view [data-act="open"]').filter({ hasText: f.title }).first().click(); await p.locator('[data-act="cookstart"]').click(); await p.locator('.cm-body').waitFor();
+        // where cooking mode is, from the screen and from what the app keeps: 'prep', 0, 1, ... or 'done'. The raw steps are read from the phone's own storage
+        const state = () => p.evaluate(() => { const l = (document.querySelector('.cm-prog b') || {}).textContent || '', m = l.match(/^Step (\d+) of (\d+)/), t = document.querySelector('.cm-text'); let c = {}; try { c = JSON.parse(localStorage.getItem('yyt-cook-v1') || '{}'); } catch (e) {} return { at: m ? +m[1] - 1 : document.querySelector('.cm-fin') ? 'done' : 'prep', of: m ? +m[2] : 0, kept: c.step, id: c.id, text: t ? t.innerText : '', now: Math.round(performance.now()) }; });
+        await p.evaluate(() => { if (window.__qaTaps) return; window.__qaTaps = []; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="cooknext"]'); if (b) window.__qaTaps.push({ t: Math.round(performance.now()), label: b.textContent.trim() }); }, true); });
+        let was = await state(); trace.id = was.id; trace.saved = await p.evaluate(id => new Promise(r => { const q = indexedDB.open('yumyumtumtum'); q.onerror = () => r(null); q.onsuccess = () => { try { const g = q.result.transaction('recipes').objectStore('recipes').get(id); g.onsuccess = () => { r(g.result ? { title: g.result.title, steps: g.result.steps } : null); q.result.close(); }; g.onerror = () => r(null); } catch (e) { r(null); } }; }), was.id);
+        assert.equal(was.at === 'prep' || was.at === 0, true, 'cooking mode opened at ' + was.at + ', not at the start'); if (was.at === 0) { trace.seen.push(n(was.text)); await shot('4-cooking'); }
+        for (let i = 0; i < 60 && was.at !== 'done'; i++) {
+          const taps0 = await p.evaluate(() => window.__qaTaps.length); await p.locator('.cm-foot [data-act="cooknext"]').last().click();
+          // the next screen has to be there before it's read; no fixed waits, so a slow phone only takes longer
+          await p.waitForFunction(k => { const l = (document.querySelector('.cm-prog b') || {}).textContent || '', m = l.match(/^Step (\d+) of/), at = m ? String(+m[1] - 1) : document.querySelector('.cm-fin') ? 'done' : 'prep'; return at !== k; }, String(was.at), { timeout: 15000 }).catch(() => {});
+          const is = await state(), taps = await p.evaluate(k => window.__qaTaps.slice(k), taps0), want = was.at === 'prep' ? 0 : was.at + 1 < was.of ? was.at + 1 : 'done'; trace.taps.push({ from: was.at, to: is.at, want, keptBefore: was.kept, keptAfter: is.kept, taps, before: was.now, after: is.now });
+          assert.equal(taps.length, 1, 'one tap reached the button ' + taps.length + ' times, at ' + was.at); assert.equal(is.at, want, 'one tap went from ' + was.at + ' to ' + is.at + ', not ' + want); assert.equal(is.kept, is.at, 'the screen shows ' + is.at + ' but the app keeps ' + is.kept);
+          if (typeof is.at === 'number') { trace.seen.push(n(is.text)); if (trace.seen.length === 1) await shot('4-cooking'); } was = is;
+        }
+        const seen = trace.seen; if (JSON.stringify(seen) !== JSON.stringify(steps)) { const k = Math.max(0, Array.from({ length: Math.max(seen.length, steps.length) }, (_, q) => q).findIndex(q => seen[q] !== steps[q])); trace.diff = 'step ' + (k + 1) + ': the recipe has ' + JSON.stringify(steps[k] || null) + ', the screen had ' + JSON.stringify(seen[k] || null) + ' (' + steps.length + ' steps, ' + seen.length + ' shown)'; }
+        assert.ok(!trace.diff, 'the steps shown aren\'t the recipe\'s: ' + trace.diff); assert.ok(!seen.some(t => /^enjoy/i.test(t)), 'a screen for closing words'); await p.locator('[data-act="cookleave"],[data-act="cookdone"]').first().click(); await p.waitForTimeout(300); ex.cook = 'ok'; trace.ok = true;
+      } catch (e) { ex.cook = trace.error = String(e.message || e).split('\n')[0]; await shot('COOK'); }
+      try { require('node:fs').writeFileSync(path.join(out, dev + '-cooking.json'), JSON.stringify(runs, null, 1)); } catch (e) {}
+      return ex.cook;
+    }
+    return { cook, nav, shelf, openBook, goTo, convert, form, save, saved, extras, words, ex, shot };
 };

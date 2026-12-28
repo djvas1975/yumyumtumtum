@@ -81,7 +81,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
   }
   // no answer key for a real book, so: every word is the book's, and nothing is obviously in the wrong place
   function rules(got, text) {
-    const wrong = [], sq = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), all = sq(text), lines = got.ing.concat(got.steps, got.notes).map(x => x.replace(/^## /, ''));
+    const wrong = [], sq = s => String(s).toLowerCase().replace(/(\d)\s*([.,\/\u2044\u2013-])\s*(?=\d)/g, (m, a, c) => a + ({ '.': 'point', ',': 'comma', '/': 'over', '\u2044': 'over' }[c] || 'to')).replace(/(\d)\s+(?=\d)/g, '$1gap').replace(/[^\p{L}\p{N}]+/gu, ''), all = sq(text), lines = got.ing.concat(got.steps, got.notes).map(x => x.replace(/^## /, ''));
     lines.forEach(l => { if (sq(l) && all.indexOf(sq(l)) < 0) wrong.push('not in the book: "' + l.slice(0, 80) + '"'); });
     if (!got.title) { if (!got.flags.length) wrong.push('no name, and nothing said'); } else if (all.indexOf(sq(got.title)) < 0) wrong.push('the name isn\'t in the book: ' + got.title);
     got.ing.forEach(l => { if (!/^## /.test(l) && /:$/.test(l)) wrong.push('a heading listed as an ingredient: "' + l + '"'); });
