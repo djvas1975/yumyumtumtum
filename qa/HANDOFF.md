@@ -21,9 +21,9 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## Update: 3.0.0.8, after the review of 3.0.0.7 (Dec 28, 2026)
+## Update: 3.0.0.9, after the review of 3.0.0.7 (Dec 28, 2026)
 Your review is `qa/review/2026-12-27-preview7.md`. Every reproduction failed on 3.0.0.7 when Claude ran it, and passes on 3.0.0.8. Production is still 2.9.3.
-- **Build:** `25fadc9`, compare `b257f72..25fadc9`. Same preview address.
+- **Build:** `1ffea54`, compare `b257f72..1ffea54`. Same preview address. 3.0.0.8 (`25fadc9`) failed bot run 21: the new 44 px rating stars made the recipe page 9 px too wide on the 300 px screen. 3.0.0.9 is that one fix.
 - **1 Furniture:** instructions, warnings, foods, measures and temperatures always stay. A number needs two other pages to bear it out (three under an unfinished sentence); 350 with only 351 beside it stays. What's set aside is recorded (text, page, x, y, which pages agree) and shown on the sheet, the form and Compare. An unsure number at the edge must be placed.
 - **2 Ingredients:** `instr` keeps short instructions and warnings out of the list; they're asked about and block saving. Two-way lines ("Warm corn tortillas") are asked about too.
 - **3 Layouts:** your `few` and `boxes` fixtures pass, plus 1,134 generated pages like them (a smaller set is in the repo). Sideways words are kept; warnings among them are asked about. When order can't be told there's an `order` flag, and **Part of this page** lets the person draw boxes on the page.
