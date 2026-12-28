@@ -1,0 +1,46 @@
+PASS 390x844 before My kitchen is set, What you'll need has no "You have it" marks
+PASS 390x844 Me has My kitchen with Set it up
+PASS 390x844 no suggestion with only one recipe
+PASS 390x844 unset: the lanes are guessed from saved names -> air fryer, slow cooker
+PASS 390x844 a suggestion from saved names -> Looks like you use an air fryer (3 of your recipes). Add it?
+PASS 390x844 nothing is added without a tap
+PASS 390x844 Add it ticks it -> ["air"]
+PASS 390x844 and the checklist shows it ticked
+PASS 390x844 the next suggestion is the other one -> slow
+PASS 390x844 Not now hides it and is remembered
+PASS 390x844 Not now adds nothing
+PASS 390x844 three groups -> Appliances, Cooking, Tools
+PASS 390x844 20 things to tick
+PASS 390x844 ticking saves at once -> ["air","scale"]
+PASS 390x844 set: the lanes follow My kitchen, not saved names -> air fryer
+PASS 390x844 only a scale ticked: no equipment lanes, nothing guessed -> []
+PASS 390x844 What you'll need: the air fryer says You have it -> Slow cooker => No slow cooker? Use a covered heavy pot on a low simmer on the stove, stirring now and then. It'll be done much sooner, so start checking early. ; Air fryer => You have it ; Meat thermometer => Not in My kitchen
+PASS 390x844 What you'll need: the slow cooker says what to use instead
+PASS 390x844 things not on the checklist get no mark
+PASS 390x844 Me lists what you have -> My kitchenAir fryer, Kitchen scaleChange
+PASS 390x844 every row and button takes a 44 px tap
+PASS 390x844 no page errors
+PASS 800x1280 dark before My kitchen is set, What you'll need has no "You have it" marks
+PASS 800x1280 dark Me has My kitchen with Set it up
+PASS 800x1280 dark no suggestion with only one recipe
+PASS 800x1280 dark unset: the lanes are guessed from saved names -> air fryer, slow cooker
+PASS 800x1280 dark a suggestion from saved names -> Looks like you use an air fryer (3 of your recipes). Add it?
+PASS 800x1280 dark nothing is added without a tap
+PASS 800x1280 dark Add it ticks it -> ["air"]
+PASS 800x1280 dark and the checklist shows it ticked
+PASS 800x1280 dark the next suggestion is the other one -> slow
+PASS 800x1280 dark Not now hides it and is remembered
+PASS 800x1280 dark Not now adds nothing
+PASS 800x1280 dark three groups -> Appliances, Cooking, Tools
+PASS 800x1280 dark 20 things to tick
+PASS 800x1280 dark ticking saves at once -> ["air","scale"]
+PASS 800x1280 dark set: the lanes follow My kitchen, not saved names -> air fryer
+PASS 800x1280 dark only a scale ticked: no equipment lanes, nothing guessed -> []
+PASS 800x1280 dark What you'll need: the air fryer says You have it -> Slow cooker => No slow cooker? Use a covered heavy pot on a low simmer on the stove, stirring now and then. It'll be done much sooner, so start checking early. ; Air fryer => You have it ; Meat thermometer => Not in My kitchen
+PASS 800x1280 dark What you'll need: the slow cooker says what to use instead
+PASS 800x1280 dark things not on the checklist get no mark
+PASS 800x1280 dark Me lists what you have -> My kitchenAir fryer, Kitchen scaleChange
+PASS 800x1280 dark every row and button takes a 44 px tap
+PASS 800x1280 dark no page errors
+
+44 passed, 0 failed
