@@ -330,7 +330,7 @@ preview 3 notes below, which stay true otherwise:
   state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
 - **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
 
-## 3.0.0.8 (Dec 27-28, 2026; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.7
+## 3.0.0.8 and 3.0.0.9 (Dec 27-28, 2026; 3.0.0.9 = the rating row wraps on a 300 px wide screen; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.7
 Review: `qa/review/2026-12-27-preview7.md` on `ci-verify`. Every reproduction in it failed on 3.0.0.7, was fixed, and is kept in tests/books.test.js and
 tests/library-pages.playwright.js (a PDF written at exact coordinates by tests/lib/pdf.js, and a 400-page, 61 MB one).
 - **Set aside, never silently** (`furniture`): returns `off` = [{t, line, why, by}]; the reader adds page and x, y (`RD.off`), and the sheet, the form and Compare show it.

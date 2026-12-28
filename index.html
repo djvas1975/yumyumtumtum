@@ -1409,7 +1409,7 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .panel .seg2 button{padding:0 4px}
 .rbseg+.searchpill{margin-top:12px}.rowgrid>.card .meta{white-space:normal;overflow:visible}
 /* 3.0.0.8: every control a finger can hit, 44 px (the independent layout pass's list) */
-.star{width:44px}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px}.swapbtn::before{inset:0} .desc[data-act]{min-height:44px}
+.star{width:44px}.rate{flex-wrap:wrap}.rate .stars{max-width:100%;flex-wrap:wrap}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px}.swapbtn::before{inset:0} .desc[data-act]{min-height:44px}
 </style>
 
 </head>
@@ -12470,7 +12470,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.8', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.0.0.9', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code

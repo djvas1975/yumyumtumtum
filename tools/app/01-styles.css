@@ -1376,4 +1376,4 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .panel .seg2 button{padding:0 4px}
 .rbseg+.searchpill{margin-top:12px}.rowgrid>.card .meta{white-space:normal;overflow:visible}
 /* 3.0.0.8: every control a finger can hit, 44 px (the independent layout pass's list) */
-.star{width:44px}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px}.swapbtn::before{inset:0} .desc[data-act]{min-height:44px}
+.star{width:44px}.rate{flex-wrap:wrap}.rate .stars{max-width:100%;flex-wrap:wrap}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px}.swapbtn::before{inset:0} .desc[data-act]{min-height:44px}
