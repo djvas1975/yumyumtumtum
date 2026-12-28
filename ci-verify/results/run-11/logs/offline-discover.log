@@ -1,0 +1,19 @@
+PASS no keys in Vercel: Edamam is never asked
+PASS debug says it needs the keys -> Off: needs EDAMAM_APP_ID and EDAMAM_APP_KEY in Vercel.
+PASS keys set: asks Edamam with the search and the user header
+PASS Food Network turkey comes back with its large photo -> ["Classic Roast Turkey","Herb Butter Turkey & Gravy"]
+PASS paywalled NYT Cooking and a "25 Best" roundup are left out; HTML entities decoded
+PASS no search (newest recipes): Edamam isn't asked
+PASS the key never shows in a debug answer
+PASS a wrong key: no results, and the key isn't shown
+PASS Edamam is not core, wide or a topic site, so What can I cook and Similar never pick it
+PASS no trial sites left; 67 sources
+PASS rated: only the recipe with its own 4.8 from 312 ratings comes back -> https://www.spendwithpennies.com/good/
+PASS rated: at most 4 pages a site, and never a site that isn't approved -> 4
+PASS rated: sent to an unapproved site, to another approved one, through a stranger and back, to the front page, or a card about someone else's page: no rating; a renamed page on the same site keeps its own, under its new address -> {"gone":"left","swap":"moved","round":"left","home":"home","old":"https://www.spendwithpennies.com/new-name/","www":"https://spendwithpennies.com/www/","theirs":"card","own":"https://www.spendwithpennies.com/own/"}
+PASS the sites that are on are the 47 of the 66 whose pages were checked and publish ratings
+PASS the person's own sites: plain web sites only, no social apps, private addresses, paywalls or ones already asked -> budgetbytes.com,example-kitchen.com
+PASS a saved-from site is searched and rated like the rest; sites that are off aren't asked
+PASS rated: too few, too low, only a review count, and no rating are all left out -> {"few":"0 few","low":"0 low","reviews":"0 rating","none":"0 rating"}
+
+All discover tests passed

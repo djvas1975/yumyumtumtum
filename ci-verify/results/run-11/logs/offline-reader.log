@@ -1,0 +1,52 @@
+PASS website: recognized as a recipe
+PASS website: title decoded -> Best Birria Tacos & Consommé
+PASS website: photo from recipe data
+PASS website: times 30,180,210
+PASS website: servings 6 / 6 servings
+PASS website: ingredient groups with measurements -> ["## For the sauce","4 dried guajillo chiles","1 ½ cups beef broth low sodium","## For the beef","3 lb beef chuck roast"]
+PASS website: directions with sections
+PASS website: notes and substitutions -> ["Swap: use short rib instead of chuck.","Freezes well for 3 months."]
+PASS website: cookware from recipe data -> Dutch oven
+PASS website: nutrition
+PASS website: jump-to-recipe spot -> wprm-recipe-container-4821
+PASS website: meal type and cuisine -> Dinner / Mexican
+PASS website: author and site
+PASS second site shape: photo, time, servings
+PASS second site shape: steps -> ["Heat oil.","Add onion & cook."]
+PASS second site shape: anchor
+PASS tiktok: creator and cover photo
+PASS tiktok: title from caption -> Easy garlic parmesan wings
+PASS tiktok: ingredients from one-line caption -> ["2 lb wings","1 tbsp baking powder","4 tbsp butter","3 cloves garlic","1/2 cup parmesan"]
+PASS tiktok: steps -> ["Pat wings dry","Toss with baking powder","Air fry at 400 for 25 min","Toss in garlic butter and parm"]
+PASS instagram caption: title -> Tres leches cake that everyone asks for
+PASS instagram caption: ingredients -> ["1 cup flour","5 eggs","1 can evaporated milk","1 can sweetened condensed milk"]
+PASS instagram caption: steps -> ["Bake the sponge at 350°F for 25 min.","Poke holes and pour the milks over.","Chill overnight, top with whipped cream."]
+PASS instagram caption: tip kept as a note -> ["add cinnamon on top!"]
+PASS safety: private addresses refused
+PASS durations
+PASS WordPress post with only the card's markup: ingredients and steps -> [["12 oz elbow macaroni","8 large hard-boiled eggs chopped","1 cup mayonnaise"],["Cook the macaroni and drain.","Stir everything together in a large bowl."]]
+PASS and its cookware, notes, jump spot, site name and photo
+PASS WordPress post with its structured data (Yoast): the full recipe -> [2,2,85,12]
+PASS Tasty Recipes card markup -> [["2 cups flour","1 cup milk"],["Mix.","Bake."]]
+PASS a post with no recipe says so
+PASS refuses private addresses
+PASS POST from the app works and is allowed from the app's site
+PASS the browser's pre-check for the POST is answered
+PASS recipe video: a YouTube player
+PASS recipe video: a plain video file (Mediavine)
+PASS recipe video: Vimeo
+PASS recipe video: a script player or nothing gives none
+PASS the reader passes the video along
+PASS article video: a YouTube block in the post, not the sidebar's
+PASS article video: WP Rocket's lazy player
+PASS article video: lite-youtube
+PASS article video: a lazy-load link in the post
+PASS article video: a playlist is skipped
+PASS article video: the recipe card's own video wins over others in the post
+PASS article video: a channel link or a sidebar video is not the recipe's
+PASS article video: og:video
+PASS article video: Vimeo
+PASS the recipe's video linked by @id in Yoast's graph
+PASS the phone's WordPress read finds the video in the post too
+
+all passed
