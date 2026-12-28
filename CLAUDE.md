@@ -330,6 +330,22 @@ preview 3 notes below, which stay true otherwise:
   state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
 - **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
 
+## 3.0.0.8 (Dec 27-28, 2026; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.7
+Review: `qa/review/2026-12-27-preview7.md` on `ci-verify`. Every reproduction in it failed on 3.0.0.7, was fixed, and is kept in tests/books.test.js and
+tests/library-pages.playwright.js (a PDF written at exact coordinates by tests/lib/pdf.js, and a 400-page, 61 MB one).
+- **Set aside, never silently** (`furniture`): returns `off` = [{t, line, why, by}]; the reader adds page and x, y (`RD.off`), and the sheet, the form and Compare show it.
+  Instructions, warnings, foods, measures and temperatures always stay. A number needs two other pages to bear it out, three after an unfinished sentence. A number at the edge that isn't sure is asked about (`edge`).
+- **Instructions aren't ingredients** (`instr`, `DO`, `TWOWAY`, `TOIT`, `HOW`, `MUST`): "Toss with salt", "Do not reuse raw marinade" are asked about, never on the list. Truly two-way ones ("Warm corn tortillas") are asked about too.
+- **Layouts:** `cue` (numbered steps, or steps beside a "Directions" heading, in a short right column), `boxes` with names only a little bigger or in capitals,
+  sideways words kept on `SIDE` lines (a sentence or warning is asked about), `WIDE` gaps; flag `order` when step numbers don't run or a line looks like two columns.
+- **Part of this page** (`partHTML`, `partDraw`, `partText`): the person draws boxes on the page; only the words inside are read, in the order drawn.
+- **`whole`:** works from the page with only the rest of a recipe. Added by itself: the next number, a cut sentence. Added and flagged `pages`: a list or a last step that
+  stops, when there are no directions. Anything else is `maybe` and offered ("Add page 7").
+- **Said before the list** (`NEEDED`): "should rest", "is soaked overnight", "if the dough is sticky" must be placed by the person.
+- **Numbers:** "11/2 cups" stays as printed and is flagged; raised or smaller figures on the page do show 1 1/2. `squash` keeps what's inside numbers (1.5 is never 15).
+- **Tap targets:** the layout pass's last ones (stars, Swap, Change, sort, chips) are 44 px; its probes follow 3.0.
+- **Lesson:** check rule changes against real books old version vs new. Five of Dave's books (932 recipes, read only) caught lists cut at the page's end that no made-up book had.
+
 ## 3.0.0.7 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): Dave's own cookbooks
 Dave connected Google Drive, so ten of his real cookbooks (5 EPUB, 5 PDF, about 1,200 recipes) went through lib/books.js page by page, read only.
 **Their titles, files and text never go in this public repo**; every test line is made up. What they taught it, all general rules:
