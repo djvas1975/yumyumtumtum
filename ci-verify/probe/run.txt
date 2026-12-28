@@ -1,2 +1,2 @@
-which devices to try, on the last line
+which devices to try, on the last line (2)
 emu-phone-light

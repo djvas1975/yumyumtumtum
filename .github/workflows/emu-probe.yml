@@ -14,13 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: c
-        run: node -p "'commit=' + require('./qa/candidate.json').commit + '\nversion=' + require('./qa/candidate.json').version" >> "$GITHUB_OUTPUT"
+        run: |
+          node -p "const c = require('./qa/candidate.json'); 'commit=' + c.commit + '\nversion=' + c.version" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with: { ref: '${{ steps.c.outputs.commit }}', path: candidate, persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm install --no-save --no-package-lock playwright@1.63.0
-      - run: sed -i "s/finger: pg => adbFinger(pg, sh) };/finger: pg => adbFinger(pg, sh), only: process.env.QA_TESTS ? process.env.QA_TESTS.split(',') : null };/" qa/run-android.cjs
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
