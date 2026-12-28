@@ -1,0 +1,21 @@
+PASS phone: a cover drawn with a size shows whole and fills the screen -> {"w":324,"h":432,"W":360,"H":588,"tag":"img","l":18,"t":14}
+PASS phone: a cover drawn without one shows whole and fills the screen -> {"w":324,"h":432,"W":360,"H":588,"tag":"img","l":18,"t":14}
+PASS phone: Convert on the cover says to turn to a recipe, and promises nothing it has no button for
+PASS phone: the paragraph about the dish is in the notes, word for word, and the card says so
+PASS phone: its place is "about 70% into the book", not Start
+PASS phone: no link box, and the whole recipe shows without scrolling inside a box -> 0,0,0
+PASS phone: Leave out takes it back out of the notes
+PASS phone: it saves
+PASS phone: "Preheat the oven…" above the list is still asked about -> [["step",""]]
+PASS tablet: a cover drawn with a size shows whole and fills the screen -> {"w":600,"h":800,"W":800,"H":1140,"tag":"img","l":100,"t":32}
+PASS tablet: a cover drawn without one shows whole and fills the screen -> {"w":600,"h":800,"W":800,"H":1140,"tag":"img","l":100,"t":32}
+PASS tablet: Convert on the cover says to turn to a recipe, and promises nothing it has no button for
+PASS tablet: the paragraph about the dish is in the notes, word for word, and the card says so
+PASS tablet: its place is "about 70% into the book", not Start
+PASS tablet: no link box, and the whole recipe shows without scrolling inside a box -> 0,0,0
+PASS tablet: Leave out takes it back out of the notes
+PASS tablet: it saves
+PASS tablet: "Preheat the oven…" above the list is still asked about -> [["step",""]]
+PASS no page errors 
+
+all 19 passed

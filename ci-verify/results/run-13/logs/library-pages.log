@@ -1,0 +1,38 @@
+PASS two short steps in the right column
+PASS two small recipes, one over the other, keep their own directions
+PASS the header and the page number are set aside
+PASS and shown
+PASS with where they are on the page -> [{"p":1,"t":"Made Up Suppers","why":"heading","line":0,"by":[-1,1,2],"x":220,"y":24},{"p":1,"t":"12","why":"number","line":22,"by":[-1,1,2],"x":300,"y":770}]
+PASS only foods in the list
+PASS both are asked about
+PASS the form asks
+PASS and says what was set aside
+PASS it doesn't save yet
+PASS saved where the person said
+PASS a recipe over two pages, from its first page
+PASS and it says so
+PASS and from the page with only the rest of it
+PASS said there too
+PASS raised small figures are one and a half, and the next page's words aren't added
+PASS the next page is offered
+PASS and added when the person says so
+PASS Part of this page starts with the page, not with an error
+PASS a box around the left recipe reads only that one
+PASS the box can be removed
+PASS two boxes
+PASS the list from one box and the directions from another
+PASS nothing is wider than the screen
+PASS two boxes that overlap give each line once
+PASS a touch the phone takes back leaves no box
+PASS turned sideways, the boxes stay on their words
+PASS a list, and its directions on the next page
+PASS the page YumYum added is named
+PASS still said after the person adds one more
+PASS the form shows which pages, and asks about the line
+PASS it doesn't save until the added page is checked
+PASS then it does, with the line where the person put it
+PASS the big file is 61 MB
+PASS a recipe on page 381 of 400 converts (0 s with adding the file)
+PASS no errors
+
+all passed

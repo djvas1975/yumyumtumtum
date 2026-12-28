@@ -1,0 +1,10 @@
+PASS the tablet gets the shelf
+PASS and says which books aren't on it, and which are in OneDrive
+PASS both places and both bookmarks are kept
+PASS the same book read on both: the later place wins
+PASS a removed bookmark stays removed
+PASS a device still on 2.8.1 keeps the shelf as it is and still syncs
+PASS a recipe from a book keeps its book and page through an edit on the older app
+PASS only small notes go up, never a book (3099 bytes in all)
+PASS no page errors 
+all passed

@@ -1,0 +1,10 @@
+PASS Search opens on My Yums
+PASS My Yums: 2 of your recipes, the count on the switch
+PASS New ideas: the recipe sites searched for the same words, the switch on top -> {"route":"discover","key":"q:pozole","dq":"pozole","on":"New ideas"}
+PASS it asked Discover for "pozole"
+PASS back to My Yums with the same words and results
+PASS with nothing typed, New ideas asks for words first
+PASS My Yums is unchanged: results (Carne Asada Tacos and the example Birria Tacos) and the Find new row -> {"n":"2 recipes","find":"<button class=\"addrow findmore\" data-dfind=\"tacos\"><svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"></circle><path d=\"M3
+PASS no page errors
+
+all passed
