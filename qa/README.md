@@ -58,3 +58,15 @@ The live self-check then runs the checklist on the previous build, which must fa
 1. Add `qa/<app>/checklist.cjs`. It exports `checklist(ctx)`, `makeApi()` and `TESTS` (stable ids), with `network` as the first test, like `yumyum/`.
 2. Add the app's candidate file with its required devices, tests and evidence.
 3. The drivers, report, scan and self-tests are shared.
+
+## The book tester (added Dec 27, 2026)
+
+`node qa/run-books.cjs <candidate> <evidence>` does what a person testing a cookbook does: adds the book, checks the cover, converts every recipe, compares it with
+the answer key, saves it, reads the saved page back, then uses the shopping list and cooking mode.
+
+- `qa/books/make.cjs`: ten made-up cookbooks (7 EPUB and 3 PDF layouts). To cover a new problem, add a recipe or a layout here.
+- `qa/books/judge.cjs`: each part is right, asked (YumYum wasn't sure and said so) or WRONG. One WRONG fails the book.
+- `-new` books have new numbers every run; `real-` books are public-domain cookbooks fetched on GitHub, checked by rules. Both are advisory.
+- It must fail 3.0.0.5, where Dave found the first problems by hand. `node qa/selftest/books.test.cjs` checks the judge itself.
+- Every phone, tablet and the Android emulator also run one book (`cookbook`).
+- It can't reach Dave's own books, his phone's file picker, or a layout nobody has made yet.

@@ -6,7 +6,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
 const { startServer, recorder, identity, H, assert } = require('./lib/harness.cjs');
-const { checklist, makeApi } = require('./yumyum/checklist.cjs');
+const { MADE, checklist, makeApi } = require('./yumyum/checklist.cjs');
 
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/sim');
 const page = fs.readFileSync(path.join(root, 'index.html')), sha = H.sha256(page);
@@ -20,7 +20,7 @@ const ONLY = process.env.QA_DEVICES ? process.env.QA_DEVICES.split(',') : null;
 (async () => {
   const rec = recorder({ app: 'yumyum', layer: 'simulated', out, meta: { ...identity(sha, version), browser: 'desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung', input: 'taps are simulated pointer input at the element\'s position, not a finger' } });
   const { api, st } = makeApi();
-  const srv = await startServer({ page, api, secure: true, root });
+  const srv = await startServer({ page, api, secure: true, root , books: MADE });
   const refused = new Set();
   let browser;
   try {

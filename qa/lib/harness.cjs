@@ -12,7 +12,7 @@ const crypto = require('node:crypto'), assert = require('node:assert/strict'), {
 
 // a loopback server for the app's own page and pretend API answers. https uses a throwaway self-signed certificate.
 // root: the candidate's folder, for the files the Library's reader loads (vendor/) and the made-up test books (/qa-books/)
-async function startServer({ page, api, secure = true, port = 0, root = '' }) {
+async function startServer({ page, api, secure = true, port = 0, root = '', books = {} }) {
   let certDir = null, srv;
   const handler = (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
@@ -22,6 +22,7 @@ async function startServer({ page, api, secure = true, port = 0, root = '' }) {
       return;
     }
     if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(page); }
+    const mk = u.pathname.startsWith('/qa-books/') && books[u.pathname.slice(10)]; if (mk) { res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); return res.end(mk); }
     const m = root && u.pathname.match(/^\/(vendor|qa-books)\/([\w@.\/-]+)$/);
     if (m && !m[2].includes('..')) {
       const f = path.join(root, m[1] === 'vendor' ? 'vendor' : 'tests/fixtures/books', m[2]), t = { mjs: 'text/javascript', js: 'text/javascript', wasm: 'application/wasm' }[f.split('.').pop()] || 'application/octet-stream';
@@ -54,7 +55,7 @@ function recorder({ app, layer, out, meta }) {
   const failed = new Set();
   let cur = null;
   const mark = m => { if (!cur) return; for (const [k, v] of Object.entries(m)) (cur[k] = cur[k] || []).push(v); };
-  const entry = (dev, id, name, status, more) => {
+  const entry = (dev, id, name, status, more, cur) => { // cur: the test's own marks (books run a few at a time)
     const e = { device: dev, id, name, status, ...more };
     if (cur && cur.direct) { e.input = 'direct'; e.directTaps = cur.direct; }
     result.tests.push(e); return e;
@@ -62,17 +63,17 @@ function recorder({ app, layer, out, meta }) {
   async function run(dev, page, id, name, fn, needs = []) {
     const miss = needs.filter(n => failed.has(dev + '|' + n));
     if (miss.length) { failed.add(dev + '|' + id); entry(dev, id, name, 'BLOCKED', { error: 'needs: ' + miss.join(', ') }); console.error('BLOCKED', dev, id); return false; }
-    const t0 = Date.now(); cur = {};
-    try { await fn(); entry(dev, id, name, 'PASS', { ms: Date.now() - t0 }); console.log('PASS', dev, id, cur.direct ? '(functional: direct tap)' : ''); return true; }
+    const t0 = Date.now(), mine = cur = {};
+    try { await fn(); entry(dev, id, name, 'PASS', { ms: Date.now() - t0 }, mine); console.log('PASS', dev, id, mine.direct ? '(functional: direct tap)' : ''); return true; }
     catch (e) {
       failed.add(dev + '|' + id);
       const shot = (dev + '-FAIL-' + id).replace(/[^a-z0-9.-]+/gi, '-').slice(0, 70) + '.png';
       let kept = false;
       if (page) kept = await page.screenshot({ path: path.join(out, shot), fullPage: true }).then(() => true, () => false);
-      entry(dev, id, name, 'FAIL', { error: String(e && e.stack || e).slice(0, 1500), screenshot: kept ? shot : null, ms: Date.now() - t0 });
+      entry(dev, id, name, 'FAIL', { error: String(e && e.stack || e).slice(0, 1500), screenshot: kept ? shot : null, ms: Date.now() - t0 }, mine);
       console.error('FAIL', dev, id, String(e).split('\n')[0]);
       return false;
-    } finally { cur = null; }
+    } finally { if (cur === mine) cur = null; }
   }
   function finish(extra) {
     Object.assign(result, extra || {});

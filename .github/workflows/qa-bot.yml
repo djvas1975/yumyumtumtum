@@ -1,7 +1,8 @@
 name: qa-bot
 # The shared QA bot (ChatGPT's v1.0, extended by Claude). Runs an app's release checklist on GitHub's free machines in
-# two layers, each reported separately:
+# three layers, each reported separately:
 #   simulated  desktop Chromium at phone and tablet sizes (fast, exact, not Android)
+#   books      whole made-up cookbooks with an answer key, every recipe converted, saved, shopped and cooked
 #   emulator   Chrome for Android on an Android emulator (real Android Chrome, print screen, rotation, dark theme)
 # The verdict is strict (qa/report.cjs): right build, every required device and test, approved NOT RUN only, evidence
 # present, network isolation verified first, and the self-check must catch the previous build. Nothing is suppressed:
@@ -29,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: The bot's own self-tests (bad results must be refused)
-        run: node qa/selftest/bot.test.cjs
+        run: node qa/selftest/bot.test.cjs && node qa/selftest/books.test.cjs
 
   prep:
     needs: selftest
@@ -122,6 +123,58 @@ jobs:
         if: always()
         with: { name: qa-simulated, path: qa-evidence/, retention-days: 30, if-no-files-found: error }
 
+  books:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CANDIDATE_SHA: ${{ needs.prep.outputs.commit }}
+      CANDIDATE_TREE: ${{ needs.prep.outputs.tree }}
+      EXPECTED_INDEX_SHA256: ${{ needs.prep.outputs.sha }}
+      EXPECT_VERSION: ${{ needs.prep.outputs.version }}
+      QA_RUN_ID: ${{ github.run_id }}
+      QA_SEED: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.prep.outputs.commit }}', path: candidate, persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Check the candidate is exactly the frozen one
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          echo "$EXPECTED_INDEX_SHA256  candidate/index.html" | sha256sum --check
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@$PW_VERSION
+          npx playwright install --with-deps chromium
+      - uses: actions/cache@v4
+        with: { path: real-books, key: real-books-v1 }
+      - name: Two real public-domain cookbooks from Project Gutenberg (fetched once, then kept in the cache; never committed)
+        continue-on-error: true
+        run: |
+          mkdir -p real-books; cd real-books
+          for b in boston:65061 chinese:74369; do n=${b%%:*}; i=${b##*:}
+            test -s $n.epub || { curl -fsSL --retry 2 -o $n.epub "https://www.gutenberg.org/ebooks/$i.epub.noimages" || rm -f $n.epub; sleep 5; }
+            test -s $n.epub && unzip -tq $n.epub || rm -f $n.epub
+          done; ls -l
+      - name: Block the live app, the API and Gemini on this machine
+        run: |
+          H='yumyumtumtum.vercel.app yumyumtumtum-yumyumtumtum.vercel.app yumyumtumtum-git-main-yumyumtumtum.vercel.app djvas1975.github.io generativelanguage.googleapis.com'
+          printf '\n127.0.0.1 %s\n::1 %s\n' "$H" "$H" | sudo tee -a /etc/hosts
+      - name: Whole cookbooks, every recipe
+        run: QA_REAL=real-books node qa/run-books.cjs candidate qa-evidence/books
+      - name: The book tester on the build with known problems (it must fail)
+        if: always()
+        run: |
+          mkdir -p prev && C=$(node -p "require('./qa/candidate.json').bookcheck.commit") && git -C candidate archive $C index.html vendor | tar x -C prev
+          CANDIDATE_SHA=$C EXPECTED_INDEX_SHA256= EXPECT_VERSION=$(node -p "require('./qa/candidate.json').bookcheck.version") QA_SEED=0 QA_BOOKS=$(node -p "require('./qa/candidate.json').bookcheck.books.join()") node qa/run-books.cjs prev qa-evidence/bookcheck || true
+          test -s qa-evidence/bookcheck/results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qa-books, path: qa-evidence/, retention-days: 30, if-no-files-found: error }
+
   emulator:
     needs: prep
     runs-on: ubuntu-latest
@@ -166,7 +219,7 @@ jobs:
         with: { name: qa-emulator, path: qa-evidence/, retention-days: 30, if-no-files-found: error }
 
   report:
-    needs: [prep, simulated, emulator]
+    needs: [prep, simulated, emulator, books]
     if: always() && needs.prep.result == 'success'
     runs-on: ubuntu-latest
     permissions:
@@ -185,8 +238,8 @@ jobs:
           mkdir -p "$d"
           set +e
           node qa/report.cjs --candidate qa/candidate.json --out "$d" \
-            --layer simulated=dl/qa-simulated/simulated/results.json --layer emulator=dl/qa-emulator/emulator/results.json \
-            --evidence simulated=dl/qa-simulated/simulated --evidence emulator=dl/qa-emulator/emulator \
+            --layer simulated=dl/qa-simulated/simulated/results.json --layer emulator=dl/qa-emulator/emulator/results.json --layer books=dl/qa-books/books/results.json \
+            --evidence simulated=dl/qa-simulated/simulated --evidence emulator=dl/qa-emulator/emulator --evidence books=dl/qa-books/books --bookcheck dl/qa-books/bookcheck/results.json \
             --selfcheck dl/qa-simulated/selfcheck/results.json --widths dl/qa-simulated/widths.json \
             --run-id ${{ github.run_id }} --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           code=$?
@@ -194,9 +247,10 @@ jobs:
           test $code -le 1 || { echo "the report generator itself failed (exit $code)"; exit 1; }
           echo "code=$code" >> "$GITHUB_OUTPUT"
           # keep only small files in the repo: results, verdict, bug reports, and screenshots of failures and refused taps
-          for L in simulated emulator selfcheck; do
+          for L in simulated emulator selfcheck books bookcheck; do
             if [ -f dl/qa-*/$L/results.json ]; then mkdir -p "$d/$L"; cp dl/qa-*/$L/results.json "$d/$L/"; cp dl/qa-*/$L/*FAIL*.png dl/qa-*/$L/NOTE-*.png "$d/$L/" 2>/dev/null || true; fi
           done
+          [ -f dl/qa-books/books/recipes.json ] && cp dl/qa-books/books/recipes.json dl/qa-books/books/*WRONG*.png "$d/books/" 2>/dev/null || true
           [ -f dl/qa-simulated/widths.json ] && cp dl/qa-simulated/widths.json "$d/" || true
           cat "$d/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Refuse to publish anything secret or personal

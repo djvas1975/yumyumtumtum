@@ -47,7 +47,7 @@ function evaluate(cfg, input) {
   const layerOut = {};
   for (const [layer, spec] of Object.entries(layersCfg)) {
     const L = input.layers && input.layers[layer];
-    const lo = layerOut[layer] = { label: spec.label || layer, ran: !!L, summary: null, devices: {}, meta: L && L.meta || {}, notes: (L && L.notes) || [] };
+    const lo = layerOut[layer] = { label: spec.label || layer, ran: !!L, summary: null, devices: {}, meta: L && L.meta || {}, notes: (L && L.notes) || [], recipes: L && L.recipes || null };
     if (!L) { P('no results for this layer', layer, input.layerErrors && input.layerErrors[layer] || 'results file missing'); continue; }
     if (L.app !== cfg.app) P('results are for another app', layer, String(L.app));
     if (L.layer !== layer) P('results are for another layer', layer, String(L.layer));
@@ -118,6 +118,14 @@ function evaluate(cfg, input) {
       }
     }
   }
+  // the book tester must catch the build Dave found the problems in
+  const bc = cfg.bookcheck;
+  if (bc) {
+    const S = input.bookcheck;
+    if (!S) P('book self-check results missing', 'bookcheck');
+    else { if ((S.meta || {}).version !== bc.version || (S.meta || {}).commit !== bc.commit) P('book self-check ran on the wrong build', 'bookcheck', (S.meta || {}).version + ' ' + (S.meta || {}).commit);
+      for (const dev of bc.books || []) for (const id of bc.mustFail || []) { const t = (S.tests || []).find(x => x.device === dev && x.id === id); if (!t || t.status !== 'FAIL') P('the book tester did not catch the build with known problems', 'bookcheck/' + dev + '/' + id, t ? 'status ' + t.status : 'not run'); } }
+  }
   // reused results must be for the same commit
   for (const r of cfg.reused || []) if (r.commit !== cfg.commit) P('reused results are for another commit', 'reused: ' + r.what, String(r.commit));
   if (!(cfg.physicalOnly || []).length) notes.push('the candidate file lists no physical-only checks');
@@ -152,12 +160,14 @@ function render(cfg, v, input) {
     md += '| ' + cell(lo.label) + ' | ' + (!lo.ran ? 'did not run' : bad ? 'NOT PASSED' : 'PASS') + ' | ' + (s ? 'required: ' + fmt(s) + (lo.advisorySummary ? '; advisory: ' + fmt(lo.advisorySummary) : '') : '') + ' |\n';
   }
   if (cfg.selfcheck) md += '| Self-check on ' + cfg.selfcheck.version + ' (must fail) | ' + (v.problems.some(p => p.where.startsWith('selfcheck')) ? 'NOT PASSED' : 'PASS') + ' | ' + (input.selfcheck ? JSON.stringify(input.selfcheck.summary) : 'no results') + ' |\n';
+  if (cfg.bookcheck) md += '| Book tester on ' + cfg.bookcheck.version + ' (must fail) | ' + (v.problems.some(p => p.where.startsWith('bookcheck')) ? 'NOT PASSED' : 'PASS') + ' | ' + (input.bookcheck ? JSON.stringify(input.bookcheck.summary) : 'no results') + ' |\n';
   md += '| Physical Samsung | not tested by the bot | see the last section |\n\n';
   if (input.widths) md += widthsTable(input.widths, cfg);
   for (const [layer, lo] of Object.entries(v.layers)) {
     if (!lo.ran) continue;
     md += '## ' + lo.label + '\n\n';
     for (const [k, val] of Object.entries(lo.meta)) md += '- ' + k + ': ' + cell(val) + '\n';
+    if (lo.recipes) md += '\n**' + lo.recipes.converted + ' recipes converted: ' + lo.recipes.right + ' right with no questions, ' + lo.recipes.asked + ' where YumYum asked about a line, ' + lo.recipes.wrong + ' wrong.**\n';
     if (lo.notes.length) md += '\n**Notes** (not failures):\n' + lo.notes.map(n => '- ' + cell(n)).join('\n') + '\n';
     md += '\n| Device | Test | Result |\n|---|---|---|\n';
     for (const [dev, d] of Object.entries(lo.devices)) for (const t of d.tests) md += '| ' + dev + (d.advisory ? ' (advisory)' : '') + ' | ' + t.id + ': ' + cell(t.name) + ' | ' + t.status + (t.status === 'PASS' && t.input === 'direct' ? ' (functional only)' : '') + (t.status !== 'PASS' && t.error ? ': ' + cell(firstLine(t.error)).slice(0, 160) : '') + ' |\n';
@@ -184,6 +194,7 @@ function bugs(cfg, v, input) {
     md += '## BUG-' + (input.runId || 'local') + '-' + String(i + 1).padStart(2, '0') + ' [' + b.kind + '] ' + b.what + '\n\n- Where: ' + b.where + '\n';
     if (b.detail) md += '- Detail: ' + cell(b.detail) + '\n';
     if (layer === 'simulated' && dev) md += '- Reproduce: `QA_DEVICES=' + dev + ' node qa/run-sim.cjs <candidate folder> qa-evidence/simulated`\n';
+    if (layer === 'books' && dev) md += '- Reproduce: `QA_BOOKS=' + dev + ' node qa/run-books.cjs <candidate folder> qa-evidence/books` (every recipe\'s result: recipes.json)\n';
     if (layer === 'emulator') md += '- Reproduce: the emulator job in .github/workflows/qa-bot.yml (run-android.cjs)\n';
     md += '\n';
   });
@@ -203,6 +214,7 @@ function main(argv) {
   const cfg = readJson(a.candidate);
   const input = { layers: {}, layerErrors: {}, evidence: a.evidence, runId: a.runId, runUrl: a.runUrl };
   for (const [n, f] of Object.entries(a.layers)) { try { input.layers[n] = readJson(f); } catch (e) { input.layerErrors[n] = (e.code === 'ENOENT' ? 'no file at ' : 'unreadable: ') + f; } }
+  if (a.bookcheck) { try { input.bookcheck = readJson(a.bookcheck); } catch (e) {} }
   if (a.selfcheck) { try { input.selfcheck = readJson(a.selfcheck); } catch (e) { input.selfcheckError = 'no readable file at ' + a.selfcheck; } }
   if (a.widths) { try { input.widths = readJson(a.widths); } catch (e) { input.widths = null; } }
   const v = evaluate(cfg, input);

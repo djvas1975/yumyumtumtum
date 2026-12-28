@@ -8,7 +8,7 @@
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const { _android } = require('playwright');
 const { startServer, recorder, identity, netProbe, H, assert } = require('./lib/harness.cjs');
-const { checklist, makeApi } = require('./yumyum/checklist.cjs');
+const { MADE, checklist, makeApi } = require('./yumyum/checklist.cjs');
 
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/emulator');
 const page = fs.readFileSync(path.join(root, 'index.html')), sha = H.sha256(page);
@@ -57,7 +57,7 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
   const rec = recorder({ app: 'yumyum', layer: 'emulator', out, meta: { ...identity(sha, version), input: 'taps are input sent through Chrome\'s DevTools protocol at the element\'s position, not a finger' } });
   const { api, st } = makeApi();
   // https, like the real app (the screenshot and Gemini features need it); Chrome is told to accept the test certificate
-  const srv = await startServer({ page, api, secure: true, port: PORT, root });
+  const srv = await startServer({ page, api, secure: true, port: PORT, root , books: MADE });
   const URL0 = 'https://localhost:' + PORT + '/';
   let ctxB = null, device = null;
   try {

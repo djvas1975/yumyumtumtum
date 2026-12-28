@@ -6,6 +6,11 @@
 const path = require('node:path');
 const { H, assert, netProbe } = require('../lib/harness.cjs');
 
+// a made-up cookbook laid out like the first real one Dave opened (plain paragraphs, bold headings with colons, a cover that is
+// a picture inside a drawing), with its answer key
+const BOOK = require('../books/make.cjs').epub('epub-paragraphs', 0), { judge, n: same } = require('../books/judge.cjs'), person = require('../books/person.cjs');
+const MADE = { 'made.epub': BOOK.bytes };
+
 const COOKIES = `Test Spice Cookies
 Ingredients
 1/32 tsp cayenne
@@ -112,6 +117,7 @@ const TESTS = {
   weight: 'Weight mode: exact, the recipe\'s own, and as written; grams and ounces; nothing saved changes (3.0)',
   discover: 'Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)',
   library: 'Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can\'t run anything (3.0)',
+  cookbook: 'A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
   gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
   mefits: 'Me page fits the screen width',
@@ -211,6 +217,18 @@ async function checklist(ctx) {
     const bad = await p.evaluate(() => { const d = document.querySelector('.rd-flow').contentDocument; return { ran: window.__pwn, tags: d.querySelectorAll('script,iframe,form,object,embed,[href],[onclick],[onerror],[onload]').length, sandbox: document.querySelector('.rd-flow').getAttribute('sandbox') }; }); assert.deepEqual(bad, { ran: undefined, tags: 0, sandbox: 'allow-same-origin' });
     await p.locator('.rd-top [data-act="back"]').click(); await tab(p, 'home');
   }, ['preview']);
+  if (ctx.only3) await R('cookbook', async () => {
+    const me = person(p, BOOK, out, dev); await me.shelf();
+    await p.evaluate(() => { window.__qaBooks = ['made.epub']; const real = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.id !== 'bkfile' || !window.__qaBooks) return real.call(this); const i = this, l = window.__qaBooks; window.__qaBooks = null; (async () => { const d = new DataTransfer(); for (const n of l) d.items.add(new File([await (await fetch('/qa-books/' + n)).blob()], n)); i.files = d.files; i.dispatchEvent(new Event('change')); })(); }; });
+    await p.locator('[data-act="bkadd"]').filter({ visible: true }).first().click(); await p.locator('[data-act="bkpick"]').click(); await p.locator('#shelf .bk-go').filter({ hasText: BOOK.title }).first().waitFor({ timeout: 60000 }); await p.locator('.bkbusy').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+    await me.openBook(); await me.goTo(0, 1); const m = await p.evaluate(() => { const f = document.querySelector('.rd-flow'), r = f.contentDocument.querySelector('img,svg').getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, W: f.clientWidth, H: f.clientHeight }; });
+    assert.ok(Math.abs(m.w / m.h - 0.75) < 0.03 && m.l >= -1 && m.l + m.w <= m.W + 1 && m.h <= m.H + 1, 'the cover is cut off: ' + JSON.stringify(m)); await me.shot('cookbook-cover');
+    const all = BOOK.where.length + 2, wrong = [];
+    for (const k of [0, 4]) { const w = BOOK.where[k], r = w.recipes[0]; if (!(await p.locator('[data-act="rdconvert"]').count())) await me.openBook(); await me.goTo(w.at, all); await me.convert(); await p.locator('#sheet [data-act="cvuse"]').first().click({ timeout: 30000 }); await p.locator('#f-book').waitFor(); await p.waitForTimeout(100);
+      judge(r, await me.form(), BOOK.o).wrong.forEach(x => wrong.push(r.title + ': ' + x)); const f = await me.save(), s = await me.saved(); assert.deepEqual(s.ing.map(same), f.ing.map(same), 'saved ingredients'); assert.deepEqual(s.steps.map(same), f.steps.map(same), 'saved directions'); await H.noOverflow(p);
+      if (!k) { await me.shot('cookbook-saved'); await me.extras(f); assert.equal(me.ex.list, 'ok', 'shopping list: ' + me.ex.list); assert.equal(me.ex.cook, 'ok', 'cooking mode: ' + me.ex.cook); } }
+    assert.deepEqual(wrong, []); await tab(p, 'home');
+  }, ['library']);
   await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');
     const cards = [['Thawing meat and poultry safely', /^(?=[\s\S]*40°F \(4°C\) or below)(?=[\s\S]*one exception is a slow cooker)/i], ['Slow cooker food safety', /165°F[\s\S]*140°F/], ['Instant Pot says', /fully depressurized/i]];
@@ -295,4 +313,4 @@ const PHYSICAL_ONLY = [
   'Your tablet\'s own screen and One UI settings (font size, display zoom)',
 ];
 
-module.exports = { checklist, makeApi, PHYSICAL_ONLY, TESTS, COOKIES, CHILI };
+module.exports = { MADE, checklist, makeApi, PHYSICAL_ONLY, TESTS, COOKIES, CHILI };
