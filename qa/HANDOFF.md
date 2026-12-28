@@ -27,6 +27,8 @@ Dave connected Google Drive, so the converter was run on ten of his own cookbook
 - **Worst things found, all silent in 3.0.0.6:** foods with no amount at the end of a list became step 1 (109 of 389 recipes in one book); a wrapped line with a time in it ("cover and cook 10 minutes") was dropped from the directions; two boxed recipes on a magazine page swapped directions; nutrition tables became recipes.
 - **New:** recipes that run over onto the next page are read whole; running headers and page numbers are known by the pages around them.
 - **Bot:** three new layouts (`epub-one-line`, `pdf-boxes`, `pdf-over-page`) and two new recipes. 3.0.0.6 gets 22 of 24 wrong on two of them, and must fail.
+- **Results:** bot `qa-results/run-20` PASS; full regression `results/run-10` PASS (34 of 34 offline, 36 of 36 browser). The run-19 advisory (cooking mode on real-boston) passed this time; its cause was never found.
+- **Open, advisory:** on the Android emulator at 130% zoom, the bot's cookbook check says cooking mode's steps weren't the recipe's. The other emulator devices and the simulated 130% phone pass. Cause not found yet.
 - **Not proven:** the real books have no answer key. They were checked with rules (nothing invented, nothing lost, suspicious lines counted) and by reading about 30 recipes. Files over 10 MB couldn't be fetched. Dave's phone hasn't run this build.
 - **Please challenge:** `furniture` (what it may remove), `whole` (reading one page further), `boxes` and `few` in `pageText`, and `foody`/`runsOn` (a food taken for a step or the reverse). Paragraphs above a list now go to the notes with a flag unless they hold something to do; is that still safe enough?
 
