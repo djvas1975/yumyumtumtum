@@ -330,6 +330,19 @@ preview 3 notes below, which stay true otherwise:
   state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
 - **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
 
+## 3.0.0.7 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): Dave's own cookbooks
+Dave connected Google Drive, so ten of his real cookbooks (5 EPUB, 5 PDF, about 1,200 recipes) went through lib/books.js page by page, read only.
+**Their titles, files and text never go in this public repo**; every test line is made up. What they taught it, all general rules:
+- Foods with no amount at the end of a list (`foody`, `runsOn`) stay in the list; they used to become step 1 (109 of 389 recipes in one book).
+- `timeLine`: a wrapped line like "onion; cover and cook 10 minutes" was taken for a cooking time and **dropped from the directions**.
+- Tables and rows (`rows`, `ROW`, `META`, `BARE`): nutrition set in pieces, "Start to Finish: 30 minutes • Oven • Makes"; "11/2 lbs" is 1 1/2; `goesOn`, `MEAS` join broken ingredients.
+- PDF pages (`pageText`): `boxes` (recipes in boxes one over another), columns inside columns (`inside`), short lists in two columns (`pairs`), short right columns (`few`),
+  small raised fraction figures, words up the side, paragraph ends (`ended`), headings in slightly bigger type.
+- `furniture(text, near, at)`: running headers and page numbers, known by the pages around them. Never anything with a food, measure or serving word (it once took "4 egg yolks" for a page number).
+- `whole(page, s, e)`: Convert on one PDF page also reads the page before or after when the recipe runs over, and says so.
+- The book's words over a list go to the notes with a flag; anything that could be something to do is still asked about.
+- A damaged PDF page says so. Not solved: some magazine and reference pages still need a look; the form always shows the page beside the recipe.
+
 ## 3.0.0.6 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): the bot tests whole cookbooks
 Dave: "Have the bot run these tests and if not capable, rebuild bot". On `ci-verify`: `qa/books/make.cjs` (made-up cookbooks with an answer key, 7 EPUB and
 3 PDF layouts, numbers that change with a seed), `judge.cjs` (right / asked / WRONG), `person.cjs` (the steps), `qa/run-books.cjs` (the `books` layer), and a

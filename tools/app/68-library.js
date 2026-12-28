@@ -121,7 +121,7 @@ async function addFiles(files, od){
       if (!await roomFor(j.f.size)) throw new Error('This device doesn\'t have room for it (' + mb(j.f.size) + ').');
       const id = await bookId(j.f), file = j.pics ? {pics:j.pics.map(p => p.slice(0, p.size, p.type || 'image/jpeg'))} : j.f, had = bookOf(id);
       let bk = null, info = {};
-      try { bk = await openEngine(j.k, file); info = {t:(bk.title || '').slice(0, 160), a:(bk.author || '').slice(0, 120), n:bk.n}; const c = await coverOf(bk); if (c) { await LDB.put('covers', c, id); const o = LIB.covers.get(id); if (o) URL.revokeObjectURL(o); LIB.covers.set(id, URL.createObjectURL(c)); } }
+      try { bk = await openEngine(j.k, file); info = {t:(bk.title || '').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, '\'').replace(/&quot;/g, '"').slice(0, 160), a:(bk.author || '').slice(0, 120), n:bk.n}; const c = await coverOf(bk); if (c) { await LDB.put('covers', c, id); const o = LIB.covers.get(id); if (o) URL.revokeObjectURL(o); LIB.covers.set(id, URL.createObjectURL(c)); } }
       finally { if (bk) bk.close(); }
       await LDB.put('files', file, id); LIB.have.add(id);
       if (!had) putBook(id, Object.assign({k:j.k, z:j.f.size, add:Date.now(), c:[], f:false, mg:isMag(j.name + ' ' + (info.t || '')) ? 1 : 0}, info, {t:info.t || YBook.titleFrom(j.name), od:od || null, fn:String(j.name).slice(0, 160)}));

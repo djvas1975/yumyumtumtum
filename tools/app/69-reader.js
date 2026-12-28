@@ -183,7 +183,7 @@ async function openPdf(file){
   return {mode:'pages', pdf:true, n:d.numPages, title:/[a-z]{3}/i.test(info.Title || '') && !/^(?:untitled|microsoft word|.*\.(?:indd|docx?|qxd|pdf))/i.test(info.Title) ? String(info.Title).trim() : '', author:String(info.Author || '').trim(),
     size:async i => { const v = await box(i); return {w:v.width, h:v.height}; }, canvas:canvasOf, cover:async () => { const v = await box(0); return canvasOf(0, 360 / v.width); },
     toc:async () => { if (toc) return toc; toc = []; const walk = async (l, dp) => { for (const x of l || []) { if (toc.length > 1500) return; let i = -1; try { const ds = typeof x.dest === 'string' ? await d.getDestination(x.dest) : x.dest; if (ds && ds[0] != null) i = typeof ds[0] === 'object' ? await d.getPageIndex(ds[0]) : ds[0]; } catch (e) {} if (i >= 0) toc.push({t:x.title, s:i, d:dp}); await walk(x.items, dp + 1); } }; try { await walk(await d.getOutline(), 0); } catch (e) {} return toc; },
-    text:async i => { const p = await pg(i), v = p.getViewport({scale:1}), t = await p.getTextContent(); return YBook.pageText(t.items.filter(x => x.str).map(x => { const m = L.Util.transform(v.transform, x.transform), h = Math.hypot(m[2], m[3]); return {s:x.str, x:m[4], y:m[5], w:x.width, h:h}; })); },
+    text:async i => { const p = await pg(i), v = p.getViewport({scale:1}), t = await p.getTextContent(); return YBook.pageText(t.items.filter(x => x.str).map(x => { const m = L.Util.transform(v.transform, x.transform), h = Math.hypot(m[2], m[3]); return {s:x.str, x:m[4], y:m[5], w:x.width, h:h, r:Math.abs(m[1]) > Math.abs(m[0]) * 0.3}; })); },
     // the biggest picture on the page that isn't the whole page
     photo:async i => {
       const p = await pg(i), ops = await p.getOperatorList(), O = L.OPS, v = p.getViewport({scale:1}), st = []; let m = [1, 0, 0, 1, 0, 0], best = null;
@@ -353,6 +353,11 @@ function readerMenu(tab){
   return sheetHead(R.meta.t) + '<div class="sh-body">' + seg + '<div class="rdtabp">' + body + '</div></div>';
 }
 function readerRedraw(tab){ const s = $('#sheet .sheet'); if (s) s.innerHTML = readerMenu(tab); }
+// a page's words without its running header and page number, which only the pages around it can tell apart from the recipe
+async function pageWords(R, s){
+  if (!R.b.pdf) return sectionText(R, s); const C = R.pt || (R.pt = new Map()), get = async i => { if (i < 0 || i >= R.b.n) return ''; if (!C.has(i)) { if (C.size > 60) C.clear(); C.set(i, await R.b.text(i)); } return C.get(i); };
+  const t = await get(s), near = []; for (const d of [-2, -1, 1, 2]) { let x = ''; try { x = await get(s + d); } catch (e) {} if (x) near.push({d:d, t:x}); } return YBook.furniture(t, near, s + 1).t;
+}
 async function sectionText(R, s){ if (R.b.mode === 'pages') return R.b.text(s); const p = await R.b.page(s), b = document.implementation.createHTMLDocument('').body; b.innerHTML = p.html; return blockText(b); }
 async function readerSearch(q){
   const R = RD, box = $('#rdq-r'), my = (R.sq = (R.sq || 0) + 1), out = [], lc = q.toLowerCase(); if (!box) return;
@@ -382,7 +387,7 @@ function convertHTML(){
   let h = sheetHead('Convert to YumYum recipe') + '<div class="sh-body"><div class="wrapchips">' + (c.sel ? ch('sel', 'Selected text') : '') + ch('here', pages ? (c.how === 'here' && c.e > c.s ? 'These pages' : 'This page') : 'This chapter') + ch('range', pages ? 'More pages' : 'More chapters') + '</div>';
   if (c.how === 'range') { const name = i => pages ? 'Page ' + (i + 1) : (i + 1) + '. ' + (chapterOf(b, i) || 'Part').slice(0, 40), from = Math.max(0, c.R.s - 15), to = Math.min(b.n, c.R.s + 16), sel = (id, v) => '<select class="inp" id="' + id + '">' + Array.from({length:to - from}, (x, i) => from + i).map(i => '<option value="' + i + '"' + (i === v ? ' selected' : '') + '>' + esc(name(i)) + '</option>').join('') + '</select>'; h += '<div class="two"><div class="field"><label class="lbl" for="cv-a">From</label>' + sel('cv-a', c.s) + '</div><div class="field"><label class="lbl" for="cv-b">To</label>' + sel('cv-b', c.e) + '</div></div>'; }
   if (c.busy) h += '<p class="readst" role="status"><span class="spin sm"></span>' + esc(c.busy) + '</p>';
-  else if (c.found && c.found.length) h += '<p class="gsub">' + (c.found.length === 1 ? 'Found one recipe' : 'Found ' + c.found.length + ' recipes. Pick one') + '</p>' + c.found.map((r, i) => '<button class="uwopen" data-act="cvuse" data-i="' + i + '">' + icon('chef') + '<span><b>' + esc(r.title || 'Recipe with no name found') + '</b><small>' + plural(countItems(r.ingredients), 'ingredient') + ' · ' + plural(countItems(r.steps), 'step') + (r.flags.length ? ' · ' + plural(r.flags.length, 'thing') + ' to check' : '') + '</small></span>' + icon('back', 'flip') + '</button>').join('') + '<p class="hint">Read on this device. You check it before it\'s saved.</p>'
+  else if (c.found && c.found.length) h += (c.more ? '<p class="hint">' + esc(c.more) + '</p>' : '') + '<p class="gsub">' + (c.found.length === 1 ? 'Found one recipe' : 'Found ' + c.found.length + ' recipes. Pick one') + '</p>' + c.found.map((r, i) => '<button class="uwopen" data-act="cvuse" data-i="' + i + '">' + icon('chef') + '<span><b>' + esc(r.title || 'Recipe with no name found') + '</b><small>' + plural(countItems(r.ingredients), 'ingredient') + ' · ' + plural(countItems(r.steps), 'step') + (r.flags.length ? ' · ' + plural(r.flags.length, 'thing') + ' to check' : '') + '</small></span>' + icon('back', 'flip') + '</button>').join('') + '<p class="hint">Read on this device. You check it before it\'s saved.</p>'
     + (c.found.parts || c.split ? '<button class="btn ghost wide" data-act="cvsplit">' + (c.split ? 'Keep the parts together (like a cake and its glaze)' : 'These are separate recipes, split them') + '</button>' : '')
     + (c.found.outside && c.found.outside.length ? '<details class="cvout"><summary>' + plural(c.found.outside.length, 'line') + ' on the page ' + (c.found.outside.length === 1 ? 'isn\'t' : 'aren\'t') + ' part of a recipe</summary><pre>' + esc(c.found.outside.join('\n')) + '</pre></details>' : '');
   else if (c.found) h += '<div class="empty small"><h3>' + (c.noText ? (pages ? 'No words on ' + (c.e > c.s ? 'these pages' : 'this page') : 'Only a picture here') : 'No recipe found here') + '</h3><p>' + esc(c.err || (c.noText ? (pages ? 'It\'s a picture of a page. YumYum can read the picture.' : 'This part of the book has no words, like a cover. Close this, turn to a page with a recipe, and tap Convert again. If the recipe itself is a picture, take a screenshot and use Fill in from a screenshot.') : 'YumYum looks for a list of ingredients with amounts. Try more pages, or select just the recipe\'s text.')) + '</p></div>';
@@ -394,9 +399,13 @@ function convertNow(){ const s = $('#sheet .sheet'); if (!s || !CV) return; s.in
 async function convertRead(){
   const c = CV, my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; c.busy = 'Reading…'; c.err = ''; c.ocr = false; convertNow();
   try {
-    let t = ''; if (c.how === 'sel') t = c.sel; else for (let i = c.s; i <= c.e; i++) { t += (t ? '\f' : '') + await sectionText(c.R, i); if (!live()) return; }
-    c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {split:c.split, flow:c.R.b.mode === 'flow'});
-  } catch (e) { if (!live()) return; c.found = []; c.err = (e && e.message) || 'That didn\'t work.'; }
+    let t = ''; if (c.how === 'sel') t = c.sel; else for (let i = c.s; i <= c.e; i++) { t += (t ? '\f' : '') + await pageWords(c.R, i); if (!live()) return; }
+    const o = {split:c.split, flow:c.R.b.mode === 'flow'}; c.more = '';
+    if (c.how === 'here' && c.R.b.pdf) { // a recipe that starts on the page before, or ends on the next
+      const s = c.R.s, e = s + (c.R.spread === 2 && s + 1 < c.R.b.n ? 1 : 0), w = await YBook.whole(async i => { if (i < 0 || i >= c.R.b.n) return ''; try { return await pageWords(c.R, i); } catch (x) { if (i >= s && i <= e) throw x; return ''; } }, s, e, o); if (!live()) return;
+      c.s = w.from; c.e = w.to; c.text = w.text; c.noText = w.text.replace(/\s/g, '').length < 25; c.found = w.found; if (w.from < s || w.to > e) c.more = 'This recipe runs over, so YumYum read pages ' + (w.from + 1) + ' to ' + (w.to + 1) + '.';
+    } else { c.text = t; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, o); }
+  } catch (e) { if (!live()) return; c.found = []; c.err = c.R.b.pdf && !(e instanceof TypeError) ? 'The file is damaged on this page, so its words can\'t be read. Another copy of the book may work.' : (e && e.message) || 'That didn\'t work.'; }
   if (live()) { c.busy = ''; convertNow(); }
 }
 async function pageCanvas(b, i, wide){ const z = await b.size(i); if (b.canvas) return b.canvas(i, Math.min(5, wide / z.w)); if (!b.bitmap) return null; const m = await createImageBitmap(await b.bitmap(i)), s = Math.min(3, wide / m.width), c = document.createElement('canvas'); c.width = Math.round(m.width * s); c.height = Math.round(m.height * s); c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); return c; }
