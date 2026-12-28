@@ -1,0 +1,92 @@
+[
+ {
+  "title": "Chinese Chop Suey",
+  "expected": [
+   "Cook in an iron kettle on a very high flame.",
+   "Fry the pork until half done, using about a tablespoonful of lard, meat fryings or peanut oil. Add the onions and fry a few minutes longer; then add the celery, mushrooms, Chinese water chestnuts and salty sauce together.",
+   "Cover with tight fitting lid and allow to cook in its own juices for about 8 to 10 minutes. Stir occasionally, adding water or soup stock (hot) if necessary to prevent burning.",
+   "Then turn flame low and stir in thoroughly the Chinese sweet sauce, sesamun oil and corn starch, and it is ready to serve. Serve on oblong chop suey dish, and with it serve rice (cooked Chinese style) and Chinese tea."
+  ],
+  "run": 1,
+  "saved": {
+   "title": "Chinese Chop Suey",
+   "steps": [
+    "Cook in an iron kettle on a very high flame.",
+    "Fry the pork until half done, using about a tablespoonful of lard, meat fryings or peanut oil. Add the onions and fry a few minutes longer; then add the celery, mushrooms, Chinese water chestnuts and salty sauce together.",
+    "Cover with tight fitting lid and allow to cook in its own juices for about 8 to 10 minutes. Stir occasionally, adding water or soup stock (hot) if necessary to prevent burning.",
+    "Then turn flame low and stir in thoroughly the Chinese sweet sauce, sesamun oil and corn starch, and it is ready to serve. Serve on oblong chop suey dish, and with it serve rice (cooked Chinese style) and Chinese tea."
+   ]
+  },
+  "seen": [
+   "Cook in an iron kettle on a very high flame.",
+   "Fry the pork until half done, using about a tablespoonful of lard, meat fryings or peanut oil. Add the onions and fry a few minutes longer; then add the celery, mushrooms, Chinese water chestnuts and salty sauce together.",
+   "Cover with tight fitting lid and allow to cook in its own juices for about 8 to 10 minutes. Stir occasionally, adding water or soup stock (hot) if necessary to prevent burning.",
+   "Then turn flame low and stir in thoroughly the Chinese sweet sauce, sesamun oil and corn starch, and it is ready to serve. Serve on oblong chop suey dish, and with it serve rice (cooked Chinese style) and Chinese tea."
+  ],
+  "taps": [
+   {
+    "from": 0,
+    "to": 1,
+    "want": 1,
+    "keptBefore": 0,
+    "keptAfter": 1,
+    "taps": [
+     {
+      "t": 43534,
+      "label": "Next step"
+     }
+    ],
+    "before": 43226,
+    "after": 43552
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "want": 2,
+    "keptBefore": 1,
+    "keptAfter": 2,
+    "taps": [
+     {
+      "t": 43584,
+      "label": "Next step"
+     }
+    ],
+    "before": 43552,
+    "after": 43602
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "want": 3,
+    "keptBefore": 2,
+    "keptAfter": 3,
+    "taps": [
+     {
+      "t": 43633,
+      "label": "Next step"
+     }
+    ],
+    "before": 43602,
+    "after": 43652
+   },
+   {
+    "from": 3,
+    "to": "done",
+    "want": "done",
+    "keptBefore": 3,
+    "keptAfter": "done",
+    "taps": [
+     {
+      "t": 43684,
+      "label": "Finish"
+     }
+    ],
+    "before": 43652,
+    "after": 43700
+   }
+  ],
+  "diff": "",
+  "id": "my7ozbcm4gv267",
+  "ok": true
+ }
+]
