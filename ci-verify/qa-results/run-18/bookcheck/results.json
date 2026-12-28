@@ -1,0 +1,85 @@
+{
+  "app": "yumyum",
+  "layer": "books",
+  "startedAt": "2026-12-28T03:13:47.739Z",
+  "meta": {
+    "commit": "552550336c9e315e076ca519d2eed9177a3267fc",
+    "tree": "0c37c38338db07972ff66326f0c48ee07da8d5b4",
+    "indexSha256": "fb15621c27e71440ade28ad6a87d0259c06ae62bb80fda549095463482b20e9b",
+    "version": "3.0.0.5",
+    "runId": "52212795693",
+    "browser": "desktop Chromium (Playwright) at phone size: not Android, not Samsung",
+    "seed": 0
+  },
+  "tests": [
+    {
+      "device": "epub-paragraphs",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 205
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92827
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: 4 of 10 went wrong: Weeknight Carrot Stew: ingredients: \"For garnish\" should be a heading, not a line; \"Enjoy!\" is a step of its own; directions line 6: the book says nothing more, YumYum has \"Enjoy!\" || Green Chile Pork: ingredients: \"To serve\" should be a heading, not a line || Sheet Pan Fajitas: ingredients: \"Toppings\" should be a heading, not a line || Beef and Barley Soup: \"Bon appétit!\" is a step of its own; directions line 6: the book says nothing more, YumYum has \"Bon appétit!\"\n\n4 !== 0\n\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:68:16\n    at async Object.run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async one (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:52:7)\n    at async go (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:63)\n    at async Promise.all (index 0)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:92",
+      "screenshot": "epub-paragraphs-FAIL-convert.png",
+      "ms": 38299
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "FAIL",
+      "error": "Error: not foods: For garnish:\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:71:78\n    at Object.run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:17)\n    at T (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:37:38)\n    at one (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:71:26)\n    at async go (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:63)\n    at async Promise.all (index 0)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:92",
+      "screenshot": "epub-paragraphs-FAIL-list.png",
+      "ms": 264
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "FAIL",
+      "error": "Error: a screen for closing words\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:72:78\n    at Object.run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:17)\n    at T (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:37:38)\n    at one (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:72:26)\n    at async go (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:63)\n    at async Promise.all (index 0)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:92",
+      "screenshot": "epub-paragraphs-FAIL-cook.png",
+      "ms": 265
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "recipes": {
+    "converted": 10,
+    "right": 5,
+    "asked": 1,
+    "wrong": 4
+  },
+  "summary": {
+    "passed": 4,
+    "failed": 3,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-28T03:15:59.840Z"
+}

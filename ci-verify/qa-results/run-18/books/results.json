@@ -1,0 +1,1101 @@
+{
+  "app": "yumyum",
+  "layer": "books",
+  "startedAt": "2026-12-28T02:56:08.022Z",
+  "meta": {
+    "commit": "080fc7896a196a50b1b85cc5805a7f31033105f7",
+    "tree": "0c37c38338db07972ff66326f0c48ee07da8d5b4",
+    "indexSha256": "c8856d60f771260ef6ce8ed8fa0e016731c116b3eb4951394edccb7721fd5914",
+    "version": "3.0.0.6",
+    "runId": "52212795693",
+    "browser": "desktop Chromium (Playwright) at phone size: not Android, not Samsung",
+    "seed": 18
+  },
+  "tests": [
+    {
+      "device": "epub-lists",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 268
+    },
+    {
+      "device": "epub-plain",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 294
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 309
+    },
+    {
+      "device": "epub-lists",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92935
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92906
+    },
+    {
+      "device": "epub-plain",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92919
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36809
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36878
+    },
+    {
+      "device": "epub-lists",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36912
+    },
+    {
+      "device": "epub-plain",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 231
+    },
+    {
+      "device": "epub-table",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 246
+    },
+    {
+      "device": "epub-capitals",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 259
+    },
+    {
+      "device": "epub-table",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92823
+    },
+    {
+      "device": "epub-capitals",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92836
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 93587
+    },
+    {
+      "device": "epub-table",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36563
+    },
+    {
+      "device": "epub-table",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36662
+    },
+    {
+      "device": "epub-capitals",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 165
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 166
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36550
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 147
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92728
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92942
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92684
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36663
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 135
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 38728
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 146
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 39331
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 155
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92631
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92834
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92782
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 38682
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 146
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 37279
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-lists-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 139
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36512
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-paragraphs-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 157
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92796
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92888
+    },
+    {
+      "device": "epub-table-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92818
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 37210
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-plain-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36429
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-linebreaks-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 185
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 170
+    },
+    {
+      "device": "epub-table-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 37229
+    },
+    {
+      "device": "epub-table-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-table-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 154
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92825
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92807
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92675
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36514
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-capitals-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 36466
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "epub-no-headings-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 186
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 190
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 38744
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-one-column-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "real-boston",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 155
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92732
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92735
+    },
+    {
+      "device": "real-boston",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92732
+    },
+    {
+      "device": "real-boston",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('#sheet [data-act=\"closesheet\"]').first()\n    - locator resolved to <div class=\"scrim\" data-act=\"closesheet\"></div>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <small>8 ingredients · 1 step · 1 thing to check</small> from <div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Convert to YumYum recipe\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div class=\"sh-body\">…</div> from <div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Convert to YumYum recipe\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button data-i=\"2\" class=\"uwopen\" data-act=\"cvuse\">…</button> from <div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Convert to YumYum recipe\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    38 × waiting for element to be visible, enabled and stable\n       - element is visible",
+      "screenshot": "real-boston-FAIL-convert.png",
+      "ms": 22674
+    },
+    {
+      "device": "real-boston",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: nothing was saved\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:70:45\n    at Object.run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:17)\n    at T (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:37:38)\n    at one (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:70:13)\n    at async go (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:63)\n    at async Promise.all (index 1)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-books.cjs:29:92",
+      "screenshot": "real-boston-FAIL-saved.png",
+      "ms": 110
+    },
+    {
+      "device": "real-boston",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "real-chinese",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 171
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 38928
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-side-by-side-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 38993
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "pdf-magazine-new",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "real-chinese",
+      "id": "open",
+      "name": "the book is added and opens; its cover shows whole; Convert on a page with no recipe says so",
+      "status": "PASS",
+      "ms": 92331
+    },
+    {
+      "device": "real-chinese",
+      "id": "convert",
+      "name": "every recipe converts right, or asks",
+      "status": "PASS",
+      "ms": 65271
+    },
+    {
+      "device": "real-chinese",
+      "id": "saved",
+      "name": "every saved recipe reads back the same from its own page",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "real-chinese",
+      "id": "list",
+      "name": "the shopping list gets the foods and nothing else",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "real-chinese",
+      "id": "cook",
+      "name": "cooking mode shows every step once, and only steps",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "real-chinese",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    }
+  ],
+  "notes": [
+    "real-chinese: 10 recipes from different places in the book converted and saved"
+  ],
+  "recipes": {
+    "converted": 210,
+    "right": 186,
+    "asked": 24,
+    "wrong": 0
+  },
+  "summary": {
+    "passed": 150,
+    "failed": 2,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-28T03:13:47.288Z"
+}
