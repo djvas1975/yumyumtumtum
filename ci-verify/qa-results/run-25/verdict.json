@@ -1,0 +1,78 @@
+{
+  "app": "yumyum",
+  "version": "3.0.0.10",
+  "commit": "334c3b33f545db33fe00b0e035701600cec080d8",
+  "tree": "66a957ba6df873ae30fde4fb370ef98c0012a949",
+  "indexSha256": "40dcb82aa65cfa5761e283a6399bcf9643b92b26c97d65944bdc2b8c3ba68a73",
+  "runId": "52485631431",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/52485631431",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-zoom-130/paste",
+      "detail": "locator.click: Timeout 30000ms exceeded. (screenshot emu-phone-zoom-130-FAIL-paste.png)"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/scale",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/temps",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/print",
+      "detail": "needs: paste"
+    },
+    {
+      "what": "test blocked by an earlier failure",
+      "where": "emulator/emu-phone-zoom-130/weight",
+      "detail": "needs: paste"
+    }
+  ],
+  "advisories": [],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 66,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 61,
+        "failed": 1,
+        "blocked": 4,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "books": {
+      "required": {
+        "passed": 91,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 105,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
