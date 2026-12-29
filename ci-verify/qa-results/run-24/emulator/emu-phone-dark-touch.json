@@ -1,0 +1,296 @@
+{
+ "device": "emu-phone-dark",
+ "input": "Android's own input (adb shell input)",
+ "runs": [
+  {
+   "what": "a tap",
+   "asked": [
+    [
+     153,
+     409
+    ],
+    [
+     153,
+     409
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     153,
+     409
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     153,
+     409
+    ]
+   ],
+   "boxes": 0,
+   "found": []
+  },
+  {
+   "what": "a cancelled touch",
+   "asked": [
+    [
+     72,
+     364
+    ],
+    [
+     263,
+     487
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     72,
+     364
+    ],
+    [
+     "pointercancel",
+     "touch",
+     true,
+     263,
+     488
+    ]
+   ],
+   "boxes": 0,
+   "found": []
+  },
+  {
+   "what": "one box",
+   "asked": [
+    [
+     72,
+     364
+    ],
+    [
+     263,
+     487
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     72,
+     364
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     263,
+     488
+    ]
+   ],
+   "boxes": 1,
+   "found": [
+    "3 ingredients · 2 steps"
+   ]
+  },
+  {
+   "what": "one box: saved",
+   "saved": {
+    "title": "Touch Rice",
+    "ing": [
+     "1 1/2 cups rice",
+     "2 cups water",
+     "3 tbsp butter"
+    ],
+    "steps": [
+     "Cook the rice in the water for 12 minutes.",
+     "Stir in the butter."
+    ]
+   }
+  },
+  {
+   "what": "the list",
+   "asked": [
+    [
+     72,
+     364
+    ],
+    [
+     263,
+     444
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     72,
+     364
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     263,
+     444
+    ]
+   ],
+   "boxes": 1,
+   "found": [
+    "3 ingredients · 0 steps · 1 thing to check"
+   ]
+  },
+  {
+   "what": "then the directions",
+   "asked": [
+    [
+     72,
+     318
+    ],
+    [
+     263,
+     360
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     72,
+     318
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     263,
+     360
+    ]
+   ],
+   "boxes": 2,
+   "found": [
+    "3 ingredients · 2 steps"
+   ]
+  },
+  {
+   "what": "from the bottom right",
+   "asked": [
+    [
+     263,
+     456
+    ],
+    [
+     72,
+     364
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     263,
+     456
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     72,
+     364
+    ]
+   ],
+   "boxes": 1,
+   "found": [
+    "3 ingredients · 0 steps · 1 thing to check"
+   ]
+  },
+  {
+   "what": "one that overlaps it",
+   "asked": [
+    [
+     263,
+     360
+    ],
+    [
+     72,
+     277
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     263,
+     360
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     72,
+     277
+    ]
+   ],
+   "boxes": 2,
+   "found": [
+    "3 ingredients · 2 steps"
+   ]
+  },
+  {
+   "what": "a third box, sideways",
+   "asked": [
+    [
+     321,
+     128
+    ],
+    [
+     447,
+     209
+    ]
+   ],
+   "events": [
+    [
+     "pointerdown",
+     "touch",
+     true,
+     321,
+     128
+    ],
+    [
+     "pointerup",
+     "touch",
+     true,
+     447,
+     209
+    ]
+   ],
+   "boxes": 3,
+   "found": [
+    "3 ingredients · 2 steps"
+   ]
+  },
+  {
+   "what": "boxes that overlap: saved",
+   "saved": {
+    "title": "Touch Rice",
+    "ing": [
+     "1 1/2 cups rice",
+     "2 cups water",
+     "3 tbsp butter"
+    ],
+    "steps": [
+     "Cook the rice in the water for 12 minutes.",
+     "Stir in the butter."
+    ]
+   }
+  }
+ ]
+}
