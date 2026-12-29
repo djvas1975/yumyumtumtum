@@ -129,7 +129,10 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
             await sleep(800);
           },
           rotate: async (pg, look) => { sh('settings put system user_rotation 1'); await sleep(2500); await look(); sh('settings put system user_rotation 0'); await sleep(2000); },
-          finger: pg => adbFinger(pg, sh) };
+          finger: pg => adbFinger(pg, sh), only: process.env.QA_TESTS ? process.env.QA_TESTS.split(',') : null,
+          // the on-screen keyboard is off for every other check; this one turns Android's own on, and off again after
+          keyboard: { on: () => { const all = sh('ime list -a -s').split('\n').map(x => x.trim()).filter(Boolean), k = all.find(x => /latin/i.test(x)) || all[0]; if (!k) throw new Error('this Android has no on-screen keyboard'); sh('ime enable ' + k + '; ime set ' + k + '; settings put secure show_ime_with_hard_keyboard 1'); ctx.notes = (ctx.notes || []).concat(D.dev + ': on-screen keyboard used: ' + k); }, off: () => { try { sh('settings put secure show_ime_with_hard_keyboard 0'); for (const k of sh('ime list -s').split('\n').map(x => x.trim()).filter(Boolean)) sh('ime disable ' + k); } catch (e) {} },
+            state: () => sh('dumpsys input_method | grep -E "mInputShown|mImeWindowVis" || true'), key: k => sh('input keyevent ' + k), text: t => sh("input text '" + t.replace(/ /g, '%s') + "'"), shot: n => screencap(path.join(out, n)) } };
         ctx.turn = ctx.rotate;
         await checklist(ctx);
         if (ctx.notes) rec.result.notes = (rec.result.notes || []).concat(ctx.notes);

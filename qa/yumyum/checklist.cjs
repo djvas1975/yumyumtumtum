@@ -132,6 +132,7 @@ const TESTS = {
   library: 'Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can\'t run anything (3.0)',
   cookbook: 'A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)',
   boxes: 'Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book\'s (3.0)',
+  keyboard: 'Saving a recipe with Android\'s on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone\'s storage',
   gemini: 'Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself',
   gemoff: 'Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection',
   mefits: 'Me page fits the screen width',
@@ -316,6 +317,8 @@ async function checklist(ctx) {
     assert.equal(st.gemCalls, initial, 'something was sent to Gemini with no network');
     await H.match(p, '.ibitem', /when you.re online/);
   }, ['preview']);
+  // Android's own keyboard, so only where there is one (the emulator layer gives ctx.keyboard)
+  if (ctx.only3 && ctx.keyboard) await R('keyboard', () => require('./keyboard.cjs').keyboard(ctx, async () => { await tab(p, 'home'); await addBtn(p).click(); }), ['preview']);
   await R('mefits', async () => {
     await tab(p, 'me'); await p.waitForTimeout(300);
     await fitsReal(p, 'Me page (after the Inbox was used)');

@@ -155,6 +155,14 @@ const fails = (v, re) => { assert.equal(v.verdict, 'FAIL', 'expected FAIL'); ass
     const bad = adbFinger({ evaluate: async f => /innerWidth/.test(String(f)) ? false : [[10, 10], [11, 400]], waitForFunction: async () => {}, waitForTimeout: async () => {} }, () => 'Physical size: 1080x2400'); await assert.rejects(bad.calibrate(), /isn't where the taps say/);
   });
 
+  // the keyboard check only counts a keyboard Android says is up, and its touches are measured above it
+  await t('on-screen keyboard: Android\'s own word for it, and taps measured above it', async () => {
+    const { imeUp, RECIPES } = require('../yumyum/keyboard.cjs'), { adbFinger } = require('../yumyum/boxes.cjs');
+    assert.deepEqual(['mInputShown=true', 'mImeWindowVis=3', 'mInputShown=false mImeWindowVis=0', 'mImeWindowVis=1', ''].map(imeUp), [true, true, false, false, false]); assert.ok(Object.values(RECIPES).every(r => r.ing.length === 3 && r.steps.length === 3 && !/['%]/.test(JSON.stringify(r))));
+    const taps = [], glass = [], page = { evaluate: async f => /innerWidth/.test(String(f)) ? false : /=> window\.__qaGlass$/.test(String(f)) ? glass : undefined, waitForFunction: async () => {}, waitForTimeout: async () => {} }, f = adbFinger(page, c => { assert.doesNotMatch(c, /uiautomator/); const m = c.match(/^input tap (\d+) (\d+)$/); if (m) { taps.push(+m[2]); glass.push([m[1] / 2.625, (m[2] - 213) / 2.625]); } return 'Physical size: 1080x2400'; });
+    await f.calibrate({ at: [0.24, 0.36], card: false }); assert.ok(taps.length === 2 && Math.max(...taps) < 2400 * 0.4, taps.join());
+  });
+
   // the candidate file in the repo is itself well formed
   await t('qa/candidate.json is complete', () => {
     const c = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'candidate.json'), 'utf8'));

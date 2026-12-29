@@ -142,6 +142,7 @@
           "cards",
           "cooking",
           "gemoff",
+          "keyboard",
           "mefits",
           "errors",
           "netend"
@@ -160,6 +161,7 @@
           "boxes",
           "cards",
           "cooking",
+          "keyboard",
           "mefits",
           "errors",
           "netend"
@@ -179,6 +181,7 @@
           "cards",
           "cooking",
           "rail",
+          "keyboard",
           "mefits",
           "errors",
           "netend"
@@ -197,6 +200,7 @@
           "boxes",
           "cards",
           "cooking",
+          "keyboard",
           "mefits",
           "errors",
           "netend"
@@ -224,7 +228,19 @@
         "emu-tablet-touch-landscape.png",
         "emu-phone-zoom-130-touch.json",
         "emu-phone-zoom-130-touch-overlap.png",
-        "emu-phone-zoom-130-touch-landscape.png"
+        "emu-phone-zoom-130-touch-landscape.png",
+        "emu-phone-light-keyboard.json",
+        "emu-phone-light-keyboard-open-save.png",
+        "emu-phone-light-keyboard-back.png",
+        "emu-phone-dark-keyboard.json",
+        "emu-phone-dark-keyboard-open-save.png",
+        "emu-phone-dark-keyboard-back.png",
+        "emu-tablet-keyboard.json",
+        "emu-tablet-keyboard-open-save.png",
+        "emu-tablet-keyboard-back.png",
+        "emu-phone-zoom-130-keyboard.json",
+        "emu-phone-zoom-130-keyboard-open-save.png",
+        "emu-phone-zoom-130-keyboard-back.png"
       ]
     },
     "books": {
@@ -496,7 +512,7 @@
       }
     }
   },
-  "advisoryWhy": "YumYum 3.0 preview build, not a release candidate. Both 130% zoom phones, simulated and emulator, are required from this build on (the emulator one was advisory until 3.0.0.7). The width probe compares each finding with the live 2.9.3. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
+  "advisoryWhy": "YumYum 3.0 release candidate (frozen); not approved for production. Both 130% zoom phones, simulated and emulator, are required from this build on (the emulator one was advisory until 3.0.0.7). The width probe compares each finding with the live 2.9.3. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
   "notRunApproved": [],
   "selfcheck": {
     "version": "2.9.2",
