@@ -5,18 +5,61 @@
   {
    "how": "open",
    "title": "Keyboard Open Rice",
+   "opened": [
+    true,
+    {
+     "page": 762,
+     "seen": 474,
+     "top": 0
+    }
+   ],
+   "taps": [
+    [
+     "Recipe name",
+     206,
+     325,
+     0,
+     474
+    ],
+    [
+     "Ingredients",
+     206,
+     387,
+     0,
+     474
+    ],
+    [
+     "Directions",
+     206,
+     598,
+     181,
+     474
+    ]
+   ],
+   "typing": {
+    "page": 762,
+    "seen": 474,
+    "top": 288
+   },
+   "drags": 0,
+   "before": {
+    "page": 762,
+    "seen": 474,
+    "top": 288
+   },
+   "keyboard": true,
    "fail": {
     "up": true,
     "page": {
      "page": 762,
      "seen": 474,
-     "top": 0
+     "top": 288
     },
     "save": {
      "x": 206.09524536132812,
      "y": 723.2857055664062,
-     "ok": false,
-     "top": 0,
+     "ok": true,
+     "top": 288,
      "h": 474.28570556640625
     }
    }

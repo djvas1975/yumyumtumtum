@@ -5,18 +5,42 @@
   {
    "how": "open",
    "title": "Keyboard Open Rice",
+   "opened": [
+    true,
+    {
+     "page": 1060,
+     "seen": 796,
+     "top": 0
+    }
+   ],
+   "taps": [
+    [
+     "Recipe name",
+     400,
+     533,
+     0,
+     796
+    ],
+    [
+     "Ingredients",
+     400,
+     797,
+     264,
+     796
+    ]
+   ],
    "fail": {
     "up": true,
     "page": {
      "page": 1060,
      "seen": 796,
-     "top": 0
+     "top": 264
     },
     "save": {
      "x": 400,
      "y": 1021,
-     "ok": false,
-     "top": 0,
+     "ok": true,
+     "top": 264,
      "h": 796
     }
    }
