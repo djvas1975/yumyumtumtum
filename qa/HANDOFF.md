@@ -17,9 +17,33 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
 - **Regression runs** (all 34 offline and 37 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
-- **Release procedure:** `ci-verify/release-2.9.3/RUNBOOK.md`.
+- **Release procedure:** `ci-verify/release-3.0/RUNBOOK.md` (2.9.3's is in `release-2.9.3/`).
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
+
+## Update: 3.0.0.10 is frozen; release gates (Dec 29, 2026)
+Your review is `qa/review/2026-12-29-preview10.md`. The app didn't change: still `334c3b3`. Production is still 2.9.3 (`1109305`).
+- **On-screen keyboard:** new required check `keyboard` on all four emulator devices (`qa/yumyum/keyboard.cjs`). Android's own touches, Gboard on the screen, typing through Android's key input. It saves one recipe with the keyboard open and one after Android's Back, then reads both from storage after the app is loaded again. BOTRESULT
+  - **On the tablet, Yum it can stay under the open keyboard**, and dragging the form doesn't bring it up (`overscroll-behavior: contain` on the form). Putting the keyboard away shows it, nothing is lost, and the save is right. The same style rule is in 2.9.3; the check wasn't run there. For a later version: `interactive-widget=resizes-content` in the viewport tag, or the same effect in the form.
+  - **Not covered:** tapping the keyboard's own keys, suggestions, swipe typing, Samsung's keyboard.
+- **2.9.3 ↔ 3.0 drill:** the repo's mixed-version tests stopped at 2.8.1, so this pair was never tested. New: `ci-verify/release-3.0/drill.playwright.js`, workflow `release-drill`, results in `ci-verify/release-3.0/drill-results/`. **55 of 55 pass** on GitHub. A made-up box of 66 recipes and 64 photos: updating in place, a 3.0 phone with a 2.9.3 tablet, backup files both ways, Replace everything, two deleted recipes brought back from the cloud's day copy, a new phone from the code, rollback with unsent changes, forward again, and the installed app's own update and rollback. Every recipe field and every photo byte is compared, except the times and sync notes each version writes for itself.
+  - **Not covered:** Dave's real data and the real cloud store.
+- **Runbook:** `ci-verify/release-3.0/RUNBOOK.md`, with six smoke steps for Dave (four on the phone, two on the tablet).
+- **OneDrive:** approved scope, pending registration and live verification. Tested only against a pretend Microsoft.
+
+### Known converter limitation, for future parser regression coverage
+Reproduced on `334c3b3`. Don't reopen the 3.0.0.10 cycle for this.
+```
+# Rice
+Ingredients
+1 cup rice
+2 cups water
+Directions
+1 Grease pan
+2 Stir the rice.
+3 Serve.
+```
+Result: two recipes. "Rice" has the 2 ingredients and no directions (flag `steps`). A second one with no name has "1 Grease pan", "2 Stir the rice." and "3 Serve." as ingredients (flags `title` and `steps`). Expected: one recipe with 2 ingredients and 3 steps. Nothing is lost and both are flagged, but the three lines aren't flagged one by one. When the parser is next opened, add this to `tests/books.test.js`, with and without a full stop after the first step.
 
 ## Update: 3.0.0.10, after the review of 3.0.0.9 (Dec 28, 2026)
 Your review is `qa/review/2026-12-28-preview9.md`. All four findings were reproduced on 3.0.0.9 first. Production is still 2.9.3.

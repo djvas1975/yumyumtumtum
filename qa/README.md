@@ -78,3 +78,6 @@ the answer key, saves it, reads the saved page back, then uses the shopping list
 - It must fail the build named in `candidate.json` under `bookcheck` (now 3.0.0.9, which puts "Warm water" on the shopping list without asking). `node qa/selftest/books.test.cjs` checks the judge itself.
 - Every phone, tablet and the Android emulator also run one book (`cookbook`).
 - It can't reach Dave's own books, his phone's file picker, or a layout nobody has made yet.
+
+## Saving with Android's on-screen keyboard (`keyboard`, emulator only)
+`qa/yumyum/keyboard.cjs`. The keyboard is off for every other emulator check and turned on for this one. Where the page sits on the glass is measured before the form opens; with the keyboard up, Chrome slides the page by `visualViewport.offsetTop`, and the taps follow that. A tap counts only if the page got a real touch on that element. On a phone, Yum it must be reachable with the keyboard open; on a tablet it may need the keyboard put away first, and the report says so. `<device>-keyboard.json` has every tap, the visible page size and what storage held.
