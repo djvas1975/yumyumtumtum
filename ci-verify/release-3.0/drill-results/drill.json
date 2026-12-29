@@ -1,8 +1,8 @@
 {
  "candidate": "334c3b33f545db33fe00b0e035701600cec080d8",
  "live": "110930591ed12eeae3063c030f74432d180659bb",
- "at": "2026-12-29T10:52:52.861Z",
- "passed": 53,
+ "at": "2026-12-29T11:39:10.044Z",
+ "passed": 55,
  "failed": 0,
  "results": [
   {
@@ -192,6 +192,14 @@
   {
    "ok": true,
    "m": "both say Synced"
+  },
+  {
+   "ok": true,
+   "m": "the cloud's day copy brings back two deleted recipes with their photos and changes nothing else (tablet)"
+  },
+  {
+   "ok": true,
+   "m": "the cloud's day copy brings back two deleted recipes with their photos and changes nothing else (phone)"
   },
   {
    "ok": true,
