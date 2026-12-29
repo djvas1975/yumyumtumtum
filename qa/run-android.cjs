@@ -82,6 +82,8 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
         await netOff(); // throws if the internet is reachable: nothing runs on an open network
         sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
         // Chrome's own "Chrome notifications make things easier" card otherwise covers the page and takes every real touch (run 23)
+        // with a keyboard attached Android keeps its on-screen one away: while that's open, clicks sent through DevTools land in the wrong place
+        try { sh('settings put secure show_ime_with_hard_keyboard 0'); for (const k of sh('ime list -s').split('\n').map(x => x.trim()).filter(Boolean)) sh('ime disable ' + k); } catch (e) {}
         try { sh('pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'); } catch (e) {}
         sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(density ? 'wm density ' + density : D.size ? 'wm density ' + D.size[1] : 'wm density reset');
         sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));

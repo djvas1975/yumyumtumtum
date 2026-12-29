@@ -63,6 +63,8 @@ The live self-check then runs the checklist on the previous build, which must fa
 `qa/yumyum/boxes.cjs`, check `boxes`, on every phone and tablet in both layers: one box, two, overlapping, drawn from the bottom right, a tap, a cancelled touch, boxes removed, a third box sideways, then the saved amounts and directions.
 - Emulator: Android's own input (`adb shell input swipe` and `motionevent`). Where the page is on the glass is measured with two taps after every turn. It fails if an event isn't a trusted touch or lands more than 6 px away.
 - Simulated: touch events sent to Chromium.
+- Before run 24, Chrome's own "Chrome notifications make things easier" card covered the page on the emulator in every run. Taps sent through DevTools pass under it, so nothing showed it. It's now turned off, and real touches would fail if anything covered the page.
+- Not tested: the page with Android's on-screen keyboard open. The emulator has a hardware keyboard, because DevTools clicks land in the wrong place while the on-screen one is up.
 - Every event and what was read after it is in `<device>-touch.json`. 3.0.0.9 fails it.
 
 ## The book tester (added Dec 27, 2026)

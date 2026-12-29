@@ -89,6 +89,9 @@ async function tab(p, name) {
 async function paste(p, fixture, name) {
   for (let i = 0; i < 4 && !(await addBtn(p).count()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
   await addBtn(p).click();
+  // an on-screen keyboard makes the visible part of the page shorter than the page: that has to be gone before anything is tapped
+  await p.locator('[data-act="f-pastetext"]').waitFor(); await p.waitForTimeout(600); const kb = () => p.evaluate(() => !!window.visualViewport && innerHeight - visualViewport.height * visualViewport.scale > 120);
+  if (await kb()) { NOTES.push((DEV || '') + ': an on-screen keyboard was open over Save a recipe; it was closed first'); await p.evaluate(() => document.activeElement && document.activeElement.blur()); for (let i = 0; i < 20 && await kb(); i++) await p.waitForTimeout(250); }
   await p.locator('[data-act="f-pastetext"]').click();
   await p.locator('#f-paste').fill(fixture);
   // Chrome for Android sorts a paste by itself (v2.1.1: 40+ characters with line breaks typed at once); desktop needs the tap

@@ -1,2 +1,2 @@
-which devices to try, on the last line (5)
-emu-phone-dark,emu-phone-zoom-130
+which devices to try, on the last line (6)
+emu-phone-light,emu-phone-dark,emu-phone-zoom-130
