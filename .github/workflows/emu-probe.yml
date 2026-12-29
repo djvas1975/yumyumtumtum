@@ -28,7 +28,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           EXPECT_VERSION: ${{ steps.c.outputs.version }}
-          QA_TESTS: preview,library,boxes
+          QA_TESTS: preview,paste,library,boxes,cards,cooking
         with:
           api-level: 36
           target: google_apis
@@ -36,6 +36,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
+          enable-hw-keyboard: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -dns-server 127.0.0.1
           script: PATH=$ANDROID_HOME/platform-tools:$PATH bash ci-verify/probe/run.sh
       - if: always()
