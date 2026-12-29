@@ -1,7 +1,7 @@
 {
   "app": "yumyum",
   "layer": "emulator",
-  "startedAt": "2026-12-29T08:12:16.712Z",
+  "startedAt": "2026-12-29T08:16:57.751Z",
   "meta": {
     "commit": "local",
     "tree": "local",
@@ -19,40 +19,38 @@
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 779
+      "ms": 623
     },
     {
       "device": "emu-phone-light",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 5732
+      "ms": 3888
     },
     {
       "device": "emu-phone-light",
       "id": "library",
       "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
       "status": "PASS",
-      "ms": 22204
+      "ms": 16644
     },
     {
       "device": "emu-phone-light",
       "id": "boxes",
       "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
-      "status": "FAIL",
-      "error": "page.waitForFunction: Timeout 15000ms exceeded.\n    at Object.calibrate (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/boxes.cjs:34:88)\n    at async begin (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/boxes.cjs:47:250)\n    at async Object.boxes (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/boxes.cjs:64:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:235:5\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:137:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:234:18)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:130:9",
-      "screenshot": "emu-phone-light-FAIL-boxes.png",
-      "ms": 22762
+      "status": "PASS",
+      "ms": 43597
     }
   ],
   "notes": [],
   "geminiCalls": 0,
   "summary": {
-    "passed": 3,
-    "failed": 1,
+    "passed": 4,
+    "failed": 0,
     "blocked": 0,
     "notRun": 0,
     "directTaps": 0
   },
-  "finishedAt": "2026-12-29T08:13:52.666Z"
+  "finishedAt": "2026-12-29T08:18:13.571Z"
 }
