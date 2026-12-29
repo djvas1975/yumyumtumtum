@@ -1,7 +1,7 @@
 {
   "app": "yumyum",
   "layer": "emulator",
-  "startedAt": "2026-12-29T08:55:18.657Z",
+  "startedAt": "2026-12-29T09:12:28.322Z",
   "meta": {
     "commit": "local",
     "tree": "local",
@@ -19,164 +19,160 @@
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 2211
+      "ms": 848
     },
     {
       "device": "emu-phone-light",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 5954
+      "ms": 4811
     },
     {
       "device": "emu-phone-light",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 8411
+      "ms": 6881
     },
     {
       "device": "emu-phone-light",
       "id": "library",
       "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
       "status": "PASS",
-      "ms": 27527
+      "ms": 24288
     },
     {
       "device": "emu-phone-light",
       "id": "boxes",
       "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
       "status": "PASS",
-      "ms": 48212
+      "ms": 46224
     },
     {
       "device": "emu-phone-light",
       "id": "cards",
       "name": "three technique cards via recipe UI",
-      "status": "FAIL",
-      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-pastetext\"]')\n    - locator resolved to <button type=\"button\" class=\"linkbtn sm\" data-act=\"f-pastetext\">Paste recipe text</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <button type=\"submit\" form=\"edform\" class=\"btn primary big\">Yum it</button> from <div class=\"sh-foot\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <input class=\"inp\" id=\"f-title\" maxlength=\"140\" placeholder=\"What is it?\"/> from <div class=\"field\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 20ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <span class=\"lbl\">Photo</span> from <div class=\"field\">…</div> subtree intercepts pointer events\n  2 × retrying click action\n      - waiting 100ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"scrim\" data-act=\"closesheet\"></div> intercepts pointer",
-      "screenshot": "emu-phone-light-FAIL-cards.png",
-      "ms": 32006
+      "status": "PASS",
+      "ms": 7917
     },
     {
       "device": "emu-phone-light",
       "id": "cooking",
       "name": "cooking mode, then landscape",
-      "status": "BLOCKED",
-      "error": "needs: cards"
+      "status": "PASS",
+      "ms": 6858
     },
     {
       "device": "emu-phone-dark",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 786
+      "ms": 615
     },
     {
       "device": "emu-phone-dark",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 5046
+      "ms": 4167
     },
     {
       "device": "emu-phone-dark",
       "id": "paste",
       "name": "paste and save test recipe via UI",
-      "status": "FAIL",
-      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-act=\"f-pastetext\"]')\n    - locator resolved to <button type=\"button\" class=\"linkbtn sm\" data-act=\"f-pastetext\">Paste recipe text</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <button type=\"submit\" form=\"edform\" class=\"btn primary big\">Yum it</button> from <div class=\"sh-foot\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <input class=\"inp\" id=\"f-title\" maxlength=\"140\" placeholder=\"What is it?\"/> from <div class=\"field\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 20ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <span class=\"lbl\">Photo</span> from <div class=\"field\">…</div> subtree intercepts pointer events\n  2 × retrying click action\n      - waiting 100ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"scrim\" data-act=\"closesheet\"></div> intercepts pointer",
-      "screenshot": "emu-phone-dark-FAIL-paste.png",
-      "ms": 33276
+      "status": "PASS",
+      "ms": 6200
     },
     {
       "device": "emu-phone-dark",
       "id": "library",
       "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
       "status": "PASS",
-      "ms": 19225
+      "ms": 17759
     },
     {
       "device": "emu-phone-dark",
       "id": "boxes",
       "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
       "status": "PASS",
-      "ms": 47308
+      "ms": 44045
     },
     {
       "device": "emu-phone-dark",
       "id": "cards",
       "name": "three technique cards via recipe UI",
       "status": "PASS",
-      "ms": 8005
+      "ms": 7548
     },
     {
       "device": "emu-phone-dark",
       "id": "cooking",
       "name": "cooking mode, then landscape",
       "status": "PASS",
-      "ms": 6852
+      "ms": 6744
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 803
+      "ms": 616
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 4346
+      "ms": 4106
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 5666
+      "ms": 6081
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "library",
       "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
       "status": "PASS",
-      "ms": 19196
+      "ms": 17376
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "boxes",
       "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
       "status": "PASS",
-      "ms": 45368
+      "ms": 45621
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "cards",
       "name": "three technique cards via recipe UI",
       "status": "PASS",
-      "ms": 8359
+      "ms": 7923
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "cooking",
       "name": "cooking mode, then landscape",
       "status": "PASS",
-      "ms": 6353
+      "ms": 6819
     }
   ],
   "notes": [
-    "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px",
-    "emu-phone-zoom-130: emu-phone-zoom-130: an on-screen keyboard was open over Save a recipe; it was closed first"
+    "emu-phone-dark: emu-phone-dark: closed Android's on-screen keyboard before tapping \"Paste recipe text\" {\"page\":762,\"seen\":474,\"top\":0}",
+    "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px"
   ],
   "geminiCalls": 0,
   "summary": {
-    "passed": 18,
-    "failed": 2,
-    "blocked": 1,
+    "passed": 21,
+    "failed": 0,
+    "blocked": 0,
     "notRun": 0,
     "directTaps": 0
   },
-  "finishedAt": "2026-12-29T09:01:54.945Z"
+  "finishedAt": "2026-12-29T09:17:56.357Z"
 }
