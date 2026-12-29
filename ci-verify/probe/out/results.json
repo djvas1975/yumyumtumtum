@@ -1,7 +1,7 @@
 {
   "app": "yumyum",
   "layer": "emulator",
-  "startedAt": "2026-12-29T11:19:06.827Z",
+  "startedAt": "2026-12-29T11:27:41.896Z",
   "meta": {
     "commit": "local",
     "tree": "local",
@@ -19,159 +19,157 @@
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 2308
+      "ms": 2089
     },
     {
       "device": "emu-phone-light",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 7315
+      "ms": 5159
     },
     {
       "device": "emu-phone-light",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 7634
+      "ms": 9548
     },
     {
       "device": "emu-phone-light",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
       "status": "PASS",
-      "ms": 48622
+      "ms": 51382
     },
     {
       "device": "emu-phone-light",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1502
+      "ms": 1616
     },
     {
       "device": "emu-phone-dark",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 929
+      "ms": 980
     },
     {
       "device": "emu-phone-dark",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 5616
+      "ms": 4956
     },
     {
       "device": "emu-phone-dark",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 7182
+      "ms": 7286
     },
     {
       "device": "emu-phone-dark",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
       "status": "PASS",
-      "ms": 38790
+      "ms": 40679
     },
     {
       "device": "emu-phone-dark",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1447
+      "ms": 1736
     },
     {
       "device": "emu-tablet",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 901
+      "ms": 1331
     },
     {
       "device": "emu-tablet",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 6011
+      "ms": 5544
     },
     {
       "device": "emu-tablet",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 6952
+      "ms": 6977
     },
     {
       "device": "emu-tablet",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
-      "status": "FAIL",
-      "error": "Error: Yum it can't be reached by scrolling: {\"x\":400,\"y\":1021,\"ok\":false,\"top\":0,\"h\":796}\n    at bring (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:31:454)\n    at async Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:43:19)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:150:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:321:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
-      "screenshot": "emu-tablet-FAIL-keyboard.png",
-      "ms": 34430
+      "status": "PASS",
+      "ms": 54617
     },
     {
       "device": "emu-tablet",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1109
+      "ms": 1763
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 678
+      "ms": 1143
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 5124
+      "ms": 4795
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 10999
+      "ms": 8418
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
       "status": "PASS",
-      "ms": 50238
+      "ms": 50167
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1629
+      "ms": 1486
     }
   ],
   "notes": [
     "emu-phone-light: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
     "emu-phone-dark: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
     "emu-tablet: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "emu-tablet: Yum it stayed under the open keyboard; saved after Back",
     "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px",
-    "emu-phone-zoom-130: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
-    "emu-phone-zoom-130: emu-phone-zoom-130: closed Android's on-screen keyboard before tapping \"Paste recipe text\" {\"page\":562,\"seen\":323,\"top\":118}"
+    "emu-phone-zoom-130: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"
   ],
   "geminiCalls": 0,
   "summary": {
-    "passed": 19,
-    "failed": 1,
+    "passed": 20,
+    "failed": 0,
     "blocked": 0,
     "notRun": 0,
     "directTaps": 0
   },
-  "finishedAt": "2026-12-29T11:24:50.020Z"
+  "finishedAt": "2026-12-29T11:33:17.576Z"
 }

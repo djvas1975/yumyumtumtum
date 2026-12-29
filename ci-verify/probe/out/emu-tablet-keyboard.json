@@ -24,16 +24,23 @@
     [
      "Ingredients",
      400,
-     426,
+     425,
      0,
      796
     ],
     [
      "Directions",
      400,
-     638,
+     637,
      0,
      796
+    ],
+    [
+     "Yum it",
+     400,
+     1021,
+     0,
+     1060
     ]
    ],
    "typing": {
@@ -41,21 +48,123 @@
     "seen": 796,
     "top": 0
    },
-   "fail": {
-    "up": true,
-    "page": {
+   "reached": "not with the keyboard open: put away with Back first",
+   "before": {
+    "page": 1060,
+    "seen": 1060,
+    "top": 0
+   },
+   "keyboard": false,
+   "stored": [
+    {
+     "title": "Keyboard Open Rice",
+     "ing": [
+      "1 1/2 cups rice",
+      "3 cups water",
+      "2 tbsp butter"
+     ],
+     "steps": [
+      "Rinse the rice.",
+      "Simmer in the water for 15 minutes.",
+      "Stir in the butter."
+     ]
+    }
+   ]
+  },
+  {
+   "how": "back",
+   "title": "Keyboard Away Soup",
+   "opened": [
+    true,
+    {
      "page": 1060,
      "seen": 796,
      "top": 0
-    },
-    "save": {
-     "x": 400,
-     "y": 1021,
-     "ok": false,
-     "top": 0,
-     "h": 796
     }
-   }
+   ],
+   "taps": [
+    [
+     "Recipe name",
+     400,
+     533,
+     0,
+     796
+    ],
+    [
+     "Ingredients",
+     400,
+     425,
+     0,
+     796
+    ],
+    [
+     "Directions",
+     400,
+     636,
+     0,
+     796
+    ],
+    [
+     "Yum it",
+     400,
+     1021,
+     0,
+     1060
+    ]
+   ],
+   "typing": {
+    "page": 1060,
+    "seen": 796,
+    "top": 0
+   },
+   "after": [
+    [
+     false,
+     1060
+    ],
+    [
+     false,
+     1060
+    ],
+    [
+     false,
+     1060
+    ],
+    [
+     false,
+     1060
+    ],
+    [
+     false,
+     1060
+    ],
+    [
+     false,
+     1060
+    ]
+   ],
+   "reached": "in view",
+   "before": {
+    "page": 1060,
+    "seen": 1060,
+    "top": 0
+   },
+   "keyboard": false,
+   "stored": [
+    {
+     "title": "Keyboard Away Soup",
+     "ing": [
+      "4 cups broth",
+      "1 lb carrots",
+      "1/4 tsp salt"
+     ],
+     "steps": [
+      "Chop the carrots.",
+      "Simmer in the broth for 25 minutes.",
+      "Add the salt."
+     ]
+    }
+   ]
   }
  ]
 }
