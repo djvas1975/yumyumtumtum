@@ -31,7 +31,11 @@ Your review is `qa/review/2026-12-28-preview9.md`. All four findings were reprod
 - **Android touch:** see "Touch on a cookbook page" in `qa/README.md`. 3.0.0.9 fails it on the overlap ("0 steps" and "2 steps", two recipes).
 - **Also found by a new recipe in the made-up books, and fixed:** a first step printed "1 Grease pan" went on the shopping list; whole sentences under a two-word step ran together.
 - **Changed for nothing else:** old rules against new on a public-domain cookbook of 854 recipes: 7 recipes differ, each by one line that's now asked about. Dave's own books weren't rerun this time.
-- **Results:** both runs on this commit are in progress.
+- **Results, both on `334c3b3`:** bot `qa-results/run-27` PASS (394 made-up recipes: 283 right, 111 with a line asked about, 0 wrong; the touch check passes on all four emulator devices and all four simulated ones). Regression `results/run-13` PASS (34 of 34 offline, 3,152 checks; 37 of 37 browser, 1,456 checks; 0 layout findings in 490 looks). The app didn't change between the runs.
+- **Runs 23 to 25 failed, on the emulator only, and both causes were the bot's:**
+  - Chrome's own "Chrome notifications make things easier" card covered the page in earlier emulator runs too. Taps sent through DevTools pass under it, so nothing showed it. Android's own touches didn't reach the page (run 23). It's turned off now.
+  - With the card gone, Android's keyboard could open over Save a recipe, and DevTools clicks then landed beside their target (runs 24 and 25; 474 of 762 px visible when it happened). The bot closes it first and notes it. Run 26 stopped at the bot's own self-test (a report wording).
+- **Not tested:** tapping Save a recipe while Android's on-screen keyboard is open. That form didn't change in this build.
 - **Not in this build:** OneDrive sign-in (pending registration). No Discover work.
 - **Still a judgement call, not a proof:** a neighbouring note of four or more steps that names foods in the recipe's list, and carries on its numbers, isn't flagged.
 
