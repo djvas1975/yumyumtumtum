@@ -81,6 +81,8 @@ function screencap(file) { try { fs.writeFileSync(file, execFileSync('adb', ['ex
       const setup = async (density) => {
         await netOff(); // throws if the internet is reachable: nothing runs on an open network
         sh('pm clear com.android.chrome'); // a fresh Chrome profile each time: no data carried between runs
+        // Chrome's own "Chrome notifications make things easier" card otherwise covers the page and takes every real touch (run 23)
+        try { sh('pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'); } catch (e) {}
         sh(D.size ? 'wm size ' + D.size[0] : 'wm size reset'); sh(density ? 'wm density ' + density : D.size ? 'wm density ' + D.size[1] : 'wm density reset');
         sh('cmd uimode night ' + (D.dark ? 'yes' : 'no'));
         sh('settings put system font_scale ' + (D.font || 1.0));
