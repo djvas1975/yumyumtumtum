@@ -23,11 +23,12 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 
 ## Update: 3.0.0.10 is frozen; release gates (Dec 29, 2026)
 Your review is `qa/review/2026-12-29-preview10.md`. The app didn't change: still `334c3b3`. Production is still 2.9.3 (`1109305`).
-- **On-screen keyboard:** new required check `keyboard` on all four emulator devices (`qa/yumyum/keyboard.cjs`). Android's own touches, Gboard on the screen, typing through Android's key input. It saves one recipe with the keyboard open and one after Android's Back, then reads both from storage after the app is loaded again. BOTRESULT
+- **On-screen keyboard:** new required check `keyboard` on all four emulator devices (`qa/yumyum/keyboard.cjs`). Android's own touches, Gboard on the screen, typing through Android's key input. It saves one recipe with the keyboard open and one after Android's Back, then reads both from storage after the app is loaded again. **Bot run 28: PASS**, all four devices.
   - **On the tablet, Yum it can stay under the open keyboard**, and dragging the form doesn't bring it up (`overscroll-behavior: contain` on the form). Putting the keyboard away shows it, nothing is lost, and the save is right. The same style rule is in 2.9.3; the check wasn't run there. For a later version: `interactive-widget=resizes-content` in the viewport tag, or the same effect in the form.
   - **Not covered:** tapping the keyboard's own keys, suggestions, swipe typing, Samsung's keyboard.
 - **2.9.3 ↔ 3.0 drill:** the repo's mixed-version tests stopped at 2.8.1, so this pair was never tested. New: `ci-verify/release-3.0/drill.playwright.js`, workflow `release-drill`, results in `ci-verify/release-3.0/drill-results/`. **55 of 55 pass** on GitHub. A made-up box of 66 recipes and 64 photos: updating in place, a 3.0 phone with a 2.9.3 tablet, backup files both ways, Replace everything, two deleted recipes brought back from the cloud's day copy, a new phone from the code, rollback with unsent changes, forward again, and the installed app's own update and rollback. Every recipe field and every photo byte is compared, except the times and sync notes each version writes for itself.
   - **Not covered:** Dave's real data and the real cloud store.
+- **Final report:** `ci-verify/release-3.0/READINESS.md`.
 - **Runbook:** `ci-verify/release-3.0/RUNBOOK.md`, with six smoke steps for Dave (four on the phone, two on the tablet).
 - **OneDrive:** approved scope, pending registration and live verification. Tested only against a pretend Microsoft.
 
