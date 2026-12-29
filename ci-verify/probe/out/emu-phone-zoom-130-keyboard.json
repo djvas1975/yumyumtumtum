@@ -5,41 +5,20 @@
   {
    "how": "open",
    "title": "Keyboard Open Rice",
-   "typing": {
-    "page": 562,
-    "seen": 323,
-    "top": 239
-   },
-   "drags": 0,
-   "before": {
-    "page": 562,
-    "seen": 323,
-    "top": 239
-   },
-   "keyboard": true,
-   "stored": [
-    {
-     "title": "Keyboard Open Rice",
-     "ing": [
-      "1 1/2 cups rice",
-      "3 cups water",
-      "2 tbsp butter"
-     ],
-     "steps": [
-      "Rinse the rice.",
-      "Simmer in the water for 15 minutes.",
-      "Stir in the butter."
-     ]
+   "fail": {
+    "up": true,
+    "page": {
+     "page": 562,
+     "seen": 323,
+     "top": 0
+    },
+    "save": {
+     "x": 158.53478908538818,
+     "y": 523.0562725067139,
+     "ok": false,
+     "top": 0,
+     "h": 323.2234191894531
     }
-   ]
-  },
-  {
-   "how": "back",
-   "title": "Keyboard Away Soup",
-   "typing": {
-    "page": 562,
-    "seen": 323,
-    "top": 239
    }
   }
  ]

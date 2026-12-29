@@ -4,7 +4,22 @@
  "runs": [
   {
    "how": "open",
-   "title": "Keyboard Open Rice"
+   "title": "Keyboard Open Rice",
+   "fail": {
+    "up": true,
+    "page": {
+     "page": 1060,
+     "seen": 796,
+     "top": 0
+    },
+    "save": {
+     "x": 400,
+     "y": 1021,
+     "ok": false,
+     "top": 0,
+     "h": 796
+    }
+   }
   }
  ]
 }
