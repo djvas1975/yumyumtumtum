@@ -1,0 +1,46 @@
+{
+ "device": "emu-phone-zoom-130",
+ "input": "Android's own touches, on-screen keyboard and key input",
+ "runs": [
+  {
+   "how": "open",
+   "title": "Keyboard Open Rice",
+   "typing": {
+    "page": 562,
+    "seen": 323,
+    "top": 239
+   },
+   "drags": 0,
+   "before": {
+    "page": 562,
+    "seen": 323,
+    "top": 239
+   },
+   "keyboard": true,
+   "stored": [
+    {
+     "title": "Keyboard Open Rice",
+     "ing": [
+      "1 1/2 cups rice",
+      "3 cups water",
+      "2 tbsp butter"
+     ],
+     "steps": [
+      "Rinse the rice.",
+      "Simmer in the water for 15 minutes.",
+      "Stir in the butter."
+     ]
+    }
+   ]
+  },
+  {
+   "how": "back",
+   "title": "Keyboard Away Soup",
+   "typing": {
+    "page": 562,
+    "seen": 323,
+    "top": 239
+   }
+  }
+ ]
+}

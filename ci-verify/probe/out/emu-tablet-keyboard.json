@@ -1,0 +1,10 @@
+{
+ "device": "emu-tablet",
+ "input": "Android's own touches, on-screen keyboard and key input",
+ "runs": [
+  {
+   "how": "open",
+   "title": "Keyboard Open Rice"
+  }
+ ]
+}
