@@ -86,13 +86,22 @@ async function tab(p, name) {
   await tapStable(p, t, 'tab "' + name + '"', OUT, DEV);
   await p.waitForTimeout(300);
 }
+// a tap in a form where Android's on-screen keyboard can open, sometimes a second or two late. While it's open, clicks sent through
+// DevTools land beside what they're meant for, so it's closed first, as a person's Back would. Only a keyboard that was really there
+// earns another try (and a note with its size); anything else in the way still fails
+const KB = p => p.evaluate(() => { const v = window.visualViewport; return v ? { page: innerHeight, seen: Math.round(v.height * v.scale), top: Math.round(v.offsetTop) } : { page: 1, seen: 1, top: 0 }; });
+const isKb = k => k.page - k.seen > 120;
+async function clear(p, loc, what) {
+  await loc.waitFor(); await p.waitForTimeout(500);
+  for (let i = 0; ; i++) {
+    const k = await KB(p), up = isKb(k); if (up) { NOTES.push((DEV || '') + ': closed Android\'s on-screen keyboard before tapping "' + what + '" ' + JSON.stringify(k)); await p.evaluate(() => document.activeElement && document.activeElement.blur()); for (let q = 0; q < 24 && isKb(await KB(p)); q++) await p.waitForTimeout(250); await p.waitForTimeout(300); }
+    try { await loc.click({ timeout: 6000 }); return; } catch (e) { const n = await KB(p); if (i >= 4 || !(up || isKb(n))) { e.message += '\n(visible part of the page: ' + JSON.stringify(n) + ')'; throw e; } }
+  }
+}
 async function paste(p, fixture, name) {
   for (let i = 0; i < 4 && !(await addBtn(p).count()); i++) { await p.locator('[data-act="back"]').first().click(); await p.waitForTimeout(300); }
   await addBtn(p).click();
-  // an on-screen keyboard makes the visible part of the page shorter than the page: that has to be gone before anything is tapped
-  await p.locator('[data-act="f-pastetext"]').waitFor(); await p.waitForTimeout(600); const kb = () => p.evaluate(() => !!window.visualViewport && innerHeight - visualViewport.height * visualViewport.scale > 120);
-  if (await kb()) { NOTES.push((DEV || '') + ': an on-screen keyboard was open over Save a recipe; it was closed first'); await p.evaluate(() => document.activeElement && document.activeElement.blur()); for (let i = 0; i < 20 && await kb(); i++) await p.waitForTimeout(250); }
-  await p.locator('[data-act="f-pastetext"]').click();
+  await clear(p, p.locator('[data-act="f-pastetext"]'), 'Paste recipe text');
   await p.locator('#f-paste').fill(fixture);
   // Chrome for Android sorts a paste by itself (v2.1.1: 40+ characters with line breaks typed at once); desktop needs the tap
   await p.waitForTimeout(400);
@@ -100,7 +109,7 @@ async function paste(p, fixture, name) {
   if (await sort.isVisible()) await sort.click();
   for (let i = 0; i < 20 && (await p.locator('#f-title').inputValue()) !== name; i++) await p.waitForTimeout(250);
   assert.equal(await p.locator('#f-title').inputValue(), name, 'pasted title');
-  await p.locator('button[form="edform"]').click();
+  await clear(p, p.locator('button[form="edform"]'), 'Yum it');
   await p.locator('#sec-ing').waitFor();
 }
 const unit = (p, u) => p.locator('[data-act="svunits"][data-units="' + u + '"]').click();
