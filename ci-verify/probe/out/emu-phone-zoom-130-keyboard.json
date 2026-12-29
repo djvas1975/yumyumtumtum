@@ -17,7 +17,7 @@
     [
      "Recipe name",
      159,
-     280,
+     289,
      0,
      323
     ],
@@ -31,8 +31,15 @@
     [
      "Directions",
      159,
-     394,
-     152,
+     392,
+     153,
+     323
+    ],
+    [
+     "Yum it",
+     159,
+     523,
+     239,
      323
     ]
    ],
@@ -48,21 +55,116 @@
     "top": 239
    },
    "keyboard": true,
-   "fail": {
-    "up": true,
-    "page": {
+   "stored": [
+    {
+     "title": "Keyboard Open Rice",
+     "ing": [
+      "1 1/2 cups rice",
+      "3 cups water",
+      "2 tbsp butter"
+     ],
+     "steps": [
+      "Rinse the rice.",
+      "Simmer in the water for 15 minutes.",
+      "Stir in the butter."
+     ]
+    }
+   ]
+  },
+  {
+   "how": "back",
+   "title": "Keyboard Away Soup",
+   "opened": [
+    true,
+    {
      "page": 562,
      "seen": 323,
-     "top": 239
-    },
-    "save": {
-     "x": 158.53478908538818,
-     "y": 523.0562725067139,
-     "ok": true,
-     "top": 238.8278350830078,
-     "h": 323.2234191894531
+     "top": 0
     }
-   }
+   ],
+   "taps": [
+    [
+     "Recipe name",
+     159,
+     291,
+     0,
+     323
+    ],
+    [
+     "Ingredients",
+     159,
+     286,
+     0,
+     323
+    ],
+    [
+     "Directions",
+     159,
+     396,
+     156,
+     323
+    ],
+    [
+     "Yum it",
+     159,
+     523,
+     0,
+     562
+    ]
+   ],
+   "typing": {
+    "page": 562,
+    "seen": 323,
+    "top": 239
+   },
+   "after": [
+    [
+     false,
+     562
+    ],
+    [
+     false,
+     562
+    ],
+    [
+     false,
+     562
+    ],
+    [
+     false,
+     562
+    ],
+    [
+     false,
+     562
+    ],
+    [
+     false,
+     562
+    ]
+   ],
+   "drags": 0,
+   "before": {
+    "page": 562,
+    "seen": 562,
+    "top": 0
+   },
+   "keyboard": false,
+   "stored": [
+    {
+     "title": "Keyboard Away Soup",
+     "ing": [
+      "4 cups broth",
+      "1 lb carrots",
+      "1/4 tsp salt"
+     ],
+     "steps": [
+      "Chop the carrots.",
+      "Simmer in the broth for 25 minutes.",
+      "Add the salt."
+     ]
+    }
+   ]
   }
  ]
 }

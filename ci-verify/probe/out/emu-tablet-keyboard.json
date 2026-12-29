@@ -24,23 +24,35 @@
     [
      "Ingredients",
      400,
-     797,
-     264,
+     426,
+     0,
+     796
+    ],
+    [
+     "Directions",
+     400,
+     638,
+     0,
      796
     ]
    ],
+   "typing": {
+    "page": 1060,
+    "seen": 796,
+    "top": 0
+   },
    "fail": {
     "up": true,
     "page": {
      "page": 1060,
      "seen": 796,
-     "top": 264
+     "top": 0
     },
     "save": {
      "x": 400,
      "y": 1021,
-     "ok": true,
-     "top": 264,
+     "ok": false,
+     "top": 0,
      "h": 796
     }
    }

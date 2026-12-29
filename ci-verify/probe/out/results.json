@@ -1,7 +1,7 @@
 {
   "app": "yumyum",
   "layer": "emulator",
-  "startedAt": "2026-12-29T11:10:12.564Z",
+  "startedAt": "2026-12-29T11:19:06.827Z",
   "meta": {
     "commit": "local",
     "tree": "local",
@@ -19,165 +19,159 @@
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 1797
+      "ms": 2308
     },
     {
       "device": "emu-phone-light",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 4807
+      "ms": 7315
     },
     {
       "device": "emu-phone-light",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 5412
+      "ms": 7634
     },
     {
       "device": "emu-phone-light",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
-      "status": "FAIL",
-      "error": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('#sec-ing') to be visible\n\n    at Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:45:35)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:150:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:321:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
-      "screenshot": "emu-phone-light-FAIL-keyboard.png",
-      "ms": 39691
+      "status": "PASS",
+      "ms": 48622
     },
     {
       "device": "emu-phone-light",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1040
+      "ms": 1502
     },
     {
       "device": "emu-phone-dark",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 505
+      "ms": 929
     },
     {
       "device": "emu-phone-dark",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 3816
+      "ms": 5616
     },
     {
       "device": "emu-phone-dark",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 4383
+      "ms": 7182
     },
     {
       "device": "emu-phone-dark",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
-      "status": "FAIL",
-      "error": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('#sec-ing') to be visible\n\n    at Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:45:35)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:150:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:321:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
-      "screenshot": "emu-phone-dark-FAIL-keyboard.png",
-      "ms": 35740
+      "status": "PASS",
+      "ms": 38790
     },
     {
       "device": "emu-phone-dark",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1113
+      "ms": 1447
     },
     {
       "device": "emu-tablet",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 690
+      "ms": 901
     },
     {
       "device": "emu-tablet",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 4346
+      "ms": 6011
     },
     {
       "device": "emu-tablet",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 4893
+      "ms": 6952
     },
     {
       "device": "emu-tablet",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
       "status": "FAIL",
-      "error": "Error: Directions can't be reached by scrolling: {\"x\":400,\"y\":1008.7265625,\"ok\":false,\"top\":264,\"h\":796}\n    at bring (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:31:358)\n    at async type (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:32:43)\n    at async Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:40:101)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:150:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:321:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
+      "error": "Error: Yum it can't be reached by scrolling: {\"x\":400,\"y\":1021,\"ok\":false,\"top\":0,\"h\":796}\n    at bring (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:31:454)\n    at async Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:43:19)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:150:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:321:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
       "screenshot": "emu-tablet-FAIL-keyboard.png",
-      "ms": 28491
+      "ms": 34430
     },
     {
       "device": "emu-tablet",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1184
+      "ms": 1109
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "network",
       "name": "network isolation verified before testing",
       "status": "PASS",
-      "ms": 466
+      "ms": 678
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "preview",
       "name": "isolated preview and version",
       "status": "PASS",
-      "ms": 3294
+      "ms": 5124
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "paste",
       "name": "paste and save test recipe via UI",
       "status": "PASS",
-      "ms": 5636
+      "ms": 10999
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "keyboard",
       "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
-      "status": "FAIL",
-      "error": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('#sec-ing') to be visible\n\n    at Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:45:35)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:150:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:321:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
-      "screenshot": "emu-phone-zoom-130-FAIL-keyboard.png",
-      "ms": 42493
+      "status": "PASS",
+      "ms": 50238
     },
     {
       "device": "emu-phone-zoom-130",
       "id": "mefits",
       "name": "Me page fits the screen width",
       "status": "PASS",
-      "ms": 1137
+      "ms": 1629
     }
   ],
   "notes": [
     "emu-phone-light: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
     "emu-phone-dark: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
     "emu-tablet: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
-    "emu-tablet: emu-tablet: closed Android's on-screen keyboard before tapping \"Yum it\" {\"page\":1060,\"seen\":796,\"top\":0}",
     "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px",
-    "emu-phone-zoom-130: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"
+    "emu-phone-zoom-130: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "emu-phone-zoom-130: emu-phone-zoom-130: closed Android's on-screen keyboard before tapping \"Paste recipe text\" {\"page\":562,\"seen\":323,\"top\":118}"
   ],
   "geminiCalls": 0,
   "summary": {
-    "passed": 16,
-    "failed": 4,
+    "passed": 19,
+    "failed": 1,
     "blocked": 0,
     "notRun": 0,
     "directTaps": 0
   },
-  "finishedAt": "2026-12-29T11:16:21.564Z"
+  "finishedAt": "2026-12-29T11:24:50.020Z"
 }
