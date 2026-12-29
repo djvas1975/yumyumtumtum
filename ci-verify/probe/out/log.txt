@@ -1,0 +1,88 @@
+size Physical size: 1080x2400 power mWakefulness=Awake
+  mStayOn=true input help Usage: input [<source>] [-d DISPLAY_ID] <command> [<arg>...]
+
+The sources are: 
+      touchnavigation
+      touchscreen
+      joystick
+      stylus
+      touchpad
+      gamepad
+      dpad
+      mouse
+      keyboard
+      trackball
+      rotaryencoder
+[axis_value] represents an option specifying the value of a given axis 
+      The syntax is as follows: --axis <axis_name>,<axis_value>
+            where <axis_name> is the name of the axis as defined in 
+            MotionEvent without the AXIS_ prefix (e.g. SCROLL, X)
+      Sample [axis_values] entry: `--axis Y,3`, `--axis SCROLL,-2`
+
+-d: specify the display ID.
+      (Default: -1 for key event, 0 for motion event if not specified.)
+The commands and default sources are:
+      text <string> (Default: keyboard)
+      keyevent [--longpress|--duration <duration to hold key down in ms>] [--doubletap] [--async] [--delay <duration between keycodes in ms>] <key code number or name> ... (Default: keyboard)
+      tap <x> <y> (Default: touchscreen)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      draganddrop <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      press (Default: trackball)
+      roll <dx> <dy> (Default: trackball)
+      motionevent <DOWN|UP|MOVE|CANCEL> <x> <y> (Default: touchscreen)
+      scroll (Default: rotaryencoder). Has the following syntax:
+            scroll <x> <y> [axis_value] (for pointer-based sources)
+            scroll [axis_value] (for non-pointer-based sources)
+            Axis options: SCROLL, HSCROLL, VSCROLL
+            None or one or multiple axis value options can be specified.
+            To specify multiple axes, use one axis option for per axis.
+            Example: `scroll --axis VSCROLL,2 --axis SCROLL,-2.4`
+      keycombination [-t duration(ms)] <key code 1> <key code 2> ... (Default: keyboard, the key order is important here.)
+focus mCurrentFocus=Window{41cfa14 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity}
+  mFocusedApp=ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+tap input tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+tap touchscreen input touchscreen tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+tap -d 0 input -d 0 tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+swipe input swipe 300 900 700 1300 700  events [] visible ["visible",true,412,765,0,0,2.625]
+motion input motionevent DOWN 300 900; input motionevent MOVE 500 1100; input motionevent UP 500 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+cancel input motionevent DOWN 300 900; input motionevent MOVE 500 1100; input motionevent CANCEL 500 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+cdp tap touchscreen.tap: hasTouch must be enabled on the browser context before using the touchscreen.
+after a tap through Chrome   events [] visible ["visible",true,412,765,0,0,2.625]
+tap after wake input tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+focus mCurrentFocus=Window{41cfa14 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity}
+  mFocusedApp=ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ok Input.setIgnoreInputEvents
+tap after Input.setIgnoreInputEvents input tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+ok Emulation.setTouchEmulationEnabled
+tap after Emulation.setTouchEmulationEnabled input tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+ok Emulation.setEmitTouchEventsForMouse
+tap after Emulation.setEmitTouchEventsForMouse input tap 540 1100  events [] visible ["visible",true,412,765,0,0,2.625]
+FocusedApplications:
+    displayId=0, name='ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}', dispatchingTimeout=5000ms
+  FocusedWindows:
+    displayId=0, name='41cfa14 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity'
+    displayId=0, name='41cfa14 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity' result='OK'
+      0: name=7247ad9 ScreenDecorOverlayBottom, id=133, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SLIPPERY, alpha=1, frame=[0,2337][1080,2400], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x76371c2e4610, touchOcclusionMode=BLOCK_UNTRUSTED
+      1: name=31dac33 ScreenDecorOverlay, id=126, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SLIPPERY, alpha=1, frame=[0,0][1080,128], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[492,0][610,128], ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x76371c2c7d90, touchOcclusionMode=BLOCK_UNTRUSTED
+      2: name=stylus-handwriting-event-receiver-0, id=94, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SPY | INTERCEPTS_STYLUS, alpha=1, frame=[0,0][1080,2400], globalScale=1, applicationInfo.name=stylus-handwriting-event-receiver-0, applicationInfo.token=<null>, touchableRegion=[0,0][1080,2400], ownerPid=615, ownerUid=1000, dispatchingTimeout=5000ms, token=0x76371c2c1910, touchOcclusionMode=BLOCK_UNTRUSTED
+      3: name=[Gesture Monitor] swipe-up, id=86, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=[Gesture Monitor] swipe-up, applicationInfo.token=<null>, touchableRegion=[-10800,-24000][10800,24000], ownerPid=1287, ownerUid=10183, dispatchingTimeout=5000ms, token=0x76371c2d1d10, touchOcclusionMode=BLOCK_UNTRUSTED
+      4: name=[Gesture Monitor] edge-swipe, id=78, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=[Gesture Monitor] edge-swipe, applicationInfo.token=<null>, touchableRegion=[-10800,-24000][10800,24000], ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x76371c2c7450, touchOcclusionMode=BLOCK_UNTRUSTED
+      5: name=4d3d6c2 Taskbar, id=121, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY | SLIPPERY, alpha=1, frame=[0,2337][1080,2400], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=1287, ownerUid=10183, dispatchingTimeout=5000ms, token=0x76371c2bf8d0, touchOcclusionMode=BLOCK_UNTRUSTED
+      6: name=f315a4d StatusBar, id=89, displayId=0, inputConfig=NOT_FOCUSABLE | TRUSTED_OVERLAY, alpha=1, frame=[0,0][1080,128], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[0,0][1080,128], ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x76371c2c7e10, touchOcclusionMode=BLOCK_UNTRUSTED
+      7: name=41cfa14 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity, id=137, displayId=0, inputConfig=0x0, alpha=1, frame=[28,606][1052,1858], globalScale=1, applicationInfo.name=ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}, applicationInfo.token=0x7637dc2e3230, touchableRegion=[0,0][1080,2400], ownerPid=2189, ownerUid=10161, dispatchingTimeout=5000ms, token=0x76371c306bd0, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+      8: name=Dim Layer for - Task=8#140, id=140, displayId=0, inputConfig=NO_INPUT_CHANNEL, alpha=0.649902, frame=[0,0][1080,2400], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=615, ownerUid=1000, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      9: name=265b3a2 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity, id=123, displayId=0, inputConfig=0x0, alpha=1, frame=[0,0][1080,2400], globalScale=1, applicationInfo.name=ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}, applicationInfo.token=0x7637dc2e3230, touchableRegion=[0,0][1080,2400], ownerPid=2189, ownerUid=10161, dispatchingTimeout=5000ms, token=0x76371c2c7410, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+      10: name=com.android.chrome/ChromeChildSurface#148, id=148, displayId=0, inputConfig=NO_INPUT_CHANNEL, alpha=1, frame=[0,128][1080,2337], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2606, ownerUid=10161, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+      11: name=Background for 62824b6 SurfaceView[com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity]#144, id=144, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2189, ownerUid=10161, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+      12: name=Letterbox_fullWindow_ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}, id=114, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | SLIPPERY, alpha=1, frame=[0,0][1080,2400], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[0,0][1080,2400], ownerPid=615, ownerUid=1000, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      13: name=8ad490e ActivityRecordInputSink com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity, id=119, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, alpha=1, frame=[0,0][0,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10800,-24000][10800,24000], ownerPid=615, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      14: name=Dim layer#67, id=67, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      15: name=Dim layer#58, id=58, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      16: name=7d01fcd ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity, id=66, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE, alpha=1, frame=[0,0][0,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10800,-24000][10800,24000], ownerPid=615, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      17: name=[Gesture Monitor] minus-one, id=115, displayId=0, inputConfig=NOT_VISIBLE | NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=[Gesture Monitor] minus-one, applicationInfo.token=<null>, touchableRegion=[-10800,-24000][10800,24000], ownerPid=1287, ownerUid=10183, dispatchingTimeout=5000ms, token=0x76371c2ba190, touchOcclusionMode=BLOCK_UNTRUSTED
+      18: name=Wallpaper BBQ wrapper#76, id=76, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[-54,-120][2323,2520], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+      19: name=cc4250 com.android.systemui.wallpapers.ImageWallpaper, id=75, displayId=0, inputConfig=NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE | IS_WALLPAPER, alpha=1, frame=[-54,-120][-54,-120], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=1034, ownerUid=10185, dispatchingTimeout=5000ms, token=0x76371c2d6650, touchOcclusionMode=BLOCK_UNTRUSTED
+    585: channelName='265b3a2 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity', status=NORMAL, monitor=false, responsive=true
+    614: channelName='41cfa14 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity', status=NORMAL, monitor=false, responsive=true
+    541: channelName='cc4250 com.android.systemui.wallpapers.ImageWallpaper', status=NORMAL, monitor=false, responsive=true
+    629: channelName='Letterbox_fullWindow_ActivityRecord{215912239 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t8}', status=NORMAL, monitor=false, responsive=true

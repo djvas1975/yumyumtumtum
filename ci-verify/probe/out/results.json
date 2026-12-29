@@ -1,0 +1,58 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2026-12-29T08:12:16.712Z",
+  "meta": {
+    "commit": "local",
+    "tree": "local",
+    "indexSha256": "40dcb82aa65cfa5761e283a6399bcf9643b92b26c97d65944bdc2b8c3ba68a73",
+    "version": "3.0.0.10",
+    "runId": "local",
+    "input": "taps are input sent through Chrome's DevTools protocol at the element's position, not a finger",
+    "android": "16 (API 36), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "133.0.6943.137",
+    "network": "emulator DNS pointed at nothing; airplane mode on, wifi and mobile data off, wifi auto-on and scanning off (redone before every device); every device must have every outside address refused from inside the page at its start (network) and end (netend); only adb reverse reaches the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 779
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 5732
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 22204
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 15000ms exceeded.\n    at Object.calibrate (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/boxes.cjs:34:88)\n    at async begin (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/boxes.cjs:47:250)\n    at async Object.boxes (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/boxes.cjs:64:3)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:235:5\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:137:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:234:18)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:130:9",
+      "screenshot": "emu-phone-light-FAIL-boxes.png",
+      "ms": 22762
+    }
+  ],
+  "notes": [],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 3,
+    "failed": 1,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2026-12-29T08:13:52.666Z"
+}
