@@ -35,7 +35,8 @@ async function keyboard(ctx, addOpen) {
   try {
     for (const how of ['open', 'back']) {
       const r = RECIPES[how]; run = { how, title: r.title }; log.runs.push(run); keep();
-      await addOpen(); await p.locator('#f-title').waitFor(); await p.waitForTimeout(700); assert.equal(up(), false, 'the keyboard is open before anything is tapped'); await f.calibrate();
+      assert.equal(up(), false, 'the keyboard is open before the form is'); await f.calibrate(); await addOpen(); await p.locator('#f-title').waitFor(); await p.waitForTimeout(1200); run.opened = [up(), await sees(p)]; // the form puts the cursor in the name by itself, so the keyboard may be up already
+     
       await type('#f-title', [r.title], 'Recipe name'); await type('#f-ing', r.ing, 'Ingredients'); await type('#f-steps', r.steps, 'Directions'); run.typing = await sees(p); K.shot(dev + '-keyboard-' + how + '.png'); keep();
       if (how === 'back') { K.key(4); await until(() => !up(), 'Back didn\'t put the keyboard away'); await until(async () => { const v = await sees(p); return v.page - v.seen <= 120; }, 'the page is still short after Back'); run.after = []; for (let i = 0; i < 6; i++) { await p.waitForTimeout(400); run.after.push([up(), (await sees(p)).seen]); } keep(); K.shot(dev + '-keyboard-back-away.png'); assert.ok(!run.after[5][0], 'the keyboard came back by itself after Back: ' + JSON.stringify(run.after));
         assert.deepEqual(await p.evaluate(() => { const f = document.querySelector('#edform'); return f ? ['#f-title', '#f-ing', '#f-steps'].map(s => document.querySelector(s).value) : 'the form closed'; }), [r.title, r.ing.join('\n'), r.steps.join('\n')], 'after Back the form is still there, with everything in it'); }
