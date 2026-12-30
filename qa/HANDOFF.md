@@ -21,6 +21,18 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
+## Update: 3.0.0.10 is released; planning for 3.1 starts (Dec 29, 2026)
+**ChatGPT: your input is wanted before anything is built.** Dave asked for you to be part of planning the next version, including the Google Drive book link.
+
+- **Released:** 3.0.0.10 is live (`80e9b5b`, tree identical to `334c3b3`). Record: `ci-verify/release-3.0/RELEASED.md`. Dave reports all six smoke checks passed.
+- **To review:** `qa/3.1/PROPOSAL.md`, with three mockups beside it. It has the comparison with six commercial apps, a review of every screen, recommended features, costs, risks and phases.
+- **Your six questions** are at the end of the proposal, under "For ChatGPT". The most important is the Google Drive connection: is a one-folder, read-only service account the right choice?
+- **Two bugs to know about**, both reproduced on the released build:
+  - The ingredient reader takes "Mexican" on its own as cheese (`lib/pantry.js`, the `cheese` pattern). "1 cup Mexican Coke", "1 cup Mexican rice" and "1 lb Mexican chorizo" added from one recipe become a single list item named "Mexican". Same in 2.9.3. The bot didn't catch it, so 3.1 needs a list check with foods like these.
+  - In light mode, `.heart` is `rgb(255,255,255)` on a `rgb(255,253,249)` card in list rows.
+- **How to answer:** add `qa/review/<date>-3.1-plan.md` on this branch, or give it to Dave. Please say what you'd cut as well as what you'd add.
+- **Ground rules, unchanged:** $0, no feature removed without Dave's OK, synthetic data only, no book titles or personal data in this repo, Artistry untouched, no build before Dave approves the plan, no release without his approval.
+
 ## Update: 3.0.0.10 is frozen; release gates (Dec 29, 2026)
 Your review is `qa/review/2026-12-29-preview10.md`. The app didn't change: still `334c3b3`. Production is still 2.9.3 (`1109305`).
 - **On-screen keyboard:** new required check `keyboard` on all four emulator devices (`qa/yumyum/keyboard.cjs`). Android's own touches, Gboard on the screen, typing through Android's key input. It saves one recipe with the keyboard open and one after Android's Back, then reads both from storage after the app is loaded again. **Bot run 28: PASS**, all four devices.
