@@ -1,5 +1,5 @@
 // yumyumtumtum offline support. VERSION changes on every build so phones pick up updates.
-const VERSION = 'yyt-20261225-092435';
+const VERSION = 'yyt-20261228-113508';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 // 0.5a: only the real YumYum gets a working service worker. Anywhere else (a Vercel preview, a local copy) this worker
 // takes nothing over and answers no share: it only removes itself and YumYum's own saved copies (yyt- and share-in) from
@@ -76,6 +76,12 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
       return res;
     }).catch(() => caches.match('./index.html')));
+    return;
+  }
+  // the Library's reader (3.0): these files never change under one address (vendor/r1, r2…), so a saved copy is always right.
+  // Kept apart from the app's own copies, so an update doesn't throw them away and books still open offline
+  if (url.origin === location.origin && /\/vendor\/r\d+\//.test(url.pathname)) {
+    e.respondWith(caches.open('yylib-1').then(c => c.match(req.url).then(hit => hit || fetch(req).then(res => { if (res.ok && res.status === 200) c.put(req.url, res.clone()); return res; }))));
     return;
   }
   // app files and fonts: answer from the saved copy right away, refresh it in the background

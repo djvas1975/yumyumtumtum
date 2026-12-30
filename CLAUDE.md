@@ -6,7 +6,8 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-Current version: **2.8.1** (live, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
+**Branch `yumyum-3.0` (not merged or released) is the 3.0 interface rebuild; read "YumYum 3.0" below first.** Live is 2.9.3 (`main`, `1109305`, Dec 25, 2026).
+Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
 sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
 2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
@@ -258,6 +259,170 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
 for live checks. WebFetch drops query params named `src` or `t` and long base64-looking
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
+
+## YumYum 3.0: the interface rebuild (branch `yumyum-3.0`, started Dec 26, 2026; NOT merged, NOT released)
+Cut from `batch-4` (`2952617` = 2.9.3 plus the CSS fixes M-3 and M-4). Design and rules: ChatGPT's handoff and four mockups,
+`qa/3.0/` on `ci-verify`; status and open questions: `qa/HANDOFF.md` there. Dave approved the dark cookbook look, a Discover tab
+of its own, his saved sources and YouTube creators' websites in Discover, and Weight. `APP_VER` is 3.0.0.N, N going up with each
+preview build. **No merge or production deploy without Dave's OK after ChatGPT's review and the backup/rollback gate.**
+The data, sync, reader, Inbox, print and API code is unchanged; no saved recipe changes shape. Two settings are new to
+Weight: `settings.units` can be `'weight'` (2.9.3 and older show that as As written) and `settings.weightUnit` `'g'|'oz'`.
+- **Look** (01-styles.css: the tokens on top, and the "3.0" block at the end): dark by default. Me > Appearance: Dark, Light, Match
+  phone (localStorage `yyt-theme`, this device only, set in 00-head.html before the first paint). `--fill` is the orange behind
+  white text (4.8:1), `--chili` the orange for text, `--edge` control outlines. Headings: Source Serif 4 (Google Fonts, Georgia
+  offline). Recipes with no photo get a quiet drawing.
+- **Places** (`navHTML`, `rootHead`): Home, Recipes (route `yums`), Discover, List, Cook. Add, Inbox and Me are in the bar on top; on tablets
+  in the side rail. Search, Me and the Inbox open on top of the stack, so Back returns. Timers: Cook, every recipe, the rail.
+- **Home** (`V.home`): search, quick filters (`HOME_F`), collections, recently saved, Continue cooking. No ideas and no network
+  requests. Holidays & seasons moved to Recipes; categories and cuisines were already there.
+- **Recipe page** (`V.recipe`): compact photo; the original's link under the name (`origLink`); sticky tabs that jump and follow
+  the scroll (`recipeTabsNow`; everything stays on one page); Add to list and Start cooking always at the bottom. Rating, I made
+  this, collections and category are under About this recipe.
+- **Weight** (lib/convert.js `weight()`, tests/weight.test.js): scaled once from the recipe's number, then changed, rounded only for show.
+  Order: the recipe's own weight ("1 cup flour (125 g)"), exact weight to weight, then `WEIGHTS` (USDA Home and Garden Bulletin 72,
+  2002, public domain, item numbers in the table), always "about". Anything else stays as written with the reason (`why`):
+  count, food, fluid, measure, multi, tiny. Ounces of a liquid are never taken as weight. US and Metric still use only `STAPLES`.
+  Steps, cooking mode, print and Add to list follow the units chosen (`plainLine`, `listFrom`); the list used to keep the recipe's own.
+- **Discover tab** (67-discover-tab.js, lib/quality.js = `YQual`, tests/quality.test.js): **made-up examples, and only in a preview**; the real app
+  says rated recipes aren't connected yet. They go through the real rules: an approved site, 4.5+ stars, 50+ of the page's own ratings,
+  checked within 30 days, not saved already; nothing guessed or rounded up. The older Discover (no ratings) is one tap below
+  (route `discover` with a key), and is still what Search's New ideas and the tab's search box use.
+- **Preview 3 (3.0.0.3, Dec 27, 2026), after ChatGPT's review of preview 2 (approved for continued development, not release):**
+  - **One rule for every idea from outside** (`meetsBar` in 41-discover.js -> `YQual.check`): Discover, its search and tabs, holiday and
+    category ideas and What can I cook's web results show a recipe only when it's on an approved site (`YQual.SITES`, the 66 the
+    finder already asked) and its own page publishes 4.5+ of 5 from 50+ **ratings** (`aggregateRating.ratingCount`; a review count is
+    never used). `GET /api/discover?rated=1` reads up to 30 pages a search (3 a site) and answers only with those; the phone checks
+    again, so an old saved list can't get through. Edamam ideas never show (no rating of their own). Steps from a similar recipe is
+    not a recommendation and is unchanged. The Discover tab's own top list is still made-up examples, preview only.
+  - **Weight:** pourable foods in plain "oz" stay as written (honey, yogurt, mayonnaise, soup, spirits, anything melted: `LIQUID_NAME`);
+    foods changed in a way the cited weight isn't for (browned, clarified, frozen, grated, light, fat free: `CHANGED`) stay as written.
+  - **Links:** encoded values are compared encoded (`YQual.canon`, `YDup.linkKey`): `a=1%26b=2` is not `a=1&b=2`.
+  - **Sync tests:** `run()` in tests/sync.playwright.js waits for a sync already running (syncRun returns at once then); T-W1/T-W2 hold both
+    first saves until they meet. No check was loosened. T-W2 soak: 100 of 100 clean on 3.0.
+- **Next:** ChatGPT's review of preview 3; Dave's Microsoft app registration if he wants to browse OneDrive; new layouts for the other
+  screens (Recipes, Search, Add, Inbox, List, Cook, Me). Not built: a weight you type in for one ingredient. Deferred by Dave (Dec 27):
+  meal planning, pantry expansion, bulk import, until the redesign and approved features are stable.
+- Tests: tests/weight.test.js, tests/quality.test.js, tests/v3.playwright.js; home, holidays, inbox, video and app-preview .playwright.js follow the
+  moved places. The quick list is every tests/*.test.js.
+
+## Preview 4 (3.0.0.4, Dec 27, 2026; branch `yumyum-3.0`, NOT released)
+After ChatGPT's review of preview 3 (`qa/review/2026-12-27-preview3.md` on `ci-verify`: approved for development, not release). What changed since the
+preview 3 notes below, which stay true otherwise:
+- **Convert accounts for every line** (lib/books.js `recipes`, `missed`): each recipe has `left` = lines on its part of the page that fit nowhere (`why`: warn,
+  amount, num, step, text, page), and the answer has `outside` = lines around the recipes. Warnings above the list go to the notes and are said; a safety
+  heading's lines and steps after nutrition facts are directions; nutrition facts go to the notes; a number on its own is asked about (pages are joined with
+  `\f`, so a number at a page's top or bottom is named as a page number). Ranges keep the book's words (`times`, `yieldText`, `book.tm`). A glaze or sauce with its
+  own list stays with its dish when it's a bare name ("Glaze") or the dish speaks of "the glaze" (`part`, with a button to split); otherwise kept apart and said
+  (`near`). Boston cookbook: 851 recipes, 10,477 lines, none that isn't in the book.
+- **The form won't save** while a line has no place or the list hasn't been ticked (`bookFormStop`; `book.ok`). **Compare** (`compareOpen`, `#cmp`): page and recipe side by
+  side, one above the other on a phone.
+- **OneDrive** (68-library.js `OD`, `ODV`): every sign-out, sign-in and ID change starts a new `gen`; anything older is aborted and its answer dropped (`stale`). One
+  token renewal at a time (`fresh`). A bad connection or 5xx isn't a sign-out; 401 twice or 403 is. `od.d` = the drive (account) a book came from; another account's
+  is refused. Adding makes a reference only (`o<hash>` id), nothing downloads; title, cover and length are learned on first open (`bookLearn`). Paging, search, the
+  cookbook folder (`settings.odhome`), progress, Cancel, size and storage checks, `cTag` for changed files. The preview address to register:
+  `https://yumyumtumtum-git-yumyum-30-yumyumtumtum.vercel.app/` (the branch's own, `OD_TEST`; it never changes). `OD_CLIENT` takes the ID once there is one.
+- **Files that aren't what they say** are refused: zip (duplicate names, sizes, counts, overlaps, CRC, bombs), CBR (duplicates, `__proto__` names, sizes), picture sizes read
+  before unpacking (`dims`), PDF canvas caps. Text files aren't cut at 30 MB any more (whole up to 80 MB; web pages up to 30 MB, else refused with the reason).
+- **Discover** (67-discover-tab.js): no made-up examples left. Sources: `YQual.ACTIVE` (47 of the 66; the 19 off are listed with why in lib/quality.js, checked with
+  `/api/discover?op=verify&sites=`), the sites saved recipes came from (`savedSites`, sent as host names in `mine=`), and saved YouTube creators' own sites. `provenance`:
+  every redirect must stay on approved sites and end on the same site, or there's no rating. `settings.dsites` = hidden sites. `READER_V` 19.
+- **Screens:** Recipes (chips, then the newest as rows, then categories), Search (rows), Save a recipe (four ways in; The recipe, Details, Keep it organized), Inbox (empty
+  state), List (cards by aisle, progress), Cook (Continue cooking on top), Me (jump chips and groups).
+- **Tests:** tests/library-hostile.playwright.js (hostile books, wrong files, long files, four modern layouts printed to PDF), tests/lib/zip.js; books (188+), discover, v3, library grew.
+
+## 3.0.0.10 (Dec 28, 2026; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.9
+Review: `qa/review/2026-12-28-preview9.md` on `ci-verify`. Four silent mistakes, each reproduced on 3.0.0.9, fixed, and kept in tests/books.test.js ("ChatGPT's review of 3.0.0.9").
+- **Food or something to do** (`either`, `foodName`): "Warm water", "Brown onions", "Roast chicken" with no amount are asked about in the list and in the directions (`why: 'either'`).
+  "Roll dough", "Chill" are steps, never `##` headings; with no number between numbered steps they're asked about. "Cream of mushroom soup" stays in the list. A food on its own among the directions is asked about.
+- **Capitals at the edge of a page** go by the same rules as other lines (`matters`, `care`): "REFRIGERATION REQUIRED", "CHICKEN BROTH" stay. "CHICKEN RECIPES", "THE 20-MINUTE TABLE" are still headers.
+- **Pages YumYum adds by itself** always leave a `pages` flag naming them (`joinedFlag`), which has to be ticked; it stays when the person adds another page (`c.auto`).
+  Directions beside a recipe that may be a note next to it get an `aside` flag (`beside`; `ASIDE` is an invisible mark in the text that `tidy` removes).
+- **Boxes that overlap** (`inBoxes`): each word is read once, known by page and place in the page's list, not by its text. A second finger isn't a box; the boxes are redrawn when the phone turns.
+- **Bot:** `boxes` check on every device, with Android's own touch input on the emulator (`qa/yumyum/boxes.cjs`); a new made-up recipe found two more (a first step "1 Grease pan" on the list; steps run together under it).
+- Old rules against new on the public-domain Boston cookbook: 7 of 854 recipes changed, each one a line now asked about.
+
+## 3.0.0.8 and 3.0.0.9 (Dec 27-28, 2026; 3.0.0.9 = the rating row wraps on a 300 px wide screen; branch `yumyum-3.0`, NOT released): after ChatGPT's review of 3.0.0.7
+Review: `qa/review/2026-12-27-preview7.md` on `ci-verify`. Every reproduction in it failed on 3.0.0.7, was fixed, and is kept in tests/books.test.js and
+tests/library-pages.playwright.js (a PDF written at exact coordinates by tests/lib/pdf.js, and a 400-page, 61 MB one).
+- **Set aside, never silently** (`furniture`): returns `off` = [{t, line, why, by}]; the reader adds page and x, y (`RD.off`), and the sheet, the form and Compare show it.
+  Instructions, warnings, foods, measures and temperatures always stay. A number needs two other pages to bear it out, three after an unfinished sentence. A number at the edge that isn't sure is asked about (`edge`).
+- **Instructions aren't ingredients** (`instr`, `DO`, `TWOWAY`, `TOIT`, `HOW`, `MUST`): "Toss with salt", "Do not reuse raw marinade" are asked about, never on the list. Truly two-way ones ("Warm corn tortillas") are asked about too.
+- **Layouts:** `cue` (numbered steps, or steps beside a "Directions" heading, in a short right column), `boxes` with names only a little bigger or in capitals,
+  sideways words kept on `SIDE` lines (a sentence or warning is asked about), `WIDE` gaps; flag `order` when step numbers don't run or a line looks like two columns.
+- **Part of this page** (`partHTML`, `partDraw`, `partText`): the person draws boxes on the page; only the words inside are read, in the order drawn.
+- **`whole`:** works from the page with only the rest of a recipe. Added by itself: the next number, a cut sentence. Added and flagged `pages`: a list or a last step that
+  stops, when there are no directions. Anything else is `maybe` and offered ("Add page 7").
+- **Said before the list** (`NEEDED`): "should rest", "is soaked overnight", "if the dough is sticky" must be placed by the person.
+- **Numbers:** "11/2 cups" stays as printed and is flagged; raised or smaller figures on the page do show 1 1/2. `squash` keeps what's inside numbers (1.5 is never 15).
+- **Tap targets:** the layout pass's last ones (stars, Swap, Change, sort, chips) are 44 px; its probes follow 3.0.
+- **Lesson:** check rule changes against real books old version vs new. Five of Dave's books (932 recipes, read only) caught lists cut at the page's end that no made-up book had.
+
+## 3.0.0.7 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): Dave's own cookbooks
+Dave connected Google Drive, so ten of his real cookbooks (5 EPUB, 5 PDF, about 1,200 recipes) went through lib/books.js page by page, read only.
+**Their titles, files and text never go in this public repo**; every test line is made up. What they taught it, all general rules:
+- Foods with no amount at the end of a list (`foody`, `runsOn`) stay in the list; they used to become step 1 (109 of 389 recipes in one book).
+- `timeLine`: a wrapped line like "onion; cover and cook 10 minutes" was taken for a cooking time and **dropped from the directions**.
+- Tables and rows (`rows`, `ROW`, `META`, `BARE`): nutrition set in pieces, "Start to Finish: 30 minutes • Oven • Makes"; "11/2 lbs" is 1 1/2; `goesOn`, `MEAS` join broken ingredients.
+- PDF pages (`pageText`): `boxes` (recipes in boxes one over another), columns inside columns (`inside`), short lists in two columns (`pairs`), short right columns (`few`),
+  small raised fraction figures, words up the side, paragraph ends (`ended`), headings in slightly bigger type.
+- `furniture(text, near, at)`: running headers and page numbers, known by the pages around them. Never anything with a food, measure or serving word (it once took "4 egg yolks" for a page number).
+- `whole(page, s, e)`: Convert on one PDF page also reads the page before or after when the recipe runs over, and says so.
+- The book's words over a list go to the notes with a flag; anything that could be something to do is still asked about.
+- A damaged PDF page says so. Not solved: some magazine and reference pages still need a look; the form always shows the page beside the recipe.
+
+## 3.0.0.6 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): the bot tests whole cookbooks
+Dave: "Have the bot run these tests and if not capable, rebuild bot". On `ci-verify`: `qa/books/make.cjs` (made-up cookbooks with an answer key, 7 EPUB and
+3 PDF layouts, numbers that change with a seed), `judge.cjs` (right / asked / WRONG), `person.cjs` (the steps), `qa/run-books.cjs` (the `books` layer), and a
+`cookbook` check on every phone, tablet and the Android emulator. It must fail 3.0.0.5. Never put a real, copyrighted cookbook in the repo. What it found, fixed in lib/books.js:
+- "For garnish:" / "Toppings" over items with no amount is a heading (`OPT`, `TAILHEAD`), not something to buy. "Enjoy!" stays with the last step (`BYE`).
+- `NUMSTEP` took "20 minutes." at the start of a wrapped line for step 20 and dropped the 20. Lower-case words now need "20." or "Step 20".
+- `recipes(t, {flow})`: in e-books a new line is the book's own, so steps written with line breaks aren't run together.
+- PDFs: paragraph gaps only a little bigger than line gaps are seen; a long name that nearly reaches the right column no longer mixes the columns.
+
+## 3.0.0.5 (Dec 27, 2026; branch `yumyum-3.0`, NOT released): Dave's first real cookbook on his phone
+His Samsung's file picker showed OneDrive and he added an EPUB (his cookbooks are in **Google Drive**, djvas2@gmail, not OneDrive). It opened, and a
+recipe converted with name, ingredients, steps and nutrition. Fixed from his screenshots, kept as tests/library-cover.playwright.js:
+- A cover that is one `<image>` inside an `<svg>` came out 300x150 and cut off; in flowing books it's now a plain `<img>` (`safePage(..., flow)`).
+- Convert on a page with no words says it looks like a cover (EPUB pages have no picture reading, so it no longer promises it).
+- `why: 'intro'` (lib/books.js `introLike`): a long paragraph above the list with nothing to do in it goes to the notes, shown and changeable.
+  A number, the oven, doing something ahead, or a sentence starting like a step keeps it a question.
+- `bookPlace`: "about 70% into the book" when the contents only say "Start". A book's form hides the link box and shows whole boxes.
+- **OneDrive needs Azure:** his account has no directory of its own (entra.microsoft.com showed Microsoft's shared one, f8cdef31…). Not created; on hold.
+
+## The Library and the reader (3.0 preview 3, Dec 27, 2026; branch `yumyum-3.0`, NOT released)
+Dave asked for his cookbooks, magazines and eBooks inside YumYum, from OneDrive or the device, read as printed, with Convert to YumYum
+recipe. Recipes tab > Books (route `books`); Home shows Continue reading once there's a book.
+- **Files:** lib/books.js (`YBook`, no screen or network, part 59c), 68-library.js (shelf, adding, OneDrive), 69-reader.js (engines, reader,
+  Convert). `vendor/r1/`: free libraries on our own address, loaded only when a book needs them (pdf.js, DOMPurify, mammoth, foliate-js's
+  MOBI reader, tesseract.js + English data, libarchive.js; versions and licenses in its README; about 12 MB). The service worker keeps
+  them in its own cache `yylib-1`, which app updates don't clear.
+- **Opens:** PDF (page by page from the file, never whole in memory), EPUB (flowing and fixed layout), MOBI/AZW (tested) and AZW3 (same library, **no
+  AZW3 file tested yet**), CBZ, CBR, DOCX, TXT, HTML, JPG/PNG (several picked together are one book). **Refused with the reason:** DRM (EPUB
+  rights/encryption, Kindle encryption flag), password PDFs, KFX, .doc, CB7, zip64. Protection is never worked around.
+- **Where things live:** book files and covers in their own IndexedDB `yumyum-books` on the device; never in the Blob store, a backup file or an AI
+  service. Synced in `settings`, one key per thing so two devices don't overwrite each other: `bk:<id>` (title, author, categories, favorite,
+  OneDrive item), `bp:<id>` (place, saved when a book is closed or the app goes to the background), `bm:<id>:<mark>`; removed ones become
+  `{gone}`. The id is a hash of the contents. 2.8.1 and 2.9.3 carry these keys along untouched (tests/library-sync.playwright.js).
+- **Safety:** a page is cleaned (no scripts, forms, frames, handlers; links lose their address, YumYum handles the tap), its styles lose every
+  outside address, then it's shown in `iframe sandbox="allow-same-origin"` (no scripts) with a CSP that loads nothing from outside; a frame
+  that navigates is removed (`stayPut`). The first version left `href="#"`, which could load the app inside the frame: found by the
+  hostile-page test and fixed. pdf.js runs no PDF scripts. The zip reader stops zip bombs and names that climb out.
+- **Convert** (`YBook.recipes`): only the book's own words, in this order: this page, more pages or chapters (12 at most), or selected text. Two
+  columns, wrapped lines, sub-headings, several recipes on a page. Every uncertainty is a flag on the form ("Check before you save"): no name, no
+  steps, cut off, no amount, misread amount, points to another page, a food in the steps that isn't in the list, and any line with an
+  amount that wasn't placed. Saved as `r.book = {id, t, a, fn, s, e, l, f?, q?}`; the recipe page has YumYum version / Original page.
+  Scanned pages: tesseract on the device (English), or Gemini only when tapped, and only those pages' pictures.
+- **OneDrive** (`OD`): Microsoft Graph, `Files.Read` only, PKCE, no server or secret. Access token in memory, refresh token in sessionStorage; never synced
+  or logged. Tested only against a pretend Microsoft. **It needs an app registration under Dave's own Microsoft account** (Entra portal; personal
+  accounts can't register an app without a directory since June 2024, so probably a free Azure account, which asks for a card; not done).
+  The client ID is typed in on the OneDrive screen and kept in localStorage `yyt-od-client`. Until then: Choose files.
+- **Tests:** tests/books.test.js, tests/library.playwright.js (74, every format, conversion, hostile page, pretend OneDrive), tests/library-sync.playwright.js,
+  the bot's `library` check. Books in tests/fixtures/books are invented (`tests/fixtures/make_books.py`).
+- **Real-book check (Dec 27):** a public-domain cookbook, *The Boston Cooking-School Cook Book* (Project Gutenberg 65061, its HTML, not kept in the
+  repo): 861 recipes found, 860 with a name, and all 9,856 lines returned are word for word in the book. Recipes written as plain
+  paragraphs with no ingredient list aren't recognized (on purpose: nothing is guessed); an old community cookbook written that way gave 3.
+- **Not done:** modern published cookbooks and magazines in PDF (layouts vary a lot), Dave's phone and tablet, sharing a PDF to YumYum, OCR in other languages,
+  PDFs in Chinese/Japanese/Korean that don't carry their own fonts.
 
 ## Milestone 0.5a: preview isolation and test harness (Dec 20, 2026; released with 0.5b on Dec 23, 2026)
 Part of the redesign plan worked out with ChatGPT (planning and independent QA) and approved step by step by Dave:

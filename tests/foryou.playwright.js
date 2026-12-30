@@ -8,8 +8,9 @@ const { setup, rec } = require('./lib/devices');
 const env = setup({ sp: process.argv[2] });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
-const SITES = Array.from({ length: 30 }, (_, i) => 'site' + (i + 1) + '.com');
-const it = (title, i, extra) => Object.assign({ title: title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '' }, extra || {});
+const SITES = require('../lib/quality').ACTIVE.filter(s => !/marinad|bak/.test(s)).slice(0, 30); // 3.0: only approved sites with a real rating may show
+const RATING = { value: 4.8, best: 5, count: 240, at: new Date().toISOString() };
+const it = (title, i, extra) => Object.assign({ title: title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '', rating: RATING }, extra || {});
 const CARN = ['Carnitas', 'Easy Carnitas', 'Slow Cooker Carnitas', 'Instant Pot Carnitas', 'Pork Carnitas', 'Crispy Carnitas', 'Carnitas Tacos', 'Carnitas Burrito Bowls', 'Carnitas Quesadillas', 'Carnitas Enchiladas'];
 const MIX = ['Chicken Tikka Masala', 'Lasagna Roll Ups', 'Beef Stir Fry', 'Easy Fried Rice', 'Chicken and Dumplings', 'Instant Pot Pot Roast', 'Instant Pot Chicken Curry', 'Instant Pot Chili',
   'Chocolate Chip Cookies', 'Peach Cobbler', 'Mashed Potatoes', 'Roasted Vegetables', 'Strawberry Lemonade', 'Horchata', 'Beef Stew', 'Chicken Noodle Soup', 'Potato Soup', 'Christmas Cookies',
@@ -92,8 +93,8 @@ function answer(q) {
   await T(() => window.__t.putSettings({ pantry: { items: [{ id: 'chicken', name: 'Chicken', t: Date.now() }, { id: 'rice', name: 'Rice', t: Date.now() }], basics: [] } }));
   const cookAsked = [];
   await p.route(/vercel\.app\/api\/cook/, r => { cookAsked.push(r.request().url()); r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: [
-    { title: 'Chicken Fried Rice', url: 'https://site9.com/cfr/', source: 'site9.com', sourceName: 'Site 9', ingredients: ['2 cups cooked rice', '1 lb chicken', '2 eggs', '1 cup peas', '3 tbsp soy sauce'] },
-    { title: 'Chicken and Rice Casserole', url: 'https://site8.com/crc/', source: 'site8.com', sourceName: 'Site 8', ingredients: ['1 cup rice', '1 lb chicken', '1 can cream of chicken soup', '1 cup cheddar'] }] }) }); });
+    { title: 'Chicken Fried Rice', rating: RATING, url: 'https://' + SITES[8] + '/cfr/', source: SITES[8], sourceName: 'Site 9', ingredients: ['2 cups cooked rice', '1 lb chicken', '2 eggs', '1 cup peas', '3 tbsp soy sauce'] },
+    { title: 'Chicken and Rice Casserole', rating: RATING, url: 'https://' + SITES[7] + '/crc/', source: SITES[7], sourceName: 'Site 8', ingredients: ['1 cup rice', '1 lb chicken', '1 can cream of chicken soup', '1 cup cheddar'] }] }) }); });
   await T(() => window.__t.go({ name: 'home' })); await T(() => window.__t.go({ name: 'discover', key: 'foryou' })); await p.waitForTimeout(600);
   lanes = await L();
   ok(lanes.some(l => /^Use what you have/.test(l.h) && l.uw) && cookAsked.length === 0, 'with a kitchen list: a Use what you have lane, nothing searched until it\'s opened');

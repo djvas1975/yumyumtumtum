@@ -19,8 +19,8 @@ const asked = [];
 // pretend Discover: a few ideas per search, named after it; one from Edamam
 function discover(q) {
   const t = q.replace(/\b\w/g, c => c.toUpperCase());
-  const items = [1, 2, 3].map(i => ({ title: (i === 1 ? '' : i === 2 ? 'Easy ' : 'Best Ever ') + t, url: 'https://www.spendwithpennies.com/' + q.replace(/\W+/g, '-') + '-' + i + '/', image: '', source: 'spendwithpennies', sourceName: 'Spend With Pennies', by: '' }));
-  if (/turkey/.test(q)) items.push({ title: 'Classic Roast Turkey', url: 'https://www.foodnetwork.com/recipes/classic-roast-turkey', image: '', source: 'edamam', sourceName: 'Food Network', by: 'edamam' });
+  const items = [1, 2, 3].map(i => ({ title: (i === 1 ? '' : i === 2 ? 'Easy ' : 'Best Ever ') + t, url: 'https://www.spendwithpennies.com/' + q.replace(/\W+/g, '-') + '-' + i + '/', image: '', rating: { value: 4.8, best: 5, count: 240, at: '2026-11-20T00:00:00Z' }, source: 'spendwithpennies', sourceName: 'Spend With Pennies', by: '' }));
+  if (/turkey/.test(q)) items.push({ title: 'Classic Roast Turkey', url: 'https://www.foodnetwork.com/recipes/classic-roast-turkey', image: '', rating: { value: 4.8, best: 5, count: 240, at: '2026-11-20T00:00:00Z' }, source: 'edamam', sourceName: 'Food Network', by: 'edamam' });
   return { ok: true, q, items };
 }
 
@@ -44,9 +44,10 @@ function discover(q) {
   // a saved pumpkin pie belongs to Thanksgiving by its name
   await p.evaluate(() => { const t = Date.now(); window.__t.putRecipe({ id: 'pie1', title: 'Classic Pumpkin Pie', url: '', platform: 'none', source: '', meal: ['Dessert'], time: 0, servings: 0, cuisine: '', tags: [], collections: [], ingredients: ['1 can pumpkin'], steps: ['Bake.'], srcNotes: [], equipment: [], notes: '', photoId: null, photoKey: null, photoData: null, photoUrl: null, rating: 0, fav: false, madeCount: 0, createdAt: t, updatedAt: t, sample: false }); window.__t.refresh(); });
   await p.waitForTimeout(400);
-  // Batch 2: Home has one Holidays & seasons section with two cards (no tile row)
+  // 3.0: the section moved from Home to Recipes, the same two cards (no tile row)
+  await p.evaluate(() => window.__t.go({ name: 'yums' })); await p.waitForTimeout(400);
   const sec = await p.$$eval('.hsc', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-  ok(/Holidays & seasons/.test(await p.textContent('#view')), 'Home has a Holidays & seasons section');
+  ok(/Holidays & seasons/.test(await p.textContent('#view')), 'Recipes has a Holidays & seasons section');
   ok(sec.length === 2 && /^Holidays Thanksgiving in 5 days · 1 saved$/.test(sec[0]) && /^Seasonal Fall · through Dec 20/.test(sec[1]) && !(await p.$('[data-sx="hol"]')), 'two cards: Thanksgiving in 5 days (1 saved), Fall through Dec 20 -> ' + sec.join(' / '));
   await p.$eval('.hscards', el => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
   await shot(p, '01-home-holidays');
@@ -61,7 +62,7 @@ function discover(q) {
   ok(asked.join('|') === 'thanksgiving turkey|stuffing|pumpkin pie|leftover turkey', 'All ideas: one search from each course -> ' + asked.join('|'));
   const chips = await p.$$eval('[data-holc]', a => a.map(x => x.textContent));
   ok(chips.join('|') === 'All|Turkey & mains|Sides|Pies & desserts|Leftovers', 'course chips -> ' + chips.join('|'));
-  ok((await p.$$('#holfeed .dcard')).length >= 8 && /Powered by Edamam/.test(await p.textContent('#holfeed')), 'ideas show, with "Powered by Edamam" under the Food Network one');
+  ok((await p.$$('#holfeed .dcard')).length >= 8 && !/Classic Roast Turkey|Edamam/.test(await p.textContent('#holfeed')) && /4\.8/.test(await p.textContent('#holfeed')), 'ideas show with their stars; the Food Network one stays hidden (3.0: not an approved site)');
   await shot(p, '02-thanksgiving');
   asked.length = 0;
   await p.click('[data-holc="sides"]'); await p.waitForTimeout(600);
@@ -95,6 +96,7 @@ function discover(q) {
 
   // dark mode
   const d = await page('dark');
+  await d.evaluate(() => window.__t.go({ name: 'yums' })); await d.waitForTimeout(400);
   await d.click('.hsc-hol'); await d.waitForTimeout(500);
   await d.click('.holhero[data-holgo="thanksgiving"]'); await d.waitForTimeout(700);
   await shot(d, '04-thanksgiving-dark');

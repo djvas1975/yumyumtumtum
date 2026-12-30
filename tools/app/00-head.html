@@ -13,9 +13,11 @@
     document.documentElement.setAttribute('data-preview', '');
   }
 })();
+/* 3.0: the dark cookbook look unless this device picked Light or Match my phone in Me (kept on this device, not synced) */
+(function(){ var t = 'dark'; try { t = localStorage.getItem('yyt-theme') || 'dark'; } catch (e) {} if (t !== 'auto') document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); })();
 </script>
-<meta name="theme-color" content="#E0431F">
+<meta name="theme-color" content="#0F0C0A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500..700&family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>

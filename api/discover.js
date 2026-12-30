@@ -1,7 +1,8 @@
 // yumyumtumtum recipe discovery.
 // GET /api/discover?q=chicken+enchiladas  ->  matching recipes from free recipe sites
 // GET /api/discover                       ->  the newest recipes from those sites
-// Optional: sites=delish,tasty (only these sites), n=8 (per site), debug=1 (how each site answered)
+// Optional: sites=delish,tasty (only these sites), n=8 (per site), debug=1 (how each site answered),
+//           rated=1 (3.0: only recipes whose own page shows 4.5+ stars from 50+ ratings; reads up to 30 pages)
 //
 // Each item: { title, url, image, source, sourceName, by }
 // The phone app ranks these by what Dave likes; this only gathers them.
@@ -128,6 +129,15 @@ module.exports = async (req, res) => {
   else if (qp.all) sources = SOURCES.filter(s => !s.trial);
   else sources = SOURCES.filter(s => !s.trial && (s.core || s.wide || (s.keyed && q && keyOn(s)) || (q && s.topics && s.topics.test(q.toLowerCase()))));
 
+  if (qp.op === 'verify') { // which sites publish ratings, checked on their real pages (at most 12 sites and 6 pages each)
+    const l = sources.filter(s => s.kind !== 'edamam').slice(0, 12);
+    res.setHeader('Cache-Control', 'no-store'); res.status(200).json({ ok: true, at: new Date().toISOString(), sites: await verify(l, 6) }); return;
+  }
+  const mine = qp.rated ? mineSites(qp.mine) : [];
+  if (qp.rated) { // only the sites whose pages were checked and publish ratings (lib/quality.js ACTIVE), and the person's own
+    const Y = require('../lib/quality'); if (Y.ACTIVE && !want.length) sources = sources.filter(s => s.kind === 'edamam' || Y.ACTIVE.includes(Y.hostOf(s.home)));
+    sources = sources.concat(mine);
+  }
   const report = [];
   const lists = await Promise.all(sources.map(async s => {
     const t0 = Date.now();
@@ -147,9 +157,15 @@ module.exports = async (req, res) => {
     const it = l[i];
     if (!it || seen.has(it.url)) continue;
     seen.add(it.url);
-    items.push(it);
+    items.push(String(it.source).indexOf('my:') === 0 ? Object.assign({}, it, { mine: true }) : it);
   }
   res.setHeader('Cache-Control', debug ? 'no-store' : 's-maxage=21600, stale-while-revalidate=86400');
+  if (qp.rated) {
+    const r = await rated(items, q, debug, mine.map(s => s.name));
+    const o = { ok: true, q, rated: true, items: r.items, read: r.read, found: items.length };
+    if (debug) { o.report = report.sort((a, b) => a.id.localeCompare(b.id)); o.pages = r.pages; }
+    res.status(200).json(o); return;
+  }
   const out = { ok: true, q, items };
   if (debug) out.report = report.sort((a, b) => a.id.localeCompare(b.id));
   res.status(200).json(out);
@@ -292,6 +308,59 @@ function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('Took too long.')), ms); })]).finally(() => clearTimeout(t));
 }
 
+// rated=1 (3.0): read the most promising recipes' own pages for the rating and rating count they publish, and answer only
+// with the ones that meet Discover's rule (4.5 of 5 or better from 50 or more ratings, lib/quality.js). The phone checks
+// again. A page that can't be read, that gives no count of ratings, or that sends the reader on to another site, is left
+// out; nothing is filled in. extra: the person's own sites (mine=), asked and read under the same rule.
+const RATED_READ = 48, RATED_PER_SITE = 4, RATED_PAGE = 7000;
+async function rated(items, q, debug, extra) {
+  const YQual = require('../lib/quality'), { quickRecipe } = require('./cook'), approved = YQual.SITES.concat(extra || []);
+  const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 2).map(w => w.length > 4 ? w.replace(/(es|s)$/, '') : w);
+  const blocked = new Set(SOURCES.filter(s => s.blockPages).map(s => s.id)), per = {}, pick = [], live = new Set(YQual.ACTIVE || []);
+  // sites whose pages were checked and do publish a count of ratings are read first
+  const score = it => { const t = it.title.toLowerCase(); return words.filter(w => t.includes(w)).length + (live.has(YQual.hostOf(it.url)) || it.mine ? 1.5 : 0); };
+  items.map((it, i) => ({ it, s: score(it) * 10 - i / 50 })).sort((a, b) => b.s - a.s).forEach(({ it }) => {
+    if (pick.length >= RATED_READ || blocked.has(it.source) || (per[it.source] || 0) >= RATED_PER_SITE) return;
+    if (!approved.includes(YQual.hostOf(it.url))) return;
+    per[it.source] = (per[it.source] || 0) + 1; pick.push(it);
+  });
+  const pages = [];
+  const got = await Promise.all(pick.map(async it => {
+    try {
+      const r = await withTimeout(quickRecipe(it.url, approved), RATED_PAGE);
+      const x = Object.assign({}, it, { url: r.url || it.url, image: it.image || r.image, rating: r.rating, category: r.category, cuisine: r.cuisine, totalTime: r.totalTime, servings: r.servings });
+      const c = r.moved ? { ok: false, why: r.moved } : YQual.check(x, { approved });
+      if (debug) pages.push({ url: it.url, rating: r.rating, ok: c.ok, why: c.why });
+      return c.ok ? x : null;
+    } catch (e) { if (debug) pages.push({ url: it.url, error: e.message }); return null; }
+  }));
+  const seen = new Set();
+  return { items: got.filter(x => x && !seen.has(YQual.canon(x.url)) && seen.add(YQual.canon(x.url))), read: pick.length, pages };
+}
+// the person's own sites (the ones their saved recipes came from, sent as plain host names): searched through the same open
+// WordPress door as the others. A site that doesn't have it, or says no, is left alone
+const NOT_MINE = /(?:^|\.)(?:tiktok|instagram|facebook|fb|youtube|youtu|pinterest|pin|google|twitter|x|reddit|github|vercel|amazon|apple|microsoft)\.[a-z.]+$/;
+function mineSites(v) {
+  const YQual = require('../lib/quality'), have = new Set(SOURCES.map(s => { try { return new URL(s.home).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }));
+  return [].concat(v || []).flatMap(x => String(x).split(',')).map(h => YQual.hostOf('https://' + h.trim())).filter((h, i, a) => h && a.indexOf(h) === i && !have.has(h) && !NOT_MINE.test(h) && !PAYWALL.test(h)).slice(0, 6)
+    .map(h => ({ id: 'my:' + h, name: h, home: 'https://' + h, kind: 'wp', mine: true }));
+}
+// op=verify: does a site's own recipe page publish a rating and a count? Used to decide which sites are turned on
+async function verify(list, n) {
+  const YQual = require('../lib/quality'), { quickRecipe } = require('./cook');
+  return Promise.all(list.map(async s => {
+    const o = { id: s.id, host: new URL(s.home).hostname.replace(/^www\./, ''), found: 0, read: 0, rated: 0, pass: 0, sample: [] };
+    try {
+      const its = (await Promise.all(['', 'chicken', 'cake'].map(q => withTimeout(readSource(s, q, 6, null), 8000).catch(e => { o.error = e.message; return []; })))).flat(), seen = new Set();
+      const l = its.filter(x => !seen.has(x.url) && seen.add(x.url)); o.found = l.length; if (l.length) delete o.error;
+      // spread over the list: the newest ones rarely have ratings yet
+      const pick = l.filter((x, i) => i % Math.max(1, Math.floor(l.length / n)) === 0).slice(0, n);
+      await Promise.all(pick.map(async x => { try { const r = await withTimeout(quickRecipe(x.url), 8000); o.read++; if (r.moved) o.moved = r.moved; if (r.rating) { o.rated++; if (YQual.check({ url: r.url, rating: r.rating }, { approved: YQual.SITES }).ok) o.pass++; if (o.sample.length < 2) o.sample.push({ url: r.url, value: r.rating.value, best: r.rating.best, count: r.rating.count }); } } catch (e) { o.error = e.message; } }));
+    } catch (e) { o.error = e.message; }
+    return o;
+  }));
+}
 module.exports.SOURCES = SOURCES;
 module.exports.cardsFromPage = cardsFromPage;
 module.exports.readSource = readSource;
+module.exports.mineSites = mineSites;

@@ -110,5 +110,12 @@ ok(!D.similarName('Easy Chicken Enchiladas', 'Chicken Enchiladas Verdes'), 'name
   ok(D.similarName(cc.title, bc.title) && !D.looksAlike(cc, bc).match, 'names: chicken and beef chili have the same dish name, but a different main ingredient, so not alike');
 }
 
+// 3.0 preview 3: encoded values
+differ('https://www.example.com/r?a=1%26b=2', 'https://www.example.com/r?a=1&b=2', 'an encoded & is part of one value');
+differ('https://www.example.com/r?q=1%2C2', 'https://www.example.com/r?q=1&q=2', 'a comma in a value is not two values');
+differ('https://www.example.com/a%2Fb', 'https://www.example.com/a/b', 'an encoded slash is not a slash');
+same('https://www.example.com/r?q=a+b&p=2', 'https://example.com/r?p=2&q=a%20b', 'the same values written two ways, in another order');
+same('https://www.example.com/pozole%2drojo', 'https://example.com/pozole-rojo/', 'a dash that didn\'t need encoding');
+
 console.log(fails ? '\n' + fails + ' failed' : '\n' + n + ' passed, 0 failed\nAll duplicate tests passed');
 process.exit(fails ? 1 : 0);

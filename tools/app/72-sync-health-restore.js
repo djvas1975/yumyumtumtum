@@ -323,6 +323,7 @@ async function restoreData(o, getPhoto, mode){
   if (o.settings && Array.isArray(o.settings.grocery) && !groceryList().length) putSettings({grocery:o.settings.grocery});
   if (o.settings && o.settings.taste && Array.isArray(o.settings.taste.never)) { const T = tasteStore(); putSettings({taste:Object.assign({}, T, {never:neverList().concat(o.settings.taste.never.filter(x => typeof x === 'string' && !neverList().some(y => y.toLowerCase() === x.toLowerCase())))})}); }
   if (o.settings && o.settings.taste && o.settings.taste.w && !Object.keys(tasteStore().w || {}).length) putSettings({taste:Object.assign({}, o.settings.taste, {never:neverList()})});
+  if (o.settings) { const bk = {}; Object.keys(o.settings).forEach(k => { if (/^b[kpm]:/.test(k) && o.settings[k] && typeof o.settings[k] === 'object' && !Store.settings[k]) bk[k] = o.settings[k]; }); if (Object.keys(bk).length) putSettings(bk); } // the bookshelf
   if (o.settings && o.settings.listView && !Store.settings.listView) putSettings({listView:o.settings.listView});
   syncLog('Restored a backup: ' + plural(added, 'recipe') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + (photosLater ? '; ' + plural(photosLater, 'photo') + ' not brought back yet (sync keeps trying)' : '') + '.');
   return {added:added, reviewed:reviewed, replaced:replaced, photosLater:photosLater};

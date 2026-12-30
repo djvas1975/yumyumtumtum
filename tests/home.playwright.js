@@ -1,7 +1,7 @@
-// Home A+ and the tablet rail (Batch 2, AC-1.1, AC-1.2, AC-1.16), Playwright with a pretend Discover and the clock at
+// Home, the five places and the tablet rail (3.0; it was Batch 2's Home A+ test), Playwright with a pretend Discover and the clock at
 // Dec 23, 2026, 7 PM. Phones 360, 390, 412, 430 px, tablets 800x1280 and 1280x800, light and dark: nothing wider than
-// the screen, tap targets 44 px or more, the sections in the signed-off order, Holidays & seasons as one section with
-// two cards, any holiday or season page in two taps, the side rail on tablets (with Inbox and Plan hidden), and the
+// the screen, tap targets 44 px or more, only the cookbook on Home (no recommendations, no searches), Holidays & seasons on
+// Recipes with any page in two taps, the side rail on tablets, and the
 // back gesture and ?go= shortcuts still working. Not in the quick list:
 //     python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/ && node tests/home.playwright.js [scratch folder]
 const { chromium } = require('playwright');
@@ -9,8 +9,9 @@ const path = require('path');
 const { setup, rec } = require('./lib/devices');
 const env = setup({ sp: process.argv[2] });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-const SITES = Array.from({ length: 30 }, (_, i) => 'site' + (i + 1) + '.com');
-const it = (title, i) => ({ title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '' });
+const SITES = require('../lib/quality').ACTIVE.filter(s => !/marinad|bak/.test(s)).slice(0, 30); // 3.0: only approved sites with a real rating may show
+const RATING = { value: 4.8, best: 5, count: 240, at: new Date().toISOString() };
+const it = (title, i) => ({ title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '', rating: RATING });
 const MIX = ['Chicken Tikka Masala', 'Lasagna Roll Ups', 'Beef Stir Fry', 'Easy Fried Rice', '30-Minute Chicken Fajitas', 'Instant Pot Pot Roast', '20 Minute Shrimp Tacos', 'Instant Pot Chili',
   'Chocolate Chip Cookies', 'Peach Cobbler', 'Mashed Potatoes', 'Beef Stew', 'Chicken Noodle Soup', 'Greek Chicken Bowls', 'Teriyaki Chicken', 'Pozole Verde', 'Carnitas', 'Birria Tacos',
   '15-Minute Garlic Noodles', 'Potato Soup', 'Meatball Subs', 'Baked Ziti', 'Orange Chicken', 'Tuna Casserole', 'Stuffed Peppers', 'Horchata', 'Roasted Vegetables', 'Banana Bread'];
@@ -19,10 +20,10 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
 (async () => {
   env.listen(8777, 'new');
   const b = await chromium.launch();
-  const errs = [];
+  const errs = [], asked = [];
   const open = async (w, h, dark) => {
     const p = await env.device(b, 8777, w, h, errs);
-    await p.route(/vercel\.app\/api\/discover/, r => { const q = new URL(r.request().url()).searchParams.get('q') || ''; r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: MIX.map((t, i) => it(t, i * 7 + q.length)) }) }); });
+    asked.length = 0; await p.route(/vercel\.app\/api\/discover/, r => { asked.push(r.request().url()); const q = new URL(r.request().url()).searchParams.get('q') || ''; r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: MIX.map((t, i) => it(t, i * 7 + q.length)) }) }); });
     await p.clock.install({ time: new Date(2026, 11, 23, 19, 0) });
     await p.reload(); await p.waitForTimeout(800);
     await p.evaluate(a => { a.forEach(r => window.__t.putRecipe(r)); window.__t.putSettings({ name: 'Dave', grocery: [{ id: 'g1', name: 'Milk', food: 'milk', t: Date.now() }, { id: 'g2', name: 'Eggs', food: 'eggs', t: Date.now() }] }); }, SAVED);
@@ -50,24 +51,25 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
     const p = await open(w, h, dark), a = await audit(p), tag = w + 'x' + h + (dark ? ' dark' : '');
     ok(!a.wide, tag + ': nothing wider than the screen');
     ok(!a.small.length, tag + ': every tap target 44 px or more (card buttons 32+)' + (a.small.length ? ' -> ' + a.small.slice(0, 6).join(', ') : ''));
-    ok(a.heads.join('|') === 'Just for you|Holidays & seasons|Recently saved|Browse your Yums', tag + ': sections in the signed-off order -> ' + a.heads.join(' | '));
-    ok(a.holTiles === 0 && a.hsc.length === 2 && /^Holidays Christmas starts tomorrow/.test(a.hsc[0]) && /^Seasonal Winter · through Mar 19/.test(a.hsc[1]), tag + ': no holiday tile row; one Holidays & seasons section with two cards -> ' + a.hsc.join(' / '));
+    ok(a.heads.join('|') === 'Collections|Recently saved', tag + ': only the cookbook\'s sections -> ' + a.heads.join(' | '));
+    ok(!asked.length, tag + ': opening Home searches nothing');
     const rail = w >= 768;
     ok(rail ? a.tabbar.x === 0 && a.tabbar.y === 0 && a.tabbar.w === 88 && a.tabbar.h === h : a.tabbar.y + a.tabbar.h === h && a.tabbar.w === w, tag + ': ' + (rail ? 'side rail on the left' : 'bottom bar') + ' -> ' + JSON.stringify(a.tabbar));
     // Batch 3 built the Inbox: its own place in the tablet rail (on phones it's at the top of Yums); the Plan stays hidden until built
-    ok(rail ? a.railShown.join() === 'Home,Search,Yums,Inbox,List2,Cook,Timers,Me' : a.railShown.join() === 'Home,Search,Yums,List2,Cook,Me', tag + ': places shown (Inbox in the tablet rail since Batch 3, Plan hidden until built) -> ' + a.railShown.join());
+    ok(rail ? a.railShown.join() === 'Home,Recipes,Discover,List2,Cook,Inbox,Timers,Me' : a.railShown.join() === 'Home,Recipes,Discover,List2,Cook', tag + ': the places shown -> ' + a.railShown.join());
     await p.screenshot({ path: path.join(env.SP, 'home-' + w + 'x' + h + (dark ? '-dark' : '') + '.png'), fullPage: true });
     await p.ctx.close();
   }
 
   // two taps or fewer to any holiday or season page; back gesture; ?go= shortcuts
   const p = await open(390, 844, false);
+  await p.click('[data-tab="yums"]'); await p.waitForTimeout(400);
   await p.click('.hsc-hol'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => window.__t.cur().name === 'hol' && window.__t.cur().key === '_all' && document.querySelector('.seg2 .on').textContent === 'Holidays'), 'tap 1: Holidays opens Holidays & seasons on the Holidays tab');
   await p.click('.holrow[data-holgo="valentines"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => window.__t.cur().key === 'valentines'), 'tap 2: any holiday\'s page (Valentine\'s Day, in February)');
   await p.goBack(); await p.waitForTimeout(400); await p.goBack(); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => window.__t.cur().name === 'home'), 'the back gesture goes back to Home');
+  ok(await p.evaluate(() => window.__t.cur().name === 'yums'), 'the back gesture goes back to Recipes');
   await p.click('.hsc-sea'); await p.waitForTimeout(400);
   await p.click('.holrow[data-holgo="summer"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => window.__t.cur().key === 'summer'), 'Seasonal, then any season (Summer) in two taps');
@@ -83,16 +85,17 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
   await p.click('.bigsearch .bs-main'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => window.__t.cur().name === 'search' && document.activeElement && document.activeElement.id === 'q'), 'the search bar opens Search, ready to type');
   await p.evaluate(() => window.__t.go({ name: 'home' })); await p.waitForTimeout(600); // Search is a bottom-bar place: no back step
-  // Refresh on Home, 5 times: the 4 ideas shown change every time, with no new searches (Batch 2 QA item 1)
-  const asked = []; p.on('request', rq => { if (/api\/discover/.test(rq.url())) asked.push(rq.url()); });
-  const four = () => p.evaluate(() => Array.from(document.querySelectorAll('.fyp .card')).filter(c => c.getBoundingClientRect().width > 0).map(c => c.querySelector('h3').textContent));
-  const sets = [await four()];
-  for (let i = 0; i < 5; i++) { await p.click('[data-act="fyrefresh"][data-s="home"]'); await p.waitForTimeout(400); sets.push(await four()); }
-  const overlaps = sets.slice(1).map((x, i) => x.filter(t => sets[i].indexOf(t) >= 0).length);
-  const homeDistinct = new Set([].concat.apply([], sets)).size;
-  ok(sets.every(x => x.length === 4) && overlaps.every(o => o === 0) && homeDistinct >= 12 && !asked.length, 'Refresh 5 times on Home: 4 new ideas each time, cycling through all ' + homeDistinct + ' Picked for you ideas in this test pool, no new searches -> overlaps ' + overlaps.join(','));
-  await p.click('.fy-chips [data-act="homelane"]:nth-child(2)'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.querySelector('.fy-chips .on') === document.querySelectorAll('.fy-chips .chip')[1]), 'a lane chip switches the ideas shown');
+  // the quick filters change what's below, and Back returns from Search and Me
+  await p.evaluate(() => window.__t.list().filter(r => r.sample).forEach(r => window.__t.delRecipe(r.id))); await p.waitForTimeout(300);
+  await p.click('[data-act="homef"][data-k="_fav"]'); await p.waitForTimeout(300);
+  ok(/Tap the heart/.test(await p.textContent('#view')), 'Favorites with none yet says how to add one');
+  await p.click('[data-act="homef"][data-k="_all"]'); await p.waitForTimeout(300);
+  await p.click('.card.hc [data-fav]'); await p.waitForTimeout(300); await p.click('[data-act="homef"][data-k="_fav"]'); await p.waitForTimeout(300);
+  ok((await p.$$('.card.hc')).length === 1, 'a hearted recipe is under Favorites');
+  for (const [sel, name] of [['.hbtn[data-go="me"]', 'me'], ['.hbtn[data-go="inbox"]', 'inbox'], ['.bigsearch .bs-main', 'search']]) {
+    await p.click(sel); await p.waitForTimeout(400); const at = await p.evaluate(() => window.__t.cur().name); await p.goBack(); await p.waitForTimeout(400);
+    ok(at === name && await p.evaluate(() => window.__t.cur().name === 'home'), name + ' opens from the top, and Back returns to Home');
+  }
   await p.ctx.close();
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

@@ -32,7 +32,7 @@ function realSteps(r){ const out = []; (r.steps || []).forEach((x, i) => { if (!
 function cookPrep(r){ try { return YCook.prepList(cookView(r)); } catch (e) { return []; } }
 function cookUses(r){ try { return YCook.stepUses(cookView(r)); } catch (e) { return []; } }
 function cookServ(r){ const base = baseServings(r), f = scaleOf(r.id); return base ? svFmt(base * f) + ' servings' : f !== 1 ? svFmt(f) + '× the recipe' : ''; }
-function cookSub(r){ const s = unitsSys(); return [r.title || 'Untitled', cookServ(r), s === 'us' ? 'US' : s === 'metric' ? 'Metric' : ''].filter(Boolean).join(' · '); }
+function cookSub(r){ const s = unitsSys(); return [r.title || 'Untitled', cookServ(r), s === 'us' ? 'US' : s === 'metric' ? 'Metric' : s === 'weight' ? 'Weight' : ''].filter(Boolean).join(' · '); }
 function cookStart(id){
   const r = Store.recipes.get(id); if (!r) return;
   const c = cookState();
@@ -138,8 +138,10 @@ function cmTop(r, label){
 }
 function cmIngRows(r, idx, cls){
   const v = cookView(r), checked = CHECKS[r.id] || {};
-  return idx.filter(i => v.ingredients[i] != null && !isHead(v.ingredients[i])).map(i => '<li' + (cls && cls(i) ? ' class="' + cls(i) + '"' : '') + '><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(v.ingredients[i]) + '</span></label></li>').join('');
+  return idx.filter(i => v.ingredients[i] != null && !isHead(v.ingredients[i])).map(i => '<li' + (cls && cls(i) ? ' class="' + cls(i) + '"' : '') + '><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(v.ingredients[i]) + cookSubline(r, i) + '</span></label></li>').join('');
 }
+// Weight mode in cooking mode: the recipe's own amount, or why there's no weight
+function cookSubline(r, i){ if (unitsSys() !== 'weight') return ''; const f = scaleOf(r.id), n = weightNote(viewLine(r.ingredients[i], f, 'weight'), f); return n ? '<small class="orig">' + esc(n) + '</small>' : ''; }
 // Batch 3, B3.7 fills these in (only checked cards ship)
 function cookTipsHTML(r, stepIdx){ return typeof stepTipsHTML === 'function' ? stepTipsHTML(r, stepIdx, 'cook') : ''; }
 function cookPrepTip(item){ return typeof prepTipHTML === 'function' ? prepTipHTML(item) : ''; }
@@ -183,7 +185,7 @@ V.cookmode = rt => {
 function cookAllSheet(){
   const c = cookState(), r = c && Store.recipes.get(c.id); if (!r) return;
   const v = cookView(r), checked = CHECKS[r.id] || {};
-  const rows = v.ingredients.map((x, i) => isHead(x) ? '<li class="ihead">' + esc(x.slice(3)) + '</li>' : '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(x) + '</span></label></li>').join('');
+  const rows = v.ingredients.map((x, i) => isHead(x) ? '<li class="ihead">' + esc(x.slice(3)) + '</li>' : '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(x) + cookSubline(r, i) + '</span></label></li>').join('');
   openSheet(sheetHead('All ingredients' + (cookServ(r) ? ' · ' + cookServ(r) : '')) + '<div class="sh-body"><ul class="ing">' + rows + '</ul></div><div class="sh-foot"><button class="btn primary wide" data-act="closesheet">Back to the step</button></div>', {full: true, label: 'All ingredients'});
 }
 // swipe left for the next step, right for the one before (a mostly sideways swipe of 60 px or more on the step)

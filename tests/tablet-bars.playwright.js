@@ -15,7 +15,7 @@ const env = setup({ sp: SP });
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
-const ITEMS = Array.from({ length: 30 }, (_, i) => ({ title: ['Carnitas', 'Pozole', 'Chili', 'Fried Rice', 'Lasagna', 'Tacos'][i % 6] + ' ' + i, url: 'https://site' + i + '.com/r' + i + '/', source: 'site' + i + '.com', sourceName: 'Site ' + i, image: '' }));
+const ITEMS = Array.from({ length: 30 }, (_, i) => ({ title: ['Carnitas', 'Pozole', 'Chili', 'Fried Rice', 'Lasagna', 'Tacos'][i % 6] + ' ' + i, rating: { value: 4.8, best: 5, count: 240, at: new Date().toISOString() }, url: 'https://' + require('../lib/quality').ACTIVE[i] + '/r' + i + '/', source: 'site' + i + '.com', sourceName: 'Site ' + i, image: '' }));
 const LONG = rec('r1', 'Holiday Roast Turkey', { ingredients: Array.from({ length: 20 }, (_, i) => (i + 1) + ' cups thing ' + i), steps: Array.from({ length: 12 }, (_, i) => 'Step text number ' + (i + 1) + ' cook it well.'), notes: 'Note', cuisine: 'American', url: 'https://example.com/holiday-roast-turkey/', platform: 'web', source: 'example.com' });
 
 (async () => {

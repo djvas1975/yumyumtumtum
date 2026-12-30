@@ -2,7 +2,7 @@
 // A preview (see the check at the top of the page) uses its own address's API, never the real one.
 const PREVIEW = !!window.YYT_PREVIEW;
 const READER = PREVIEW ? location.origin : 'https://yumyumtumtum.vercel.app';
-const READER_V = '18'; // bump when the reader changes, so phones don't get yesterday's saved answers
+const READER_V = '19'; // bump when the reader changes, so phones don't get yesterday's saved answers
 const canRead = () => window.top === window && location.protocol === 'https:' && !(window.claude && typeof window.claude.use === 'function');
 const isHead = s => /^##\s/.test(s || '');
 const countItems = a => (a || []).filter(x => !isHead(x)).length;

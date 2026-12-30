@@ -20,7 +20,7 @@ function renderVFRow(){
     ? '<button type="button" class="vfbtn" data-act="vf-yt">' + icon('play') + 'Fill in from this video</button><button type="button" class="linkbtn sm" data-act="vf-pick">or pick a saved video</button>'
     : '<button type="button" class="vfbtn" data-act="vf-pick">' + icon('play') + 'Fill in from a video</button>';
   // v2.4: screenshots of a caption (or a photo of a cookbook page), read by Gemini
-  if (!F.vf) box.innerHTML += '<button type="button" class="vfbtn" data-act="vf-pickimg">' + icon('image') + 'Fill in from a screenshot</button>';
+  if (!F.vf) box.innerHTML += '<button type="button" class="vfbtn" data-act="vf-pickimg">' + icon('image') + 'Fill in from a screenshot</button><button type="button" class="vfbtn" data-act="f-pasteway">' + icon('copy') + 'Paste recipe text</button>' + (F.id ? '' : '<button type="button" class="vfbtn" data-act="f-frombook">' + icon('yums') + 'From a cookbook</button>');
 }
 function vfStart(src){
   if (!F) return;

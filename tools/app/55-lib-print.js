@@ -83,7 +83,7 @@
     const scaled = o.scale && o.scale !== 1;
     if (scaled && o.servings) out.push(['Serves', o.servings + (r.servings ? ' (recipe: ' + r.servings + ')' : '')]);
     else if (r.servings) out.push(['Serves', String(r.servings)]);
-    if (r.yieldText && !/^\d+$/.test(String(r.yieldText))) out.push(['Makes', String(r.yieldText).replace(/^(makes|yield|yields)\s*:?\s*/i, '')]);
+    if (r.yieldText && !/^\d+$/.test(String(r.yieldText))) { const y = String(r.yieldText), m = y.match(/^(?:serves|servings?|feeds)\b\s*:?\s*(.+)$/i); if (!m) out.push(['Makes', y.replace(/^(makes|yields?)\s*:?\s*/i, '')]); else if (!scaled) { const at = out.findIndex(x => x[0] === 'Serves'); if (at < 0) out.push(['Serves', m[1]]); else out[at][1] = m[1]; } }
     if (r.cuisine) out.push(['Cuisine', String(r.cuisine)]);
     return out;
   }

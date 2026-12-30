@@ -16,6 +16,7 @@ const I = {
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',speaker:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',compare:'<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>',layers:'<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>',next:'<path d="m9 6 6 6-6 6"/>',
   yums:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1V21L12 17l-6.5 4V4.5a1 1 0 0 1 1-1z"/>',
+  bookmark:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.5L6 20V5a1 1 0 0 1 1-1z"/>', chef:'<path d="M7 19.5h10M7 16.5h10M7 19.5v-6.2A4.2 4.2 0 1 1 8.6 5.2a4.2 4.2 0 0 1 6.8 0A4.2 4.2 0 1 1 17 13.3v6.2"/>', compass:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>', listck:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m8 9 1.2 1.2L11.300 8M8 15l1.200 1.200L11.300 14M13.500 9.500H16M13.500 15.500H16"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
   back:'<path d="m15 18-6-6 6-6"/>',
   heart:'<path d="M12 20s-7.2-4.5-9.1-8.9C1.6 8 3.4 4.8 6.7 4.8c2 0 3.4 1 5.3 3 1.9-2 3.3-3 5.3-3 3.3 0 5.1 3.2 3.8 6.3C19.2 15.5 12 20 12 20z"/>',
@@ -97,7 +98,7 @@ const isVideo = r => !!plat(r).video;
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 function cutNote(r){
   const name = (PLAT[r.platform] || {}).name || 'The site';
-  return '<p class="cutnote">' + esc(name) + ' only shared the start of this caption, so some of the recipe may be missing. Tap <b>View on ' + esc(name) + '</b> below to see the rest.</p>';
+  return '<p class="cutnote">' + esc(name) + ' only shared the start of this caption, so some of the recipe may be missing. Tap <b>View on ' + esc(name) + '</b> at the top to see the rest.</p>';
 }
 function ctaParts(r){
   switch (r.platform) {
@@ -491,4 +492,5 @@ function sec(title, body, link){
 }
 const rowHTML = (items, big, key) => '<div class="row scroll-x" data-sx="' + key + '">' + items.map(r => card(r, big)).join('') + '</div>';
 const backBar = (inner) => '<header class="topbar"><div class="wrap pagehead"><button class="iconbtn" data-act="back" aria-label="Back">' + icon('back') + '</button>' + (inner || '') + '</div></header>';
-
+// a yield in the recipe's own words: "Serves 6 to 8" stays that, "24 cookies" and "Yield: 24" get "Makes"
+const yieldSays = y => { const t = String(y || '').trim(); return !t || /^\d+$/.test(t) || /^(?:serves?|servings?|feeds|para)\s*:?\s*\d+$/i.test(t) ? '' /* the servings line already says it */ : /^(?:serves?|servings?|feeds|para|enough)\b/i.test(t) ? t.replace(/^([A-Z])([A-Z]+)\b/, (m, a, b) => a + b.toLowerCase()) : 'Makes ' + t.replace(/^(?:makes|yields?)\s*:?\s*/i, ''); };

@@ -18,7 +18,10 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   const b = await chromium.launch();
   const errs = [];
   const T = (p, fn, arg) => p.evaluate(fn, arg);
-  const run = (p, how) => p.evaluate(h => window.__t.syncRun(h), how === undefined ? true : how);
+  // one whole sync, started after any the app is already doing by itself: syncRun answers at once when another is running,
+  // so a check right after it could look before that one had finished (3.0 preview 3; the checks themselves are the same)
+  const idle = (p, ms) => p.waitForFunction(() => window.__t.syncStatus().k !== 'busy', null, { timeout: ms || 30000, polling: 50 });
+  const run = async (p, how) => { await idle(p); return p.evaluate(h => window.__t.syncRun(h), how === undefined ? true : how); };
   const ids = p => p.evaluate(() => window.__t.list().filter(r => !r.sample && !/^fill/.test(r.id)).map(r => r.id).sort().join(','));
   const st = p => p.evaluate(() => { const s = window.__t.syncStatus(); return s.k; });
   const counts = p => p.evaluate(() => window.__t.syncCounts());
@@ -163,7 +166,7 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   ok(await st(P) === 'pend' && /Offline/.test(await P.$eval('#cloudp', e => e.textContent)), 'T-W9: offline: "Offline · Waiting to send · 1 change"');
   await P.ctx.setOffline(false);
   for (let i = 0; i < 40 && env.latest().recipes.find(r => r.id === 'pozole').servings !== 8; i++) await P.waitForTimeout(1000);
-  ok(env.latest().recipes.find(r => r.id === 'pozole').servings === 8 && await st(P) === 'ok', 'back online: sent by itself, Synced');
+  ok(env.latest().recipes.find(r => r.id === 'pozole').servings === 8 && (await idle(P), await st(P)) === 'ok', 'back online: sent by itself, Synced');
 
   // ---------- T-W10: 3 photos, 1 fails -> "1 photo waiting", never Synced; then retried ----------
   await addPhoto(P, 'p-a', PNG); await addPhoto(P, 'p-b', PNG2); await addPhoto(P, 'p-c', PNG);
@@ -224,7 +227,7 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
   ok(await T(P, () => window.__t.list().filter(r => /^bulk/.test(r.id)).length === 0), '"Delete here too" deletes them here');
 
   // ---------- T-M12: a send much smaller than the cloud's copy, with no deletions made here -> blocked ----------
-  await run(P);
+  await run(P); await idle(P);
   await T(P, () => { const Y = window.__t.YSync, mb = Y.mergeBox; window.__mb = mb; Y.mergeBox = function () { const m = mb.apply(this, arguments); m.send = m.send.slice(0, 2); return m; }; });
   const p12 = puts(); await T(P, () => { const t = window.__t; t.putRecipe(Object.assign({}, t.Store.recipes.get('carne'), { notes: 'w12' })); }); await run(P);
   ok(puts() === p12 && await T(P, () => !!window.__t.SY.rv.shrink), 'T-M12: a send missing most of the cloud\'s recipes (none deleted here) is blocked and asked about');
@@ -290,7 +293,11 @@ const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDw
     const B = await env.device(b, 8794 + (atomic ? 0 : 2), 800, 1280, errs);
     const c2 = 'YUM-' + (atomic ? 'AAAA-BBBB-CCCC-DDDD' : 'EEEE-FFFF-GGGG-HHHH');
     for (const [D, id] of [[A, 'fromA'], [B, 'fromB']]) await T(D, a => { const t = window.__t; t.putRecipe(a.r); Object.assign(t.CLOUD, { on: true, key: a.c }); t.SY.neverSynced = true; }, { r: rec(id, id), c: c2 });
-    await Promise.all([run(A), run(B)]);
+    // both first saves are held until both have arrived, so they always meet (before, it was left to chance)
+    let met = 0, both; const meet = new Promise(r => { both = r; });
+    env.hook = async q => { if (q.op !== 'save' || met >= 2) return; if (++met === 2) both(); await Promise.race([meet, new Promise(r => setTimeout(r, 15000))]); };
+    await Promise.all([run(A), run(B)]); env.hook = null;
+    ok(met === 2, (atomic ? 'T-W1' : 'T-W2') + ' set-up: the two first saves reached the store together');
     for (let i = 0; i < 3; i++) { await run(A); await run(B); }
     const la = env.latest();
     ok(la && ['fromA', 'fromB'].every(id => la.recipes.some(r => r.id === id)) && await ids(A) === 'fromA,fromB' && await ids(B) === 'fromA,fromB', (atomic ? 'T-W1' : 'T-W2') + ': two devices create the first copy at the same moment' + (atomic ? '' : ' on a store whose checks aren\'t atomic') + ': both recipes end up everywhere');

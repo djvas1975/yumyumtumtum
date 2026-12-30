@@ -1,5 +1,5 @@
 /* ---------- navigation ---------- */
-const TABS = ['home', 'search', 'yums', 'list', 'me'];
+const TABS = ['home', 'yums', 'list']; // 3.0: Discover and Cook reset the stack with route.tab; Search, Me and the Inbox open on top, so Back returns
 let stack = [{name:'home'}];
 let pushed = 0;
 const cur = () => stack[stack.length - 1];
@@ -20,7 +20,7 @@ function back(){
   popRoute();
 }
 function popRoute(){ if (stack.length > 1) { stack.pop(); show(false); } }
-window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
+window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if ($('#cmp')) { compareClose(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (RD && !$('#sheet').hidden) { closeSheet(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
 
 function show(forward){
   const r = cur();
@@ -28,6 +28,7 @@ function show(forward){
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
   try { cookRoute(r); } catch (e) {}
+  try { readRoute(r); } catch (e) {}
   const v = $('#view');
   v.innerHTML = (V[r.name] || V.home)(r);
   mountView(r);
@@ -36,9 +37,11 @@ function show(forward){
   window.scrollTo(0, forward ? 0 : (r.scroll || 0));
 }
 function mountView(r){
-  if (r.name === 'discover') { mountDiscover(r); return; }
+  if (r.name === 'recipe') { recipeTabsNow(); return; }
+  if (r.name === 'discover') { if (discTab(r)) mountDiscoverTab(); else mountDiscover(r); return; }
   if (r.name === 'cook') { mountCook(r); return; }
   if (r.name === 'list') { mountList(r); return; }
+  if (r.name === 'books' || r.name === 'od') { libMount(r); return; }
   if (r.name === 'cookmode') { cookWakeOn(); return; }
   if (r.name === 'cat') { loadFeed('k:' + r.key); return; }
   if (r.name === 'hol') { if (r.key !== '_all' && holById(r.key)) loadFeed(holKey(r)); return; }
@@ -57,7 +60,7 @@ function refresh(){
     rq = 0;
     const r = cur();
     if (r.name === 'search' && $('#results')) renderResults();
-    else if (!(document.activeElement && ['myname', 'dq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote'].indexOf(document.activeElement.id) >= 0)) {
+    else if (!(document.activeElement && ['myname', 'dq', 'dtq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote', 'lq', 'odid'].indexOf(document.activeElement.id) >= 0)) {
       const y = window.scrollY; const sx = {};
       $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
       $('#view').innerHTML = (V[r.name] || V.home)(r);
@@ -69,30 +72,25 @@ function refresh(){
     if (sheetRefresh) sheetRefresh();
   });
 }
-// Phones: the same 7 places at the bottom as always. Tablets (768 px and wider, Batch 2): a side rail with the logo and
-// Save on top, then Home, Search, Yums, (Inbox, Plan: Batch 3 and 4, hidden until built), List, Cook, and Timers and
-// Me at the bottom. The rail-only parts are hidden on phones.
+// 3.0: five places at the bottom of a phone (Home, Recipes, Discover, List, Cook); Add, the Inbox and Me are in the bar on
+// top. Tablets (768 px and wider) have a side rail: the logo and Add, the same five, then the Inbox, Timers and Me.
 function navHTML(){
+  const tab = (id, ic, name, more) => '<button class="tab" data-tab="' + id + '">' + icon(ic) + '<span>' + name + '</span>' + (more || '') + '</button>';
   return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
-    + '<button class="tab" data-tab="home">' + icon('home') + '<span>Home</span></button>'
-    + '<button class="tab" data-tab="search">' + icon('search') + '<span>Search</span></button>'
-    + '<button class="tab" data-tab="yums">' + icon('yums') + '<span>Yums</span><b class="tbadge" id="ybadge" hidden></b></button>'
-    + '<button class="tab rail-only" data-tab="inbox">' + icon('inbox') + '<span>Inbox</span><b class="tbadge" id="ibadge" hidden></b></button>'
-    + '<button class="tab rail-only" data-tab="plan" hidden>' + icon('cal') + '<span>Plan</span></button>'
-    + '<button class="addbtn" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
-    + '<button class="tab" data-tab="list">' + icon('cart') + '<span>List</span><b class="tbadge" id="lbadge" hidden></b></button>'
-    + '<button class="tab" data-tab="cook">' + icon('pot') + '<span>Cook</span></button>'
+    + '<button class="addbtn rail-only" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
+    + tab('home', 'home', 'Home') + tab('yums', 'chef', 'Recipes') + tab('discover', 'compass', 'Discover') + tab('list', 'listck', 'List', '<b class="tbadge" id="lbadge" hidden></b>') + tab('cook', 'pot', 'Cook')
     + '<span class="rail-only rail-gap" aria-hidden="true"></span>'
+    + '<button class="tab rail-only" data-tab="inbox">' + icon('inbox') + '<span>Inbox</span><b class="tbadge" id="ibadge" hidden></b></button>'
     + '<button class="tab rail-only rail-tm" data-act="timers">' + icon('timer') + '<span>Timers</span></button>'
-    + '<button class="tab" data-tab="me">' + icon('user') + '<span>Me</span></button>';
+    + '<button class="tab rail-only" data-tab="me">' + icon('user') + '<span>Me</span></button>';
 }
 function updateNav(){
-  const n = cur().name; const active = n === 'col' ? 'yums' : (n === 'inbox' && innerWidth < 768) ? 'yums' : n;
+  const n = cur().name; const active = n === 'col' || n === 'cat' || n === 'hol' || n === 'books' || n === 'od' || n === 'read' ? 'yums' : n;
   $$('.tab').forEach(b => { const on = b.dataset.tab === active; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const lb = $('#lbadge'); if (lb) { const n = groceryList().filter(x => !x.done).length; lb.hidden = !n; lb.textContent = n > 99 ? '99+' : n; }
-  // Batch 3: the Inbox's count on the Yums tab (phones) and on the rail's Inbox (tablets)
+  // the Inbox's count: in the bar on top (phones, rootHead) and on the rail's Inbox (tablets)
   const ni = typeof inboxCount === 'function' ? inboxCount() : 0;
-  ['#ybadge', '#ibadge'].forEach(s => { const b = $(s); if (b) { b.hidden = !ni; b.textContent = ni > 99 ? '99+' : ni; b.setAttribute('aria-label', ni + ' in the Inbox'); } });
+  ['#hbadge', '#ibadge'].forEach(s => { const b = $(s); if (b) { b.hidden = !ni; b.textContent = ni > 99 ? '99+' : ni; b.setAttribute('aria-label', ni + ' in the Inbox'); } });
 }
 
 /* ---------- search rendering ---------- */
@@ -250,7 +248,7 @@ function printOpts(r, p){
     gear: GE.map(g => g && g.name).filter(Boolean), printedAt: new Date(),
     // Batch 3: what the recipe page shows (servings and units) is what prints
     scale: scaleOf(r.id), servings: baseServings(r) ? +(baseServings(r) * scaleOf(r.id)).toFixed(2) : 0,
-    units: !!unitsSys(), amount: (x, f) => { const v = viewLine(x, f, unitsSys()); return v.mark ? v.text + ' (as written)' : v.text; }, stepText: x => stepParts(r, x).text
+    units: !!unitsSys(), amount: (x, f) => plainLine(x, f, unitsSys()), stepText: x => stepParts(r, x).text
   };
 }
 // Automatic: lay the page out off screen at the paper's printable width, Standard first; when it runs past one page and

@@ -465,13 +465,16 @@ function inboxSecHTML(){
 V.inbox = rt => {
   const live = ibLive(), sk = INBOX.filter(x => x.skipped);
   return backBar('<div class="ph-t"><h1 class="title sm">Inbox</h1><p class="ph-sub">' + (live.length ? plural(live.length, 'thing') + ' you shared' : 'Nothing waiting') + '</p></div>')
-    + '<div class="wrap"><p class="ibhint">Nothing is saved until you say. Skipped things stay 30 days. The Inbox stays on this phone; recipes you save sync as usual.</p>' + gemAskHTML()
-    + (live.length ? live.map(ibItemHTML).join('') : '<div class="empty small"><h3>All caught up</h3><p>Share a recipe to YumYum from TikTok, Instagram, YouTube, a website or a screenshot, and it waits here.</p></div>')
+    + '<div class="wrap ibwrap">' + gemAskHTML()
+    + (live.length ? live.map(ibItemHTML).join('') : '<div class="empty small"><span class="eart">' + icon('inbox') + '</span><h3>All caught up</h3><p>Things you share to YumYum wait here until you save them.</p></div><ol class="ibhow"><li><b>Find a recipe</b> in TikTok, Instagram, YouTube or a website, or take a screenshot.</li><li><b>Tap Share</b>, then YumYum.</li><li><b>Check it here</b> and save it, or skip it.</li></ol>')
     + (sk.length ? '<details class="ibskipped"' + (rt.sk ? ' open' : '') + '><summary>Skipped · ' + sk.length + '</summary>' + sk.map(ibItemHTML).join('') + '</details>' : '')
     + '<p class="ibgemline">' + (gemAuto() ? 'Gemini reads shared screenshots and videos by itself.' : 'Shared screenshots and videos wait for your tap before Gemini reads them.') + ' <button class="linkbtn sm" data-go="me">Change in Me</button></p>'
-    + '</div>';
+    + '<p class="ibhint">Nothing is saved until you say. Skipped things stay 30 days. The Inbox stays on this phone; recipes you save sync as usual.</p></div>';
 };
 Object.assign(B3_ACTS, {
+  'f-pasteway': () => { const b = $('#f-pastebox'); if (!b) return; b.hidden = false; const p = $('#f-paste'); p.scrollIntoView({block:'center'}); p.focus({preventScroll:true}); },
+  'f-frombook': () => { closeSheet(); go({name:'books', tab:true}); toast('Open a book, go to the recipe, then tap Convert to YumYum recipe.'); },
+  mejump: t => { const e = $('#me-' + t.dataset.k); if (e) { e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); } },
   ibsave: t => inboxSave(t.dataset.ib),
   ibsave1: t => { const x = ibById(t.dataset.ib); if (x && x.dup) { x.dupAns = 'both'; x.dupOther = x.dup; } inboxSave(t.dataset.ib, true); },
   ibopen: t => inboxOpen(t.dataset.ib),

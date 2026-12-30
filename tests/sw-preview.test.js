@@ -49,9 +49,17 @@ const shareReq = url => {
   // the production part is the 2.6 worker, unchanged: strip the version and the 0.5a lines, compare the rest
   const core = s => s.replace(/const VERSION = 'yyt-[^']*';/, "const VERSION = 'yyt-X';")
     .replace(/\/\/ 0\.5a:[\s\S]*?\/\/ everything below is the real app's service worker, unchanged; a preview never adds these handlers\nif \(!PREVIEW\) \{\n/, '')
+    .replace(/  \/\/ the Library's reader \(3\.0\)[\s\S]*?    return;\n  \}\n/, '') // 3.0: the one addition, for vendor/ only
     .replace(/\n\}\n$/, '\n');
   ok(core(NEW) === core(OLD), 'the real app\'s worker code is byte-for-byte the 2.6 worker (version and 0.5a block aside)');
 
+  { // 3.0: the reader's files are kept apart from the app's own copies, so an app update doesn't throw them away
+    const sc = scope('djvas1975.github.io', ['yyt-old', 'yylib-1']); let net = 0; sc.ctx.fetch = async () => { net++; return new Response('lib'); };
+    vm.runInNewContext(NEW, sc.ctx); const u = 'https://djvas1975.github.io/yumyumtumtum/vendor/r1/pdf/pdf.min.mjs';
+    for (let i = 0; i < 2; i++) { const r = await fire(sc, 'fetch', { request: new Request(u) }); await (await r.responded).clone().text(); }
+    await fire(sc, 'activate');
+    ok(net === 1 && sc.store.has('yylib-1') && !sc.store.has('yyt-old'), 'the reader\'s files are fetched once, answered from the phone after that, and kept through an app update');
+  }
   // ---------- real addresses ----------
   for (const host of ['djvas1975.github.io', 'yumyumtumtum.vercel.app', 'yumyumtumtum-yumyumtumtum.vercel.app', 'yumyumtumtum-git-main-yumyumtumtum.vercel.app']) {
     for (const [name, src] of [['branch', NEW], ['2.6', OLD]]) {

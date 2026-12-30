@@ -14,17 +14,20 @@ function openEditor(r, pre){
   openSheet(sheetHead(title)
     + '<form class="sh-body" id="edform" novalidate autocomplete="off">'
     + '<div class="field"><label class="lbl" for="f-url">Link</label><div class="inwrap">' + icon('link') + '<input class="inp withic" id="f-url" type="url" inputmode="url" placeholder="Paste a TikTok, YouTube, or website link"></div><div id="f-det"></div><div class="vfrow" id="f-vfrow"></div><input type="file" id="f-vfile" accept="video/*" class="vh"><input type="file" id="f-ifile" accept="image/*" multiple class="vh"><div id="f-vf"></div></div>'
+    + '<h3 class="fgroup">The recipe</h3>'
     + '<div class="field"><label class="lbl" for="f-title">Recipe name</label><input class="inp" id="f-title" maxlength="140" placeholder="What is it?"></div>'
     + '<div class="field"><span class="lbl">Photo</span><div class="photo-pick"><div id="f-prev"></div><div class="pp-side"><label class="btn ghost sm" for="f-photo" id="f-photo-lbl">' + icon('image') + '<span>Add photo</span></label><input type="file" id="f-photo" accept="image/*" class="vh"><button type="button" class="btn plain sm" data-act="rmphoto" id="f-rm" hidden>Remove photo</button><p class="hint">A screenshot of the video works great.</p></div></div></div>'
-    + '<div class="field"><span class="lbl">Meal</span><div class="wrapchips" id="f-meals"></div></div>'
-    + '<div class="two"><div class="field"><label class="lbl" for="f-time">Total time (minutes)</label><input class="inp" id="f-time" type="number" inputmode="numeric" min="0" max="10000" placeholder="45"></div><div class="field"><label class="lbl" for="f-serv">Servings</label><input class="inp" id="f-serv" type="number" inputmode="numeric" min="0" max="500" placeholder="4"></div></div>'
-    + '<div class="field"><label class="lbl" for="f-cuisine">Cuisine</label><input class="inp" id="f-cuisine" list="f-cuisines" maxlength="40" placeholder="Mexican, Italian, Southern…"><datalist id="f-cuisines">' + CUISINES.map(c => '<option value="' + c + '">').join('') + '</datalist></div>'
     + '<div class="field"><div class="lblrow"><label class="lbl" for="f-ing">Ingredients <span class="opt">one per line</span></label><button type="button" class="linkbtn sm" data-act="f-pastetext">Paste recipe text</button></div>'
     + '<div class="pastebox" id="f-pastebox" hidden><textarea class="inp" id="f-paste" rows="6" placeholder="Paste the whole recipe here. Ingredients, steps, and notes get sorted into the right boxes."></textarea><button type="button" class="btn ghost" data-act="f-parsetext">Sort it into the recipe</button></div>'
     + '<textarea class="inp" id="f-ing" rows="5" placeholder="2 lb chicken thighs&#10;1 lemon&#10;4 garlic cloves"></textarea><p class="hint">Start a line with ## to make a heading, like ## For the sauce</p></div>'
     + '<div class="field"><label class="lbl" for="f-steps">Directions <span class="opt">one step per line</span></label><textarea class="inp" id="f-steps" rows="6" placeholder="Preheat the oven to 400°F.&#10;Season the chicken on both sides."></textarea></div>'
     + '<div class="field"><label class="lbl" for="f-srcnotes">Notes, tips &amp; substitutions <span class="opt">from the recipe</span></label><textarea class="inp" id="f-srcnotes" rows="3" placeholder="Swap Greek yogurt for sour cream"></textarea></div>'
     + '<div class="field"><label class="lbl" for="f-equip">Cookware <span class="opt">one per line</span></label><textarea class="inp" id="f-equip" rows="2" placeholder="Dutch oven&#10;Sheet pan"></textarea></div>'
+    + '<h3 class="fgroup">Details</h3>'
+    + '<div class="field"><span class="lbl">Meal</span><div class="wrapchips" id="f-meals"></div></div>'
+    + '<div class="two"><div class="field"><label class="lbl" for="f-time">Total time (minutes)</label><input class="inp" id="f-time" type="number" inputmode="numeric" min="0" max="10000" placeholder="45"></div><div class="field"><label class="lbl" for="f-serv">Servings</label><input class="inp" id="f-serv" type="number" inputmode="numeric" min="0" max="500" placeholder="4"></div></div>'
+    + '<div class="field"><label class="lbl" for="f-cuisine">Cuisine</label><input class="inp" id="f-cuisine" list="f-cuisines" maxlength="40" placeholder="Mexican, Italian, Southern…"><datalist id="f-cuisines">' + CUISINES.map(c => '<option value="' + c + '">').join('') + '</datalist></div>'
+    + '<h3 class="fgroup">Keep it organized</h3>'
     + '<div class="field"><label class="lbl" for="f-tag">Tags</label><div class="tagbox"><span id="f-tags" class="tagsin"></span><input id="f-tag" class="taginput" maxlength="30" placeholder="Add a tag, press Enter" enterkeyhint="enter"></div></div>'
     + '<div class="field"><span class="lbl">Collections</span><div class="wrapchips" id="f-cols"></div><div class="ncrow" id="f-ncrow" hidden><input class="inp" id="f-newcol" maxlength="60" placeholder="New collection name" aria-label="New collection name"><button type="button" class="btn ghost" data-act="f-addcol">Add</button></div></div>'
     + '<div class="field"><label class="lbl" for="f-notes">My notes <span class="opt">optional</span></label><textarea class="inp" id="f-notes" rows="3" placeholder="Swaps, tweaks, who liked it"></textarea></div>'
@@ -276,6 +279,7 @@ function saveEditor(){
   let title = $('#f-title').value.trim();
   if (!title && d) title = d.title || (d.platform === 'web' ? d.host : PLAT[d.platform].name + ' recipe');
   if (!title) { $('#f-title').classList.add('err'); $('#f-title').focus(); toast('Give it a name or paste a link.'); return; }
+  if (F.book && bookFormStop()) return; // 3.0: a book's open questions are answered before it's saved
   if (typeof dupFormCheck === 'function' && dupFormCheck()) return; // Batch 3: looks like one you have? ask first
   const base = F.id ? Store.recipes.get(F.id) : null;
   const num = (v, max) => { const n = Math.round(parseFloat(v)); return n > 0 ? Math.min(n, max) : 0; };
@@ -305,6 +309,9 @@ function saveEditor(){
   // details that came with the link (byline, nutrition, jump spot) stay with that link
   const sameLink = base && base.url && d && normUrl(base.url) === normUrl(d.url);
   if (!sameLink) ['description', 'author', 'siteName', 'anchor', 'caption', 'captionCut', 'recipeUrl', 'nutrition', 'prepTime', 'cookTime', 'yieldText', 'importedAt', 'impSig', 'speech', 'speechChecked', 'similar', 'video', 'mediaUrl', 'videoCk'].forEach(k => { delete r[k]; });
+  // 3.0: a recipe made from a book keeps where it came from, and the times and yield the book gave
+  if (F.book) { r.book = F.book.ref; ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (F.book[k]) r[k] = F.book[k]; }); if (!r.source) r.source = String(F.book.ref.t || '').slice(0, 80); }
+  else if (r.book && base) { ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (base[k]) r[k] = base[k]; }); if (!d) r.source = base.source; }
   // steps from a similar recipe that were changed by hand are the person's own now
   if (base && base.stepsFrom && JSON.stringify(base.steps || []) !== JSON.stringify(r.steps)) delete r.stepsFrom;
   // Gemini wrote it from a video: the recipe page says so, until both the ingredients and the steps are changed by hand

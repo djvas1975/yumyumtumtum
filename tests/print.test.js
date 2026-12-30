@@ -22,6 +22,7 @@ ok(has(h, 'Example Kitchen'), 'the source label the app passes is shown');
 ok(has(h, 'example.com/recipes/chicken-enchiladas') && !has(h, 'utm_source') && !has(h, 'www.'), 'short link: no www, no tracking, no #part');
 ok(has(h, '<dt>Total</dt><dd>45 min</dd>') && has(h, '<dt>Prep</dt><dd>15 min</dd>') && has(h, '<dt>Cook</dt><dd>30 min</dd>'), 'total, prep and cook times');
 ok(has(h, '<dt>Serves</dt><dd>6</dd>'), 'servings');
+{ const f = y => P.markup({title:'T', ingredients:['1 egg'], steps:['Cook it.'], servings:6, yieldText:y}, {}), a = f('Serves 6 to 8'), b = f('24 cookies'); ok(has(a, '<dd>6 to 8</dd>') && !/Serves Serves|Makes/.test(a), 'a range of servings is printed once, as written'); ok(has(b, '<dt>Makes</dt><dd>24 cookies</dd>'), 'a yield says Makes'); }
 ok(has(h, '<h4 class="yp-sub">For the sauce</h4>') && has(h, '<h4 class="yp-sub">Filling</h4>'), 'ingredient group headings, without the ## marker');
 ok(!has(h, '## '), 'no ## marker printed anywhere');
 ok(has(h, 'Ingredients <span>5</span>'), 'ingredient count leaves out headings');

@@ -16,6 +16,7 @@
 const { cors, fetchText, decode, clean, jsonLdBlocks, findRecipe, pickImage, isoMinutes, asArray, isChallenge } = require('../lib/parse');
 const { SOURCES, readSource } = require('./discover');
 const K = require('../lib/pantry');
+const YQual = require('../lib/quality');
 
 const SEARCH_TIMEOUT = 7000;
 const PAGE_TIMEOUT = 8000;
@@ -38,7 +39,8 @@ module.exports = async (req, res) => {
   const kitchen = K.makePantry(have.map(h => K.LABEL[h] ? { id: h } : K.lookupFood(h)), basics);
 
   // 1. search the sites: the main ones, the extra general ones, the cuisine sites that fit, and any asked for
-  const siteFor = q => SOURCES.filter(s => !s.trial && (s.core || s.wide || extra.indexOf(s.id) >= 0 || (s.topics && (s.topics.test(q) || extra.some(x => s.topics.test(x))))));
+  // (3.0) only the sites that publish ratings: the others' recipes could never be shown
+  const siteFor = q => SOURCES.filter(s => !s.trial && s.home && YQual.ACTIVE.includes(YQual.hostOf(s.home)) && (s.core || s.wide || extra.indexOf(s.id) >= 0 || (s.topics && (s.topics.test(q) || extra.some(x => s.topics.test(x))))));
   const jobs = [];
   qs.forEach((q, qi) => siteFor(q).forEach(s => jobs.push({ q, qi, s })));
   const found = await Promise.all(jobs.map(async j => {
@@ -87,8 +89,8 @@ module.exports = async (req, res) => {
       const r = await withTimeout(quickRecipe(it.url), Math.min(PAGE_TIMEOUT, left));
       if (report) report.pages.push({ url: it.url, ms: Date.now() - t1, ingredients: r.ingredients.length });
       return {
-        title: r.title || it.title, url: it.url, image: it.image || r.image, source: it.source, sourceName: it.sourceName,
-        ingredients: r.ingredients, category: r.category, cuisine: r.cuisine, totalTime: r.totalTime, servings: r.servings, q: it.qs[0]
+        title: r.title || it.title, url: r.url || it.url, image: it.image || r.image, source: it.source, sourceName: it.sourceName,
+        ingredients: r.ingredients, category: r.category, cuisine: r.cuisine, totalTime: r.totalTime, servings: r.servings, rating: r.rating, q: it.qs[0]
       };
     } catch (e) {
       if (report) report.pages.push({ url: it.url, ms: Date.now() - t1, error: e.message });
@@ -113,11 +115,12 @@ module.exports = async (req, res) => {
 };
 
 // just the parts of a recipe card the kitchen check and the categories need
-async function quickRecipe(url) {
-  const { text } = await fetchText(url);
+async function quickRecipe(url, approved) {
+  const { text, hops } = await fetchText(url);
   if (isChallenge(text)) throw new Error('blocked');
   const r = findRecipe(jsonLdBlocks(text));
   if (!r) throw new Error('no recipe card');
+  const from = YQual.provenance(hops || [url], r, approved || YQual.SITES);
   const y = asArray(r.recipeYield).map(v => String(v)).join(' ');
   const sv = parseInt((y.match(/\d+/) || [])[0], 10);
   const kw = asArray(r.keywords).flatMap(k => String(k).split(',')).map(k => clean(decode(k))).filter(Boolean).slice(0, 8);
@@ -128,9 +131,14 @@ async function quickRecipe(url) {
     category: asArray(r.recipeCategory).map(c => clean(decode(String(c)))).concat(kw).filter(Boolean).join(', ').slice(0, 200),
     cuisine: asArray(r.recipeCuisine).map(c => clean(decode(String(c)))).filter(Boolean).join(', ').slice(0, 80),
     totalTime: isoMinutes(r.totalTime) || (isoMinutes(r.prepTime) + isoMinutes(r.cookTime)),
-    servings: sv > 0 && sv < 100 ? sv : 0
+    servings: sv > 0 && sv < 100 ? sv : 0,
+    // the page's own rating and rating count (3.0), and only when it really is that page: an address that led to another
+    // site gives no rating at all
+    rating: from.ok ? YQual.fromPage(r.aggregateRating) : null, url: from.ok ? from.url : '', moved: from.why
   };
 }
+
+module.exports.quickRecipe = quickRecipe;
 
 function withTimeout(p, ms) {
   let t;
