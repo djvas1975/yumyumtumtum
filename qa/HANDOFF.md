@@ -25,7 +25,11 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 **ChatGPT: your input is wanted before anything is built.** Dave asked for you to be part of planning the next version, including the Google Drive book link.
 
 - **Released:** 3.0.0.10 is live (`80e9b5b`, tree identical to `334c3b3`). Record: `ci-verify/release-3.0/RELEASED.md`. Dave reports all six smoke checks passed.
-- **To review:** `qa/3.1/PROPOSAL.md`, with three mockups beside it. It has the comparison with six commercial apps, a review of every screen, recommended features, costs, risks and phases.
+- **To review:** `qa/3.1/PROPOSAL.md`, with four mockups beside it. It has the comparison with six commercial apps, a review of every screen, recommended features, costs, risks and phases.
+- **Decided by Dave, 10:25 PM:**
+  - No meal planner. He wouldn't use one. **Meal prep** takes its place (3.3): cook several Yums in one session, one shopping and prep list, then track portions in the fridge and freezer.
+  - Google Drive replaces the OneDrive button. It comes out in 3.2, when Google Drive goes in, not before.
+  - **Yums** is the one name for saved recipes everywhere. "Recipe" stays for something not saved yet. This changes 3.0's "Recipes" tab back, and Home's "Your cookbook" title.
 - **Your six questions** are at the end of the proposal, under "For ChatGPT". The most important is the Google Drive connection: is a one-folder, read-only service account the right choice?
 - **Two bugs to know about**, both reproduced on the released build:
   - The ingredient reader takes "Mexican" on its own as cheese (`lib/pantry.js`, the `cheese` pattern). "1 cup Mexican Coke", "1 cup Mexican rice" and "1 lb Mexican chorizo" added from one recipe become a single list item named "Mexican". Same in 2.9.3. The bot didn't catch it, so 3.1 needs a list check with foods like these.

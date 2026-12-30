@@ -1,21 +1,21 @@
 # YumYum app review and next-version proposal
 
-Dec 29, 2026. Written by Claude for Dave and ChatGPT. **Draft for review. Nothing here is approved or built.**
+Dec 29, 2026, updated 10:30 PM with Dave's decisions. Written by Claude for Dave and ChatGPT. **Draft for review. No build is approved yet.**
 
 ## Bottom line
 
-**YumYum 3.0 looks like a paid app and doesn't need another redesign.** It needs a tighter recipe page, a real tablet layout, two bug fixes, the Google Drive book link and a simple meal planner.
+**YumYum 3.0 looks like a paid app and doesn't need another redesign.** It needs a tighter recipe page, a real tablet layout, two bug fixes, the Google Drive book link and a meal prep feature.
 
 - **Best thing about it:** saving from social media and your own cookbooks. None of the six apps I compared opens your PDF and EPUB cookbooks and converts a recipe with the page beside it.
 - **Biggest design problem:** on a phone, a recipe opens to controls. Not one full ingredient shows until you scroll. Pestle and Crouton put ingredients right under the title.
-- **Biggest missing feature:** meal planning. All six have it.
+- **Biggest opportunity:** meal prep. The six apps focus on planning which day to eat what. Dave wants help cooking in batches instead.
 - **Cost of everything proposed here:** $0.
 
 Nothing in this proposal has been built. Each release needs Dave's approval after ChatGPT's review.
 
 ## How YumYum compares
 
-YumYum matches or beats the paid apps on saving recipes and on cookbooks. Meal planning is the one big feature all six have and YumYum doesn't.
+YumYum matches or beats the paid apps on saving recipes and on cookbooks. All six also have a meal planner. YumYum is skipping that on purpose, because Dave wouldn't use one.
 
 |  | YumYum 3.0 | [Paprika 4](https://www.paprikaapp.com/) | [Samsung Food](https://play.google.com/store/apps/details?id=com.foodient.whisk) | [ReciMe](https://play.google.com/store/apps/details?id=com.recime.app) | [Recipe Keeper](https://recipekeeperonline.com/) | [Pestle](https://apps.apple.com/us/app/pestle-recipe-manager/id1574776971) | [Crouton](https://apps.apple.com/us/app/crouton-recipe-manager/id1461650987) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ YumYum already covers the video, saved-recipe, kitchen and favorites complaints.
 
 **Where it's weaker**
 
-- No meal planner.
+- Nothing yet for cooking several meals ahead.
 - The recipe page asks for too many choices before it shows the food.
 - Sideways on a tablet, a recipe is one narrow column with empty space on both sides.
 - Some things have two names: Yums and Recipes, Cook and cooking mode.
@@ -103,7 +103,14 @@ I ran the released 3.0.0.10 build with 12 sample recipes and looked at 11 screen
 - Why not a normal Google sign-in: Google [ends sign-ins after 7 days](https://developers.google.com/identity/protocols/oauth2) for unpublished test apps, and the read-only permission [covers the whole Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
 - **Not proven yet.** [One guide](https://docs.n8n.io/integrations/builtin/credentials/google/service-account) says newer service accounts can't reach personal Drives. [Another](https://mastra.ai/integrations/file-storage/google-drive.md) says reading a shared folder works. A small test settles it before anything is built.
 
-**2. Simple meal planner.** Drop a recipe on a day, then send the week to the shopping list. It would skip foods already in the kitchen and point out what needs thawing the night before.
+**2. Meal prep.** Pick a few Yums to cook in one session. YumYum handles the shopping, the prep order and what's ready to eat afterward.
+
+- Set the portions for each dish. One shopping list covers the whole session and skips what's already in the kitchen.
+- One prep list covers every dish, so the garlic gets minced once. The longest cook goes first.
+- Afterward, enter how many portions went in the fridge and freezer, then tap Ate one as you use them.
+- Dates follow [USDA's leftover rules](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety): 3 to 4 days in the fridge, 3 to 4 months in the freezer, and reheat to 165°F.
+- This would set YumYum apart. [One review](https://www.plantoeat.com/?p=9210) says Samsung Food can't track leftovers, frozen meals or batch cooking. Two apps built for it, [Batch Cooking](https://apps.apple.com/app/id6817080370) and [PrepFlow](https://apps.apple.com/us/app/-/id6760470318), are iPhone only.
+- Left out of the first version: a minute-by-minute schedule for cooking several dishes at once.
 
 ### Optional
 
@@ -113,9 +120,11 @@ I ran the released 3.0.0.10 build with 12 sample recipes and looked at 11 screen
 
 ### Not worth it
 
-- **Pantry amounts and expiration dates.** Too much typing to keep up. The kitchen list already covers the useful part.
-- **AI weekly menus, recipe communities and grocery delivery.** They're built to sell subscriptions, and YumYum doesn't need them.
-- **Calorie calculating.** YumYum already shows a recipe's own numbers when the site gives them.
+- **A weekly meal planner.** All six apps have one, but Dave wouldn't use it.
+
+* **Pantry amounts and expiration dates.** Too much typing to keep up. The kitchen list already covers the useful part.
+* **AI weekly menus, recipe communities and grocery delivery.** They're built to sell subscriptions, and YumYum doesn't need them.
+* **Calorie calculating.** YumYum already shows a recipe's own numbers when the site gives them.
 
 ## Interface improvements and mockups
 
@@ -133,18 +142,23 @@ Ingredients stay on the left while directions scroll on the right. Cookware, tip
 
 ![Recipe page on a tablet held sideways: one narrow column today, two columns proposed](B-recipe-tablet.jpg)
 
-### Books linked to Google Drive, and the weekly plan
+### The Yums tab, and Books linked to Google Drive
 
-The Drive status takes OneDrive's place at the top of Books. The plan shares the List tab, so the bottom bar doesn't get a sixth button. That matches the placement Dave approved on Dec 23.
+Google Drive takes OneDrive's place at the top of Books. **Yums** becomes the one name for saved recipes: the tab, the headings, the search boxes, and Home's "Your cookbook" title. "Recipe" stays for something you haven't saved yet, as in Discover.
 
-![Books page with Google Drive linked and new books marked, beside a weekly plan inside the List tab](C-books-plan.jpg)
+![The Yums tab with its new name, beside the Books page with Google Drive linked and new books marked](C-yums-books.jpg)
+
+### Meal prep, in the Cook tab
+
+The Cook tab gets two halves: What can I make? and Meal prep. That also clears up what the tab is for, without adding a sixth button to the bottom bar.
+
+![Planning a prep session with portions and what to do first, beside a list of portions left in the fridge and freezer](D-meal-prep.jpg)
 
 ### Smaller clean-ups
 
 - Match the phone's button bar to the dark app.
 - Turn the tablet's side menu on when it's held upright too. The cutoff is just above the 753-pixel width I tested.
-- Use one word, Recipes or Yums, everywhere.
-- Rename the Cook tab to say what it does: What can I make?
+- Show each tip once per recipe, and add "cut into chunks" and "quartered" to the prep list.
 
 ## Priorities
 
@@ -156,7 +170,7 @@ Size is relative. For scale, the 2.9 release, a large one, went from branch to p
 | 2 | Recipe page, ingredients first | High | Low | Small | Essential |
 | 3 | Two-column recipe on tablets | High | Medium | Medium | Essential |
 | 4 | Google Drive cookbook link | High | Medium | Medium | Essential |
-| 5 | Simple meal planner | High | Medium | Large | Essential |
+| 5 | Meal prep | High | Medium | Large | Essential |
 | 6 | Orange bar, repeated tips, prep list, wording | Medium | Low | Small | Essential |
 | 7 | Search inside cookbooks | High for this collection | High | Large | Optional |
 | 8 | Add many links at once | Low to medium | Low | Small | Optional |
@@ -184,27 +198,31 @@ The Google project should be created without a payment card attached, so it can'
 | Private book titles end up in the public repo | Tests use made-up books only, same as now |
 | 600 MB fills the phone | Nothing downloads until a book is opened or kept offline |
 | A book is deleted or renamed in Drive | The shelf says so and keeps bookmarks and converted recipes. It never deletes a downloaded copy by itself |
-| The planner upsets sync | Each day syncs as its own item, tested against 3.0.0.10 on the other device before release |
+| Meal prep upsets sync | Each batch of portions syncs as its own item, so "Ate one" on two devices counts twice, not once. Tested against 3.0.0.10 on the other device before release |
 | Layout changes hide a feature | The bot checks that every current recipe control still works on every phone and tablet size |
 | Artistry breaks | The new backend piece is a separate file. Artistry's files and backup path stay untouched and get checked after release |
 
 ## Implementation phases
 
-1. **3.1, polish:** both bug fixes, the ingredients-first recipe page, the two-column tablet layout and the small clean-ups. No data changes, so it's the safest place to start.
-2. **3.2, Google Drive books:** starts with the connection test, which can run while 3.1 is in review. If the test fails, we stop and choose another route before building.
-3. **3.3, meal planner:** weekly plan, send to list, thaw reminders.
+1. **3.1, polish:** both bug fixes, the ingredients-first recipe page, the two-column tablet layout, Yums as the one name, and the small clean-ups. Nothing stored changes, so it's the safest place to start.
+2. **3.2, Google Drive books:** starts with the connection test, which can run while 3.1 is in review. If the test fails, we stop and choose another route before building. The OneDrive button comes out in this release, when Google Drive goes in.
+3. **3.3, meal prep:** prep sessions, one shopping and prep list, and portions left in the fridge and freezer. It needs 3.1's shopping list and prep list fixes first.
 4. **Later, if wanted:** search inside cookbooks, then adding many links at once.
 
 Every phase follows the same path: ChatGPT reviews the plan, Claude builds on a separate branch, the QA bot and regression tests run, ChatGPT reviews the result, and Dave decides on the release. Production stays on 3.0.0.10 until then. Dave's own testing stays at a few phone and tablet checks per release.
 
 ## Decisions and questions
 
-**For Dave**
+**Decided by Dave, Dec 29**
 
-1. Is the order right: polish, then Google Drive, then the meal planner?
-2. Can the Google Drive button replace the OneDrive one? OneDrive has never been connected, but removing it needs your OK.
-3. Do you want the meal planner at all? The other apps have it, but that only matters if you'd use it.
-4. Which word do you want everywhere: Yums or Recipes?
+- Meal prep instead of a meal planner.
+- Google Drive replaces the OneDrive button.
+- Yums is the word everywhere.
+
+**Still open for Dave**
+
+- Approve the 3.1 build, after ChatGPT's review.
+- The order: polish, Google Drive, then meal prep. It stands unless he wants meal prep sooner.
 
 **For ChatGPT**
 
@@ -213,7 +231,7 @@ Every phase follows the same path: ChatGPT reviews the plan, Claude builds on a 
 3. What should happen on the shelf when a book is moved, renamed, replaced or deleted in Drive?
 4. How should the same book in PDF and EPUB, or in two folders, show up once?
 5. Does ingredients-first hide anything that should stay in view, especially the "as written" warnings?
-6. What would you cut from the planner's first version?
+6. What would you cut from the first version of meal prep? And should some foods, like rice, eggs or seafood, get shorter dates than USDA's general 3 to 4 days?
 
 ## Sources
 
@@ -227,3 +245,4 @@ Checked Dec 29, 2026. Feature lists come mostly from each company's own page, so
 - Crouton: [App Store](https://apps.apple.com/us/app/crouton-recipe-manager/id1461650987)
 - Prices and limits: [Tapas' Android comparison](https://tapas.cooking/blog/best-recipe-apps-for-android/), also written by a competitor
 - Google: [sign-in rules](https://developers.google.com/identity/protocols/oauth2), [Drive permissions](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), [Drive limits and pricing](https://developers.google.com/workspace/drive/api/guides/limits)
+- Food storage: [USDA, Leftovers and Food Safety](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety)
