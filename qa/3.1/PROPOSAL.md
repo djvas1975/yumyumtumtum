@@ -1,19 +1,292 @@
 # YumYum app review and next-version proposal
 
-Dec 29, 2026, updated 10:30 PM with Dave's decisions. Written by Claude for Dave and ChatGPT. **Draft for review. No build is approved yet.**
+Revision 2, Dec 31, 2026. Written by Claude for Dave and ChatGPT, after ChatGPT's planning review of `a8327dd`. **Nothing here is built. Each phase needs Dave's own OK.**
 
 ## Bottom line
 
-**YumYum 3.0 looks like a paid app and doesn't need another redesign.** It needs a tighter recipe page, a real tablet layout, two bug fixes, the Google Drive book link and a meal prep feature.
+**3.1 is ready for Dave to approve.** ChatGPT recommends it with the adjustments worked in below. It changes how the app looks and reads, and nothing Dave has saved.
 
-- **Best thing about it:** saving from social media and your own cookbooks. None of the six apps I compared opens your PDF and EPUB cookbooks and converts a recipe with the page beside it.
-- **Biggest design problem:** on a phone, a recipe opens to controls. Not one full ingredient shows until you scroll. Pestle and Crouton put ingredients right under the title.
-- **Biggest opportunity:** meal prep. The six apps focus on planning which day to eat what. Dave wants help cooking in batches instead.
-- **Cost of everything proposed here:** $0.
+- **3.1, polish:** ingredients-first recipe page, two-column tablet layout both ways, the keyboard fix, two bug fixes and "Yums" as the one name.
+- **3.2, Google Drive books:** needs a small test before anything is built. The test can run while 3.1 is in progress, if Dave OKs it.
+- **3.3, meal prep:** batch cooking with portions in the fridge and freezer. No meal planner.
+- **Cost:** $0 for all three. One thing could get in the way: Google's setup page says to check that billing is turned on. The test finds out if it works without a card. No card gets added unless Dave says so.
 
-Nothing in this proposal has been built. Each release needs Dave's approval after ChatGPT's review.
+## Decisions
 
-## How YumYum compares
+| Decision | Who | Status |
+| --- | --- | --- |
+| Build 3.1 | Dave | **Needs his OK** |
+| Run the Google Drive test: made-up files, separate from the real app, about 15 minutes of setup from Dave (estimate) | Dave | **Needs his OK** |
+| Build 3.2 | Dave | After the test passes and ChatGPT reviews it |
+| Build 3.3 | Dave | After 3.1 is released |
+| Release any version | Dave | Asked separately each time |
+
+Settled by Dave on Dec 29: meal prep instead of a meal planner, Google Drive replaces OneDrive, and Yums is the word everywhere.
+
+## Version 3.1: polish
+
+### What changes
+
+| # | Change | How |
+| --- | --- | --- |
+| 1 | Recipe page on phones: ingredients first | Shorter photo. Scale and Serves fold into one button, Units into another. At normal size, six ingredients fit on the first screen, up from none |
+| 2 | Recipe page on tablets: two columns, sideways **and upright** | Goes by the room left after the side menu, not the device. At least 640 px wide and 500 px tall gets two columns. Anything smaller, or larger text that doesn't fit, gets one |
+| 3 | Side menu on upright tablets | Comes on at 720 px. Today it needs 768, and the 753 px tablet size tested misses it |
+| 4 | Keyboard no longer covers the save button | Chrome's own setting (`interactive-widget=resizes-content`) shrinks the page to fit above the keyboard. The bottom bars step out of the way while typing, and the tablet layout doesn't flip to one column |
+| 5 | "Mexican" foods read as cheese | See below. It's wider than first reported |
+| 6 | Invisible favorite hearts in light mode | The empty heart gets a color that shows on light rows. Dark mode doesn't change |
+| 7 | Yums as the one name | See below |
+| 8 | Clean-ups | Phone button bar matches the dark app. Each tip shows once per recipe. The prep list catches "cut into chunks" and "quartered" |
+
+The look stays: same colors, type, photos and buttons. No feature is removed.
+
+### Pictures
+
+Phone, ingredients first:
+
+![Recipe page on a phone today, where controls fill the first screen, beside the proposed page, where six ingredients show](A-recipe-phone.jpg)
+
+Tablet, sideways:
+
+![Recipe page on a tablet held sideways: one narrow column today, two columns proposed](B-recipe-tablet.jpg)
+
+Tablet, upright (new in this revision). The same made-up recipe at double size: today three ingredients and no steps fit. In two columns, seven ingredients and all five steps do.
+
+![Recipe page on a tablet held upright: one column today, two columns proposed, with the scaling warning and original amounts still showing](E-tablet-portrait.jpg)
+
+### What has to stay in view
+
+Drawing the upright tablet turned up a trap. **The "Cook times, pan sizes and pressure-cooker times don't scale" warning sits inside the same card as the scale buttons** (`svHTML` in `47-servings-units.js`). Folding that card away would hide it, so these are rules for the build:
+
+| Item | In 3.1 |
+| --- | --- |
+| Warnings about scaling, units and weight | On their own line under the two buttons. Always open, never inside a menu |
+| "As written" tags and the reason an amount wasn't changed | On the ingredient, as today |
+| Original amounts and Show original | On the ingredient and beside the heading, as today |
+| "Gemini read this, check the amounts" and "caption cut off" notes | With the ingredients, as today |
+| "These steps are from a similar recipe" | Above the steps, as today |
+| "Edited on two devices" review card | Above both columns |
+| My notes | Link under the name, plus a Notes tab on tablets that's marked when there are notes |
+| Where the recipe came from, and its link or cookbook page | Under the name, as today |
+| Safe cooking temperatures | In Cookware & tips, one tap away on tablets. Phones keep everything on one page |
+
+### The "Mexican" bug
+
+The app takes several words as cheese even with no cheese on the line. Run on the released code:
+
+- **Read as cheese today:** Mexican Coke, rice, chorizo, beer and lime. Also nacho chips, Chihuahua chiles, Oaxaca mole paste and "Italian blend vegetables".
+- **Fix:** those words count as cheese only when the line says cheese or can't be anything else, like "2 cups shredded Mexican blend".
+- **Reach:** the same reader feeds the shopping list, "You have 2 of 5", What can I cook and Foods you don't eat, so all of them improve.
+- **Not touched:** anything already on Dave's list. An old "Mexican" item stays until he clears it.
+
+### Yums: the wording rule
+
+- **Yums** is for what Dave has saved: the tab, headings, counts, search boxes and Home's "Your cookbook" title.
+- **Recipe** stays for something not saved yet, and for the recipe itself: "Save a recipe", "Edit recipe", "Print recipe".
+- **Nothing underneath is renamed.** The database, saved fields, sync, web addresses and backup files keep their names, so old backups still restore and new ones still open in 3.0.0.10.
+
+### Tests 3.1 has to pass
+
+A check for a fix has to fail on 3.0.0.10 first, so we know it catches the problem. A check that something stays has to pass on it.
+
+| Change | New check |
+| --- | --- |
+| Phone recipe page | At least five full ingredients on the first screen at 390×844. Every control on today's page still works, by name |
+| Two columns | 753×1205, 800×1280, 1205×753 and 1280×800, plus 130% text and turning the tablet mid-recipe. Nothing runs off the side, and your place and checkmarks stay |
+| Must stay in view | Each row of the table above, at 1×, 2×, US, Metric and Weight, on phone and tablet |
+| Keyboard | On the emulator's real keyboard, Yum it shows above it on the tablet and phones, and two columns stay two. Also the note box, search and the book reader. This becomes a required check |
+| Mexican foods | 40 or more food lines, cheese and not cheese. Old rules against new on the public-domain cookbook, with every changed line listed for review |
+| Hearts | Measured contrast in light and dark, on every screen with a heart |
+| Yums wording | Reads the words on every screen, including screen-reader labels, against the rule |
+| Clean-ups | Bar color, one tip per recipe, the new prep words |
+
+Then the full gate, before ChatGPT's review of the build:
+
+- All 34 offline and 37 browser test suites, plus the QA bot on every phone and tablet it covers.
+- **Data drill:** 3.0.0.10 and 3.1 syncing together, updating, rolling back and going forward again. Every field and photo compared. Backup files opened both ways.
+- **Offline:** the installed app updates, then opens with no connection.
+- **Artistry:** its files and backup code are identical before and after.
+
+Dave's part is about six quick checks: three on the phone and three on the tablet.
+
+### Not in 3.1
+
+Home and Collections changes, Discover card text, and phones held sideways. They're in the design review further down and can wait.
+
+## Version 3.2: Google Drive books
+
+New books in Dave's Cookbooks folder show up on the shelf by themselves. **Test first, then build.**
+
+![The Yums tab with its new name, beside the Books page with Google Drive linked and new books marked](C-yums-books.jpg)
+
+### How YumYum gets in
+
+ChatGPT's suggestion holds up. Vercel can prove to Google which app is asking, so **there's no permanent key to store or leak**. Vercel's page says it's [available on all plans](https://vercel.com/docs/oidc/gcp).
+
+1. The YumYum backend shows Google a short-lived proof from Vercel. Google accepts it only from this project's live version.
+2. Google hands back a temporary pass for a read-only helper account, good for [up to an hour](https://docs.cloud.google.com/iam/docs/reference/credentials/rest/v1/projects.serviceAccounts/generateAccessToken).
+3. The helper account can see one thing: the Cookbooks folder Dave shared with it, as a viewer.
+4. The pass stays on the backend. It never goes to the phone or tablet, or into a log.
+
+**Still open:** Google's setup page says to [verify that billing is enabled](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-providers). Google also says its [IAM service is free](https://cloud.google.com/iam/pricing), so this may be standard wording. I couldn't confirm it either way. If Google refuses without a card, we stop and bring Dave the choices. I won't switch to a stored key on my own.
+
+### Who can open the books
+
+- Only Dave's account. The backend compares the sync code his devices already send with one allowed account, kept in Vercel's secret settings.
+- A family member's code gets turned away, same as a wrong one. If the setting is missing, everyone is turned away.
+- Dave never types or sends his sync code to set this up. The app shows a one-way "Books ID" to copy instead.
+- **Catch:** sync has to be on, and a new sync code means updating that ID once.
+
+### Downloads
+
+- Books stream through the backend and are never kept there, in Vercel Blob or in any cache.
+- **They come in pieces of about 8 MB.** Vercel's free plan [ends any request at 5 minutes](https://vercel.com/docs/functions/limitations), streams included. A 120 MB book in one go would be cut off on anything slower than about 3.2 Mbps.
+- An interrupted download picks up at the last finished piece. The OneDrive code in 3.0 starts over.
+- A book counts as downloaded only when its size and Google's [SHA-256 checksum](https://developers.google.com/workspace/drive/api/reference/rest/v3/files) both match.
+- Unfinished pieces get their own storage on the device. Changing the version of the existing book storage would lock 3.0.0.10 out of the shelf after a rollback. I tried it in Chromium and the older version gets an error.
+
+### When something changes in Drive
+
+Each book is tied to its Drive file ID and its checksum, not its name. YumYum already tells books apart by their contents, using the size and four small samples. The backend can read those samples without the whole file, so a book already on the shelf is recognized instead of added twice.
+
+| In Drive | On the shelf |
+| --- | --- |
+| Renamed | Same book. The title updates only if Dave hasn't changed it himself |
+| Moved to a subfolder | Same book |
+| Moved out, unshared or deleted | Marked "Not in your Drive folder". Offline copy, bookmarks and Yums stay. It reconnects if the file comes back |
+| Replaced with a new version | "Newer copy in Drive". The old copy stays until Dave taps Update. Bookmarks stay, marked as possibly a little off |
+| Deleted, then uploaded again | Reconnects by checksum |
+| Same file in two places | One book |
+| PDF and EPUB of one title | Two books. YumYum won't guess that they match |
+| Drive doesn't answer, or sends an empty list | Nothing changes. That never counts as a deletion |
+
+Yums converted from a book are full copies, so they stay whatever happens in Drive.
+
+### OneDrive
+
+The OneDrive button stays through 3.2, moved below Google Drive. It comes out in a later release, after Google Drive has worked on both of Dave's devices.
+
+### The test
+
+It uses its own Vercel project, its own Google project and made-up books. The real app, repo, recipes and Cookbooks folder aren't touched.
+
+| # | Test | Passes when |
+| --- | --- | --- |
+| 1 | Setup with no card | Everything works with no billing account attached |
+| 2 | No stored key | It works with no Google key anywhere. A preview version is refused |
+| 3 | A 120 MB cookbook | Arrives whole on a phone-sized browser, checksum matches |
+| 4 | New books | A file added to the folder shows up on the next check, with the time measured |
+| 5 | Wrong people | No code, a wrong code, a family code, a missing setting and a file outside the folder are all refused |
+| 6 | Taking access away | After the folder is unshared, listing and downloads stop. The delay is measured |
+| 7 | Interruptions | Lost connection, app closed, pass expired and backend cut off mid-book. It resumes, and never saves a damaged book |
+| 8 | Offline | A downloaded book opens after a restart with no connection. A full device gets a clear message |
+| 9 | Drive changes | Every row of the table above |
+| 10 | Nothing left behind | No Google pass in any answer or log. Nothing written to Blob |
+| 11 | Free limits | Measured use, worked out for 28 books on two devices, stays under 25% of every limit |
+
+Dave's part is one time: make a free Google project, paste in a setup script or follow my steps, and share a test folder. Claude does the rest and brings the results to ChatGPT.
+
+## Version 3.3: meal prep
+
+Cook several Yums in one session, then keep track of what's in the fridge and freezer. The first version tracks **cooked portions**. Ingredients chopped or marinated ahead can come later if Dave wants them.
+
+1. **Pick** the Yums and set portions for each.
+2. **Shop** from one combined list, after checking what's already at home.
+3. **Prep** from one list for every dish.
+4. **Cook** in a suggested order, longest first. Dave can move things around. If a Yum has no time, it says so instead of guessing.
+5. **Put away:** how many portions go in the fridge and the freezer.
+6. **Eat:** tap Ate one, Freeze one, Thaw one or Toss. Undo works on any of them, from either device.
+
+![Planning a prep session, beside the shopping screen that asks whether there's enough of what's already in the kitchen](D-meal-prep.jpg)
+
+![Putting portions away in the fridge and freezer, beside the list of what's ready to eat with dates and undo](F-meal-prep-portions.jpg)
+
+### Shopping
+
+- The kitchen list knows Dave has onions, not how many. So those foods are asked about: **Enough** or **Buy**. Anything he skips goes on the list.
+- Amounts are added together only when they can be: 6 cloves and 4 cloves, or 1 tablespoon and 2 teaspoons. A can and 2 cups are both listed. Today's list only puts amounts side by side.
+- Add to list on a single recipe keeps working the way it does now.
+
+### Storage dates
+
+Two dates in the fridge, using both ends of USDA's 3 to 4 days. One in the freezer, and it's about taste. The day it's cooked is day 0, so food cooked Sunday has Wednesday as day 3.
+
+| Food | Eat by | Toss after | Best quality in the freezer | Official range |
+| --- | --- | --- | --- | --- |
+| Cooked meat or poultry | Day 3 | Day 4 | 2 months | [3 to 4 days, 2 to 6 months](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts) |
+| Soups and stews | Day 3 | Day 4 | 2 months | 3 to 4 days, 2 to 3 months |
+| Casseroles with eggs | Day 3 | Day 4 | 2 months | 3 to 4 days, 2 to 3 months |
+| Pizza | Day 3 | Day 4 | 1 month | 3 to 4 days, 1 to 2 months |
+| Egg, chicken, ham, tuna or pasta salad | Day 3 | Day 4 | Freezer not offered | 3 to 4 days, doesn't freeze well |
+| **Rice, or a dish with rice in it** | **Day 1** | **Day 3** | 3 months | See below |
+| Anything else | Day 3 | Day 4 | 3 months | [3 to 4 days, 3 to 4 months](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety) |
+
+- **Rice is stricter on purpose.** US guidance treats it like other leftovers, [3 to 4 days](https://extension.usu.edu/answers/articles/how-long-can-cooked-rice-sit-out). Scotland's food agency says to chill it [within an hour if possible, eat it within 24 hours and reheat it only once](https://www.foodstandards.gov.scot/consumers/food-safety/at-home/rice). YumYum uses the stricter date for "Eat by" and suggests freezing the rest that day.
+- **One question at put-away:** did it go in within 2 hours (1 hour above 90°F)? If not, YumYum gives no dates and says USDA's advice is to throw it out.
+- **Freezer dates say "best quality until", never "safe until".** Food kept at 0°F stays safe.
+- **Thawed portions don't start over.** Days already spent in the fridge count, and there's always at least one day left to eat it. USDA allows 3 to 4 days after thawing, so this is stricter. It's my rule, for ChatGPT to check.
+- YumYum guesses the kind of food from the recipe, shows its guess, and Dave can change it.
+- **Missing source:** that chart has no row for cooked fish or shellfish. It needs an official one before 3.3 is built.
+
+### Two devices at once
+
+I ran this through the sync engine that's live now. If YumYum saved one count per dish, **two taps at the same time would lose one**: four portions, one eaten on each device, and it says three left.
+
+So each device keeps its own log, and the count is worked out from both. In the same test every tap counted, syncing twice changed nothing, and an undo on one device worked alongside a new tap on the other.
+
+- If both devices log the last portion, it shows 0 and asks which is right. It never hides it.
+- The logs travel inside the settings that already sync, the way bookmarks do. Backup files keep their format.
+- A year of weekly sessions with three Yums adds about 125 KB (estimate). Dave's cloud copy was 197 KB on Dec 23, and the limit is 4 MB.
+
+### Left out of 3.3
+
+Minute-by-minute schedules, calories, amounts in the kitchen list, and ingredients prepped ahead.
+
+## Later
+
+1. **Search inside the cookbooks,** once Google Drive works. Type "enchiladas" and see which books have it, and the page. It would run on the device, over books that are downloaded. Scanned pages wouldn't be covered at first.
+2. **Add many links at once.**
+3. **Hands-free next step.** Stays off unless Dave changes his mind.
+
+## Operating costs
+
+$0 a month, on the accounts already in use plus one free Google Cloud project.
+
+| Service | Used for | Cost | Limit to watch |
+| --- | --- | --- | --- |
+| Vercel, data through the backend | Book downloads | $0, Hobby plan | [10 GB a month](https://vercel.com/docs/plans/hobby), shared with sync and Artistry. All 28 books on both devices is about 1.2 GB, one time |
+| Vercel, storage | Sync and backup | $0 | About 13 MB of 1 GB. Books never go here |
+| Google Drive access | Listing and reading books | $0 on the [standard tier](https://developers.google.com/workspace/drive/api/guides/limits) | Far above what this needs. From April 2027, going over gets slowed down, not billed |
+| Google sign-in service | The temporary pass | $0, to be confirmed by the test | Whether it works with no card |
+| GitHub, Gemini | Hosting, tests, reading videos | $0 | No change |
+
+**The 10 GB is the one to respect.** Going over a Vercel limit can pause that feature for 30 days, and sync uses the same allowance. So 3.2 gets a monthly cap on book downloads, set after the test shows real numbers.
+
+## Risks
+
+| Risk | How it's handled |
+| --- | --- |
+| A layout change hides a warning or a feature | The must-stay-in-view table is a test, on every size |
+| 3.1 affects saved recipes, photos or sync | Nothing stored changes. The data drill compares every field, both directions |
+| The keyboard setting shifts other screens | Every screen with a text box is tested with the keyboard open |
+| A stolen Google key | There isn't one to steal |
+| Someone else opens the books | One allowed account. Family codes are refused |
+| Private book titles reach the public repo or the logs | Tests use made-up books. Titles and file names aren't logged |
+| Books use up the free allowance and pause sync | Monthly cap, and the test measures it first |
+| A rollback breaks the bookshelf | Existing book storage keeps its version |
+| Drive hiccup looks like deleted books | An error or empty list never removes anything |
+| Portion counts go wrong between devices | One log per device, tested with both tapping at once |
+| Food dates taken as a guarantee | Official ranges, the strict end first, and "when in doubt, throw it out" |
+| Artistry breaks | Its files aren't touched and are compared before and after |
+
+## Questions for ChatGPT
+
+1. If Google refuses to work without a card, do you prefer holding 3.2, or a read-only key locked in Vercel's secret settings?
+2. Is Dave's sync code enough to identify his account, or do you want a separate sign-in on top of it?
+3. Do you agree with the rice dates and the thawing rule?
+4. Is 640 px by 500 px the right line for two columns, or would you set it somewhere else?
+
+## Background: how YumYum compares
 
 YumYum matches or beats the paid apps on saving recipes and on cookbooks. All six also have a meal planner. YumYum is skipping that on purpose, because Dave wouldn't use one.
 
@@ -35,7 +308,7 @@ What their users complain about is useful too:
 
 YumYum already covers the video, saved-recipe, kitchen and favorites complaints. For Instagram, the video has to be saved to the phone first.
 
-## Strengths and weaknesses
+## Background: strengths and weaknesses
 
 **What YumYum does better**
 
@@ -52,7 +325,7 @@ YumYum already covers the video, saved-recipe, kitchen and favorites complaints.
 - Some things have two names: Yums and Recipes, Cook and cooking mode.
 - It has a lot of features, and they're all visible at once. The Cook tab alone has 131 things to tap, counting its folded lists.
 
-## Design review
+## Background: design review
 
 I ran the released 3.0.0.10 build with 12 sample recipes and looked at 11 screens on a phone and a tablet, upright and sideways, plus light mode on the phone. Dave's own collection may show things the samples don't.
 
@@ -92,151 +365,14 @@ I ran the released 3.0.0.10 build with 12 sample recipes and looked at 11 screen
 
 "Keep" on importing, printing, offline and sync rests on bot run 28 and regression run 13. I didn't retest those for this review.
 
-## Recommended features
-
-### Essential
-
-**1. Google Drive cookbook link.** Link one Drive folder once. New books show up on the shelf by themselves on both devices, and a book downloads when it's opened.
-
-- Dave's Cookbooks folder has 28 PDF and EPUB files, about 600 MB. The largest is 115 MB.
-- Recommended setup: a free Google "service account", a helper login that can only read the one folder shared with it. Its key stays in Vercel's secret settings, never in the app or the public repo.
-- Why not a normal Google sign-in: Google [ends sign-ins after 7 days](https://developers.google.com/identity/protocols/oauth2) for unpublished test apps, and the read-only permission [covers the whole Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
-- **Not proven yet.** [One guide](https://docs.n8n.io/integrations/builtin/credentials/google/service-account) says newer service accounts can't reach personal Drives. [Another](https://mastra.ai/integrations/file-storage/google-drive.md) says reading a shared folder works. A small test settles it before anything is built.
-
-**2. Meal prep.** Pick a few Yums to cook in one session. YumYum handles the shopping, the prep order and what's ready to eat afterward.
-
-- Set the portions for each dish. One shopping list covers the whole session and skips what's already in the kitchen.
-- One prep list covers every dish, so the garlic gets minced once. The longest cook goes first.
-- Afterward, enter how many portions went in the fridge and freezer, then tap Ate one as you use them.
-- Dates follow [USDA's leftover rules](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety): 3 to 4 days in the fridge, 3 to 4 months in the freezer, and reheat to 165°F.
-- This would set YumYum apart. [One review](https://www.plantoeat.com/?p=9210) says Samsung Food can't track leftovers, frozen meals or batch cooking. Two apps built for it, [Batch Cooking](https://apps.apple.com/app/id6817080370) and [PrepFlow](https://apps.apple.com/us/app/-/id6760470318), are iPhone only.
-- Left out of the first version: a minute-by-minute schedule for cooking several dishes at once.
-
-### Optional
-
-- **Search inside your cookbooks.** Type "enchiladas" and see which of your books has it, and the page. [CookShelf](https://apps.apple.com/app/id6743496454) does this from its own index of 15,000 titles, and one reviewer found none of their Taste of Home books in it. YumYum would read the actual files, so scanned pages without text wouldn't be covered at first.
-- **Add many links at once.** Paste a list and let the Inbox work through it.
-- **Hands-free next step.** Paprika, Pestle and Crouton have it. Dave chose read-aloud without voice commands on Dec 24, so this stays off unless he changes his mind.
-
-### Not worth it
-
-- **A weekly meal planner.** All six apps have one, but Dave wouldn't use it.
-
-* **Pantry amounts and expiration dates.** Too much typing to keep up. The kitchen list already covers the useful part.
-* **AI weekly menus, recipe communities and grocery delivery.** They're built to sell subscriptions, and YumYum doesn't need them.
-* **Calorie calculating.** YumYum already shows a recipe's own numbers when the site gives them.
-
-## Interface improvements and mockups
-
-The current look stays. These pictures are the real app with the layout changed, using sample recipes and made-up book titles.
-
-### Recipe page on a phone: ingredients first
-
-A shorter photo, and Scale, Serves and Units folded into two buttons. Six ingredients fit on the first screen, up from zero. Every control is still there, one tap away.
-
-![Recipe page on a phone today, where controls fill the first screen, beside the proposed page, where six ingredients show](A-recipe-phone.jpg)
-
-### Recipe page on a tablet, sideways: two columns
-
-Ingredients stay on the left while directions scroll on the right. Cookware, tips and notes become tabs.
-
-![Recipe page on a tablet held sideways: one narrow column today, two columns proposed](B-recipe-tablet.jpg)
-
-### The Yums tab, and Books linked to Google Drive
-
-Google Drive takes OneDrive's place at the top of Books. **Yums** becomes the one name for saved recipes: the tab, the headings, the search boxes, and Home's "Your cookbook" title. "Recipe" stays for something you haven't saved yet, as in Discover.
-
-![The Yums tab with its new name, beside the Books page with Google Drive linked and new books marked](C-yums-books.jpg)
-
-### Meal prep, in the Cook tab
-
-The Cook tab gets two halves: What can I make? and Meal prep. That also clears up what the tab is for, without adding a sixth button to the bottom bar.
-
-![Planning a prep session with portions and what to do first, beside a list of portions left in the fridge and freezer](D-meal-prep.jpg)
-
-### Smaller clean-ups
-
-- Match the phone's button bar to the dark app.
-- Turn the tablet's side menu on when it's held upright too. The cutoff is just above the 753-pixel width I tested.
-- Show each tip once per recipe, and add "cut into chunks" and "quartered" to the prep list.
-
-## Priorities
-
-Size is relative. For scale, the 2.9 release, a large one, went from branch to production in under a day with ChatGPT's reviews. 3.0 took about three days.
-
-| Order | Item | Usefulness | Complexity | Size | Type |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Shopping list "Mexican" bug and invisible hearts in light mode | High | Low | Small | Essential |
-| 2 | Recipe page, ingredients first | High | Low | Small | Essential |
-| 3 | Two-column recipe on tablets | High | Medium | Medium | Essential |
-| 4 | Google Drive cookbook link | High | Medium | Medium | Essential |
-| 5 | Meal prep | High | Medium | Large | Essential |
-| 6 | Orange bar, repeated tips, prep list, wording | Medium | Low | Small | Essential |
-| 7 | Search inside cookbooks | High for this collection | High | Large | Optional |
-| 8 | Add many links at once | Low to medium | Low | Small | Optional |
-| 9 | Hands-free next step | Medium | Medium | Medium | Optional |
-
-## Operating costs
-
-Everything proposed runs at $0 a month on the accounts already in use, plus one free Google Cloud project.
-
-| Service | Used for | Cost | Limit to watch |
-| --- | --- | --- | --- |
-| Google Drive access | Listing and downloading books | $0 on the [Standard tier](https://developers.google.com/workspace/drive/api/guides/limits) | Very high limits. From April 2027, projects past them are slowed down unless they sign up to pay |
-| Vercel | Backend, sync and backup | $0, Hobby plan | Recipe storage is at 13 MB of 1 GB. Books must never be stored there |
-| GitHub | App hosting and the QA bot | $0 | None expected |
-| Gemini | Reading videos and screenshots | $0, free tier | No change from today |
-
-The Google project should be created without a payment card attached, so it can't be billed.
-
-## Risks to what already works
-
-| Risk | How it's handled |
-| --- | --- |
-| The Google key leaks | It lives only in Vercel's secret settings, reads one folder and can't change anything. Dave can cut it off by unsharing the folder |
-| Someone else sees the books | The folder link answers only to Dave's own sync code, not to other family members' codes |
-| Private book titles end up in the public repo | Tests use made-up books only, same as now |
-| 600 MB fills the phone | Nothing downloads until a book is opened or kept offline |
-| A book is deleted or renamed in Drive | The shelf says so and keeps bookmarks and converted recipes. It never deletes a downloaded copy by itself |
-| Meal prep upsets sync | Each batch of portions syncs as its own item, so "Ate one" on two devices counts twice, not once. Tested against 3.0.0.10 on the other device before release |
-| Layout changes hide a feature | The bot checks that every current recipe control still works on every phone and tablet size |
-| Artistry breaks | The new backend piece is a separate file. Artistry's files and backup path stay untouched and get checked after release |
-
-## Implementation phases
-
-1. **3.1, polish:** both bug fixes, the ingredients-first recipe page, the two-column tablet layout, Yums as the one name, and the small clean-ups. Nothing stored changes, so it's the safest place to start.
-2. **3.2, Google Drive books:** starts with the connection test, which can run while 3.1 is in review. If the test fails, we stop and choose another route before building. The OneDrive button comes out in this release, when Google Drive goes in.
-3. **3.3, meal prep:** prep sessions, one shopping and prep list, and portions left in the fridge and freezer. It needs 3.1's shopping list and prep list fixes first.
-4. **Later, if wanted:** search inside cookbooks, then adding many links at once.
-
-Every phase follows the same path: ChatGPT reviews the plan, Claude builds on a separate branch, the QA bot and regression tests run, ChatGPT reviews the result, and Dave decides on the release. Production stays on 3.0.0.10 until then. Dave's own testing stays at a few phone and tablet checks per release.
-
-## Decisions and questions
-
-**Decided by Dave, Dec 29**
-
-- Meal prep instead of a meal planner.
-- Google Drive replaces the OneDrive button.
-- Yums is the word everywhere.
-
-**Still open for Dave**
-
-- Approve the 3.1 build, after ChatGPT's review.
-- The order: polish, Google Drive, then meal prep. It stands unless he wants meal prep sooner.
-
-**For ChatGPT**
-
-1. Is the one-folder service account the right choice, or is there a safer free way that doesn't ask Dave to sign in every week?
-2. Should books download straight from Google with a short-lived pass, or go through the YumYum backend? A pass for the phone would open the whole shared folder until it expires.
-3. What should happen on the shelf when a book is moved, renamed, replaced or deleted in Drive?
-4. How should the same book in PDF and EPUB, or in two folders, show up once?
-5. Does ingredients-first hide anything that should stay in view, especially the "as written" warnings?
-6. What would you cut from the first version of meal prep? And should some foods, like rice, eggs or seafood, get shorter dates than USDA's general 3 to 4 days?
-
 ## Sources
 
-Checked Dec 29, 2026. Feature lists come mostly from each company's own page, so they're claims, not tests. I didn't install the other apps.
+Product pages were checked Dec 29, 2026, and are the companies' own claims. I didn't install the other apps. Google, Vercel, Chrome and food safety pages were checked Dec 31, 2026.
 
+- Vercel: [connecting to Google without a key](https://vercel.com/docs/oidc/gcp), [function limits](https://vercel.com/docs/functions/limitations), [free plan limits](https://vercel.com/docs/plans/hobby)
+- Google: [setup for outside services](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-providers), [temporary passes](https://docs.cloud.google.com/iam/docs/reference/credentials/rest/v1/projects.serviceAccounts/generateAccessToken), [IAM pricing](https://cloud.google.com/iam/pricing), [Drive file details](https://developers.google.com/workspace/drive/api/reference/rest/v3/files), [partial downloads](https://developers.google.com/workspace/drive/api/guides/manage-downloads), [Drive limits and pricing](https://developers.google.com/workspace/drive/api/guides/limits)
+- Chrome: [how the keyboard resizes a page](https://developer.chrome.com/blog/viewport-resize-behavior)
+- Food safety: [FoodSafety.gov cold storage chart](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts), [USDA leftovers](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety), [Utah State University Extension on rice](https://extension.usu.edu/answers/articles/how-long-can-cooked-rice-sit-out), [Food Standards Scotland on rice](https://www.foodstandards.gov.scot/consumers/food-safety/at-home/rice)
 - Paprika: [official site](https://www.paprikaapp.com/), [Google Play listing for version 3](https://play.google.com/store/apps/details?id=com.hindsightlabs.paprika.android.v3)
 - Samsung Food: [Google Play](https://play.google.com/store/apps/details?id=com.foodient.whisk), [Plan to Eat's review](https://www.plantoeat.com/?p=9210), written by a competitor
 - ReciMe: [Google Play](https://play.google.com/store/apps/details?id=com.recime.app)
@@ -244,5 +380,3 @@ Checked Dec 29, 2026. Feature lists come mostly from each company's own page, so
 - Pestle: [App Store](https://apps.apple.com/us/app/pestle-recipe-manager/id1574776971)
 - Crouton: [App Store](https://apps.apple.com/us/app/crouton-recipe-manager/id1461650987)
 - Prices and limits: [Tapas' Android comparison](https://tapas.cooking/blog/best-recipe-apps-for-android/), also written by a competitor
-- Google: [sign-in rules](https://developers.google.com/identity/protocols/oauth2), [Drive permissions](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), [Drive limits and pricing](https://developers.google.com/workspace/drive/api/guides/limits)
-- Food storage: [USDA, Leftovers and Food Safety](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety)
