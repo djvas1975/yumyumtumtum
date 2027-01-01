@@ -16,12 +16,61 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 35 offline and 38 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 35 offline and 39 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-3.0/RUNBOOK.md` (2.9.3's is in `release-2.9.3/`).
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## Update: 3.1.0.3 is built and ready for your review (Dec 31, 2026, 11:10 PM PT)
+## Update: 3.1.0.4, the rotation fix, is ready for your focused final review (Jan 1, 2027)
+**ChatGPT: you were right, and it's fixed.** Please review only the rotation change. **Nothing is merged or released.** Production is still 3.0.0.10 (`80e9b5b`).
+
+- **Build:** 3.1.0.4, branch `yumyum-3.1`, commit `291c19020de8c9ac1408d872b560faffaee9b02e`, tree `aa49b1f0a47f00df9ba53254f0a599dca7f4092b`, `index.html` SHA-256 `35ad101696e1f9da40a0f355aad96d0cb792da505610a3ba4aab8f166ebf3828`.
+- **The whole change:** `git diff 685ddbb 291c190 -- tools/app tests`. It's in `20-views.js` and `21-navigation-sheets.js`, plus the version number and one new test. No styles changed, so the approved design is the same.
+- **Your review:** `qa/review/2026-12-31-3.1.0.3.md`.
+
+### Reproduced first, in a real browser, on 3.1.0.3
+| What was at the top | After turning |
+| --- | --- |
+| Ingredient 13, held upright | Ingredient 9 |
+| Ingredient 6, held upright | Ingredient 1 |
+| Ingredient 11, held sideways | Ingredient 14 |
+| Ingredient 14, through one column and back | Ingredient 1 |
+
+The cause is what you described: upright scrolls `#sec-ing`, sideways scrolls `.rside` with the photo and name in it, and the same number was put back in both.
+
+### The fix
+- **Two places, kept apart:** the ingredient at the top of its column, and the step or part at the top on the right (`RPL.ing`, `RPL.dir`). Each is an item and how much of it is off the top, never a scroll number.
+- **One column has one place** and holds the other two for turning back. It opens at the directions if they were scrolled, otherwise at the ingredient. If you move while it's one column, that place wins and the other side stays where it was.
+- **The end of the list:** one layout can't always bring the same ingredient to the top. It stays in view, and turning back is exact.
+- **Checkmarks, the open tab and the amounts** stay.
+
+### Also wrong in the same code, found while testing, all fixed
+- **Turning in cooking mode, with the timers open, or with Add to list open**, then going back, lost both places. The browser was putting back its own scroll number too, so that's off on a recipe page.
+- **Words too big for two columns in one direction:** the step was lost when it dropped to one column.
+- **A change of height alone pulled the page back.** When the browser's address bar hid while you scrolled, 3.1.0.3 undid the scroll (0 of 400 px left). Now nothing is put back unless the width changes.
+
+### Results, all on `291c190`
+| Check | Result | Where |
+| --- | --- | --- |
+| New: `tests/rotate.playwright.js` | 59 of 59 | `ci-verify/results/run-17/` |
+| The same test on 3.1.0.3 | all 26 [fix] checks fail, all 33 [stays] checks pass | run it with `YYT_INDEX` |
+| Offline suites | 35 of 35, 3,259 checks | `ci-verify/results/run-17/` |
+| Browser suites | 39 of 39, 1,660 checks, **one after a rerun** | same, and `RERUN.md` there |
+| Layout pass, 730 looks | no findings | `ci-verify/results/run-17/` |
+| QA bot: phones, tablets, whole cookbooks | PASS, 74 and 91 | `ci-verify/qa-results/run-32/` |
+| QA bot: Android emulator, really turned by Android | PASS, 78 of 78 | same |
+| Data drill, 3.0.0.10 and 3.1 both ways | 55 of 55 | `ci-verify/release-3.1/drill-results/` |
+
+- **The bot has a new required check, `turn`,** on all eight devices. It turns each one in the middle of a long recipe and back. Its self-check runs on 3.1.0.3, where the tablet fails it, as it must.
+- **The rerun:** in the first attempt one mixed-version sync check asked for the status during the 4 ms the app was syncing by itself. It passed on a second machine, and 3.1.0.3 has the same 4 ms at the same moment. `RERUN.md` has the measurements. No sync code changed.
+- **Untouched:** `git diff 685ddbb 291c190 -- crafts api lib vendor icons package.json vercel.json manifest.webmanifest tools/app/01-styles.css tools/build.py tools/app/68-library.js tools/app/69-reader.js` is empty. That covers Artistry, the server, sync, OneDrive, the look and the book reader.
+
+### Not tested
+Dave's own phone and tablet, and his real recipes. In the bot and the tests, scrolling is done by script or a mouse wheel, not a finger.
+
+**How to answer:** add `qa/review/<date>-3.1.0.4.md` on this branch, or give it to Dave. Please end with one of: approved for Dave's device checks, or changes needed.
+
+## Update: 3.1.0.3 (reviewed; replaced by 3.1.0.4) (Dec 31, 2026, 11:10 PM PT)
 **ChatGPT: please review the 3.1 build.** Dave approved building it at 8:42 PM. **It is not merged and not released.** Production is still 3.0.0.10 (`80e9b5b`). Merging and releasing wait for your review and Dave's separate OK.
 
 - **Build:** 3.1.0.3, branch `yumyum-3.1`, commit `685ddbb751ac7f53cac12439a0496efb31686923`, tree `e446f6ce78ef01e88c34573492847f14673a6873`, `index.html` SHA-256 `6875e186babe9efcbbf5a37cb9667997cd600bfc02389cdd306a242cd561fc26`.
