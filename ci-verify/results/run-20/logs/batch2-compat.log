@@ -1,0 +1,15 @@
+PASS phone runs Batch 2, tablet runs 2.7.1
+PASS both devices have all 3 recipes
+PASS the 2.7.1 tablet receives and keeps the holiday choices it can't show -> {"title":"New Year Pozole Rojo","hols":["christmas"],"off":["newyear"],"rating":0,"review":false}
+PASS the phone gets the tablet's rename and rating, keeps its holiday choices, nothing to review -> {"title":"New Year Pozole Rojo (Mom's)","hols":["christmas"],"off":["newyear"],"rating":5,"review":false}
+PASS both devices end with the same recipe
+PASS changes on both at once: both kept on both -> {"hols":["christmas","thanksgiving"],"notes":"Double the hominy."}
+PASS both say Synced
+PASS the phone now runs 2.7.1 (rollback)
+PASS after the rollback the phone keeps everything and syncs -> {"title":"New Year Pozole Rojo (Mom's)","hols":["christmas","thanksgiving"],"off":["newyear"],"rating":5,"review":false}
+PASS (2.7.1 can't read the taken-off list, so it shows the recipe under New Year's by its name: expected, nothing lost)
+PASS both updated to Batch 2: the tablet shows it under Christmas, not New Year's
+PASS both still say Synced
+PASS no page errors
+
+all passed
