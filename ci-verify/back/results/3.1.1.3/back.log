@@ -22,7 +22,7 @@ PASS [fix] the places in the bar, one by one: list -> discover -> yums -> home -
 PASS [fix] an idea's preview in Discover: discover + Chicken Curry -> discover -> home -> left
 PASS [fix] Yums, Favorites, a Yum, cooking: cookmode -> recipe -> col -> yums -> home -> left
 PASS [fix] a Yum that opens by itself: recipe -> home -> left
-PASS [fix] a Yum that opens by itself, with its menu opened by itself too: recipe + Recipe options -> recipe -> home -> left
+PASS [fix] a Yum that opens by itself, with its menu opened by itself too: recipe -> recipe -> home -> left
 PASS [fix] a timer that goes off on a Yum right after a Back press: recipe + alarm -> recipe -> home -> left
 PASS [fix] Android closed YumYum in the background on a Yum: home -> left
 PASS [fix] a menu that opens by itself on a Yum right after a Back press: recipe + Recipe options -> recipe -> home -> left

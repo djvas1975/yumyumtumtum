@@ -33,8 +33,8 @@ FAIL [fix] Yums, Favorites, a Yum, cooking: cookmode -> recipe -> col -> yums ->
        {"at":"cookmode","y":0,"nav":null,"hist":4} [{"at":"recipe","y":0,"nav":null,"hist":4},{"at":"col","y":0,"nav":null,"hist":4},{"at":"yums","y":0,"nav":null,"hist":4},{"at":"left"}]
 FAIL [fix] a Yum that opens by itself: recipe -> left   (wanted home -> left)
        {"at":"recipe","y":0,"nav":null,"hist":2} [{"at":"left"}]
-FAIL [fix] a Yum that opens by itself, with its menu opened by itself too: recipe + Recipe options -> left   (wanted recipe -> home -> left)
-       {"at":"recipe + Recipe options","y":0,"nav":null,"hist":2} [{"at":"left"}]
+FAIL [fix] a Yum that opens by itself, with its menu opened by itself too: recipe -> left   (wanted recipe -> home -> left)
+       {"at":"recipe","y":0,"nav":null,"hist":2} [{"at":"left"}]
 FAIL [fix] a timer that goes off on a Yum right after a Back press: recipe + alarm -> home + alarm   (wanted recipe -> home -> left)
        {"at":"recipe + alarm","y":0,"nav":null,"hist":3} [{"at":"home + alarm","y":448,"nav":null,"hist":3}]
 FAIL [fix] Android closed YumYum in the background on a Yum: home -> no answer   (wanted left)

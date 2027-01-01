@@ -3,7 +3,8 @@
  "expect": "pass",
  "env": {
   "android": "16",
-  "browser": "com.android.chrome 133.0.6943.137"
+  "browser": "com.android.chrome 133.0.6943.137",
+  "how": "installed, from its icon"
  },
  "fix": [
   17,
@@ -839,7 +840,7 @@
     }
    ],
    "before": {
-    "at": "recipe + Recipe options",
+    "at": "recipe",
     "y": 0,
     "nav": {
      "h": 0,

@@ -1,4 +1,28 @@
 3.1.1.3 newest Chromium {"android":"16","browser":"org.chromium.chrome 162.0.8254.0"}
-YumYum isn't on the home screen
+not installed here (this Chromium's own menus are different): the same checks in an ordinary browser tab
+the page on the screen {"k":2.625,"dx":-0.0000152587890625,"dy":329.9999542236328}
+notifications: Allow
+PASS [stays] a Yum opened from Home: recipe -> home -> left
+PASS [stays] a Yum opened from the Yums page, scrolled down: recipe -> yums
+PASS [fix] the same, all the way out: recipe -> yums -> home -> left
+PASS [stays] the Back button on the screen, then the phone's: recipe -> home -> left
+PASS [fix] the menu on a Yum: recipe + Recipe options -> recipe -> home -> left
+PASS [fix] Print, opened from the menu: recipe + Print -> recipe -> home -> left
+PASS [fix] Delete this recipe?: recipe + question -> recipe -> home
+PASS [stays] the timers on a Yum: recipe + timers -> recipe -> home -> left
+PASS [stays] menus closed with their own buttons leave no empty press: recipe -> home -> left
+PASS [stays] Search: words, a filter and the spot are kept: recipe -> search -> home
+PASS [fix] the Filters sheet in Search: search + Filters -> search -> home -> left
+PASS [fix] Save a recipe, empty: the keyboard it opens, then the form: home + Save a recipe -> home + Save a recipe -> home -> left
+PASS [fix] Save a recipe, typing: the keyboard, then the form: home + Save a recipe -> home + Save a recipe -> home
+PASS [fix] the places in the bar, one by one: list -> discover -> yums -> home -> left
+PASS [fix] an idea's preview in Discover: discover + Chicken Curry -> discover -> home -> left
+PASS [fix] Yums, Favorites, a Yum, cooking: cookmode -> recipe -> col -> yums -> home -> left
+PASS [fix] a Yum that opens by itself: recipe -> home -> left
+PASS [fix] a Yum that opens by itself, with its menu opened by itself too: recipe + Recipe options -> recipe -> home -> left
+PASS [fix] a timer that goes off on a Yum right after a Back press: recipe + alarm -> recipe -> home -> left
+PASS [fix] a menu that opens by itself on a Yum right after a Back press: recipe + Recipe options -> recipe -> home -> left
+PASS [fix] Back gesture: the menu on a Yum: recipe + Recipe options -> recipe -> home -> left
+PASS [fix] Back gesture: the places in the bar: list -> yums -> home -> left
 
-[fix] 0 passed, 0 failed · [stays] 0 passed, 1 failed -> NOT as it should be
+[fix] 16 passed, 0 failed · [stays] 6 passed, 0 failed -> as it should be
