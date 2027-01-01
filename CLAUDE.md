@@ -273,7 +273,7 @@ Cut from 3.0.0.10. Plan: `qa/3.1/PROPOSAL.md` on `ci-verify` (revision 2), revie
   (`recipePlace`, `recipePlaceBack`) and the checkmarks. No ingredients = always one column.
 - **Side menu from 720 px** (was 768; `RAIL_AT` and every `min-width:720px` rule).
 - **Keyboard:** `interactive-widget=resizes-content` in tools/build.py (not in crafts/): Android makes the page shorter instead of covering Yum it. `ROOM` remembers the height from before the
-  keyboard, so the columns don't change; `html.kb` hides the bars at the bottom; the book reader doesn't redraw for it. iPhones ignore it, so they stay as they were.
+  keyboard, so the columns don't change; `html.kb` hides the bars at the bottom; the book reader doesn't redraw for it. iPhones ignore it, so they stay as they were. `boxInView` keeps the box being typed in above Yum it, or Done after cooking (the bot found that one on Android's real keyboard, run 29).
 - **Cheese** (lib/pantry.js `MAYBE_CHEESE`, `CHEESE_ENDS`; tests/cheese.test.js): "Mexican", "nacho", "Oaxaca", "Chihuahua" and the blends are cheese only when the line says cheese or
   can't be anything else ("2 cups shredded Mexican blend", "8 oz Oaxaca"). Things already on a list aren't rewritten.
 - **Yums** is the one name for what's saved (tab, headings, counts, search, Home's title, sync and backup texts). "Recipe" stays for what isn't saved yet and for the recipe itself

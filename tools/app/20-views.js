@@ -344,10 +344,16 @@ function roomSettled(){
   if (d.dataset.cols === want) { recipePlaceBack(a); return; }
   RHOLD = true; refresh(); requestAnimationFrame(() => { RHOLD = false; recipePlaceBack(a); recipePlace(); });
 }
+// the box being typed in stays in view: not under the bar at the bottom (Yum it, or Done after cooking), and all of it when it fits
+function boxInView(){
+  const e = document.activeElement; if (!ROOM.kb || !typingNow()) return;
+  const r = e.getBoundingClientRect(), bar = e.closest('.sheet') ? $('.sh-foot', e.closest('.sheet')) : $('.cm-foot'), low = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : window.innerHeight, room = low - 70;
+  if (r.bottom < 90 || r.top > low - 40 || (r.bottom > low && r.height < room)) e.scrollIntoView({block:r.height > room ? 'start' : 'center'});
+}
 roomNow();
 window.addEventListener('resize', () => {
   const w0 = ROOM.w; roomNow();
-  if (ROOM.w === w0 && ROOM.kb) { setTimeout(() => { const e = document.activeElement, r = typingNow() && e.getBoundingClientRect(); if (r && (r.bottom < 70 || r.top > window.innerHeight - 90)) e.scrollIntoView({block:r.height > window.innerHeight / 2 ? 'start' : 'center'}); }, 60); return; } // the box being typed in stays in view
+  if (ROOM.w === w0 && ROOM.kb) { setTimeout(boxInView, 60); return; }
   RHOLD = cur().name === 'recipe'; clearTimeout(ROOM.t); ROOM.t = setTimeout(roomSettled, 140); });
 document.addEventListener('focusout', () => setTimeout(() => { if (ROOM.kb && !typingNow()) { ROOM.kb = false; document.documentElement.classList.remove('kb'); } }, 400));
 // after a recipe is drawn: if the columns are too narrow for the words, it goes back to one column for this width

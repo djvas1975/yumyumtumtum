@@ -470,7 +470,7 @@ body[data-route="recipe"] .tabbar{display:none}
 .stxt{flex:1;min-width:0}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;background:var(--saffron-soft);color:var(--ink);font-weight:800;font-size:14.5px;border:1px solid transparent}
-.tchip .ic{width:17px;height:17px;color:var(--chili)}.step .tchip{position:relative}.step .tchip::before{content:"";position:absolute;inset:-4px 0}
+.tchip .ic{width:17px;height:17px;color:var(--chili)}.step .tchip{height:44px}
 .step.done .tchip{opacity:.6}
 html.tlock,html.tlock body{overflow:hidden}
 #tpill{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 13px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.25);font:800 17px/1 var(--body);font-variant-numeric:tabular-nums;cursor:pointer}
@@ -1206,7 +1206,7 @@ html[data-preview]{--pv:22px}
 .svfold{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 15px;border:1px solid var(--edge);border-radius:999px;color:var(--ink-2);font-size:15px;font-weight:500}
 .svfold b{color:var(--ink);font-weight:700}.svfold .ic{width:16px;height:16px;color:var(--ink)}
 .svfold.on{border-color:var(--chili);background:var(--chili-soft)}.svfold.open .ic.down,.khrow[aria-expanded="true"] .ic.down{transform:rotate(90deg)}
-.r2up .svr.svrow{grid-template-columns:minmax(0,1fr) auto auto auto}.r2up .svrow .svt{grid-column:1/-1;grid-row:2}
+.r2up .svr{grid-template-columns:minmax(0,1fr);gap:6px}.r2up .svr.svrow{grid-template-columns:minmax(0,1fr) auto auto auto}.r2up .svrow .svt{grid-column:1/-1;grid-row:2}
 .svnotes .svnote{padding:8px 11px;font-size:13px;line-height:1.35;gap:8px}
 #sec-ing .svcard{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .svnotes{display:grid;gap:8px;margin-top:10px}.svnote .svorig{min-height:32px;margin:-6px 0;padding:6px 2px;position:relative}.svnote .svorig::before{content:"";position:absolute;inset:-6px}
@@ -1442,12 +1442,14 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .r2 #sec-ing{margin-top:0}.r2 #sec-ing h2{margin-bottom:8px}
 .r2up .rside{display:contents}.r2up .rhead{grid-column:1/-1;display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:center;margin-bottom:16px}
 .r2 .hero{width:100%;margin:0}.r2up .hero .media{aspect-ratio:236/150}.r2up .dtitle{margin-top:0;font-size:36px}.r2up #sec-ing{grid-column:1}
-.r2side .rside{display:block;min-width:0;grid-column:1}.r2side .hero .media{aspect-ratio:2.27/1;max-height:min(190px,26dvh)}.r2side .dtitle{font-size:33px}.r2side #sec-ing{margin-top:10px}
+.r2side .rside{display:block;min-width:0;grid-column:1}.r2side .hero .media{aspect-ratio:2.27/1;max-height:clamp(96px,calc(100dvh - 563px),190px)}.r2side .dtitle{font-size:33px}.r2side #sec-ing{margin-top:10px}
 @media (max-width:339px){.svbar{gap:6px}.svfold{font-size:13.5px;padding:0 8px 0 10px;gap:4px}.svfold .ic{width:14px;height:14px}}
 .r2 .ing label{font-size:15.5px}.r2 .svbar{gap:6px}.r2 .svfold{font-size:14px;padding:0 9px 0 11px;gap:5px}.r2 .svfold .ic{width:15px;height:15px}
 /* while the keyboard is open, the bars at the bottom of a phone step out of the way; what's being saved stays in reach */
 html.kb .cta-bar,html.kb #tpill{display:none}
-@media (max-width:719px){html.kb .tabbar{display:none}html.kb #view{padding-bottom:24px}}
+/* larger text, or a small phone: with the keyboard open there's little room, so the form's heading and button get smaller */
+@media (max-height:420px){html.kb .sheet.full{height:calc(100% - 6px)}html.kb .sheet{max-height:calc(100% - 6px)}html.kb .sh-head{padding:0 16px 6px}html.kb .sh-foot{padding-block:6px}html.kb .sh-foot .btn{height:46px}}
+@media (max-width:719px){html.kb .tabbar{display:none}html.kb body:not([data-route="cookmode"]) #view{padding-bottom:24px}}
 </style>
 
 </head>
@@ -2301,10 +2303,16 @@ function roomSettled(){
   if (d.dataset.cols === want) { recipePlaceBack(a); return; }
   RHOLD = true; refresh(); requestAnimationFrame(() => { RHOLD = false; recipePlaceBack(a); recipePlace(); });
 }
+// the box being typed in stays in view: not under the bar at the bottom (Yum it, or Done after cooking), and all of it when it fits
+function boxInView(){
+  const e = document.activeElement; if (!ROOM.kb || !typingNow()) return;
+  const r = e.getBoundingClientRect(), bar = e.closest('.sheet') ? $('.sh-foot', e.closest('.sheet')) : $('.cm-foot'), low = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : window.innerHeight, room = low - 70;
+  if (r.bottom < 90 || r.top > low - 40 || (r.bottom > low && r.height < room)) e.scrollIntoView({block:r.height > room ? 'start' : 'center'});
+}
 roomNow();
 window.addEventListener('resize', () => {
   const w0 = ROOM.w; roomNow();
-  if (ROOM.w === w0 && ROOM.kb) { setTimeout(() => { const e = document.activeElement, r = typingNow() && e.getBoundingClientRect(); if (r && (r.bottom < 70 || r.top > window.innerHeight - 90)) e.scrollIntoView({block:r.height > window.innerHeight / 2 ? 'start' : 'center'}); }, 60); return; } // the box being typed in stays in view
+  if (ROOM.w === w0 && ROOM.kb) { setTimeout(boxInView, 60); return; }
   RHOLD = cur().name === 'recipe'; clearTimeout(ROOM.t); ROOM.t = setTimeout(roomSettled, 140); });
 document.addEventListener('focusout', () => setTimeout(() => { if (ROOM.kb && !typingNow()) { ROOM.kb = false; document.documentElement.classList.remove('kb'); } }, 400));
 // after a recipe is drawn: if the columns are too narrow for the words, it goes back to one column for this width
@@ -12684,7 +12692,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.1.0.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.1.0.2', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
