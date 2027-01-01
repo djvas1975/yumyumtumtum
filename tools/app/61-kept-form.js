@@ -56,39 +56,18 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', draftSave);
 
-// 3.1.1: the phone's Back closes this form like its X does, but it's easy to press by accident, so when something would be
-// lost the form is kept as it was for a few seconds and Undo opens it again. (Android closing YumYum meanwhile: the draft above.)
-let FKEEP = null; // {f: the form's F, el: its sheet, y: its scroll, label, t}
+// 3.1.1: the phone's Back is easy to press by accident, so with something unsaved in the form it asks first (Discard or Keep
+// editing; Back again or a tap outside keeps editing). With nothing to lose the form just closes. Its X closes it as before.
 const formSig = () => JSON.stringify([$$('#edform input:not([type=file]),#edform textarea').map(e => e.value), Array.from(F.meal), F.tags, Array.from(F.cols), F.photoId, F.photoKey, F.photoUrl]);
-function formKeep(){
+function formAsk(){
   if (!F || F.saved || sheetClose !== editorCleanup || !$('#edform')) return false;
   const a = document.activeElement; if (a && a.blur) a.blur(); // a tag still being typed counts
-  if (formSig() === F.was) return false;
-  draftSave(); vfCancel(); formDrop();
-  const el = $('#sheet .sheet'), b = $('.sh-body', el);
-  FKEEP = {f:F, el:el, y:b ? b.scrollTop : 0, label:el.getAttribute('aria-label') || '', t:0};
-  F.closed = true; F = null; sheetClose = null; closeSheet(); formTell();
+  const f = F, vf = f.vf && !/^(?:none|error)$/.test(f.vf.stage); // a picture or video being read counts too
+  if (formSig() === f.was && !vf) return false;
+  if (f.inboxId && !f.touch) return false; // YumYum filled it from the Inbox, and it's still there
+  confirmBox({title:f.id || f.inboxId ? 'Discard your changes?' : 'Discard this recipe?', msg:f.inboxId ? "They aren't saved yet. The recipe itself stays in your Inbox." : f.id ? "They aren't saved yet." : "It isn't saved yet.", ok:'Discard', no:'Keep editing'})
+    .then(yes => { if (yes && F === f && sheetClose === editorCleanup) closeSheet(); });
   return true;
-}
-function formTell(){
-  if (!FKEEP) return;
-  toast('Closed without saving', {label:'Undo', fn:formBack});
-  clearTimeout(FKEEP.t); FKEEP.t = setTimeout(() => { if (!document.hidden) formDrop(); }, 5200);
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) formTell(); }); // Back again left YumYum: the offer is still there on return
-function formDrop(){
-  const k = FKEEP; if (!k) return; FKEEP = null; clearTimeout(k.t);
-  k.f.uploaded.forEach(deleteAsset); k.f.uploadedLocal.forEach(delPhotoKey);
-  if (!F) draftClear();
-}
-function formBack(){
-  const k = FKEEP; if (!k) return; FKEEP = null; clearTimeout(k.t);
-  openSheet('', {full:true, label:k.label, onClose:editorCleanup, onRefresh:renderFCols});
-  $('#sheet .sheet').replaceWith(k.el);
-  F = k.f; Object.assign(F, {closed:false, busy:false, photoFetching:false});
-  if (F.readState === 'reading') { F.readState = ''; F.lastReadUrl = ''; if (F.det) startRead(F.det.url); }
-  renderDet(); renderPrev(); renderFCols(); renderVF();
-  const b = $('.sh-body', k.el); if (b) b.scrollTop = k.y;
 }
 
 // on the recipe page of a recipe Gemini wrote from a video

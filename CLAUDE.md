@@ -6,8 +6,8 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-**Live is 3.0.0.10** (`main`, `80e9b5b`, Dec 29, 2026). **Branch `yumyum-3.1` (not merged or released) is 3.1; read "YumYum 3.1" below first.** **Branch `yumyum-3.1.1` (from 3.1.0.4, not merged or released) adds the phone's Back button; read "3.1.1: the phone's Back button".**
-Before it: 2.9.3 (Dec 25, 2026). Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
+**Live is 3.1.0.4** (`main`, `467474a`, Jan 1, 2027; tree the same as `291c190`, branch `yumyum-3.1`); read "YumYum 3.1" below first. **Branch `yumyum-3.1.1` (from 3.1.0.4, not merged or released) adds the phone's Back button; read "3.1.1: the phone's Back button".**
+Before it: 3.0.0.10 (Dec 29, 2026, `80e9b5b`). Before that: 2.9.3 (Dec 25, 2026). Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
 sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
 2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
@@ -247,7 +247,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `3.0.0.10` live, `3.1.0.N` on `yumyum-3.1`, `3.1.1.N` on `yumyum-3.1.1`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `3.1.0.4` live, `3.1.1.N` on `yumyum-3.1.1`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -271,15 +271,16 @@ scroll positions… Keep this change separate from the approved 3.1.0.4 build." 
   something else uses its step again). `popstate` -> `navBack()` closes one thing. **Never call `history.pushState` or `history.back()` anywhere else; call `navSync()` when something new opens over the screen, and add it to `navLayers` and `navBack`.**
 - **Steps only after a tap** (`NAV.act`, reset by every Back and every step of our own). Until the next tap a `CloseWatcher` (Chrome 126+) hears Back instead.
 - **Places in the bar:** `past` keeps the stacks left by tapping another place, each place once; Back returns to them, at the same spot, servings included (`leaveRoute`). Tapping Home clears it: from Home, Back leaves. A place opened by a shortcut or a share has nothing before it.
-- **A form with something typed in it** (`formKeep`, 61-kept-form.js): Back closes it, "Closed without saving · Undo" puts the same form back for about 5 seconds (longer if YumYum was left meanwhile). The X works as before.
+- **A form with something unsaved in it** (`formAsk`, 61-kept-form.js; 3.1.1.4, ChatGPT's review of 3.1.1.3, approved by Dave; 3.1.1.3 closed it and offered Undo): Back asks "Discard this recipe?" (Edit: "Discard your changes?") with **Keep editing** and **Discard**. Back again or a tap outside keeps editing.
+  Nothing changed since it opened (`formSig() === F.was`): it closes at once. So does one opened from the Inbox that the person hasn't touched (`F.touch`): it's still in the Inbox. A picture or video being read counts as a change. The X and the kept draft (`draftSave`) work as before, also with the question open.
 - **Old steps after Android ended YumYum in the background** (`navLeftovers`): opened again, each old step is a page of its own, so Back only loaded Home again. YumYum goes to the first of them as it starts (Navigation API), so one Back leaves.
 - Back on "Looks like one you have" decides nothing (`'back'`; the Inbox item isn't skipped); from Compare it returns to the question. Back stops a ringing timer. Every Search keeps its own words and filters. Scrolling back is YumYum's own now (`scrollRestoration` is manual everywhere, `scrollBack`).
 - **Tests:** tests/back.playwright.js ([fix] fail on 3.1.0.4: `YYT_INDEX=<its index.html>`), two checks in tests/library.playwright.js, and **`ci-verify/back/` on `ci-verify`: the installed app on an Android emulator, opened from its icon, real taps, real Back presses and
   the Back gesture** (`targets.json`: 3.1.0.4 has to fail, the new build has to pass). Playwright's goBack doesn't skip steps the way Chrome does, so the Android one is the one that counts.
 
-## YumYum 3.1: ingredients first, two columns, Yums (branch `yumyum-3.1`, Dec 31, 2026; NOT merged, NOT released)
+## YumYum 3.1: ingredients first, two columns, Yums (branch `yumyum-3.1`, Dec 31, 2026; released Jan 1, 2027 as 3.1.0.4)
 Cut from 3.0.0.10. Plan: `qa/3.1/PROPOSAL.md` on `ci-verify` (revision 2), reviewed by ChatGPT, build approved by Dave Dec 31, 2026 (8:42 PM PT).
-**No merge or production deploy without Dave's separate OK.** `APP_VER` 3.1.0.N. Server, sync engine, saved fields, reader libraries and Artistry are unchanged.
+Released Jan 1, 2027, 9:59 AM PT on Dave's OK: merge `467474a`; rollback point `80e9b5b`; record in `ci-verify/release-3.1/RELEASED.md` on `ci-verify`. `APP_VER` 3.1.0.N. Server, sync engine, saved fields, reader libraries and Artistry are unchanged.
 - **Recipe page, one column** (`V.recipe`, 20-views.js): shorter photo; time, servings, source, its link and My notes run on together (`.rinfo`); the tabs; then two
   buttons, **Serves** (or Scale) and **Units** (`svHTML`, `SVFOLD`, `data-act="svfold"`), that open the same controls as before (`.svcard`). A chip or unit closes them; − and +,
   and grams/ounces, don't. **The warnings and Show original are in `.svnotes`, always in view, never inside the fold.** What you have is one line (`khaveRow`, `KHOPEN`) that opens

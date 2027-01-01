@@ -895,6 +895,7 @@ html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-
 .dialog h3{font:800 20px/1.25 var(--display);margin-bottom:6px;letter-spacing:-.015em}
 .dialog p{color:var(--ink-2);margin-bottom:18px}
 .dialog .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:340px){.dialog .row2 .btn{padding-inline:10px}} /* "Keep editing" and "Discard" side by side on a 300 px screen */
 
 @media (min-width:720px){
   .grid,.colgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
@@ -2413,8 +2414,9 @@ function navBack(){
   else if (top === 'modal') closeModal(false);
   else if (top === 'timers') closeTimers();
   else if (top === 'paste') hideCpPrompt();
-  else if (top === 'sheet') { if (!formKeep()) closeSheet(); }
+  else if (top === 'sheet') { if (formAsk()) return true; closeSheet(); } // asked: nothing has closed yet
   else { noteKeep(); popRoute(); }
+  return false;
 }
 function navSync(){
   if (NAV.mine !== null) return; // a step of our own is on its way; popstate comes back here
@@ -2440,7 +2442,7 @@ function navWatch(need){
 window.addEventListener('popstate', () => {
   const h = navH(); let was = NAV.h; NAV.h = h; NAV.act = false;
   if (NAV.mine !== null) { was = NAV.mine; NAV.mine = null; clearTimeout(NAV.mt); }
-  for (let i = h; i < was; i++) navBack();
+  for (let i = h; i < was; i++) if (navBack()) break;
   navSync(); // also undoes a step forward: what was closed stays closed
 });
 ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'keydown', 'click'].forEach(k => window.addEventListener(k, e => {
@@ -2604,12 +2606,12 @@ function confirmBox(o){
     if (modalResolve) closeModal(false);
     modalResolve = res;
     const m = $('#modal');
-    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">Cancel</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
+    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">' + esc(o.no || 'Cancel') + '</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
     m.hidden = false;
     $('#dlg-no').onclick = () => closeModal(false);
     $('#dlg-yes').onclick = () => closeModal(true);
     m.onclick = ev => { if (ev.target === m) closeModal(false); };
-    $('#dlg-yes').focus(); navSync();
+    $(o.no ? '#dlg-no' : '#dlg-yes').focus(); navSync();
   });
 }
 let toastT = 0;
@@ -10233,6 +10235,7 @@ function openEditor(r, pre){
   pb.addEventListener('paste', pbSort);
   pb.addEventListener('input', e => { const n = pb.value.length; if (e.inputType === 'insertFromPaste' || (n - pbLen > 40 && /\n/.test(pb.value))) pbSort(); pbLen = n; });
   F.was = formSig(); // as it opened, so the phone's Back knows whether anything would be lost
+  ['input', 'change', 'click'].forEach(k => $('#edform').addEventListener(k, e => { if (F && (k !== 'click' || e.target.closest('button'))) F.touch = true; })); // the person did something in it, not YumYum
   if (pre && (pre.title || pre.text || pre.url)) applyShare(pre);
   else if (!r && !(pre && (pre.video || pre.image || pre.resume))) setTimeout(() => { const u = $('#f-url'); if (u) u.focus(); }, 320);
   if (pre && pre.video) vfShared();
@@ -10590,39 +10593,18 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', draftSave);
 
-// 3.1.1: the phone's Back closes this form like its X does, but it's easy to press by accident, so when something would be
-// lost the form is kept as it was for a few seconds and Undo opens it again. (Android closing YumYum meanwhile: the draft above.)
-let FKEEP = null; // {f: the form's F, el: its sheet, y: its scroll, label, t}
+// 3.1.1: the phone's Back is easy to press by accident, so with something unsaved in the form it asks first (Discard or Keep
+// editing; Back again or a tap outside keeps editing). With nothing to lose the form just closes. Its X closes it as before.
 const formSig = () => JSON.stringify([$$('#edform input:not([type=file]),#edform textarea').map(e => e.value), Array.from(F.meal), F.tags, Array.from(F.cols), F.photoId, F.photoKey, F.photoUrl]);
-function formKeep(){
+function formAsk(){
   if (!F || F.saved || sheetClose !== editorCleanup || !$('#edform')) return false;
   const a = document.activeElement; if (a && a.blur) a.blur(); // a tag still being typed counts
-  if (formSig() === F.was) return false;
-  draftSave(); vfCancel(); formDrop();
-  const el = $('#sheet .sheet'), b = $('.sh-body', el);
-  FKEEP = {f:F, el:el, y:b ? b.scrollTop : 0, label:el.getAttribute('aria-label') || '', t:0};
-  F.closed = true; F = null; sheetClose = null; closeSheet(); formTell();
+  const f = F, vf = f.vf && !/^(?:none|error)$/.test(f.vf.stage); // a picture or video being read counts too
+  if (formSig() === f.was && !vf) return false;
+  if (f.inboxId && !f.touch) return false; // YumYum filled it from the Inbox, and it's still there
+  confirmBox({title:f.id || f.inboxId ? 'Discard your changes?' : 'Discard this recipe?', msg:f.inboxId ? "They aren't saved yet. The recipe itself stays in your Inbox." : f.id ? "They aren't saved yet." : "It isn't saved yet.", ok:'Discard', no:'Keep editing'})
+    .then(yes => { if (yes && F === f && sheetClose === editorCleanup) closeSheet(); });
   return true;
-}
-function formTell(){
-  if (!FKEEP) return;
-  toast('Closed without saving', {label:'Undo', fn:formBack});
-  clearTimeout(FKEEP.t); FKEEP.t = setTimeout(() => { if (!document.hidden) formDrop(); }, 5200);
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) formTell(); }); // Back again left YumYum: the offer is still there on return
-function formDrop(){
-  const k = FKEEP; if (!k) return; FKEEP = null; clearTimeout(k.t);
-  k.f.uploaded.forEach(deleteAsset); k.f.uploadedLocal.forEach(delPhotoKey);
-  if (!F) draftClear();
-}
-function formBack(){
-  const k = FKEEP; if (!k) return; FKEEP = null; clearTimeout(k.t);
-  openSheet('', {full:true, label:k.label, onClose:editorCleanup, onRefresh:renderFCols});
-  $('#sheet .sheet').replaceWith(k.el);
-  F = k.f; Object.assign(F, {closed:false, busy:false, photoFetching:false});
-  if (F.readState === 'reading') { F.readState = ''; F.lastReadUrl = ''; if (F.det) startRead(F.det.url); }
-  renderDet(); renderPrev(); renderFCols(); renderVF();
-  const b = $('.sh-body', k.el); if (b) b.scrollTop = k.y;
 }
 
 // on the recipe page of a recipe Gemini wrote from a video
@@ -12861,7 +12843,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.1.1.3', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.1.1.4', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code

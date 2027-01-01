@@ -862,6 +862,7 @@ html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-
 .dialog h3{font:800 20px/1.25 var(--display);margin-bottom:6px;letter-spacing:-.015em}
 .dialog p{color:var(--ink-2);margin-bottom:18px}
 .dialog .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:340px){.dialog .row2 .btn{padding-inline:10px}} /* "Keep editing" and "Discard" side by side on a 300 px screen */
 
 @media (min-width:720px){
   .grid,.colgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}

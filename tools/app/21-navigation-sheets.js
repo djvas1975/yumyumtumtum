@@ -69,8 +69,9 @@ function navBack(){
   else if (top === 'modal') closeModal(false);
   else if (top === 'timers') closeTimers();
   else if (top === 'paste') hideCpPrompt();
-  else if (top === 'sheet') { if (!formKeep()) closeSheet(); }
+  else if (top === 'sheet') { if (formAsk()) return true; closeSheet(); } // asked: nothing has closed yet
   else { noteKeep(); popRoute(); }
+  return false;
 }
 function navSync(){
   if (NAV.mine !== null) return; // a step of our own is on its way; popstate comes back here
@@ -96,7 +97,7 @@ function navWatch(need){
 window.addEventListener('popstate', () => {
   const h = navH(); let was = NAV.h; NAV.h = h; NAV.act = false;
   if (NAV.mine !== null) { was = NAV.mine; NAV.mine = null; clearTimeout(NAV.mt); }
-  for (let i = h; i < was; i++) navBack();
+  for (let i = h; i < was; i++) if (navBack()) break;
   navSync(); // also undoes a step forward: what was closed stays closed
 });
 ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'keydown', 'click'].forEach(k => window.addEventListener(k, e => {
@@ -260,12 +261,12 @@ function confirmBox(o){
     if (modalResolve) closeModal(false);
     modalResolve = res;
     const m = $('#modal');
-    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">Cancel</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
+    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">' + esc(o.no || 'Cancel') + '</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
     m.hidden = false;
     $('#dlg-no').onclick = () => closeModal(false);
     $('#dlg-yes').onclick = () => closeModal(true);
     m.onclick = ev => { if (ev.target === m) closeModal(false); };
-    $('#dlg-yes').focus(); navSync();
+    $(o.no ? '#dlg-no' : '#dlg-yes').focus(); navSync();
   });
 }
 let toastT = 0;
