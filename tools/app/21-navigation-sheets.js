@@ -1,31 +1,132 @@
 /* ---------- navigation ---------- */
 const TABS = ['home', 'yums', 'list']; // 3.0: Discover and Cook reset the stack with route.tab; Search, Me and the Inbox open on top, so Back returns
 let stack = [{name:'home'}];
-let pushed = 0;
+let past = []; // 3.1.1: the places left by tapping another one in the bar, oldest first (each is a whole stack), so the phone's Back goes back to them
 const cur = () => stack[stack.length - 1];
+// where this screen was left: the scroll, a recipe's own places and its servings (svPrune forgets those once it's out of sight),
+// and what was searched for (a tag tapped on a Yum is another search on top of the first)
+function leaveRoute(){ const c = cur(), sl = $('[data-sy]'); c.scroll = window.scrollY; c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') { c.pl = Object.assign({w:window.innerWidth}, RPL); c.sv = SCALE[c.id]; } if (c.name === 'search') c.S = clone(S); }
 function go(route){
-  const c = cur(); c.scroll = window.scrollY; const sl = $('[data-sy]'); c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') c.pl = Object.assign({w:window.innerWidth}, RPL);
+  const c = cur(); leaveRoute();
   if (!$('#sheet').hidden) closeSheet();
-  if (TABS.indexOf(route.name) >= 0 || route.tab) stack = [route];
-  else {
+  if (TABS.indexOf(route.name) >= 0 || route.tab) {
+    // Home is always the last stop. A place already in the trail moves to the end of it, so the trail never grows past the bar.
+    if (route.name === 'home' || NAV.boot) past = [];
+    else { past = past.filter(x => x[0].name !== route.name); if (stack[0].name !== route.name) past.push(stack); }
+    stack = [route];
+  } else {
     if (c.name === route.name && c.id === route.id && c.key === route.key) return;
     stack.push(route);
-    try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {}
   }
-  show(true);
+  show(true); navSync();
 }
+// another screen in this one's place (out of cooking mode to its recipe): what's under it keeps its own scroll
+function goInstead(route){ stack[stack.length - 1] = route; show(true); navSync(); }
+// the Back button on the screen
 function back(){
+  if (!$('#modal').hidden) closeModal(false);
+  if (!$('#sheet').hidden) closeSheet();
   if (stack.length <= 1) { go({name:'home'}); return; }
-  if (pushed > 0) { try { history.back(); return; } catch (e) {} }
-  popRoute();
+  popRoute(); navSync();
 }
-function popRoute(){ if (stack.length > 1) { stack.pop(); show(false); } }
-window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if ($('#cmp')) { compareClose(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (RD && !$('#sheet').hidden) { closeSheet(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
+const routeGone = r => (r.name === 'recipe' || r.name === 'cookmode') ? !Store.recipes.has(r.id) : r.name === 'col' ? !colInfo(r.id) : false; // deleted since
+function popRoute(){
+  if (stack.length + past.length < 2) return false;
+  do {
+    if (stack.length > 1) stack.pop();
+    else { stack = past.pop(); stack.forEach(r => { if (r.name === 'recipe' && r.sv && !SCALE[r.id]) SCALE[r.id] = r.sv; }); }
+  } while (routeGone(cur()) && stack.length + past.length > 1);
+  const r = cur(); if (r.S) S = clone(r.S); if (r.focus) r.focus = ''; // back at its own spot, not at the part it was opened for
+  show(false); return true;
+}
+
+/* ---------- the phone's Back button (3.1.1) ----------
+   One press closes one thing: what's on top first (an alarm, a question, a menu, a form), then the screen, then the place
+   before it in the bar, and only from the first screen does it leave YumYum. Android closes the keyboard by itself before the
+   page hears anything. Chrome gives a web app its Back presses as steps in the page's history, so the history is kept exactly
+   as deep as what's open ({yb: how deep} in each step): navSync adds steps when something opens and takes them off when it's
+   closed on the screen. Chrome also skips steps a page adds without a tap since the last Back (its history manipulation
+   intervention), and that closes the app. So steps are only added after a tap; until then, CloseWatcher (Chrome 126+) hears Back. */
+const NAV = {h:0, act:false, mine:null, t:0, mt:0, down:0, up:0, cw:null, boot:true};
+const navH = () => { const s = history.state; return s && s.yb >= 0 ? s.yb : 0; };
+// what's open over the screen, bottom to top (the same order as their z-index)
+function navLayers(){
+  const on = id => { const e = document.getElementById(id); return !!e && !e.hidden; }, l = [];
+  if (sheetOn) l.push('sheet');
+  if (on('cpprompt')) l.push('paste');
+  if (TM_OPEN) l.push('timers');
+  if (on('modal')) { l.push('modal'); if (modalUp) l.push('inner'); }
+  if ($('#cmp')) l.push('cmp');
+  if (on('talarm')) l.push('alarm');
+  return l;
+}
+const navDepth = () => past.reduce((n, x) => n + x.length, 0) + stack.length - 1 + navLayers().length;
+function navBack(){
+  const l = navLayers(), top = l[l.length - 1];
+  if (top === 'alarm') tmQuiet();
+  else if (top === 'cmp') compareClose();
+  else if (top === 'inner') { const f = modalUp; modalUp = null; f(); }
+  else if (top === 'modal') closeModal(false);
+  else if (top === 'timers') closeTimers();
+  else if (top === 'paste') hideCpPrompt();
+  else if (top === 'sheet') { if (formAsk()) return true; closeSheet(); } // asked: nothing has closed yet
+  else { noteKeep(); popRoute(); }
+  return false;
+}
+function navSync(){
+  if (NAV.mine !== null) return; // a step of our own is on its way; popstate comes back here
+  const d = navDepth(), h = navH(); clearTimeout(NAV.t); NAV.t = 0;
+  if (d > h && NAV.act) { try { for (let i = h + 1; i <= d; i++) history.pushState({yb:i}, ''); } catch (e) {} }
+  else if (d < h) NAV.t = setTimeout(navDrop, 420); // a menu that closes to open something else uses its step again
+  NAV.h = navH(); navWatch(d > NAV.h);
+}
+// closed on the screen: take its steps off, so the next Back isn't an empty one
+function navDrop(){
+  NAV.t = 0; const d = navDepth(), h = navH(), t = Date.now();
+  if (NAV.mine !== null || d >= h) { navSync(); return; }
+  if ((NAV.down && t - NAV.down < 5000) || t - NAV.up < 350) { NAV.t = setTimeout(navDrop, 200); return; } // a tap is on its way
+  NAV.mine = d;
+  try { history.go(d - h); } catch (e) {}
+  NAV.mt = setTimeout(() => { if (NAV.mine === null) return; NAV.mine = null; try { history.replaceState({yb:navDepth()}, ''); } catch (e) {} navSync(); }, 1500);
+}
+function navWatch(need){
+  if (!need) { if (NAV.cw) { const w = NAV.cw; NAV.cw = null; try { w.destroy(); } catch (e) {} } return; }
+  if (NAV.cw || typeof CloseWatcher !== 'function') return;
+  try { const w = NAV.cw = new CloseWatcher(); w.onclose = () => { if (NAV.cw !== w) return; NAV.cw = null; navBack(); navSync(); }; } catch (e) { NAV.cw = null; }
+}
+window.addEventListener('popstate', () => {
+  const h = navH(); let was = NAV.h; NAV.h = h; NAV.act = false;
+  if (NAV.mine !== null) { was = NAV.mine; NAV.mine = null; clearTimeout(NAV.mt); }
+  for (let i = h; i < was; i++) if (navBack()) break;
+  navSync(); // also undoes a step forward: what was closed stays closed
+});
+['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'keydown', 'click'].forEach(k => window.addEventListener(k, e => {
+  if (!e.isTrusted) return;
+  if (k === 'pointerdown') NAV.down = Date.now(); else if (/^pointer/.test(k)) { NAV.down = 0; NAV.up = Date.now(); }
+  if (k === 'pointercancel' || (k === 'pointerdown' && e.pointerType !== 'mouse') || (k === 'keydown' && /^(?:Escape|Unidentified|Process)$/.test(e.key))) return; // not a tap to Chrome
+  NAV.act = true; if (NAV.cw) navSync();
+}, true));
+// every tap can open or close something
+document.addEventListener('click', () => setTimeout(navSync, 0));
+function navStart(){
+  try { history.scrollRestoration = 'manual'; if (!(history.state && history.state.yb >= 0)) history.replaceState({yb:0}, ''); } catch (e) {} // YumYum puts every screen back itself
+  NAV.h = navH(); navLeftovers();
+}
+// Android closes YumYum in the background and opens it again: the steps from before are still under this one, but they're pages
+// of their own now, so each Back would only load Home again. Go to the first of them at once; from there Back leaves.
+// (Not with a shared link or a shortcut in the address: those would be lost.)
+function navLeftovers(){
+  try {
+    const n = window.navigation, c = n && n.currentEntry; if (!c || !(c.index > 0) || location.search || location.hash || window.top !== window) return;
+    const all = n.entries(); let i = c.index; while (i > 0 && all[i - 1].url === location.href) i--;
+    if (all.slice(i, c.index).some(e => !e.sameDocument)) history.go(i - c.index); // this page's own steps (a reload) are navSync's to take off
+  } catch (e) {}
+}
+navStart();
 
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
-  try { history.scrollRestoration = r.name === 'recipe' ? 'manual' : 'auto'; } catch (e) {} // a recipe is put back by place (below); the browser would put back pixels
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
   try { cookRoute(r); } catch (e) {}
@@ -35,9 +136,16 @@ function show(forward){
   mountView(r);
   updateNav();
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
-  window.scrollTo(0, forward ? 0 : (r.scroll || 0));
+  if (forward) window.scrollTo(0, 0); else scrollBack(r);
   if (!forward && r.ls && $('[data-sy]')) $('[data-sy]').scrollTop = r.ls;
   if (r.name === 'recipe') { RPL = forward ? {} : Object.assign({}, r.pl); if (!forward && r.pl && r.pl.w !== window.innerWidth) recipePlaceBack(); else recipePlace(); } // turned on another screen: by place, not by pixels
+}
+// back where it was left; a screen that's still filling in (ideas, photos) gets there once it's tall enough, unless it's touched first
+let SCB = 0;
+function scrollBack(r){
+  const y = r.scroll || 0, n = ++SCB, end = Date.now() + 4000; window.scrollTo(0, y); const got = window.scrollY;
+  const again = () => { if (n !== SCB || cur() !== r || Date.now() > end || NAV.down || window.scrollY !== got) return; if (document.documentElement.scrollHeight - window.innerHeight >= y) { window.scrollTo(0, y); return; } setTimeout(again, 60); };
+  if (Math.abs(got - y) > 1) setTimeout(again, 60);
 }
 function mountView(r){
   if (r.name === 'recipe') { recipeTabsNow(); recipeFits(r); return; }
@@ -122,7 +230,7 @@ function renderResults(){
 }
 
 /* ---------- sheets, dialogs, toast ---------- */
-let sheetClose = null, sheetRefresh = null;
+let sheetClose = null, sheetRefresh = null, sheetOn = false; // sheetOn: open, not on its way out
 function openSheet(html, opts){
   opts = opts || {};
   const root = $('#sheet');
@@ -130,34 +238,35 @@ function openSheet(html, opts){
   root.innerHTML = '<div class="scrim" data-act="closesheet"></div><div class="sheet' + (opts.full ? ' full' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || '') + '">' + html + '</div>';
   root.hidden = false;
   document.documentElement.classList.add('locked');
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
-  sheetClose = opts.onClose || null; sheetRefresh = opts.onRefresh || null;
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (sheetOn) root.classList.add('open'); })); // closed again before it was drawn: it stays closed
+  sheetClose = opts.onClose || null; sheetRefresh = opts.onRefresh || null; sheetOn = true; navSync();
 }
 function closeSheet(){
   const root = $('#sheet'); if (root.hidden) return;
-  const f = sheetClose; sheetClose = null; sheetRefresh = null;
+  const f = sheetClose; sheetClose = null; sheetRefresh = null; sheetOn = false;
   if (f) f();
   root.classList.remove('open');
   document.documentElement.classList.remove('locked');
   setTimeout(() => { if (!root.classList.contains('open')) { root.hidden = true; root.innerHTML = ''; } }, 280);
+  navSync();
 }
 const sheetHead = t => '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>' + esc(t) + '</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>';
 const mi = (act, ic, label, id, cls) => '<button class="mi' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + icon(ic) + '<span>' + label + '</span></button>';
 function menuSheet(items, label){ openSheet('<div class="grab" aria-hidden="true"></div><div class="menu">' + items.join('') + '</div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Cancel</button></div>', {label:label}); }
 
-let modalResolve = null;
-function closeModal(v){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; if (modalResolve) { const r = modalResolve; modalResolve = null; r(v); } }
+let modalResolve = null, modalUp = null; // modalUp: from a view inside the question (Compare) back to the question
+function closeModal(v){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; modalUp = null; if (modalResolve) { const r = modalResolve; modalResolve = null; r(v); } navSync(); }
 function confirmBox(o){
   return new Promise(res => {
     if (modalResolve) closeModal(false);
     modalResolve = res;
     const m = $('#modal');
-    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">Cancel</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
+    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">' + esc(o.no || 'Cancel') + '</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
     m.hidden = false;
     $('#dlg-no').onclick = () => closeModal(false);
     $('#dlg-yes').onclick = () => closeModal(true);
     m.onclick = ev => { if (ev.target === m) closeModal(false); };
-    $('#dlg-yes').focus();
+    $(o.no ? '#dlg-no' : '#dlg-yes').focus(); navSync();
   });
 }
 let toastT = 0;

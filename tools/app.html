@@ -885,6 +885,7 @@ html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-
 .dialog h3{font:800 20px/1.25 var(--display);margin-bottom:6px;letter-spacing:-.015em}
 .dialog p{color:var(--ink-2);margin-bottom:18px}
 .dialog .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:340px){.dialog .row2 .btn{padding-inline:10px}} /* "Keep editing" and "Discard" side by side on a 300 px screen */
 
 @media (min-width:720px){
   .grid,.colgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
@@ -2333,31 +2334,132 @@ function recipeFits(r){
 /* ---------- navigation ---------- */
 const TABS = ['home', 'yums', 'list']; // 3.0: Discover and Cook reset the stack with route.tab; Search, Me and the Inbox open on top, so Back returns
 let stack = [{name:'home'}];
-let pushed = 0;
+let past = []; // 3.1.1: the places left by tapping another one in the bar, oldest first (each is a whole stack), so the phone's Back goes back to them
 const cur = () => stack[stack.length - 1];
+// where this screen was left: the scroll, a recipe's own places and its servings (svPrune forgets those once it's out of sight),
+// and what was searched for (a tag tapped on a Yum is another search on top of the first)
+function leaveRoute(){ const c = cur(), sl = $('[data-sy]'); c.scroll = window.scrollY; c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') { c.pl = Object.assign({w:window.innerWidth}, RPL); c.sv = SCALE[c.id]; } if (c.name === 'search') c.S = clone(S); }
 function go(route){
-  const c = cur(); c.scroll = window.scrollY; const sl = $('[data-sy]'); c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') c.pl = Object.assign({w:window.innerWidth}, RPL);
+  const c = cur(); leaveRoute();
   if (!$('#sheet').hidden) closeSheet();
-  if (TABS.indexOf(route.name) >= 0 || route.tab) stack = [route];
-  else {
+  if (TABS.indexOf(route.name) >= 0 || route.tab) {
+    // Home is always the last stop. A place already in the trail moves to the end of it, so the trail never grows past the bar.
+    if (route.name === 'home' || NAV.boot) past = [];
+    else { past = past.filter(x => x[0].name !== route.name); if (stack[0].name !== route.name) past.push(stack); }
+    stack = [route];
+  } else {
     if (c.name === route.name && c.id === route.id && c.key === route.key) return;
     stack.push(route);
-    try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {}
   }
-  show(true);
+  show(true); navSync();
 }
+// another screen in this one's place (out of cooking mode to its recipe): what's under it keeps its own scroll
+function goInstead(route){ stack[stack.length - 1] = route; show(true); navSync(); }
+// the Back button on the screen
 function back(){
+  if (!$('#modal').hidden) closeModal(false);
+  if (!$('#sheet').hidden) closeSheet();
   if (stack.length <= 1) { go({name:'home'}); return; }
-  if (pushed > 0) { try { history.back(); return; } catch (e) {} }
-  popRoute();
+  popRoute(); navSync();
 }
-function popRoute(){ if (stack.length > 1) { stack.pop(); show(false); } }
-window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPEN) { closeTimers(true); return; } if ($('#cmp')) { compareClose(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (RD && !$('#sheet').hidden) { closeSheet(); try { history.pushState({yyt:stack.length}, ''); pushed++; } catch (e) {} return; } if (!$('#modal').hidden) closeModal(false); if (!$('#sheet').hidden) closeSheet(); popRoute(); });
+const routeGone = r => (r.name === 'recipe' || r.name === 'cookmode') ? !Store.recipes.has(r.id) : r.name === 'col' ? !colInfo(r.id) : false; // deleted since
+function popRoute(){
+  if (stack.length + past.length < 2) return false;
+  do {
+    if (stack.length > 1) stack.pop();
+    else { stack = past.pop(); stack.forEach(r => { if (r.name === 'recipe' && r.sv && !SCALE[r.id]) SCALE[r.id] = r.sv; }); }
+  } while (routeGone(cur()) && stack.length + past.length > 1);
+  const r = cur(); if (r.S) S = clone(r.S); if (r.focus) r.focus = ''; // back at its own spot, not at the part it was opened for
+  show(false); return true;
+}
+
+/* ---------- the phone's Back button (3.1.1) ----------
+   One press closes one thing: what's on top first (an alarm, a question, a menu, a form), then the screen, then the place
+   before it in the bar, and only from the first screen does it leave YumYum. Android closes the keyboard by itself before the
+   page hears anything. Chrome gives a web app its Back presses as steps in the page's history, so the history is kept exactly
+   as deep as what's open ({yb: how deep} in each step): navSync adds steps when something opens and takes them off when it's
+   closed on the screen. Chrome also skips steps a page adds without a tap since the last Back (its history manipulation
+   intervention), and that closes the app. So steps are only added after a tap; until then, CloseWatcher (Chrome 126+) hears Back. */
+const NAV = {h:0, act:false, mine:null, t:0, mt:0, down:0, up:0, cw:null, boot:true};
+const navH = () => { const s = history.state; return s && s.yb >= 0 ? s.yb : 0; };
+// what's open over the screen, bottom to top (the same order as their z-index)
+function navLayers(){
+  const on = id => { const e = document.getElementById(id); return !!e && !e.hidden; }, l = [];
+  if (sheetOn) l.push('sheet');
+  if (on('cpprompt')) l.push('paste');
+  if (TM_OPEN) l.push('timers');
+  if (on('modal')) { l.push('modal'); if (modalUp) l.push('inner'); }
+  if ($('#cmp')) l.push('cmp');
+  if (on('talarm')) l.push('alarm');
+  return l;
+}
+const navDepth = () => past.reduce((n, x) => n + x.length, 0) + stack.length - 1 + navLayers().length;
+function navBack(){
+  const l = navLayers(), top = l[l.length - 1];
+  if (top === 'alarm') tmQuiet();
+  else if (top === 'cmp') compareClose();
+  else if (top === 'inner') { const f = modalUp; modalUp = null; f(); }
+  else if (top === 'modal') closeModal(false);
+  else if (top === 'timers') closeTimers();
+  else if (top === 'paste') hideCpPrompt();
+  else if (top === 'sheet') { if (formAsk()) return true; closeSheet(); } // asked: nothing has closed yet
+  else { noteKeep(); popRoute(); }
+  return false;
+}
+function navSync(){
+  if (NAV.mine !== null) return; // a step of our own is on its way; popstate comes back here
+  const d = navDepth(), h = navH(); clearTimeout(NAV.t); NAV.t = 0;
+  if (d > h && NAV.act) { try { for (let i = h + 1; i <= d; i++) history.pushState({yb:i}, ''); } catch (e) {} }
+  else if (d < h) NAV.t = setTimeout(navDrop, 420); // a menu that closes to open something else uses its step again
+  NAV.h = navH(); navWatch(d > NAV.h);
+}
+// closed on the screen: take its steps off, so the next Back isn't an empty one
+function navDrop(){
+  NAV.t = 0; const d = navDepth(), h = navH(), t = Date.now();
+  if (NAV.mine !== null || d >= h) { navSync(); return; }
+  if ((NAV.down && t - NAV.down < 5000) || t - NAV.up < 350) { NAV.t = setTimeout(navDrop, 200); return; } // a tap is on its way
+  NAV.mine = d;
+  try { history.go(d - h); } catch (e) {}
+  NAV.mt = setTimeout(() => { if (NAV.mine === null) return; NAV.mine = null; try { history.replaceState({yb:navDepth()}, ''); } catch (e) {} navSync(); }, 1500);
+}
+function navWatch(need){
+  if (!need) { if (NAV.cw) { const w = NAV.cw; NAV.cw = null; try { w.destroy(); } catch (e) {} } return; }
+  if (NAV.cw || typeof CloseWatcher !== 'function') return;
+  try { const w = NAV.cw = new CloseWatcher(); w.onclose = () => { if (NAV.cw !== w) return; NAV.cw = null; navBack(); navSync(); }; } catch (e) { NAV.cw = null; }
+}
+window.addEventListener('popstate', () => {
+  const h = navH(); let was = NAV.h; NAV.h = h; NAV.act = false;
+  if (NAV.mine !== null) { was = NAV.mine; NAV.mine = null; clearTimeout(NAV.mt); }
+  for (let i = h; i < was; i++) if (navBack()) break;
+  navSync(); // also undoes a step forward: what was closed stays closed
+});
+['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'keydown', 'click'].forEach(k => window.addEventListener(k, e => {
+  if (!e.isTrusted) return;
+  if (k === 'pointerdown') NAV.down = Date.now(); else if (/^pointer/.test(k)) { NAV.down = 0; NAV.up = Date.now(); }
+  if (k === 'pointercancel' || (k === 'pointerdown' && e.pointerType !== 'mouse') || (k === 'keydown' && /^(?:Escape|Unidentified|Process)$/.test(e.key))) return; // not a tap to Chrome
+  NAV.act = true; if (NAV.cw) navSync();
+}, true));
+// every tap can open or close something
+document.addEventListener('click', () => setTimeout(navSync, 0));
+function navStart(){
+  try { history.scrollRestoration = 'manual'; if (!(history.state && history.state.yb >= 0)) history.replaceState({yb:0}, ''); } catch (e) {} // YumYum puts every screen back itself
+  NAV.h = navH(); navLeftovers();
+}
+// Android closes YumYum in the background and opens it again: the steps from before are still under this one, but they're pages
+// of their own now, so each Back would only load Home again. Go to the first of them at once; from there Back leaves.
+// (Not with a shared link or a shortcut in the address: those would be lost.)
+function navLeftovers(){
+  try {
+    const n = window.navigation, c = n && n.currentEntry; if (!c || !(c.index > 0) || location.search || location.hash || window.top !== window) return;
+    const all = n.entries(); let i = c.index; while (i > 0 && all[i - 1].url === location.href) i--;
+    if (all.slice(i, c.index).some(e => !e.sameDocument)) history.go(i - c.index); // this page's own steps (a reload) are navSync's to take off
+  } catch (e) {}
+}
+navStart();
 
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
-  try { history.scrollRestoration = r.name === 'recipe' ? 'manual' : 'auto'; } catch (e) {} // a recipe is put back by place (below); the browser would put back pixels
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
   try { cookRoute(r); } catch (e) {}
@@ -2367,9 +2469,16 @@ function show(forward){
   mountView(r);
   updateNav();
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
-  window.scrollTo(0, forward ? 0 : (r.scroll || 0));
+  if (forward) window.scrollTo(0, 0); else scrollBack(r);
   if (!forward && r.ls && $('[data-sy]')) $('[data-sy]').scrollTop = r.ls;
   if (r.name === 'recipe') { RPL = forward ? {} : Object.assign({}, r.pl); if (!forward && r.pl && r.pl.w !== window.innerWidth) recipePlaceBack(); else recipePlace(); } // turned on another screen: by place, not by pixels
+}
+// back where it was left; a screen that's still filling in (ideas, photos) gets there once it's tall enough, unless it's touched first
+let SCB = 0;
+function scrollBack(r){
+  const y = r.scroll || 0, n = ++SCB, end = Date.now() + 4000; window.scrollTo(0, y); const got = window.scrollY;
+  const again = () => { if (n !== SCB || cur() !== r || Date.now() > end || NAV.down || window.scrollY !== got) return; if (document.documentElement.scrollHeight - window.innerHeight >= y) { window.scrollTo(0, y); return; } setTimeout(again, 60); };
+  if (Math.abs(got - y) > 1) setTimeout(again, 60);
 }
 function mountView(r){
   if (r.name === 'recipe') { recipeTabsNow(); recipeFits(r); return; }
@@ -2454,7 +2563,7 @@ function renderResults(){
 }
 
 /* ---------- sheets, dialogs, toast ---------- */
-let sheetClose = null, sheetRefresh = null;
+let sheetClose = null, sheetRefresh = null, sheetOn = false; // sheetOn: open, not on its way out
 function openSheet(html, opts){
   opts = opts || {};
   const root = $('#sheet');
@@ -2462,34 +2571,35 @@ function openSheet(html, opts){
   root.innerHTML = '<div class="scrim" data-act="closesheet"></div><div class="sheet' + (opts.full ? ' full' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || '') + '">' + html + '</div>';
   root.hidden = false;
   document.documentElement.classList.add('locked');
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
-  sheetClose = opts.onClose || null; sheetRefresh = opts.onRefresh || null;
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (sheetOn) root.classList.add('open'); })); // closed again before it was drawn: it stays closed
+  sheetClose = opts.onClose || null; sheetRefresh = opts.onRefresh || null; sheetOn = true; navSync();
 }
 function closeSheet(){
   const root = $('#sheet'); if (root.hidden) return;
-  const f = sheetClose; sheetClose = null; sheetRefresh = null;
+  const f = sheetClose; sheetClose = null; sheetRefresh = null; sheetOn = false;
   if (f) f();
   root.classList.remove('open');
   document.documentElement.classList.remove('locked');
   setTimeout(() => { if (!root.classList.contains('open')) { root.hidden = true; root.innerHTML = ''; } }, 280);
+  navSync();
 }
 const sheetHead = t => '<div class="grab" aria-hidden="true"></div><div class="sh-head"><h2>' + esc(t) + '</h2><button class="iconbtn" data-act="closesheet" aria-label="Close">' + icon('x') + '</button></div>';
 const mi = (act, ic, label, id, cls) => '<button class="mi' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + icon(ic) + '<span>' + label + '</span></button>';
 function menuSheet(items, label){ openSheet('<div class="grab" aria-hidden="true"></div><div class="menu">' + items.join('') + '</div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Cancel</button></div>', {label:label}); }
 
-let modalResolve = null;
-function closeModal(v){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; if (modalResolve) { const r = modalResolve; modalResolve = null; r(v); } }
+let modalResolve = null, modalUp = null; // modalUp: from a view inside the question (Compare) back to the question
+function closeModal(v){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; modalUp = null; if (modalResolve) { const r = modalResolve; modalResolve = null; r(v); } navSync(); }
 function confirmBox(o){
   return new Promise(res => {
     if (modalResolve) closeModal(false);
     modalResolve = res;
     const m = $('#modal');
-    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">Cancel</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
+    m.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">' + esc(o.title) + '</h3><p>' + esc(o.msg) + '</p><div class="row2"><button class="btn ghost" id="dlg-no">' + esc(o.no || 'Cancel') + '</button><button class="btn ' + (o.danger === false ? 'primary' : 'danger') + '" id="dlg-yes">' + esc(o.ok || 'OK') + '</button></div></div>';
     m.hidden = false;
     $('#dlg-no').onclick = () => closeModal(false);
     $('#dlg-yes').onclick = () => closeModal(true);
     m.onclick = ev => { if (ev.target === m) closeModal(false); };
-    $('#dlg-yes').focus();
+    $(o.no ? '#dlg-no' : '#dlg-yes').focus(); navSync();
   });
 }
 let toastT = 0;
@@ -3097,13 +3207,14 @@ function tmNewHTML(){
 function tmRender(){
   tmPill();
   // full-screen alarm when something rings and the screen is on
-  const al = tmEl('talarm'), ring = TIMERS.filter(t => t.st === 'ring');
+  const al = tmEl('talarm'), ring = TIMERS.filter(t => t.st === 'ring'), was = al.hidden;
   if (ring.length && !document.hidden) {
     al.innerHTML = '<button class="ta-stop" data-act="tquiet"><span class="ta-ic">' + icon('timer') + '</span><b>' + esc(ring.map(t => t.name).join(', ')) + (ring.length > 1 ? ' are' : ' is') + ' done!</b>'
       + (ring[0].sub ? '<span class="ta-sub">' + esc(ring[0].sub) + '</span>' : '') + '<span class="ta-big">Stop</span><span class="ta-hint">Tap anywhere</span></button>'
       + '<div class="ta-more"><button data-act="tadd" data-ms="60000" data-id="' + ring[0].id + '">+1 min</button><button data-act="tadd" data-ms="300000" data-id="' + ring[0].id + '">+5 min</button></div>';
     al.hidden = false;
   } else al.hidden = true;
+  if (al.hidden !== was) navSync();
   const el = tmEl('tpanel');
   if (!TM_OPEN) { el.hidden = true; return; }
   const busy = tmBusy();
@@ -3115,16 +3226,14 @@ function tmRender(){
   el.hidden = false;
 }
 async function tmWakeOn(){ try { if ('wakeLock' in navigator && !TM_WAKE && TM_OPEN && !document.hidden) { TM_WAKE = await navigator.wakeLock.request('screen'); TM_WAKE.addEventListener('release', () => { TM_WAKE = null; }); } } catch (e) {} }
-let TM_PUSHED = false;
 function openTimers(){
-  if (!TM_OPEN) { try { history.pushState({yyt:'timers'}, ''); pushed++; TM_PUSHED = true; } catch (e) {} }
-  TM_OPEN = true; TM_PAD = null; document.documentElement.classList.add('tlock'); tmRender(); tmWakeOn();
+  TM_OPEN = true; TM_PAD = null; document.documentElement.classList.add('tlock'); tmRender(); tmWakeOn(); navSync();
 }
-// the phone's back gesture closes the panel too (see the popstate listener)
-function closeTimers(fromBack){
-  if (!fromBack && TM_PUSHED) { try { history.back(); return; } catch (e) {} }
-  TM_PUSHED = false; TM_OPEN = false; TM_PAD = null; document.documentElement.classList.remove('tlock'); tmRender();
+// the phone's Back closes the panel too (navBack)
+function closeTimers(){
+  TM_OPEN = false; TM_PAD = null; document.documentElement.classList.remove('tlock'); tmRender();
   try { if (TM_WAKE) TM_WAKE.release(); } catch (e) {} TM_WAKE = null;
+  navSync();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tmCheck(); tmWakeOn(); } });
 function tmRename(id){
@@ -3393,10 +3502,10 @@ function showCpPrompt(box){
   el.innerHTML = box
     ? '<b>Long-press in the box and tap Paste</b><span>Your phone didn\'t let YumYum see what you copied, so paste it here.</span><textarea class="inp" id="cpbox" rows="4" placeholder="Paste here"></textarea><div class="opt-b"><button type="button" class="btn primary" data-act="cpuse">Use it</button><button type="button" class="btn ghost" data-act="cpclose">Not now</button></div>'
     : '<b>Got the recipe copied?</b><span>YumYum will pick out the ingredients, steps and cookware.</span><div class="opt-b"><button type="button" class="btn primary" data-act="cppaste">Paste the recipe</button><button type="button" class="btn ghost" data-act="cpclose">Not now</button></div>';
-  el.hidden = false;
+  el.hidden = false; navSync();
   if (box) setTimeout(() => { const b = document.getElementById('cpbox'); if (b) b.focus(); }, 60);
 }
-function hideCpPrompt(){ const el = document.getElementById('cpprompt'); if (el) el.hidden = true; }
+function hideCpPrompt(){ const el = document.getElementById('cpprompt'); if (el) el.hidden = true; navSync(); }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && CP && Date.now() - CP.at < 20 * 60000 && !CP.asked) { CP.asked = true; setTimeout(() => showCpPrompt(false), 250); }
 });
@@ -5239,7 +5348,7 @@ function cookStart(id){
   const r = Store.recipes.get(id); if (!r) return;
   const c = cookState();
   if (!(c && c.id === id && c.step !== 'done')) {
-    COOKING = {id: id, step: cookPrep(r).length ? 'prep' : 0, f: scaleOf(id), at: Date.now()};
+    COOKING = Object.assign({id: id, step: cookPrep(r).length ? 'prep' : 0, f: scaleOf(id), at: Date.now()}, c && c.id === id && c.note ? {note: c.note} : {});
     cookSave();
   }
   go({name: 'cookmode', id: id});
@@ -5273,9 +5382,11 @@ function cookLeave(){
   sayStop();
   const c = cookState(), prev = stack[stack.length - 2];
   if (prev && prev.name === 'recipe' && c && prev.id === c.id) back();
-  else if (c) { stack.pop(); go({name: 'recipe', id: c.id}); }
+  else if (c) goInstead({name: 'recipe', id: c.id});
   else back();
 }
+// the phone's Back on the Finished page: a note that's typed but not saved yet is there when cooking is opened again
+function noteKeep(){ const c = COOKING, t = $('#cmnote'); if (c && t && c.step === 'done') { c.note = t.value.slice(0, 600); cookSave(); } }
 async function cookDone(){
   const c = cookState(), r = c && Store.recipes.get(c.id);
   const ta = $('#cmnote'), note = ta ? ta.value.trim().slice(0, 600) : '';
@@ -5287,7 +5398,7 @@ async function cookDone(){
   cookEnd();
   if (note) toast('Note added to My notes');
   const prev = stack[stack.length - 2];
-  if (prev && prev.name === 'recipe' && prev.id === id) back(); else if (id) { stack.pop(); go({name: 'recipe', id: id}); } else back();
+  if (prev && prev.name === 'recipe' && prev.id === id) back(); else if (id) goInstead({name: 'recipe', id: id}); else back();
 }
 // read aloud: the phone's own voice (free, on the device, works offline when the phone has the voice)
 const CAN_SAY = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -5367,7 +5478,7 @@ V.cookmode = rt => {
     return cmTop(r, 'Finished') + '<div class="cm-body cm-fin">' + (hasOwnPhoto(r) ? media(r, 'cm-pic') : '') + '<h1 class="dtitle">Nice cooking!</h1><p class="cm-finsub">' + esc([r.title, cookServ(r)].filter(Boolean).join(' · ')) + '</p>'
       + (c.made ? '<p class="cm-made">' + icon('check') + 'Marked as made · ' + plural(n, 'time') + '</p>' : '<button class="btn made wide" data-act="cookmade">' + icon('check') + 'Made it' + (n ? ' · that\'ll be ' + (n + 1) + ' times' : '') + '</button>')
       + '<p class="lbl2 cm-l">How was it?</p><div class="stars cm-stars">' + stars + '</div>'
-      + '<label class="lbl2 cm-l" for="cmnote">A note for next time</label><textarea id="cmnote" class="inp cm-note" rows="3" maxlength="600" placeholder="Swaps, tweaks, who liked it"></textarea></div>'
+      + '<label class="lbl2 cm-l" for="cmnote">A note for next time</label><textarea id="cmnote" class="inp cm-note" rows="3" maxlength="600" placeholder="Swaps, tweaks, who liked it">' + esc((cookState() || {}).note || '') + '</textarea></div>'
       + '<div class="cm-foot"><button class="btn ghost" data-act="cookprev">' + icon('back') + 'Back</button><button class="btn primary" data-act="cookdone">Done</button></div>';
   }
   const k = Math.max(0, Math.min(steps.length - 1, c.step)), i = steps[k];
@@ -10111,6 +10222,8 @@ function openEditor(r, pre){
   const pbSort = () => setTimeout(() => { if (F && pb.isConnected && pb.value.trim()) fSortPasted(false); }, 60);
   pb.addEventListener('paste', pbSort);
   pb.addEventListener('input', e => { const n = pb.value.length; if (e.inputType === 'insertFromPaste' || (n - pbLen > 40 && /\n/.test(pb.value))) pbSort(); pbLen = n; });
+  F.was = formSig(); // as it opened, so the phone's Back knows whether anything would be lost
+  ['input', 'change', 'click'].forEach(k => $('#edform').addEventListener(k, e => { if (F && (k !== 'click' || e.target.closest('button'))) F.touch = true; })); // the person did something in it, not YumYum
   if (pre && (pre.title || pre.text || pre.url)) applyShare(pre);
   else if (!r && !(pre && (pre.video || pre.image || pre.resume))) setTimeout(() => { const u = $('#f-url'); if (u) u.focus(); }, 320);
   if (pre && pre.video) vfShared();
@@ -10467,6 +10580,20 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', draftSave);
+
+// 3.1.1: the phone's Back is easy to press by accident, so with something unsaved in the form it asks first (Discard or Keep
+// editing; Back again or a tap outside keeps editing). With nothing to lose the form just closes. Its X closes it as before.
+const formSig = () => JSON.stringify([$$('#edform input:not([type=file]),#edform textarea').map(e => e.value), Array.from(F.meal), F.tags, Array.from(F.cols), F.photoId, F.photoKey, F.photoUrl]);
+function formAsk(){
+  if (!F || F.saved || sheetClose !== editorCleanup || !$('#edform')) return false;
+  const a = document.activeElement; if (a && a.blur) a.blur(); // a tag still being typed counts
+  const f = F, vf = f.vf && !/^(?:none|error)$/.test(f.vf.stage); // a picture or video being read counts too
+  if (formSig() === f.was && !vf) return false;
+  if (f.inboxId && !f.touch) return false; // YumYum filled it from the Inbox, and it's still there
+  confirmBox({title:f.id || f.inboxId ? 'Discard your changes?' : 'Discard this recipe?', msg:f.inboxId ? "They aren't saved yet. The recipe itself stays in your Inbox." : f.id ? "They aren't saved yet." : "It isn't saved yet.", ok:'Discard', no:'Keep editing'})
+    .then(yes => { if (yes && F === f && sheetClose === editorCleanup) closeSheet(); });
+  return true;
+}
 
 // on the recipe page of a recipe Gemini wrote from a video
 const aiNoteHTML = r => r.aiFill ? '<div class="fromnote ai">' + icon(r.aiFill.src === 'image' ? 'image' : 'play') + '<span>' + (r.aiFill.src === 'image' ? 'Gemini read this from a screenshot or photo' + (r.aiFill.lang ? ' and translated it from ' + esc(r.aiFill.lang) : '') + '.' : 'Gemini wrote this from the video.') + ' Check the amounts before you cook.'
@@ -11445,19 +11572,19 @@ function dupCompareHTML(hit, later){
     + '<p class="ibhint">Neither recipe is changed.</p>'
     + '<div class="dupcol"><div class="duprow"><button class="btn primary" data-dup="both">' + (later ? 'Not the same' : 'Keep both') + '</button><button class="btn soft" data-dup="version">' + (later ? 'Mark as a version' : 'Add as a version') + '</button></div><button class="linkbtn dupskip" data-dup="skip">' + (later ? 'Decide later' : 'Skip, don\'t save it') + '</button></div></div>';
 }
-// resolves 'open' | 'both' | 'version' | 'skip'
+// resolves 'open' | 'both' | 'version' | 'skip' | 'back' (the phone's Back or Escape: nothing is decided)
 function dupAsk(hit, opts){
   opts = opts || {};
   return new Promise(res => {
     if (modalResolve) closeModal(false);
-    modalResolve = v => res(v || 'skip');
+    modalResolve = v => res(v === false ? 'back' : v || 'skip');
     const m = $('#modal');
     m.innerHTML = opts.compare ? dupCompareHTML(hit, opts.later) : dupAskHTML(hit);
-    m.hidden = false;
+    m.hidden = false; navSync();
     m.onclick = ev => {
       if (ev.target === m) { closeModal('skip'); return; }
       const b = ev.target.closest && ev.target.closest('[data-dup]'); if (!b) return;
-      if (b.dataset.dup === 'compare') { m.innerHTML = dupCompareHTML(hit, opts.later); m.scrollTop = 0; return; }
+      if (b.dataset.dup === 'compare') { m.innerHTML = dupCompareHTML(hit, opts.later); m.scrollTop = 0; modalUp = () => { m.innerHTML = dupAskHTML(hit); }; return; }
       closeModal(b.dataset.dup);
     };
     setTimeout(() => { const f = m.querySelector('[data-dup]'); if (f) f.focus(); }, 30);
@@ -11482,6 +11609,7 @@ function dupFormCheck(){
   dupAsk(hit).then(a => {
     if (F !== f) return;
     if (a === 'open') { closeSheet(); go({name: 'recipe', id: hit.r.id}); return; }
+    if (a === 'back') return;
     if (a === 'skip') { toast('Not saved. Close the form if you don\'t need it.'); return; }
     F.dupDone = true; F.dupAns = a; F.dupOther = hit.r.id;
     saveEditor();
@@ -11495,6 +11623,7 @@ async function dupBeforeSave(x){
   const hit = dupHit(cand); if (!hit) return false;
   const a = await dupAsk(hit);
   if (a === 'open') { go({name: 'recipe', id: hit.r.id}); return true; }
+  if (a === 'back') return true;
   if (a === 'skip') { inboxSkip(x.id); return true; }
   x.dupAns = a; x.dupOther = hit.r.id;
   inboxSave(x.id, true);
@@ -11507,7 +11636,7 @@ async function dupDiscover(it, j){
   const hit = dupHit(cand); if (!hit) return {go: true};
   const a = await dupAsk(hit);
   if (a === 'open') { closeSheet(); go({name: 'recipe', id: hit.r.id}); return {go: false}; }
-  if (a === 'skip') return {go: false};
+  if (a === 'skip' || a === 'back') return {go: false};
   return {go: true, ans: a, other: hit.r.id};
 }
 // the Inbox shows "Looks like one you have" on a ready item
@@ -11525,7 +11654,7 @@ async function dupInboxCompare(id){
   const s = x.res || x.j || {}, d = x.url ? detect(x.url) : null;
   const hit = {kind: 'like', r: r, cand: {id: '_new', title: s.title || x.title || '', url: d ? d.url : '', platform: d ? d.platform : 'none', ingredients: s.ingredients || [], steps: s.steps || [], time: +s.totalTime || 0, servings: +s.servings || 0, cuisine: s.cuisine || '', source: d ? d.source : ''}};
   const a = await dupAsk(hit, {compare: true});
-  if (a === 'skip') return;
+  if (a === 'skip' || a === 'back') return;
   x.dupAns = a; x.dupOther = r.id; inboxSave(id, true);
 }
 // after a sync: recipes that came in from the other device, checked once
@@ -11966,7 +12095,7 @@ const OD = (function(){
   async function landed(){
     if (!/^#(?:.*&)?(?:code|error)=/.test(location.hash) || !get(sessionStorage, PK)) return false;
     const p = new URLSearchParams(location.hash.slice(1)); let k = {}; try { k = JSON.parse(get(sessionStorage, PK)); } catch (e) {}
-    set(sessionStorage, PK, ''); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    set(sessionStorage, PK, ''); try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
     if (!p.get('code') || !k.st || p.get('state') !== k.st || Date.now() - k.at > 900e3) { toast(p.get('error') === 'access_denied' ? 'OneDrive wasn\'t connected.' : 'That sign-in didn\'t finish. Try again.'); return true; }
     try { await token({grant_type:'authorization_code', code:p.get('code'), redirect_uri:back(), code_verifier:k.v}); odClear(); go({name:'od'}); } catch (e) { if (!e.stale) toast(e.message); }
     return true;
@@ -12451,7 +12580,7 @@ function gestures(on, el){
   on.addEventListener('keydown', readerKey); on.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('a,img')) e.preventDefault(); });
 }
 function zoomTo(z, px, py){ const R = RD, el = $('.rd-scroll'); if (!R || !el) return; const b = el.getBoundingClientRect(); px = (px == null ? b.width / 2 : px - b.left); py = (py == null ? b.height / 2 : py - b.top); R.zc = {x:(el.scrollLeft + px) / el.scrollWidth, y:(el.scrollTop + py) / el.scrollHeight, px:px, py:py}; R.z = Math.max(1, Math.min(6, z)); readerDraw(); }
-function readerKey(e){ if (!RD || !$('#sheet').hidden || /^(?:INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? -1 : 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? 1 : -1); } else if (e.key === 'Escape') back(); }
+function readerKey(e){ if (!RD || !$('#sheet').hidden || /^(?:INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? -1 : 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? 1 : -1); } else if (e.key === 'Escape') { e.preventDefault(); back(); } }
 document.addEventListener('keydown', readerKey);
 let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; const z = ROOM.w + 'x' + ROOM.h; if (ROOM.kb || z === RD.size) return; RD.size = z; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
 async function leaveTo(u){ let h = ''; try { h = new URL(u).hostname; } catch (e) { return; } if (await confirmBox({title:'Open a web page?', msg:'This link in the book goes to ' + h + '.', ok:'Open it', danger:false})) window.open(u, '_blank', 'noopener,noreferrer'); }
@@ -12625,11 +12754,11 @@ async function compareOpen(){
   e.innerHTML = '<header class="cmp-h"><b>Compare</b>' + (pages && words ? '<div class="seg2" role="group" aria-label="Show the book as">' + [['pic', 'Page'], ['txt', 'Words']].map(x => '<button data-act="cmpv" data-k="' + x[0] + '" aria-pressed="' + (x[0] === 'pic') + '"' + (x[0] === 'pic' ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>' : '') + '<button class="iconbtn" data-act="cmpclose" aria-label="Close">' + icon('x') + '</button></header>'
     + '<div class="cmp-b"><section aria-label="The book" tabindex="0"><small>The book</small>' + (pages ? '<div class="cmp-p" id="cmp-p"></div>' : '') + '<div class="cmp-t"' + (pages && words ? ' hidden' : '') + '>' + (words || '<p>Open the book to see the page.</p>') + '</div></section>'
     + '<section aria-label="The recipe" tabindex="0"><small>Your recipe</small><h2>' + esc($('#f-title').value) + '</h2>' + (k.yieldText || k.ref.tm ? '<p>' + esc([k.yieldText, k.ref.tm].filter(Boolean).join(' · ')) + '</p>' : '') + sec('Ingredients', v('#f-ing')) + sec('Directions', v('#f-steps')) + sec('Notes', v('#f-srcnotes')) + sec('Cookware', v('#f-equip')) + ((k.off || []).length ? '<h3>Set aside as the page\'s header or number</h3>' + k.off.map(x => '<p>Page ' + (x.p + 1) + ': ' + esc(x.t) + '</p>').join('') : '') + (open.size ? '<h3>Not in the recipe</h3>' + (k.left || []).filter(x => x.to === '' || x.to === 'skip').map(x => '<p class="miss">' + esc(x.t) + '</p>').join('') : '') + '</section></div>';
-  document.body.appendChild(e); const x = $('[data-act="cmpclose"]', e); x.focus();
+  document.body.appendChild(e); navSync(); const x = $('[data-act="cmpclose"]', e); x.focus();
   if (pages) { const p = $('#cmp-p', e), R = RD; for (let i = k.ref.s; i <= Math.min(k.ref.e, k.ref.s + 5); i++) { try { const z = await R.b.size(i), W = p.clientWidth || 360, n = await R.b.draw(i, W / z.w); if (!e.isConnected) return; const w = document.createElement('div'); w.className = 'cmp-pg'; w.style.height = Math.round(z.h * W / z.w) + 'px'; w.appendChild(n); p.appendChild(w); } catch (er) {} } }
 }
-function compareClose(){ const e = $('#cmp'); if (!e) return false; e.remove(); return true; }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cmp')) { e.stopImmediatePropagation(); compareClose(); } }, true);
+function compareClose(){ const e = $('#cmp'); if (!e) return false; e.remove(); navSync(); return true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cmp')) { e.preventDefault(); e.stopImmediatePropagation(); compareClose(); } }, true);
 async function convertGemini(){
   const c = CV; if (!c) return; const b = c.R.b, files = [], ref = bookRef(c, null); c.busy = 'Getting the page ready…'; convertNow();
   try { for (let i = c.s; i <= c.e; i++) { const cv = await pageCanvas(b, i, 1080); if (!cv) throw new Error('This page can\'t be sent as a picture.'); files.push(new File([await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82))], 'page-' + (i + 1) + '.jpg', {type:'image/jpeg'})); } }
@@ -12702,7 +12831,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.1.0.4', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.1.1.4', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -14019,7 +14148,7 @@ document.addEventListener('click', e => {
   if (d.act && A[d.act]) A[d.act](t, e);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(false); else if (!$('#sheet').hidden) closeSheet(); return; }
+  if (e.key === 'Escape') { if (!$('#modal').hidden) { e.preventDefault(); closeModal(false); } else if (!$('#sheet').hidden) { e.preventDefault(); closeSheet(); } return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('article[data-open],article[data-dopen]')) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('change', e => {
@@ -14058,7 +14187,7 @@ function readShare(){
   const out = {add:p.has('add'), cook:p.has('cook') || go0 === 'cook', go:go0 === 'list' ? go0 : '', timers:go0 === 'timers', title:(p.get('title') || '').trim(), text:(p.get('text') || '').trim(), url:(p.get('url') || '').trim(), video:p.get('video') === '1', image:Math.min(4, parseInt(p.get('image'), 10) || 0)};
   if (!out.add && !out.cook && !out.go && !out.timers && !out.title && !out.text && !out.url && !out.video && !out.image && !importCarnitas) return null;
   out.importCarnitas = importCarnitas;
-  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
   return out;
 }
 
@@ -14098,7 +14227,8 @@ async function startLocal(){
   }
   bootDone();
 }
-async function boot(){
+async function boot(){ try { await bootUp(); } finally { NAV.boot = false; navSync(); } } // while starting, a shared link's or a shortcut's place has nothing before it
+async function bootUp(){
   const framed = !!(window.claude && typeof window.claude.use === 'function');
   const share = readShare();
   if (framed) {

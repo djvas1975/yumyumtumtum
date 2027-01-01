@@ -242,7 +242,7 @@ const OD = (function(){
   async function landed(){
     if (!/^#(?:.*&)?(?:code|error)=/.test(location.hash) || !get(sessionStorage, PK)) return false;
     const p = new URLSearchParams(location.hash.slice(1)); let k = {}; try { k = JSON.parse(get(sessionStorage, PK)); } catch (e) {}
-    set(sessionStorage, PK, ''); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    set(sessionStorage, PK, ''); try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
     if (!p.get('code') || !k.st || p.get('state') !== k.st || Date.now() - k.at > 900e3) { toast(p.get('error') === 'access_denied' ? 'OneDrive wasn\'t connected.' : 'That sign-in didn\'t finish. Try again.'); return true; }
     try { await token({grant_type:'authorization_code', code:p.get('code'), redirect_uri:back(), code_verifier:k.v}); odClear(); go({name:'od'}); } catch (e) { if (!e.stale) toast(e.message); }
     return true;

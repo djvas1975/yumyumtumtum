@@ -188,7 +188,7 @@ document.addEventListener('click', e => {
   if (d.act && A[d.act]) A[d.act](t, e);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(false); else if (!$('#sheet').hidden) closeSheet(); return; }
+  if (e.key === 'Escape') { if (!$('#modal').hidden) { e.preventDefault(); closeModal(false); } else if (!$('#sheet').hidden) { e.preventDefault(); closeSheet(); } return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('article[data-open],article[data-dopen]')) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('change', e => {

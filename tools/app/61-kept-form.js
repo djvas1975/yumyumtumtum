@@ -56,6 +56,20 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', draftSave);
 
+// 3.1.1: the phone's Back is easy to press by accident, so with something unsaved in the form it asks first (Discard or Keep
+// editing; Back again or a tap outside keeps editing). With nothing to lose the form just closes. Its X closes it as before.
+const formSig = () => JSON.stringify([$$('#edform input:not([type=file]),#edform textarea').map(e => e.value), Array.from(F.meal), F.tags, Array.from(F.cols), F.photoId, F.photoKey, F.photoUrl]);
+function formAsk(){
+  if (!F || F.saved || sheetClose !== editorCleanup || !$('#edform')) return false;
+  const a = document.activeElement; if (a && a.blur) a.blur(); // a tag still being typed counts
+  const f = F, vf = f.vf && !/^(?:none|error)$/.test(f.vf.stage); // a picture or video being read counts too
+  if (formSig() === f.was && !vf) return false;
+  if (f.inboxId && !f.touch) return false; // YumYum filled it from the Inbox, and it's still there
+  confirmBox({title:f.id || f.inboxId ? 'Discard your changes?' : 'Discard this recipe?', msg:f.inboxId ? "They aren't saved yet. The recipe itself stays in your Inbox." : f.id ? "They aren't saved yet." : "It isn't saved yet.", ok:'Discard', no:'Keep editing'})
+    .then(yes => { if (yes && F === f && sheetClose === editorCleanup) closeSheet(); });
+  return true;
+}
+
 // on the recipe page of a recipe Gemini wrote from a video
 const aiNoteHTML = r => r.aiFill ? '<div class="fromnote ai">' + icon(r.aiFill.src === 'image' ? 'image' : 'play') + '<span>' + (r.aiFill.src === 'image' ? 'Gemini read this from a screenshot or photo' + (r.aiFill.lang ? ' and translated it from ' + esc(r.aiFill.lang) : '') + '.' : 'Gemini wrote this from the video.') + ' Check the amounts before you cook.'
   + ((r.aiFill.guesses || []).length ? ' It guessed: ' + esc(r.aiFill.guesses.slice(0, 3).join('; ').replace(/\.$/, '')) + '.' : '') + '</span></div>' : '';
