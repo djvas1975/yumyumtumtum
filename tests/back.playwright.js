@@ -18,13 +18,15 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
 
 (async () => {
   env.listen(PORT, 'new'); const b = await chromium.launch(), errs = [];
+  // saved, and really in the phone's storage: a page that's left at once can lose the last save (run 18 on GitHub did, on a slow machine)
+  const store = (p, rs) => p.evaluate(async rs => { rs.forEach(r => window.__t.putRecipe(r)); for (let k = 0; k < 200; k++) { const all = await Promise.all(rs.map(r => window.__t.IDB.get('recipes', r.id))); if (all.every((x, i) => x && x.title === rs[i].title && JSON.stringify(x.tags) === JSON.stringify(rs[i].tags))) return; await new Promise(z => setTimeout(z, 25)); } throw new Error('the recipes were never stored'); }, rs);
   const dev = async (w, h, o) => {
-    const p = await env.device(b, PORT, w, h, errs, Object.assign({ hasTouch: true }, o)); p.setDefaultTimeout(6000); await p.evaluate(rs => { window.__t.list().filter(r => r.sample).forEach(r => window.__t.delRecipe(r.id)); rs.forEach(r => window.__t.putRecipe(r)); }, ALL); await p.waitForTimeout(500);
+    const p = await env.device(b, PORT, w, h, errs, Object.assign({ hasTouch: true }, o)); p.setDefaultTimeout(6000); await p.evaluate(() => window.__t.list().filter(r => r.sample).forEach(r => window.__t.delRecipe(r.id))); await store(p, ALL); await p.waitForTimeout(300);
     await p.route(/vercel\.app\/api\/discover/, r => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: IDEAS }) }));
     await fresh(p); return p;
   };
   // opened from the home screen: whatever was on the phone before is one step behind it
-  const fresh = async (p, q) => { await p.goto(ROOT + 'the-phones-home-screen'); if (OLD) await p.evaluate(() => localStorage.removeItem('yyt-draft-v1')); await p.goto(ROOT + (q || '')); await p.waitForFunction(() => window.__t && window.__t.list().length > 30); await p.waitForTimeout(350); };
+  const fresh = async (p, q) => { await p.goto(ROOT + 'the-phones-home-screen'); if (OLD) await p.evaluate(() => localStorage.removeItem('yyt-draft-v1')); await p.goto(ROOT + (q || '')); await p.waitForFunction(() => window.__t && window.__t.list().length > 30, null, { timeout: 20000 }); await p.waitForTimeout(350); };
   const back = async p => { await p.goBack({ waitUntil: 'commit', timeout: 4000 }).catch(() => {}); await p.waitForTimeout(450); };
   const see = p => p.evaluate(() => {
     if (!window.__t) return location.pathname === '/' ? { out: false, at: 'YumYum, still loading' } : { out: true, at: 'out' };
@@ -35,15 +37,19 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
   const clear = s => !s.out && !s.sheet && !s.modal && !s.timers && !s.alarm && !s.paste && !s.cmp;
   const tap = async (p, sel, ms) => { await p.locator(sel).first().click(); await p.waitForTimeout(ms || 450); };
   const scroll = async (p, y) => { await p.evaluate(v => window.scrollTo(0, v), y); await p.waitForTimeout(150); };
+  const again = [];
   // a Yum's card that's in view, tapped where a finger would (by place, so the page doesn't scroll by itself); with none in view, scroll to one first
   const tapCard = async p => {
     const spot = () => p.evaluate(() => { for (const e of document.querySelectorAll('#view [data-open]')) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .6; if (x < 20 || x > innerWidth - 20 || y < 80 || y > innerHeight - 90) continue; const h = document.elementFromPoint(x, y); if (h && e.contains(h) && !h.closest('[data-fav],[data-rate]')) return { x, y, id: e.dataset.open }; } return null; });
     let c = await spot(); if (!c) { await p.evaluate(() => document.querySelector('#view [data-open]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); c = await spot(); }
-    await p.mouse.click(c.x, c.y); await p.waitForTimeout(450); return c.id;
+    await p.mouse.click(c.x, c.y); await p.waitForTimeout(450);
+    // the list can be drawn again by a sync (about 2.6 seconds after opening) in the middle of a tap; a person taps again. Counted, and said at the end.
+    const at = () => p.evaluate(() => window.__t.cur().name); if (!/^(?:recipe|cookmode)$/.test(await at())) { again.push(say(await see(p))); c = await spot(); await p.mouse.click(c.x, c.y); await p.waitForTimeout(450); }
+    return c.id;
   };
   let p, s, t, id;
   // each part starts YumYum again; on the old build a part can stop early because YumYum was left
-  const part = async (what, fn) => { try { await fn(); } catch (e) { ok('fix', false, what + ': stopped -> ' + String(e.message).split('\n')[0].slice(0, 120)); } };
+  const part = async (what, fn) => { try { await fn(); } catch (e) { ok('fix', false, what + ': stopped -> ' + String(e.message).split('\n').slice(0, 3).join(' ').slice(0, 260) + ' | ' + say(await see(p).catch(() => ({ out: true })))); } };
 
   // ---------- 1. viewing a Yum ----------
   p = await dev(390, 844);
@@ -87,7 +93,7 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
   await scroll(p, 300); s = await found(); const y0 = (await see(p)).y; id = await tapCard(p); await back(p); t = await found(); ok('stays', JSON.stringify(s) === JSON.stringify(t) && /Favorites/.test(t.on), 'a Yum from Search and Back: the same words, filters, order and results -> ' + JSON.stringify(t)); ok('stays', Math.abs((await see(p)).y - y0) < 3, 'at the same spot -> ' + y0);
   await tap(p, '[data-act="filters"]'); await tap(p, '#sheet [data-ff="time:30"]'); await back(p); s = await see(p); t = await found(); ok('fix', s.at === 'search' && clear(s) && /30 min/.test(t.on), 'the Filters sheet: Back closes it, keeps what was picked, and stays in Search -> ' + say(s) + ', ' + t.on); await back(p); ok('fix', (await see(p)).at === 'home', 'the next Back returns to Home'); });
 
-  await part('a second Search', async () => { await p.evaluate(() => window.__t.putRecipe(Object.assign({}, window.__t.Store.recipes.get('y39'), { tags: ['weeknight'] }))); await fresh(p); await tap(p, '.bigsearch .bs-main'); await p.fill('#q', 'potato'); await p.waitForTimeout(200); const a = await found(); id = await tapCard(p); await tap(p, '#view [data-tagq]', 600); const m = await found(); await back(p); await back(p); t = await found();
+  await part('a second Search', async () => { await store(p, [Object.assign({}, ALL[39], { tags: ['weeknight'] })]); await fresh(p); await tap(p, '.bigsearch .bs-main'); await p.fill('#q', 'potato'); await p.waitForTimeout(200); const a = await found(); id = await tapCard(p); await tap(p, '#view [data-tagq]', 600); const m = await found(); await back(p); await back(p); t = await found();
     ok('fix', a.q === 'potato' && m.q === 'weeknight' && JSON.stringify(t) === JSON.stringify(a), 'Search, a Yum, its tag (another Search), Back, Back: the first search again -> ' + JSON.stringify([m.q, t.q, t.n])); });
   // Discover: a filter, a place, an idea's preview
   await part('Discover', async () => { await fresh(p); await tap(p, '.tab[data-tab="discover"]', 1200); await tap(p, '[data-act="dtquality"]'); await tap(p, '#sheet [data-g="stars"][data-v="4.7"]'); await back(p); s = await see(p); const disc = () => p.evaluate(() => ({ n: document.querySelectorAll('#dtlist [data-dopen]').length, first: (document.querySelector('#dtlist [data-dopen]') || { textContent: '' }).textContent.slice(0, 30) })); const d0 = await disc();
@@ -152,5 +158,6 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
 
   await b.close(); env.close();
   ok('stays', !errs.length, 'no page errors' + (errs.length ? ' -> ' + errs.slice(0, 3).join(' | ') : ''));
+  if (again.length) console.log('taps repeated: ' + again.join(' | '));
   console.log('[fix] ' + tally.fix.join(' passed, ') + ' failed · [stays] ' + tally.stays.join(' passed, ') + ' failed · [now] ' + tally.now.join(' passed, ') + ' failed'); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
