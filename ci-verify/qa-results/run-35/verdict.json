@@ -1,0 +1,52 @@
+{
+  "app": "yumyum",
+  "version": "3.1.1.4",
+  "commit": "b7ff98e70bdd6d8e9da6f4ec9f601f6a8e99606e",
+  "tree": "1a94f5741e245751ebc4d9aaac0cb369331a78c5",
+  "indexSha256": "286b2df31d27c6ccb57ef60f463283c75dbff3b96847bbf4276f94827259b1c9",
+  "runId": "53188477508",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/53188477508",
+  "verdict": "PASS",
+  "problems": [],
+  "advisories": [],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 74,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 78,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "books": {
+      "required": {
+        "passed": 91,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 105,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
