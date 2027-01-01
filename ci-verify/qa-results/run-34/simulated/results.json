@@ -1,0 +1,568 @@
+{
+  "app": "yumyum",
+  "layer": "simulated",
+  "startedAt": "2027-01-01T16:33:04.908Z",
+  "meta": {
+    "commit": "1bd42c56bdbe9476dfb9ede1c8d03b56f344481b",
+    "tree": "621b427e205f742aa8c1116f9802b42c897522a2",
+    "indexSha256": "ae0e2678f75bf5907bcbef9a2afe973ae092e7dc68668780a5cc299ebed4f710",
+    "version": "3.1.1.3",
+    "runId": "53166264225",
+    "browser": "desktop Chromium (Playwright) with phone/tablet emulation: not Android, not Samsung",
+    "input": "taps are simulated pointer input at the element's position, not a finger",
+    "hostsBlocked": "the live app, its API and Gemini resolve only to this machine (127.0.0.1 / ::1)",
+    "chromium": "153.0.8010.12",
+    "outsideRequestsRefused": "1.1.1.1, djvas1975.github.io, example.com, fonts.googleapis.com, generativelanguage.googleapis.com"
+  },
+  "tests": [
+    {
+      "device": "phone-light",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 200
+    },
+    {
+      "device": "phone-light",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 959
+    },
+    {
+      "device": "phone-light",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 1893
+    },
+    {
+      "device": "phone-light",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2549
+    },
+    {
+      "device": "phone-light",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 1511
+    },
+    {
+      "device": "phone-light",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 3716
+    },
+    {
+      "device": "phone-light",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 2753
+    },
+    {
+      "device": "phone-light",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 1686
+    },
+    {
+      "device": "phone-light",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 8849
+    },
+    {
+      "device": "phone-light",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 16715
+    },
+    {
+      "device": "phone-light",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 21900
+    },
+    {
+      "device": "phone-light",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 10299
+    },
+    {
+      "device": "phone-light",
+      "id": "turn",
+      "name": "Turned in the middle of a long recipe: the ingredient and the step being read each stay at the top, the open tab and the checkmarks stay, and it all comes back (3.1)",
+      "status": "PASS",
+      "ms": 8631
+    },
+    {
+      "device": "phone-light",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 6097
+    },
+    {
+      "device": "phone-light",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1520
+    },
+    {
+      "device": "phone-light",
+      "id": "gemini",
+      "name": "Gemini off: nothing sent; Read with Gemini is one item; on: reads by itself",
+      "status": "PASS",
+      "ms": 10258
+    },
+    {
+      "device": "phone-light",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 812
+    },
+    {
+      "device": "phone-light",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "phone-light",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 8
+    },
+    {
+      "device": "phone-dark",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 139
+    },
+    {
+      "device": "phone-dark",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 922
+    },
+    {
+      "device": "phone-dark",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 1864
+    },
+    {
+      "device": "phone-dark",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2531
+    },
+    {
+      "device": "phone-dark",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 1463
+    },
+    {
+      "device": "phone-dark",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 3715
+    },
+    {
+      "device": "phone-dark",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 2753
+    },
+    {
+      "device": "phone-dark",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 1626
+    },
+    {
+      "device": "phone-dark",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 9293
+    },
+    {
+      "device": "phone-dark",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 17965
+    },
+    {
+      "device": "phone-dark",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 21883
+    },
+    {
+      "device": "phone-dark",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 10249
+    },
+    {
+      "device": "phone-dark",
+      "id": "turn",
+      "name": "Turned in the middle of a long recipe: the ingredient and the step being read each stay at the top, the open tab and the checkmarks stay, and it all comes back (3.1)",
+      "status": "PASS",
+      "ms": 8645
+    },
+    {
+      "device": "phone-dark",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 6066
+    },
+    {
+      "device": "phone-dark",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1520
+    },
+    {
+      "device": "phone-dark",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1488
+    },
+    {
+      "device": "phone-dark",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "phone-dark",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 7
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 137
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 910
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 1863
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2081
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 1480
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 3716
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 2836
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 1622
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 10030
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 23032
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 20883
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 10266
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "turn",
+      "name": "Turned in the middle of a long recipe: the ingredient and the step being read each stay at the top, the open tab and the checkmarks stay, and it all comes back (3.1)",
+      "status": "PASS",
+      "ms": 8639
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 7122
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1520
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1472
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "phone-zoom-130",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 6
+    },
+    {
+      "device": "tablet",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 130
+    },
+    {
+      "device": "tablet",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 731
+    },
+    {
+      "device": "tablet",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 3409
+    },
+    {
+      "device": "tablet",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2031
+    },
+    {
+      "device": "tablet",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 1480
+    },
+    {
+      "device": "tablet",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 3183
+    },
+    {
+      "device": "tablet",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 2786
+    },
+    {
+      "device": "tablet",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 1704
+    },
+    {
+      "device": "tablet",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 9515
+    },
+    {
+      "device": "tablet",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 17915
+    },
+    {
+      "device": "tablet",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 20066
+    },
+    {
+      "device": "tablet",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 12100
+    },
+    {
+      "device": "tablet",
+      "id": "turn",
+      "name": "Turned in the middle of a long recipe: the ingredient and the step being read each stay at the top, the open tab and the checkmarks stay, and it all comes back (3.1)",
+      "status": "PASS",
+      "ms": 11038
+    },
+    {
+      "device": "tablet",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 3706
+    },
+    {
+      "device": "tablet",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 1470
+    },
+    {
+      "device": "tablet",
+      "id": "rail",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 864
+    },
+    {
+      "device": "tablet",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 808
+    },
+    {
+      "device": "tablet",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "tablet",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 7
+    }
+  ],
+  "notes": [
+    "phone-light: first screen {\"ing\":6,\"steps\":0,\"two\":false,\"w\":390,\"h\":844,\"over\":0}",
+    "phone-light: turned {\"ing\":0,\"steps\":0,\"two\":false,\"w\":844,\"h\":390,\"over\":0}",
+    "phone-light: mid-recipe {\"w\":390,\"h\":844,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-light: turned mid-recipe {\"w\":844,\"h\":390,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-light: turned back {\"w\":390,\"h\":844,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-dark: first screen {\"ing\":6,\"steps\":0,\"two\":false,\"w\":390,\"h\":844,\"over\":0}",
+    "phone-dark: turned {\"ing\":0,\"steps\":0,\"two\":false,\"w\":844,\"h\":390,\"over\":0}",
+    "phone-dark: mid-recipe {\"w\":390,\"h\":844,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-dark: turned mid-recipe {\"w\":844,\"h\":390,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-dark: turned back {\"w\":390,\"h\":844,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-zoom-130: first screen {\"ing\":3,\"steps\":0,\"two\":false,\"w\":300,\"h\":649,\"over\":0}",
+    "phone-zoom-130: turned {\"ing\":0,\"steps\":0,\"two\":false,\"w\":649,\"h\":300,\"over\":0}",
+    "phone-zoom-130: mid-recipe {\"w\":300,\"h\":649,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-zoom-130: turned mid-recipe {\"w\":649,\"h\":300,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "phone-zoom-130: turned back {\"w\":300,\"h\":649,\"cols\":\"\",\"ing\":\"\",\"dir\":\"step 8\",\"tab\":\"\",\"checks\":\"2 / 2\"}",
+    "tablet: first screen {\"ing\":11,\"steps\":5,\"two\":true,\"w\":800,\"h\":1280,\"over\":0}",
+    "tablet: turned {\"ing\":5,\"steps\":5,\"two\":true,\"w\":1280,\"h\":800,\"over\":0}",
+    "tablet: mid-recipe {\"w\":800,\"h\":1280,\"cols\":\"up\",\"ing\":\"ingredient 14\",\"dir\":\"step 8\",\"tab\":\"steps\",\"checks\":\"2 / 2\"}",
+    "tablet: turned mid-recipe {\"w\":1280,\"h\":800,\"cols\":\"side\",\"ing\":\"ingredient 14\",\"dir\":\"step 8\",\"tab\":\"steps\",\"checks\":\"2 / 2\"}",
+    "tablet: turned back {\"w\":800,\"h\":1280,\"cols\":\"up\",\"ing\":\"ingredient 14\",\"dir\":\"step 8\",\"tab\":\"steps\",\"checks\":\"2 / 2\"}"
+  ],
+  "geminiCalls": 3,
+  "summary": {
+    "passed": 74,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2027-01-01T16:39:28.559Z"
+}
