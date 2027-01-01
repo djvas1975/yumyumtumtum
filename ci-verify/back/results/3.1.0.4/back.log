@@ -23,8 +23,17 @@ FAIL [fix] the Filters sheet in Search: search + Filters -> home   (wanted searc
        {"at":"search + Filters","y":0,"q":"|Filters · 1,Under 30 min","nav":null,"hist":2} [{"at":"home","y":0,"nav":null,"hist":2}]
 FAIL [fix] Save a recipe, empty: the keyboard it opens, then the form: home + Save a recipe -> home + Save a recipe -> left   (wanted home + Save a recipe -> home -> left)
        {"at":"home + Save a recipe","y":0,"form":"","nav":null,"hist":1} [{"at":"home + Save a recipe","y":0,"form":"","nav":null,"hist":1},{"at":"left"}]
-FAIL [fix] Save a recipe, typing: the keyboard, then the form: home + Save a recipe -> home + Save a recipe -> left   (wanted home + Save a recipe -> home)
+FAIL [fix] Save a recipe, typing: the keyboard, then the question; Keep editing: home + Save a recipe -> home + Save a recipe -> left   (wanted home + Save a recipe -> home + Save a recipe + question)
        {"at":"home + Save a recipe","y":0,"form":"Grandma Beans","nav":null,"hist":1} [{"at":"home + Save a recipe","y":0,"form":"Grandma Beans","nav":null,"hist":1},{"at":"left"}]
+FAIL [fix] Save a recipe, typing: Discard: home + Save a recipe -> home + Save a recipe -> left   (wanted home + Save a recipe -> home + Save a recipe + question)
+       {"at":"home + Save a recipe","y":0,"form":"Grandma Beans","nav":null,"hist":1} [{"at":"home + Save a recipe","y":0,"form":"Grandma Beans","nav":null,"hist":1},{"at":"left"}]
+FAIL [fix] Save a recipe, typing: Back on the question keeps editing: ? ->    (wanted home + Save a recipe -> home + Save a recipe + question -> home + Save a recipe -> home + Save a recipe + question; Runtime.evaluate timed out)
+        []
+FAIL [fix] Edit recipe, nothing changed: no question: recipe + Edit recipe -> home   (wanted recipe -> home)
+       {"at":"recipe + Edit recipe","y":0,"form":"Bean Bake 24","nav":null,"hist":2} [{"at":"home","y":372,"nav":null,"hist":2}]
+FAIL [fix] Edit recipe, a meal changed: the question, then Discard: recipe + Edit recipe -> home   (wanted recipe + Edit recipe + question)
+       {"at":"recipe + Edit recipe","y":0,"form":"Bean Bake 24","nav":null,"hist":2} [{"at":"home","y":372,"nav":null,"hist":2}]
+PASS [stays] the X on a form with something typed: closes, with no question: home -> left
 FAIL [fix] the places in the bar, one by one: list -> left   (wanted discover -> yums -> home -> left)
        {"at":"list","y":0,"nav":null,"hist":1} [{"at":"left"}]
 FAIL [fix] an idea's preview in Discover: discover + Chicken Curry -> left   (wanted discover -> home -> left)
@@ -46,4 +55,4 @@ FAIL [fix] Back gesture: the menu on a Yum: recipe + Recipe options -> home   (w
 FAIL [fix] Back gesture: the places in the bar: list -> left   (wanted yums -> home -> left)
        {"at":"list","y":0,"nav":null,"hist":1} [{"at":"left"}]
 
-[fix] 0 passed, 17 failed · [stays] 7 passed, 0 failed -> as it should be
+[fix] 0 passed, 21 failed · [stays] 8 passed, 0 failed -> as it should be

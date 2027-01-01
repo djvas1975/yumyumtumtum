@@ -8,10 +8,10 @@
  },
  "fix": [
   0,
-  17
+  21
  ],
  "stays": [
-  7,
+  8,
   0
  ],
  "checks": [
@@ -337,10 +337,10 @@
   },
   {
    "kind": "fix",
-   "name": "Save a recipe, typing: the keyboard, then the form",
+   "name": "Save a recipe, typing: the keyboard, then the question; Keep editing",
    "want": [
     "home + Save a recipe",
-    "home"
+    "home + Save a recipe + question"
    ],
    "got": [
     {
@@ -362,6 +362,113 @@
     "hist": 1
    },
    "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Save a recipe, typing: Discard",
+   "want": [
+    "home + Save a recipe",
+    "home + Save a recipe + question"
+   ],
+   "got": [
+    {
+     "at": "home + Save a recipe",
+     "y": 0,
+     "form": "Grandma Beans",
+     "nav": null,
+     "hist": 1
+    },
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "home + Save a recipe",
+    "y": 0,
+    "form": "Grandma Beans",
+    "nav": null,
+    "hist": 1
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Save a recipe, typing: Back on the question keeps editing",
+   "want": [
+    "home + Save a recipe",
+    "home + Save a recipe + question",
+    "home + Save a recipe",
+    "home + Save a recipe + question"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Runtime.evaluate timed out"
+  },
+  {
+   "kind": "fix",
+   "name": "Edit recipe, nothing changed: no question",
+   "want": [
+    "recipe",
+    "home"
+   ],
+   "got": [
+    {
+     "at": "home",
+     "y": 372,
+     "nav": null,
+     "hist": 2
+    }
+   ],
+   "before": {
+    "at": "recipe + Edit recipe",
+    "y": 0,
+    "form": "Bean Bake 24",
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Edit recipe, a meal changed: the question, then Discard",
+   "want": [
+    "recipe + Edit recipe + question"
+   ],
+   "got": [
+    {
+     "at": "home",
+     "y": 372,
+     "nav": null,
+     "hist": 2
+    }
+   ],
+   "before": {
+    "at": "recipe + Edit recipe",
+    "y": 0,
+    "form": "Bean Bake 24",
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "stays",
+   "name": "the X on a form with something typed: closes, with no question",
+   "want": [
+    "left"
+   ],
+   "got": [
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "home",
+    "y": 0,
+    "nav": null,
+    "hist": 1
+   },
+   "ok": true
   },
   {
    "kind": "fix",
