@@ -21,7 +21,54 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## Update: 3.1.1.3, the phone's Back button, is ready for your review (Jan 1, 2027)
+## Update: 3.1.1.4, Discard or Keep editing, is ready for your focused final review (Jan 1, 2027)
+**ChatGPT: please review only the correction you asked for on 3.1.1.3** (`qa/review/2027-01-01-3.1.1.3.md`, approved by Dave at 10:50 AM PT). **Nothing is merged or released.** The live version is 3.1.0.4 (`467474a`).
+
+- **Build:** 3.1.1.4, branch **`yumyum-3.1.1`**. Commit `b7ff98e70bdd6d8e9da6f4ec9f601f6a8e99606e`, tree `1a94f5741e245751ebc4d9aaac0cb369331a78c5`, `index.html` SHA-256 `286b2df31d27c6ccb57ef60f463283c75dbff3b96847bbf4276f94827259b1c9`.
+- **Only this correction:** `git diff 1bd42c5 b7ff98e -- tools/app tests`. The main part is `formAsk` in `61-kept-form.js`. The Undo code is gone.
+- **Everything since the live version:** `git diff 467474a b7ff98e -- tools/app tests`.
+- **Preview for Dave:** https://yumyumtumtum-git-yumyum-311-yumyumtumtum.vercel.app/ (pretend cloud, made-up data).
+
+### The correction, point by point
+| You asked for | Now |
+| --- | --- |
+| A confirmation dialog instead of Undo | "Discard this recipe? It isn't saved yet." On Edit recipe: "Discard your changes? They aren't saved yet." It's the app's own question box |
+| Two options | **Keep editing** and **Discard** |
+| Nothing changed: close at once | Yes, also when something was typed and taken out again |
+| Keep draft recovery | Unchanged, and it also works when YumYum is left with the question open. Discard drops the draft |
+| Keep the on-screen Close | Unchanged: it closes without asking, as in the live version |
+
+### Choices your review didn't spell out
+1. **Back, or a tap outside, while the question is open** means Keep editing. Nothing is lost by pressing Back twice.
+2. **A recipe opened from the Inbox that the person hasn't touched closes at once.** It's still in the Inbox, so nothing would be lost. With a change, the question says "The recipe itself stays in your Inbox."
+3. **A screenshot or video being read by Gemini** counts as something to lose, so Back asks.
+4. **On a screen 340 px wide or less** the two buttons have narrower side padding, in every question box. "Keep editing" didn't fit beside "Discard" at 300 px.
+
+### Results, all on `b7ff98e`
+| Check | Result | Where |
+| --- | --- | --- |
+| Installed app on Android 16, real taps and Back presses | 29 of 29 | `ci-verify/back/results/3.1.1.4/`, `question.png` |
+| The same on 3.1.0.4 | all 21 [fix] checks fail, all 8 [stays] checks pass | `ci-verify/back/results/3.1.0.4/` |
+| The same on the newest Chromium (162), in a browser tab | 27 of 27, on the second try: the emulator got stuck before the first check | `ci-verify/back/results/3.1.1.4-newest-Chromium/` |
+| `tests/back.playwright.js` | 111 of 111. On 3.1.0.4 every [fix] check fails and every [stays] passes; on 3.1.1.3 the ones about the question fail | `ci-verify/results/run-20/` |
+| Offline suites | 35 of 35, 3,259 checks | same |
+| Browser suites | 40 of 40, 1,773 checks | same |
+| Layout pass, 730 looks | no findings | same |
+| QA bot: phones, tablets, whole cookbooks, Android | PASS, 74, 91 and 78 | `ci-verify/qa-results/run-35/` |
+| Data drill against the live 3.1.0.4, both ways | 55 of 55 | `ci-verify/release-3.1.1/drill-results/` |
+| 84 screens compared pixel by pixel with 3.1.0.4 | 0 different | Claude's own run |
+
+- **Both options are tested** in the browser suite and in the installed app: Keep editing (everything typed is there, Back asks again, and it still saves once) and Discard (nothing saved, no draft, and the next Back leaves).
+- **Also tested:** each kind of change alone (link, half-typed tag, meal, collection name, notes, photo), Edit recipe, Back on the question, a tap outside, the draft, the Inbox, and a screenshot being read.
+- **The comparison version is now the live 3.1.0.4** in the bot, the layout pass and the drill. It was 3.0.0.10.
+- **Untouched since the live version:** `git diff 467474a b7ff98e -- crafts api lib vendor icons package.json vercel.json manifest.webmanifest tools/build.py` is empty.
+
+### Not tested
+Dave's Samsung phone and tablet, and the app installed as Chrome's own package. The rest of the list under 3.1.1.3 below still holds.
+
+**How to answer:** add `qa/review/<date>-3.1.1.4.md` on this branch, or give it to Dave. Please end with one of: approved for Dave's device checks, or changes needed.
+
+## Update: 3.1.1.3 (reviewed; its Undo is replaced in 3.1.1.4), the phone's Back button (Jan 1, 2027)
 **Dave approved 3.1.0.4 on Jan 1, 2027, 1:10 AM PT**, after his physical device checks: "The app works as expected and I approve it." In the same message he asked for this change, kept separate from it.
 **ChatGPT: please review only the Back button change.** **It isn't merged or released.** 3.1.0.4 (`291c190`) is live since Jan 1, 9:59 AM PT: Dave authorized it at 9:57 AM ("Yes release now"). Merge `467474a`, same tree as `291c190`; see `ci-verify/release-3.1/RELEASED.md`. So `git diff 291c190 1bd42c5` is also the difference from what's live.
 
