@@ -1,7 +1,7 @@
 {
- "candidate": "931e9c42d878b47b9e6beff1bc9e619f8148f991",
+ "candidate": "aeb5ac2ef6b046bd2f4c9aa8bee99db92b75b1e1",
  "live": "80e9b5b18d46f4015feec0d140dd56a6137bd917",
- "at": "2027-01-01T05:53:17.648Z",
+ "at": "2027-01-01T06:16:49.933Z",
  "passed": 55,
  "failed": 0,
  "results": [
@@ -39,7 +39,7 @@
   },
   {
    "ok": true,
-   "m": "the phone updates to 3.1.0.1 with its own storage"
+   "m": "the phone updates to 3.1.0.2 with its own storage"
   },
   {
    "ok": true,
@@ -211,7 +211,7 @@
   },
   {
    "ok": true,
-   "m": "installed app: opening it brings 3.1.0.1, one offline copy, the saved recipe still there"
+   "m": "installed app: opening it brings 3.1.0.2, one offline copy, the saved recipe still there"
   },
   {
    "ok": true,
