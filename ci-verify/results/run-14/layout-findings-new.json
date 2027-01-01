@@ -1,0 +1,247 @@
+{
+ "build": "new",
+ "checks": 730,
+ "fails": 34,
+ "findings": [
+  {
+   "size": "753x1205",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "753x1205-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "753x1205",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "753x1205-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "753x1205",
+   "screen": "26a-serves-open",
+   "problems": [
+    "tap targets under 44 px: ½× 37x44, 1× 37x44, 1½× 41x44, 2× 37x44"
+   ],
+   "shot": "753x1205-26a-serves-open.jpg"
+  },
+  {
+   "size": "753x1205",
+   "screen": "27a-units-open",
+   "problems": [
+    "tap targets under 44 px: US 40x44, Metric 40x44, Weight 40x44"
+   ],
+   "shot": "753x1205-27a-units-open.jpg"
+  },
+  {
+   "size": "753x1205-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "753x1205-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "753x1205-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "753x1205-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "753x1205-dark",
+   "screen": "26a-serves-open",
+   "problems": [
+    "tap targets under 44 px: ½× 37x44, 1× 37x44, 1½× 41x44, 2× 37x44"
+   ],
+   "shot": "753x1205-dark-26a-serves-open.jpg"
+  },
+  {
+   "size": "753x1205-dark",
+   "screen": "27a-units-open",
+   "problems": [
+    "tap targets under 44 px: US 40x44, Metric 40x44, Weight 40x44"
+   ],
+   "shot": "753x1205-dark-27a-units-open.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Start a 30 min timer 107x38"
+   ],
+   "shot": "800x1280-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "26a-serves-open",
+   "problems": [
+    "tap targets under 44 px: ½× 38x44, 1× 38x44, 1½× 41x44, 2× 38x44"
+   ],
+   "shot": "800x1280-26a-serves-open.jpg"
+  },
+  {
+   "size": "800x1280",
+   "screen": "27a-units-open",
+   "problems": [
+    "tap targets under 44 px: US 41x44, Metric 41x44, Weight 41x44"
+   ],
+   "shot": "800x1280-27a-units-open.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Start a 30 min timer 107x38"
+   ],
+   "shot": "800x1280-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "26a-serves-open",
+   "problems": [
+    "tap targets under 44 px: ½× 38x44, 1× 38x44, 1½× 41x44, 2× 38x44"
+   ],
+   "shot": "800x1280-dark-26a-serves-open.jpg"
+  },
+  {
+   "size": "800x1280-dark",
+   "screen": "27a-units-open",
+   "problems": [
+    "tap targets under 44 px: US 41x44, Metric 41x44, Weight 41x44"
+   ],
+   "shot": "800x1280-dark-27a-units-open.jpg"
+  },
+  {
+   "size": "1205x753",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Start a 30 min timer 107x38"
+   ],
+   "shot": "1205x753-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1205x753-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Start a 30 min timer 107x38"
+   ],
+   "shot": "1205x753-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-12-recipe.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Start a 30 min timer 107x38"
+   ],
+   "shot": "1280x800-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "26a-serves-open",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-26a-serves-open.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-26-recipe-2x.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "27a-units-open",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-27a-units-open.jpg"
+  },
+  {
+   "size": "1280x800",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-27-recipe-metric.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "12-recipe",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-12-recipe.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "13-recipe-bottom",
+   "problems": [
+    "tap targets under 44 px: Start a 30 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-13-recipe-bottom.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "12b-recipe-ingredients",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-12b-recipe-ingredients.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "26a-serves-open",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-26a-serves-open.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "26-recipe-2x",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-26-recipe-2x.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "27a-units-open",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-27a-units-open.jpg"
+  },
+  {
+   "size": "1280x800-dark",
+   "screen": "27-recipe-metric",
+   "problems": [
+    "tap targets under 44 px: Start a 3 hr 30 min timer 144x38, Start a 45 min timer 107x38"
+   ],
+   "shot": "1280x800-dark-27-recipe-metric.jpg"
+  }
+ ]
+}
