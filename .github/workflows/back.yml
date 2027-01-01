@@ -1,4 +1,5 @@
-# The phone's Back button in the installed app, on an Android emulator. Made-up recipes, no internet on the emulator.
+# The phone's Back button in the installed app, on an Android emulator: ci-verify/back/check.cjs on each build in targets.json.
+# The build before the change has to fail it, the new one has to pass. Made-up recipes, no internet on the emulator.
 name: back
 on:
   push:
@@ -7,17 +8,31 @@ on:
 permissions: { contents: write }
 concurrency: { group: back, cancel-in-progress: true }
 jobs:
-  android:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    outputs: { builds: '${{ steps.b.outputs.builds }}' }
     steps:
       - uses: actions/checkout@v4
-      - name: The builds to run
-        run: |
-          git fetch -q --depth=1 origin $(cat ci-verify/back/target.txt | cut -d' ' -f1)
-          while read -r c n; do mkdir -p "builds/$n"; git fetch -q --depth=1 origin "$c"; git archive "$c" | tar x -C "builds/$n"; echo "$n $c $(sha256sum builds/$n/index.html)"; done < ci-verify/back/target.txt
+      - id: b
+        run: echo "builds=$(jq -c . ci-verify/back/targets.json)" >> "$GITHUB_OUTPUT"
+  android:
+    needs: plan
+    strategy: { fail-fast: false, matrix: { b: '${{ fromJson(needs.plan.outputs.builds) }}' } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env: { NAME: '${{ matrix.b.name }}', EXPECT: '${{ matrix.b.expect }}', BROWSER: '${{ matrix.b.browser }}', COMMIT: '${{ matrix.b.commit }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: The build
+        run: mkdir -p build out && git fetch -q --depth=1 origin "$COMMIT" && git archive "$COMMIT" | tar x -C build && echo "$NAME $COMMIT $(sha256sum build/index.html)"
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: The newest Chromium for Android (Chromium's own public test builds)
+        if: matrix.b.browser == 'newest'
+        run: |
+          B=https://commondatastorage.googleapis.com/chromium-browser-snapshots
+          for d in Android_Arm64 Android; do r=$(curl -sf "$B/$d/LAST_CHANGE") || continue; echo "$d $r"; curl -sf "$B/$d/$r/chrome-android.zip" -o c.zip && break; done
+          mkdir -p newest; unzip -l c.zip | grep -i apk; unzip -qjo c.zip '*ChromePublic.apk' -d newest || unzip -qjo c.zip '*.apk' -d newest; ls -la newest
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -33,9 +48,22 @@ jobs:
           enable-hw-keyboard: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -dns-server 127.0.0.1
           script: PATH=$ANDROID_HOME/platform-tools:$PATH bash ci-verify/back/run.sh
-      - name: Keep the results on this branch
+      - uses: actions/upload-artifact@v4
         if: always()
+        with: { name: 'back ${{ matrix.b.name }}', path: out, if-no-files-found: ignore }
+  keep:
+    needs: [plan, android]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'back *', path: got }
+      - name: Keep the results on this branch
         run: |
+          rm -rf ci-verify/back/results; mkdir -p ci-verify/back/results; for d in got/back*; do n=$(basename "$d" | sed 's/^back //; s/ /-/g'); mkdir -p "ci-verify/back/results/$n"; cp -r "$d"/. "ci-verify/back/results/$n/"; done
           git config user.name "qa-bot"; git config user.email "qa-bot@users.noreply.github.com"
-          git add ci-verify/back/results && git commit -qm "back button results [skip ci]" || exit 0
+          git add -A ci-verify/back/results && git commit -qm "back button results [skip ci]" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase origin ci-verify && git push -q origin HEAD:ci-verify && break; sleep 5; done
+      - name: The verdict
+        run: node -e 'const fs=require("fs");let bad=0;for(const b of JSON.parse(fs.readFileSync("ci-verify/back/targets.json"))){const f="ci-verify/back/results/"+b.name.replace(/ /g,"-")+"/summary.json";const s=fs.existsSync(f)?JSON.parse(fs.readFileSync(f)):null;console.log(b.name,s?(s.ok?"as it should be":"NOT as it should be"):"no results",s?JSON.stringify([s.env,s.fix,s.stays]):"");if(!(s&&s.ok)&&!b.optional)bad++}process.exit(bad?1:0)'
