@@ -1,0 +1,82 @@
+PASS [stays] a Yum opened from Home: Back returns there -> home at 420, nothing over it
+PASS [stays] and to the same spot -> 420, 420
+PASS [stays] a Yum opened from the Yums page: Back returns there -> yums at 420, nothing over it
+PASS [stays] and to the same spot -> 420, 420
+PASS [stays] a Yum opened from Search: Back returns there -> search at 420, nothing over it
+PASS [stays] and to the same spot -> 420, 420
+PASS [stays] the Back button on the screen still returns to the Yums page, same spot -> yums at 420, nothing over it
+PASS [fix] then the phone's Back goes to Home (no empty press) -> home at 0, nothing over it
+PASS [fix] and from Home it leaves YumYum -> left YumYum
+PASS [fix] the ⋯ menu: Back closes only that -> sheet Recipe options, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [fix] Print (from the menu): Back closes only that -> sheet Print, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [fix] Collections (from the menu): Back closes only that -> sheet Collections, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [fix] Holidays (from the menu): Back closes only that -> sheet Holidays, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [fix] Edit recipe, nothing changed: Back closes only that -> sheet Edit recipe, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [fix] Add to list: Back closes only that -> sheet Add to grocery list, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [fix] “Delete this recipe?”: Back closes only that -> question, then recipe:y39 at 260, nothing over it
+PASS [fix] the next Back returns to Home -> home at 361, nothing over it
+PASS [stays] and Back on “Delete this recipe?” deleted nothing
+PASS [stays] the timers: Back closes them -> recipe:y39 at 0, nothing over it
+PASS [stays] the next Back returns to Home
+PASS [stays] menus and timers closed with their own buttons: one Back still returns to Home -> home at 361, nothing over it
+PASS [stays] and the next one leaves
+PASS [fix] Save a recipe, still empty: Back closes it and stays on home -> sheet Save a recipe, then home at 0, nothing over it
+PASS [stays] the timers: Back closes it and stays on cook -> timers, then cook at 0, nothing over it
+PASS [fix] the list's ⋯ menu: Back closes it and stays on list -> sheet List options, then list at 0, nothing over it
+PASS [fix] a new collection's name: Back closes it and stays on yums -> sheet New collection, then yums at 2288, nothing over it
+PASS [fix] Discover's filters: Back closes it and stays on discover -> sheet Quality, then discover at 0, nothing over it
+PASS [stays] a Yum from Search and Back: the same words, filters, order and results -> {"q":"c","n":"14 Yums","sort":"A to Z","on":"Filters · 1,Favorites","first":"y12"}
+PASS [stays] at the same spot -> 300
+PASS [fix] the Filters sheet: Back closes it, keeps what was picked, and stays in Search -> search at 300, nothing over it, Filters · 2,Under 30 min,Favorites
+PASS [fix] the next Back returns to Home
+FAIL [fix] a second Search: stopped -> locator.click: Timeout 6000ms exceeded.
+PASS [fix] Discover's Quality sheet: Back closes it and keeps what was picked -> discover at 0, nothing over it, 18 ideas
+PASS [fix] an idea's preview: Back closes it, the same ideas at the same spot -> sheet Orange Chicken No. 10, then discover at 500, nothing over it
+PASS [fix] another place and Back: Discover as it was left -> discover at 500, nothing over it, 18 ideas
+PASS [fix] a search in Discover and Back: its ideas again -> discover:q:lasagna at 0, nothing over it, then discover at 161, nothing over it
+PASS [fix] Home, Yums, Discover, List, Cook: Back goes through them in order, then leaves -> list,discover,yums,home,out
+PASS [fix] each at the spot it was left -> 0,0,500,200,
+PASS [fix] going back and forth between two places doesn't pile up -> list,home,out
+PASS [stays] Home from the bar is the last stop: Back leaves -> left YumYum
+PASS [fix] Yums, Favorites, a Yum, cooking: Back one at a time -> cookmode:y33,recipe:y33,col:_fav,yums,home,out
+PASS [stays] Favorites at the same spot -> 260, 260
+PASS [stays] Finished cooking, Back: the Yum -> recipe:y39 at 0, nothing over it
+PASS [now] the note that was typed is there at the end of the next round
+PASS [fix] Continue cooking from Home, closed with its X, then Back: Home at the same spot -> 180, home at 180, nothing over it
+PASS [fix] Save a recipe with something typed: Back closes the form, not YumYum -> home at 0, nothing over it
+PASS [fix] and says so, with Undo
+PASS [fix] Undo: everything typed is there, in the same spot -> {"t":"Grandma Style Beans","i":"2 cups beans\n1 onion","tags":"#beans","y":200}
+PASS [fix] and it still saves -> recipe:mycwemd0ktgv7z at 0, nothing over it
+PASS [fix] Back from the new Yum: Home
+PASS [now] not undone: a few seconds later it's gone, like the X
+PASS [now] and it doesn't come back when YumYum is opened again -> home at 0, nothing over it
+PASS [stays] the form's X works as before
+PASS [stays] and the next Back leaves from Home
+PASS [now] “Looks like one you have”, Compare: Back returns to the question
+PASS [now] Back again: the form, as typed -> home at 0, sheet Save a recipe
+PASS [now] a Yum YumYum opened by itself adds no step Chrome would skip; it listens for Back instead -> {"h":0,"d":1,"cw":true,"n":6}
+PASS [now] and Back returns to Home -> home at 0, nothing over it
+PASS [now] then it stops listening, so the next Back leaves
+PASS [now] after the first tap it's an ordinary step -> {"h":1,"d":1,"cw":false,"n":7}
+PASS [now] the Timers shortcut: Back closes them
+PASS [now] the Grocery list shortcut is a first screen: Back leaves, as before
+PASS [now] a timer going off: Back stops it and stays on the Yum -> recipe:y39 at 0, nothing over it
+PASS [now] the next Back returns to Home
+PASS [now] an alarm right after a Back press adds no step either -> {"h":1,"d":2,"cw":true,"n":17}
+PASS [now] Back, Back: the alarm, then Home
+PASS [fix] YumYum starts again on Home: no empty Back presses are left over -> home at 0, nothing over it, then left YumYum
+PASS [fix] opened again over the steps of a run Android ended: one Back leaves -> step 15, left YumYum
+PASS [stays] Forward (a computer's browser) opens nothing by itself -> home at 361, nothing over it
+PASS [fix] and Back leaves
+PASS [fix] tablet, a Yum, then List in the side menu: Back returns to the Yum, both columns where they were -> [{"y":700,"l":200,"first":"4 lb "},{"y":700,"l":200,"first":"4 lb "}]
+PASS [fix] still at 2× -> 4 lb 
+PASS [fix] the next Back: Home
+PASS [stays] no page errors
+[fix] 42 passed, 1 failed · [stays] 22 passed, 0 failed · [now] 15 passed, 0 failed
+1 FAILED

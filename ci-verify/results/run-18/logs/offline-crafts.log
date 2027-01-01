@@ -1,0 +1,41 @@
+PASS sorts "Easy fall pumpkin acrylic painting on canvas" -> ["painting","acrylic",true,["fall","easy","acrylicpainting","fallart"]]
+PASS sorts "Galaxy paint pour on an old vinyl record ✨ #" -> ["painting","pour",true,["galaxy","paintpouring","fluidart"]]
+PASS sorts "Dollar Tree Halloween wreath 🎃 hot glue eve" -> ["craft","florals",true,["halloween","dollar tree","dollartreecrafts"]]
+PASS sorts "Dot mandala rocks with my dotting tools #man" -> ["painting","dot",true,["mandalastones","dotart"]]
+PASS sorts "Crochet Pumpkin Coasters for Fall" -> ["craft","yarn",true,["fall"]]
+PASS sorts "Cricut Halloween shirt with HTV" -> ["craft","cricut",true,["halloween"]]
+PASS sorts "Diamond painting kit unboxing, so relaxing" -> ["craft","diamond",true,[]]
+PASS sorts "How to Paint Pumpkins and Add Texture" -> ["painting","objects",true,["fall"]]
+PASS sorts "Watercolor sunflowers for beginners" -> ["painting","watercolor",true,["easy","florals"]]
+PASS sorts "Resin coasters with dried flowers" -> ["craft","resin",true,["florals"]]
+PASS sorts "Pallet wood porch sign" -> ["craft","wood",true,["outdoor"]]
+PASS sorts "Chalk paint dresser makeover" -> ["painting","furniture",true,[]]
+PASS sorts "Painted kindness rocks for the garden #rockp" -> ["painting","rock",true,["outdoor","rockpainting"]]
+PASS sorts "Polymer clay earrings 🌸 #polymerclay" -> ["craft","jewelry",true,["polymerclay"]]
+PASS sorts "Air dry clay trinket dish" -> ["craft","clay",true,[]]
+PASS sorts "Soy candle making at home" -> ["craft","candles",true,[]]
+PASS vague caption asks instead of guessing -> {"type":null,"sure":false,"category":"other","painting":"other","craft":"other","tags":[]}
+PASS mixed caption gives a guess -> ["painting",true]
+PASS hashtags drop the junk ones
+PASS crafts/sw.js is stamped for the current app files, so phones get this version (if not: node tools/stamp_crafts.js) -> bng-4301b807d2b7
+PASS crafts/manifest.webmanifest icon addresses carry their pictures' fingerprints, so a new icon reaches installed phones (if not: node tools/stamp_crafts.js)
+PASS category labels
+PASS instagram reel: platform and kind
+PASS instagram photo post: no play button -> post
+PASS instagram reel: title without sparkles -> Galaxy paint pour on an old record
+PASS instagram reel: creator and photo -> ["@craftymaria","https://scontent.cdninstagram.com/v/t51/pour.jpg?stp=dst&x=1"]
+PASS instagram reel: whole caption, no comment count
+PASS instagram reel is filed under Painting > Paint pouring -> {"type":"painting","sure":true,"category":"pour","painting":"pour","craft":"other","tags":["galaxy","paintpouring","fluidart"]}
+PASS tiktok: title, creator and kind -> ["Ghost jars for Halloween","@craftymaria","video"]
+PASS tiktok: what’s said, English over a translation, timings and repeats dropped -> "So you'll need a mason jar, some white acrylic paint and a black paint pen."
+PASS tiktok: supplies heard in the video -> ["Mason jar:post","Acrylic paint:said","Paint pens:said"]
+PASS tiktok: still saves when the speech file can’t be read
+PASS pinterest: title and photo size -> ["Mason Jar Halloween Lanterns",736,1104]
+PASS pinterest: the project page it links to
+PASS pinterest pin is filed under Crafts > Upcycle -> {"type":"craft","sure":true,"category":"upcycle","painting":"other","craft":"upcycle","tags":["halloween","easy","dollar tree"]}
+PASS website: title without the site name -> Burlap Pumpkin Wreath
+PASS website: photo made absolute, with size
+PASS website: supplies from the project card -> ["Wire wreath form","Orange burlap ribbon","Hot glue gun"]
+PASS blog finder: photo and size from the post -> {"title":"Painted Pumpkins That Will Rock Your Autumn","url":"https://craftblog.example.com/painted-pumpkins/","image":"https://craftblog.example.com/ml.jpg","width":768,"height":1152,"source":"craftblog","sourceName":"Craft Blog","kind":"craft"}
+PASS blog finder: skips recipes, giveaways and posts without a photo -> Painted Pumpkins That Will Rock Your Autumn|DIY Pumpkin Cupcake Toppers
+all passed
