@@ -1,0 +1,49 @@
+PASS 1 (2.6 delete (time only)): first sync: the edited recipe is kept and asked about
+PASS 1* (2.6 delete (time only)): syncs 2 to 8 without an answer: the edited recipe is still here, unchanged
+PASS 1* (2.6 delete (time only)): and the question comes back on every sync (it never disappears)
+PASS 1 (2.6 delete (time only)): while it waits, nothing is decided for the other device (not sent back, the delete stays)
+PASS 2* (2.6 delete (time only)): after a rollback, 2.6's own rule keeps the copy (its updatedAt 2026-12-23T12:03:00.000Z is after the delete 2026-12-23T12:02:00.000Z)
+PASS 2 (2.6 delete (time only)): moving updatedAt doesn't change the recipe's version or field stamps (nothing counts as edited)
+PASS 1 (2.6 delete, its clock 2 h fast): first sync: the edited recipe is kept and asked about
+PASS 1* (2.6 delete, its clock 2 h fast): syncs 2 to 8 without an answer: the edited recipe is still here, unchanged
+PASS 1* (2.6 delete, its clock 2 h fast): and the question comes back on every sync (it never disappears)
+PASS 1 (2.6 delete, its clock 2 h fast): while it waits, nothing is decided for the other device (not sent back, the delete stays)
+PASS 2* (2.6 delete, its clock 2 h fast): after a rollback, 2.6's own rule keeps the copy (its updatedAt 2026-12-23T14:02:01.000Z is after the delete 2026-12-23T14:02:00.000Z)
+PASS 2 (2.6 delete, its clock 2 h fast): moving updatedAt doesn't change the recipe's version or field stamps (nothing counts as edited)
+PASS 1 (2.6 delete, its clock 2 h slow): first sync: the edited recipe is kept and asked about
+PASS 1* (2.6 delete, its clock 2 h slow): syncs 2 to 8 without an answer: the edited recipe is still here, unchanged
+PASS 1* (2.6 delete, its clock 2 h slow): and the question comes back on every sync (it never disappears)
+PASS 1 (2.6 delete, its clock 2 h slow): while it waits, nothing is decided for the other device (not sent back, the delete stays)
+PASS 2* (2.6 delete, its clock 2 h slow): after a rollback, 2.6's own rule keeps the copy (its updatedAt 2026-12-23T12:01:00.000Z is after the delete 2026-12-23T10:02:00.000Z)
+PASS 2 (2.6 delete, its clock 2 h slow): moving updatedAt doesn't change the recipe's version or field stamps (nothing counts as edited)
+PASS 1 (0.5b delete (version)): first sync: the edited recipe is kept and asked about
+PASS 1* (0.5b delete (version)): syncs 2 to 8 without an answer: the edited recipe is still here, unchanged
+PASS 1* (0.5b delete (version)): and the question comes back on every sync (it never disappears)
+PASS 1 (0.5b delete (version)): while it waits, nothing is decided for the other device (not sent back, the delete stays)
+PASS 2* (0.5b delete (version)): after a rollback, 2.6's own rule keeps the copy (its updatedAt 2026-12-23T12:03:00.000Z is after the delete 2026-12-23T12:02:00.000Z)
+PASS 2 (0.5b delete (version)): moving updatedAt doesn't change the recipe's version or field stamps (nothing counts as edited)
+PASS 1 (0.5b delete, its clock 2 h fast): first sync: the edited recipe is kept and asked about
+PASS 1* (0.5b delete, its clock 2 h fast): syncs 2 to 8 without an answer: the edited recipe is still here, unchanged
+PASS 1* (0.5b delete, its clock 2 h fast): and the question comes back on every sync (it never disappears)
+PASS 1 (0.5b delete, its clock 2 h fast): while it waits, nothing is decided for the other device (not sent back, the delete stays)
+PASS 2* (0.5b delete, its clock 2 h fast): after a rollback, 2.6's own rule keeps the copy (its updatedAt 2026-12-23T14:02:01.000Z is after the delete 2026-12-23T14:02:00.000Z)
+PASS 2 (0.5b delete, its clock 2 h fast): moving updatedAt doesn't change the recipe's version or field stamps (nothing counts as edited)
+PASS 3*: on 2.6 the kept copy survives the 2.6 sync
+PASS 3*: back on 0.5b, the recipe is here and the question is still open
+PASS 3: the copy 2.6 sent stays in the cloud and the delete stays undecided
+PASS 3*: and stays so over 3 more syncs
+PASS 3: control: without an open question, a delete still applies as before
+PASS 4* Keep it: the edited recipe goes to the cloud, the delete is dropped, nothing left to answer
+PASS 4 Keep it: it stays, and no question comes back
+PASS 4 Keep it: the device that deleted it gets the kept recipe back
+PASS 4 Keep it: a 2.6 device would take it too (newer than its delete)
+PASS 4* Keep it, phone clock 2 h slow: the keep is stamped after the delete it answers
+PASS 4* Keep it, phone clock 2 h slow: the device that deleted it takes it back without asking, and its delete is dropped
+PASS 4: 4 of 10 deleted elsewhere at once: held here
+PASS 4* "Keep them": the device that deleted them takes all 4 back, and its next save keeps them
+PASS 4 Delete: gone here and in the cloud, the delete kept, nothing left to answer
+PASS 5: brought back on the other device while it waited: the recipe is kept and the question is settled
+PASS 6: a copy 2.6 changed keeps 2.6's edit time as its version when moved past the delete
+PASS 6: moving it is done once (a copy already newer than the delete is left alone)
+47 passed, 0 failed
+All v1.0 offline checks passed
