@@ -1,0 +1,575 @@
+{
+  "app": "yumyum",
+  "layer": "emulator",
+  "startedAt": "2027-01-01T05:53:03.125Z",
+  "meta": {
+    "commit": "931e9c42d878b47b9e6beff1bc9e619f8148f991",
+    "tree": "ab57843c69f421691fb998ffe084efd52b4182bd",
+    "indexSha256": "6a8de69ea06effd7314705661b13f3c697c49ac6da47eb8e56cbad5b7a26642c",
+    "version": "3.1.0.1",
+    "runId": "53096734126",
+    "input": "taps are input sent through Chrome's DevTools protocol at the element's position, not a finger",
+    "android": "16 (API 36), sdk_gphone64_x86_64, build userdebug",
+    "chrome": "133.0.6943.137",
+    "network": "emulator DNS pointed at nothing; airplane mode on, wifi and mobile data off, wifi auto-on and scanning off (redone before every device); every device must have every outside address refused from inside the page at its start (network) and end (netend); only adb reverse reaches the loopback server"
+  },
+  "tests": [
+    {
+      "device": "emu-phone-light",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 1006
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 4201
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 6626
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 3300
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 2078
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 16079
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 3832
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 3076
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 14119
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 24498
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 42214
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 14790
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 6897
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6233
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "gemoff",
+      "name": "Gemini with no network: nothing is sent (switch off, Read with Gemini, switch on) and it says it waits for a connection",
+      "status": "PASS",
+      "ms": 11450
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "keyboard",
+      "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Cooking note is behind the keyboard: {\"x\":206.09524536132812,\"y\":389.56549072265625,\"ok\":false,\"top\":0,\"h\":474.28570556640625}\n    at at (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:37:265)\n    at async more (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:47:129)\n    at async Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:76:21)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:176:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:364:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
+      "screenshot": "emu-phone-light-FAIL-keyboard.png",
+      "ms": 54005
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 2496
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-light",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 43
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 366
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 3313
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 4874
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2533
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 2203
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 15726
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 3812
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 3036
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 13665
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 24718
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 42037
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 14532
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 6339
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6562
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "keyboard",
+      "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Cooking note is behind the keyboard: {\"x\":206.09524536132812,\"y\":389.56549072265625,\"ok\":false,\"top\":0,\"h\":474.28570556640625}\n    at at (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:37:265)\n    at async more (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:47:129)\n    at async Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:76:21)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:176:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:364:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
+      "screenshot": "emu-phone-dark-FAIL-keyboard.png",
+      "ms": 56719
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 2344
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-dark",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 44
+    },
+    {
+      "device": "emu-tablet",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 657
+    },
+    {
+      "device": "emu-tablet",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 4046
+    },
+    {
+      "device": "emu-tablet",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 4350
+    },
+    {
+      "device": "emu-tablet",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2839
+    },
+    {
+      "device": "emu-tablet",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 2111
+    },
+    {
+      "device": "emu-tablet",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 15942
+    },
+    {
+      "device": "emu-tablet",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 3690
+    },
+    {
+      "device": "emu-tablet",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 2804
+    },
+    {
+      "device": "emu-tablet",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 14815
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 24578
+    },
+    {
+      "device": "emu-tablet",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 40348
+    },
+    {
+      "device": "emu-tablet",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "PASS",
+      "ms": 16023
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 8853
+    },
+    {
+      "device": "emu-tablet",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6484
+    },
+    {
+      "device": "emu-tablet",
+      "id": "rail",
+      "name": "tablet: side rail",
+      "status": "PASS",
+      "ms": 1647
+    },
+    {
+      "device": "emu-tablet",
+      "id": "keyboard",
+      "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
+      "status": "PASS",
+      "ms": 59298
+    },
+    {
+      "device": "emu-tablet",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1105
+    },
+    {
+      "device": "emu-tablet",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 1
+    },
+    {
+      "device": "emu-tablet",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 43
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "network",
+      "name": "network isolation verified before testing",
+      "status": "PASS",
+      "ms": 441
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "preview",
+      "name": "isolated preview and version",
+      "status": "PASS",
+      "ms": 3029
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "paste",
+      "name": "paste and save test recipe via UI",
+      "status": "PASS",
+      "ms": 4665
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "scale",
+      "name": "2x and half scale; ambiguous lines retained",
+      "status": "PASS",
+      "ms": 2538
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "temps",
+      "name": "signed/cold temperature and paired units",
+      "status": "PASS",
+      "ms": 2201
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "print",
+      "name": "print at 2x: Standard and Large print",
+      "status": "PASS",
+      "ms": 15507
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "weight",
+      "name": "Weight mode: exact, the recipe's own, and as written; grams and ounces; nothing saved changes (3.0)",
+      "status": "PASS",
+      "ms": 3706
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "discover",
+      "name": "Discover tab: only recipes that meet the rating rule show, whatever the finder answers, each with its rating, count and site (3.0)",
+      "status": "PASS",
+      "ms": 3053
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "library",
+      "name": "Library: an EPUB and a PDF open, turn pages, and a recipe converts with its book and page; a hostile page can't run anything (3.0)",
+      "status": "PASS",
+      "ms": 13643
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cookbook",
+      "name": "A whole cookbook the way a person uses it: cover, Convert, every line compared with the answer, save, shopping list, cooking mode (3.0)",
+      "status": "PASS",
+      "ms": 26666
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "boxes",
+      "name": "Part of this page by touch: one box, two, overlapping, drawn backwards, cancelled, removed, sideways; the saved amounts and directions are the book's (3.0)",
+      "status": "PASS",
+      "ms": 41681
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "layout",
+      "name": "Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn't cheese, Yums is the one name (3.1)",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: no ingredient on the first screen: {\"ing\":0,\"steps\":0,\"two\":false,\"w\":317,\"h\":562,\"over\":0}\n    at /home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:287:299\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:176:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:281:19)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
+      "screenshot": "emu-phone-zoom-130-FAIL-layout.png",
+      "ms": 4684
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cards",
+      "name": "three technique cards via recipe UI",
+      "status": "PASS",
+      "ms": 7255
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "cooking",
+      "name": "cooking mode, then landscape",
+      "status": "PASS",
+      "ms": 6431
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "keyboard",
+      "name": "Saving a recipe with Android's on-screen keyboard: open when Yum it is tapped, and put away with Back; read back from the phone's storage",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Directions: not a real touch on it\n+ actual - expected\n\n  [\n    true,\n    'touch',\n+   false\n-   true\n  ]\n\n    at touch (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:29:823)\n    at async type (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:35:64)\n    at async Object.keyboard (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/keyboard.cjs:61:101)\n    at async run (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/lib/harness.cjs:67:11)\n    at async R (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:176:147)\n    at async checklist (/home/runner/work/yumyumtumtum/yumyumtumtum/qa/yumyum/checklist.cjs:364:34)\n    at async /home/runner/work/yumyumtumtum/yumyumtumtum/qa/run-android.cjs:137:9",
+      "screenshot": "emu-phone-zoom-130-FAIL-keyboard.png",
+      "ms": 19881
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "mefits",
+      "name": "Me page fits the screen width",
+      "status": "PASS",
+      "ms": 1114
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "errors",
+      "name": "no uncaught app errors",
+      "status": "PASS",
+      "ms": 0
+    },
+    {
+      "device": "emu-phone-zoom-130",
+      "id": "netend",
+      "name": "network still isolated at the end",
+      "status": "PASS",
+      "ms": 42
+    }
+  ],
+  "notes": [
+    "emu-phone-light: Android print preview, standard: 1 page",
+    "emu-phone-light: Android print preview, large: 1 page",
+    "emu-phone-light: first screen {\"ing\":4,\"steps\":0,\"two\":false,\"w\":412,\"h\":762,\"over\":0}",
+    "emu-phone-light: turned {\"ing\":0,\"steps\":0,\"two\":false,\"w\":818,\"h\":332,\"over\":0}",
+    "emu-phone-light: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "emu-phone-dark: Android print preview, standard: 1 page",
+    "emu-phone-dark: Android print preview, large: 1 page",
+    "emu-phone-dark: first screen {\"ing\":4,\"steps\":0,\"two\":false,\"w\":412,\"h\":762,\"over\":0}",
+    "emu-phone-dark: turned {\"ing\":0,\"steps\":0,\"two\":false,\"w\":818,\"h\":332,\"over\":0}",
+    "emu-phone-dark: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "emu-tablet: Android print preview, standard: 1 page",
+    "emu-tablet: Android print preview, large: 1 page",
+    "emu-tablet: first screen {\"ing\":11,\"steps\":5,\"two\":true,\"w\":800,\"h\":1060,\"over\":0}",
+    "emu-tablet: turned {\"ing\":2,\"steps\":3,\"two\":true,\"w\":1212,\"h\":624,\"over\":0}",
+    "emu-tablet: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "emu-phone-zoom-130: Chrome did not zoom from the 130% font size (page 412 CSS px), so the density was raised 30% (420 -> 546): page 317 CSS px",
+    "emu-phone-zoom-130: Android print preview, standard: 1 page",
+    "emu-phone-zoom-130: Android print preview, large: 1 page",
+    "emu-phone-zoom-130: first screen {\"ing\":0,\"steps\":0,\"two\":false,\"w\":317,\"h\":562,\"over\":0}",
+    "emu-phone-zoom-130: on-screen keyboard used: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"
+  ],
+  "geminiCalls": 0,
+  "summary": {
+    "passed": 70,
+    "failed": 4,
+    "blocked": 0,
+    "notRun": 0,
+    "directTaps": 0
+  },
+  "finishedAt": "2027-01-01T06:07:33.567Z"
+}

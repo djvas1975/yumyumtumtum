@@ -1,0 +1,133 @@
+{
+  "app": "yumyum",
+  "version": "3.1.0.1",
+  "commit": "931e9c42d878b47b9e6beff1bc9e619f8148f991",
+  "tree": "ab57843c69f421691fb998ffe084efd52b4182bd",
+  "indexSha256": "6a8de69ea06effd7314705661b13f3c697c49ac6da47eb8e56cbad5b7a26642c",
+  "runId": "53096734126",
+  "runUrl": "https://github.com/djvas1975/yumyumtumtum/actions/runs/53096734126",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-light/keyboard",
+      "detail": "AssertionError [ERR_ASSERTION]: Cooking note is behind the keyboard: {\"x\":206.09524536132812,\"y\":389.56549072265625,\"ok\":false,\"top\":0,\"h\":474.28570556640625} (screenshot emu-phone-light-FAIL-keyboard.png)"
+    },
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-dark/keyboard",
+      "detail": "AssertionError [ERR_ASSERTION]: Cooking note is behind the keyboard: {\"x\":206.09524536132812,\"y\":389.56549072265625,\"ok\":false,\"top\":0,\"h\":474.28570556640625} (screenshot emu-phone-dark-FAIL-keyboard.png)"
+    },
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-zoom-130/layout",
+      "detail": "AssertionError [ERR_ASSERTION]: no ingredient on the first screen: {\"ing\":0,\"steps\":0,\"two\":false,\"w\":317,\"h\":562,\"over\":0} (screenshot emu-phone-zoom-130-FAIL-layout.png)"
+    },
+    {
+      "what": "test failed",
+      "where": "emulator/emu-phone-zoom-130/keyboard",
+      "detail": "AssertionError [ERR_ASSERTION]: Directions: not a real touch on it (screenshot emu-phone-zoom-130-FAIL-keyboard.png)"
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-keyboard-open-save.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-keyboard-back.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-light-keyboard-cooking-note.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-light-keyboard-search-in-a-book.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-dark-keyboard-cooking-note.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-dark-keyboard-search-in-a-book.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-layout.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-layout-turned.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-keyboard-search.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-keyboard-edit-recipe.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-keyboard-cooking-note.png",
+      "detail": ""
+    },
+    {
+      "what": "evidence file missing or empty",
+      "where": "emulator/emu-phone-zoom-130-keyboard-search-in-a-book.png",
+      "detail": ""
+    }
+  ],
+  "advisories": [],
+  "functionalOnly": [],
+  "notes": [],
+  "summary": {
+    "simulated": {
+      "required": {
+        "passed": 70,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "emulator": {
+      "required": {
+        "passed": 70,
+        "failed": 4,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": null
+    },
+    "books": {
+      "required": {
+        "passed": 91,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      },
+      "advisory": {
+        "passed": 105,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "functionalOnly": 0
+      }
+    }
+  }
+}
