@@ -2,7 +2,7 @@
 // the look, on phones and tablets, dark and light, and with bigger text. Made-up recipes only, nothing on the network.
 // Not in the quick list: python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/ && node tests/v3.playwright.js [scratch]
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const { setup, rec, testCopy } = require('./lib/devices');
+const { setup, rec, testCopy, fold } = require('./lib/devices');
 const env = setup({ sp: process.argv[2] }); let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const R = rec('w1', 'Instant Pot Carnitas', { servings: '4', time: 70, url: 'https://www.tiktok.com/@cook/video/1', platform: 'tiktok', source: '@cook', notes: 'Crisp it.', photoUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=',
   ingredients: ['2 lb pork shoulder', '1 cup Mexican Coke', '2 tbsp manteca (lard)', '3 cloves garlic, minced', '1 cup flour (120 g)', '1 cup sugar', '8 oz milk', '1/2 cup flour plus 2 tbsp cornstarch', 'Salt to taste'],
@@ -16,22 +16,22 @@ const R = rec('w1', 'Instant Pot Carnitas', { servings: '4', time: 70, url: 'htt
   await p.evaluate(r => { window.__t.putRecipe(r); }, R); const before = await p.evaluate(() => { const r = window.__t.Store.recipes.get('w1'); return JSON.stringify([r.ingredients, r.steps, r.updatedAt]); });
   const open = () => p.evaluate(() => { window.__t.go({ name: 'home' }); window.__t.go({ name: 'recipe', id: 'w1' }); });
   const lines = () => p.$$eval('#sec-ing .ing li label > span', a => a.map(e => { const o = e.querySelector('small'); return [e.childNodes[0].textContent, o ? o.textContent : '']; }));
-  const units = async u => { await p.click('[data-units="' + u + '"]'); await p.waitForTimeout(150); };
+  const units = async u => { await fold(p, '[data-units="' + u + '"]'); await p.click('[data-units="' + u + '"]'); await p.waitForTimeout(150); };
   await open(); await p.waitForTimeout(300);
   ok(!(await p.$('[data-wt]')), 'grams or ounces is only asked in Weight'); await units('weight'); let L = await lines();
   ok(L[0][0] === '907 g pork shoulder' && L[0][1] === 'Original: 2 lb', 'exact: ' + L[0].join(' | '));
   ok(L[1][0] === '1 cup Mexican Coke' && /Weight unavailable · as written/.test(L[1][1]), 'no weight known: ' + L[1].join(' | '));
   ok(L[2][0] === 'about 26 g manteca (lard)' && /USDA.*Original: 2 tbsp/.test(L[2][1]), 'cited: ' + L[2].join(' | ')); ok(L[3][1] === 'As written', 'cloves stay');
   ok(L[4][0] === '120 g flour' && /own weight/.test(L[4][1]), "the recipe's own weight wins: " + L[4].join(' | ')); ok(L[5][0] === 'about 200 g sugar', 'sugar is not flour'); ok(/fluid ounces/.test(L[6][1]), 'ounces of milk explained'); ok(L[7][0] === R.ingredients[7] && /more than one/.test(L[7][1]), 'mixed line kept'); ok(L[8][1] === '', 'to taste: no note');
-  await p.click('[data-wt="oz"]'); await p.waitForTimeout(150); ok((await lines())[0][0] === '32 oz (2 lb) pork shoulder', 'ounces'); await p.click('[data-wt="g"]');
-  await p.click('[data-sv="2"]'); await p.waitForTimeout(150); L = await lines(); ok(L[0][0] === '1814 g pork shoulder' && L[1][0] === '2 cups Mexican Coke' && L[4][0] === '240 g flour', '2x: ' + L.slice(0, 5).map(x => x[0]).join(' / '));
-  ok(/Cook times, pan sizes/.test(await p.textContent('.svcard')), 'the scaling warning stays');
+  await fold(p, '[data-wt="oz"]'); await p.click('[data-wt="oz"]'); await p.waitForTimeout(150); ok((await lines())[0][0] === '32 oz (2 lb) pork shoulder', 'ounces'); await fold(p, '[data-wt="g"]'); await p.click('[data-wt="g"]');
+  await fold(p, '[data-sv="2"]'); await p.click('[data-sv="2"]'); await p.waitForTimeout(150); L = await lines(); ok(L[0][0] === '1814 g pork shoulder' && L[1][0] === '2 cups Mexican Coke' && L[4][0] === '240 g flour', '2x: ' + L.slice(0, 5).map(x => x[0]).join(' / '));
+  ok(/Cook times, pan sizes/.test(await p.textContent('.svnotes')), 'the scaling warning stays');
   const steps = await p.$$eval('#sec-steps .stxt > p', a => a.map(x => x.textContent)); ok(/1814 g pork shoulder/.test(steps[0]) && /2 cups Mexican Coke and cook at 325°F for 35 minutes in a 9 inch pan/.test(steps[1]), 'steps follow; heat, time and pan never change -> ' + steps[1]); ok(/about 400 g sugar with 1 cup water\s*as written/.test(steps[2]), 'an amount tied to nothing is marked -> ' + steps[2]);
   const pr = await p.evaluate(() => { const T = window.__t.b3, r = window.__t.Store.recipes.get('w1'); return T.YPrint.markup(r, T.printOpts(r, T.printPrefs())); }); ok(/1814 g pork shoulder \(4 lb\)/.test(pr) && /2 cups Mexican Coke \(weight unavailable\)/.test(pr) && /about 400 g sugar \(2 cups\)/.test(pr), 'print matches the page, with the recipe\'s own amounts beside it');
   await p.click('.cta-bar [data-act="tolist"]'); await p.waitForTimeout(400); const tl = await p.$$eval('.tltext', a => a.map(x => x.textContent)); ok(tl[0] === '1814 g pork shoulder (4 lb)' && tl[1] === '2 cups Mexican Coke (weight unavailable)', 'the list matches -> ' + tl.slice(0, 2).join(' / ')); await p.click('[data-act="tladd"]'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => window.__t.Store.settings.grocery.some(x => /pork/i.test(x.name) && /1814 g/.test(x.detail))), 'saved on the list as pork, with both amounts');
   await p.click('.cta-bar [data-act="cookstart"]'); await p.waitForTimeout(400); await p.click('.cm-foot .primary'); await p.waitForTimeout(300); const cm = await p.textContent('#view'); ok(/1814 g pork shoulder/.test(cm) && /Original: 2 lb/.test(cm) && /Weight/.test(cm), 'cooking mode shows weights and the original'); await p.click('[data-act="cookleave"]'); await p.waitForTimeout(400);
-  await open(); await p.waitForTimeout(200); await units('us'); await units('metric'); await units('weight'); await units('asis'); if (await p.$('[data-sv="1"]:not(.on)')) await p.click('[data-sv="1"]'); await p.waitForTimeout(150); ok((await lines()).every((x, i) => x[0] === R.ingredients[i] && !x[1]), 'back to As written: every word of the recipe is the same');
+  await open(); await p.waitForTimeout(200); await units('us'); await units('metric'); await units('weight'); await units('asis'); await fold(p, '[data-sv="1"]'); if (await p.$('[data-sv="1"]:not(.on)')) await fold(p, '[data-sv="1"]'); await p.click('[data-sv="1"]'); await p.waitForTimeout(150); ok((await lines()).every((x, i) => x[0] === R.ingredients[i] && !x[1]), 'back to As written: every word of the recipe is the same');
   ok(await p.evaluate(() => { const r = window.__t.Store.recipes.get('w1'); return JSON.stringify([r.ingredients, r.steps, r.updatedAt]); }) === before, 'the saved recipe never changed'); await units('weight'); ok(await p.evaluate(() => { const s = window.__t.Store.settings; return s.units === 'weight' && s.weightUnit === 'g'; }), 'the choice is a setting, so it syncs');
   // tabs and the bar
   await p.click('.rtabs [data-jump="sec-steps"]'); await p.waitForTimeout(900); ok(await p.evaluate(() => document.querySelector('.rtabs .on').dataset.jump === 'sec-steps' && document.querySelector('#sec-steps h2').getBoundingClientRect().top >= document.querySelector('.rtabs').getBoundingClientRect().bottom - 1), 'Directions: lit, and its heading is not under the bar');

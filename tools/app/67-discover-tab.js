@@ -67,7 +67,7 @@ function dtListHTML(){
 }
 function discoverTabHTML(){
   const n = Object.keys(DISC.fsel).reduce((a, k) => a + DISC.fsel[k].length, 0), src = [['all', 'All sources'], ['mine', 'My sources'], ['trusted', 'Trusted sites'], ['youtube', 'YouTube creators']];
-  let h = rootHead('Discover', 'Well-rated recipes, matched to your cookbook') + '<div class="wrap">';
+  let h = rootHead('Discover', 'Well-rated recipes, matched to your Yums') + '<div class="wrap">';
   if (!canRead()) return h + '<div class="empty small"><h3>Open the app on your phone</h3><p>Discover looks for recipes online. It works in the YumYum app on your home screen.</p></div></div>';
   h += '<div class="bigsearch dtsearch">' + icon('search') + '<input id="dtq" type="search" enterkeyhint="search" maxlength="80" placeholder="Search recipes online" autocomplete="off" aria-label="Search recipes online"><button class="bs-ing dtf' + (n ? ' on' : '') + '" data-act="fyfilter" aria-label="Filters' + (n ? ', ' + n + ' on' : '') + '">' + icon('sliders') + (n || '') + '</button></div>'
     + '<div class="chips scroll-x hf" data-sx="dts">' + src.map(s => '<button class="chip' + (DT.src === s[0] ? ' on' : '') + '" data-act="dtsrc" data-k="' + s[0] + '" aria-pressed="' + (DT.src === s[0]) + '">' + s[1] + '</button>').join('') + '</div>'

@@ -4,7 +4,7 @@
 // node tests/step-amounts.playwright.js [scratch dir]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { setup, rec } = require('./lib/devices');
+const { setup, rec, fold } = require('./lib/devices');
 const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-steps-'));
 const env = setup({ sp: SP });
 let fails = 0, n = 0;
@@ -35,7 +35,7 @@ const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: ST
     let s = await steps();
     ok(s.join('|') === STEPS.join('|') && !(await p.$('#sec-steps .qtag')) && !(await p.$('.qnote')), tag + ' 1×, as written: the steps are the recipe\'s own, nothing marked');
 
-    await tap('[data-act="svset"][data-sv="2"]');
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await tap('[data-act="svset"][data-sv="2"]');
     s = await steps();
     ok(s[0] === 'Heat 2 tbsp olive oil in a 12-inch skillet for 2 minutes.', tag + ' 2×: the oil in a step doubles; the pan size and time stay -> ' + s[0]);
     ok(s[1] === 'Add 4 cups of the chicken broth and 1/8 tsp cayenne.', tag + ' 2×: broth and a 1/16 tsp amount double -> ' + s[1]);
@@ -47,21 +47,21 @@ const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: ST
     ok(await p.evaluate(() => window.__t.Store.recipes.get('rs').steps[1]) === STEPS[1], tag + ' the saved steps are unchanged');
 
     // halved: small amounts don't round up
-    await tap('[data-act="svset"][data-sv="0.5"]');
+    await fold(p, '[data-act="svset"][data-sv="0.5"]'); await tap('[data-act="svset"][data-sv="0.5"]');
     s = await steps();
     ok(s[1] === 'Add 1 cup of the chicken broth and 1/32 tsp cayenne.' && s[2].indexOf('Beat 1 egg,') === 0, tag + ' ½×: 1/16 tsp becomes 1/32 tsp, 2 eggs become 1 egg -> ' + s[1] + ' | ' + s[2]);
 
     // Units: Metric at 1×: the broth converts; water (not an ingredient) is tagged; temperatures convert, safe minimum up
-    await tap('[data-act="svset"][data-sv="1"]');
-    await tap('[data-act="svunits"][data-units="metric"]');
+    await fold(p, '[data-act="svset"][data-sv="1"]'); await tap('[data-act="svset"][data-sv="1"]');
+    await fold(p, '[data-act="svunits"][data-units="metric"]'); await tap('[data-act="svunits"][data-units="metric"]');
     s = await steps();
     ok(s[1] === 'Add 480 ml of the chicken broth and 1/16 tsp cayenne.', tag + ' Metric: the broth in a step in ml -> ' + s[1]);
     ok(s[3] === 'Stir in 1 (15 oz) can black beans and 1 cup wateras written.', tag + ' Metric: a cup of water it can\'t place stays, tagged -> ' + s[3]);
     ok(s[4] === 'Bake at 175°C (350°F) for 20 minutes, until it reaches 74°C (165°F).', tag + ' Metric: temperatures with the recipe\'s own in brackets -> ' + s[4]);
-    await tap('[data-act="svunits"][data-units="asis"]');
+    await fold(p, '[data-act="svunits"][data-units="asis"]'); await tap('[data-act="svunits"][data-units="asis"]');
 
     // cooking mode at 2×: the step text and Before you start agree with the recipe page
-    await tap('[data-act="svset"][data-sv="2"]');
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await tap('[data-act="svset"][data-sv="2"]');
     await go({ name: 'recipe', id: 'rs' });
     await tap('.startcook', 800);
     if (await p.$('.cm-prep')) await tap('.cm-foot .btn.primary', 600);
@@ -92,18 +92,18 @@ const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: ST
     await p.evaluate(r => { window.__t.putRecipe(r); window.__t.putSettings({ name: 'Dave', units: 'asis' }); }, R2);
     await p.evaluate(() => window.__t.go({ name: 'recipe', id: 'rs2' })); await p.waitForTimeout(600);
     const steps2 = () => p.$$eval('#sec-steps .steps li.step .stxt > p', a => a.map(e => e.textContent));
-    await p.click('[data-act="svset"][data-sv="2"]'); await p.waitForTimeout(400);
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await p.click('[data-act="svset"][data-sv="2"]'); await p.waitForTimeout(400);
     let s = await steps2();
     ok(s[0] === 'Stir in 2 tbsp almond butteras written.', '2.9.2 2×: almond butter isn\'t the recipe\'s butter: stays, tagged -> ' + s[0]);
     ok(s[1] === 'Add 2 cups flour (250 g) and mix.', '2.9.2 2×: cups and their grams double together -> ' + s[1]);
-    await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(400);
+    await fold(p, '[data-act="svset"][data-sv="0.5"]'); await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(400);
     s = await steps2();
     ok(s[2] === 'Add 1/64 tsp cayenne.', '2.9.2 ½×: 1/32 tsp halves to 1/64 tsp, exactly -> ' + s[2]);
-    await p.click('[data-act="svset"][data-sv="1"]'); await p.waitForTimeout(300);
-    await p.click('[data-act="svunits"][data-units="us"]'); await p.waitForTimeout(400);
+    await fold(p, '[data-act="svset"][data-sv="1"]'); await p.click('[data-act="svset"][data-sv="1"]'); await p.waitForTimeout(300);
+    await fold(p, '[data-act="svunits"][data-units="us"]'); await p.click('[data-act="svunits"][data-units="us"]'); await p.waitForTimeout(400);
     s = await steps2();
     ok(s[3] === 'Freeze at -1°F (-18°C) or below.', '2.9.2 US: -18°C is -1°F (it showed -65°F) -> ' + s[3]);
-    await p.click('[data-act="svunits"][data-units="metric"]'); await p.waitForTimeout(400);
+    await fold(p, '[data-act="svunits"][data-units="metric"]'); await p.click('[data-act="svunits"][data-units="metric"]'); await p.waitForTimeout(400);
     s = await steps2();
     ok(s[1] === 'Add 125 g flour and mix.', '2.9.2 Metric: the recipe\'s own 125 g, one figure -> ' + s[1]);
     ok(s[4] === 'Sous vide at 135°Fas written for 2 hours.', '2.9.2 Metric: a temperature with no clear purpose stays, tagged -> ' + s[4]);
@@ -123,20 +123,20 @@ const R = rec('rs', 'Bean Muffins', { servings: '4', ingredients: ING, steps: ST
     await p.evaluate(() => window.__t.go({ name: 'recipe', id: 'rs3' })); await p.waitForTimeout(600);
     const ings = () => p.$$eval('#sec-ing ul.ing li label > span', a => a.map(e => e.textContent));
     const steps3 = () => p.$$eval('#sec-steps .steps li.step .stxt > p', a => a.map(e => e.textContent));
-    await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(400);
+    await fold(p, '[data-act="svset"][data-sv="0.5"]'); await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(400);
     let g = await ings();
     ok(g[0] === '1/256 tsp saffronOriginal: 1/128 tsp saffron', '2.9.3 ½×: 1/128 tsp halves to exactly 1/256 tsp (2.9.2: about 1/128) -> ' + g[0]);
     ok(/^1\/256 tsp smoked saltAs written Too small to measure at this size\. Use a tiny pinch, less than this$/.test(g[1]), '2.9.3 ½×: 1/256 tsp can\'t halve truly: kept, with the warning -> ' + g[1]);
     ok(/^½ cup flour plus 2 tbsp cornstarchAs written It has more than one amount, so it isn't changed\. Use ½× each$/.test(g[2]), '2.9.3 ½×: flour plus cornstarch kept, with the factor to use -> ' + g[2]);
     ok(g[3] === '1/4 cup butterOriginal: 1/2 cup butter', '2.9.3 ½×: an ordinary line still scales -> ' + g[3]);
-    await p.click('[data-act="svset"][data-sv="2"]'); await p.waitForTimeout(400);
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await p.click('[data-act="svset"][data-sv="2"]'); await p.waitForTimeout(400);
     g = await ings(); let s = await steps3();
     ok(/Use 2× each$/.test(g[2]), '2.9.3 2×: the factor follows the servings -> ' + g[2]);
     ok(s[0] === 'Add 2 cups butter beansas written and stir.', '2.9.3 2×: butter beans aren\'t the recipe\'s butter: stays, tagged -> ' + s[0]);
     ok(s[1] === 'Melt 4 tbsp butter in a pan.', '2.9.3 2×: the recipe\'s own butter still doubles -> ' + s[1]);
     const pr = await p.evaluate(() => { const t = window.__t.b3, r = window.__t.Store.recipes.get('rs3'); const o = t.printOpts(r, t.printPrefs()); return r.ingredients.map(x => o.amount(x, o.scale)); });
     ok(pr[2] === '½ cup flour plus 2 tbsp cornstarch (as written)' && pr[1] === '1/128 tsp smoked salt' && pr[3] === '1 cup butter', '2.9.3 print at 2×: the kept line is marked on paper too -> ' + JSON.stringify(pr));
-    await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(300);
+    await fold(p, '[data-act="svset"][data-sv="0.5"]'); await p.click('[data-act="svset"][data-sv="0.5"]'); await p.waitForTimeout(300);
     const pr2 = await p.evaluate(() => { const t = window.__t.b3, r = window.__t.Store.recipes.get('rs3'); const o = t.printOpts(r, t.printPrefs()); return r.ingredients.map(x => o.amount(x, o.scale)); });
     ok(pr2[0] === '1/256 tsp saffron' && pr2[1] === '1/256 tsp smoked salt (as written)', '2.9.3 print at ½×: exact 1/256, and the too-small line marked -> ' + JSON.stringify(pr2));
     await p.screenshot({ path: SP + '/tiny-multi-half.png', fullPage: false });

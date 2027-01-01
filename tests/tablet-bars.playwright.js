@@ -46,7 +46,7 @@ const LONG = rec('r1', 'Holiday Roast Turkey', { ingredients: Array.from({ lengt
     ok(ss.length === 2 && ss.every(x => x >= 44), tag + ' M2: My Yums and New ideas are 44 px tall -> ' + ss.join(', '));
     // M3: the end of a recipe, above its bottom bar
     await go({ name: 'recipe', id: 'r1' }, 900);
-    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(300);
+    await p.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); const l = document.querySelector('[data-sy]'); if (l) l.scrollTop = l.scrollHeight; }); await p.waitForTimeout(300); // 3.1: in two columns the ingredients scroll by themselves
     const bar = await box('.cta-bar');
     const last = await p.evaluate(() => { let low = 0; document.querySelectorAll('#view *').forEach(e => { if (e.children.length || e.closest('.cta-bar')) return; const r = e.getBoundingClientRect(); if (r.height && r.width && r.bottom > low) low = r.bottom; }); return low; });
     ok(bar && last <= bar.top + 1, tag + ' M3: the recipe\'s last line ends above its bottom bar -> ' + Math.round(last) + ' vs bar at ' + (bar && Math.round(bar.top)));

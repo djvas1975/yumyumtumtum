@@ -338,7 +338,7 @@ function gestures(on, el){
 function zoomTo(z, px, py){ const R = RD, el = $('.rd-scroll'); if (!R || !el) return; const b = el.getBoundingClientRect(); px = (px == null ? b.width / 2 : px - b.left); py = (py == null ? b.height / 2 : py - b.top); R.zc = {x:(el.scrollLeft + px) / el.scrollWidth, y:(el.scrollTop + py) / el.scrollHeight, px:px, py:py}; R.z = Math.max(1, Math.min(6, z)); readerDraw(); }
 function readerKey(e){ if (!RD || !$('#sheet').hidden || /^(?:INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? -1 : 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? 1 : -1); } else if (e.key === 'Escape') back(); }
 document.addEventListener('keydown', readerKey);
-let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
+let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; const z = ROOM.w + 'x' + ROOM.h; if (ROOM.kb || z === RD.size) return; RD.size = z; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
 async function leaveTo(u){ let h = ''; try { h = new URL(u).hostname; } catch (e) { return; } if (await confirmBox({title:'Open a web page?', msg:'This link in the book goes to ' + h + '.', ok:'Open it', danger:false})) window.open(u, '_blank', 'noopener,noreferrer'); }
 
 /* contents, bookmarks, look, search */

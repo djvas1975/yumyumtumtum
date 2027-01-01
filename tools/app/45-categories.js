@@ -16,9 +16,9 @@ function catRowHTML(all){
   return '<div class="row scroll-x" data-sx="cats">' + CATS.map(c => {
     const items = all.filter(r => catsOf(r).indexOf(c[0]) >= 0);
     const pic = items.find(r => photoSrc(r));
-    return '<button class="cuis' + (items.length ? '' : ' none') + '" data-catgo="' + c[0] + '" aria-label="' + esc(c[1]) + ', ' + plural(items.length, 'recipe') + '">'
+    return '<button class="cuis' + (items.length ? '' : ' none') + '" data-catgo="' + c[0] + '" aria-label="' + esc(c[1]) + ', ' + plural(items.length, 'Yum') + '">'
       + artHTML({a:c[3], b:c[4], g:c[2]}) + (pic ? imgHTML(pic) : '')
-      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(c[1]) + '</b><small>' + (items.length ? plural(items.length, 'recipe') : 'Find some') + '</small></span></button>';
+      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(c[1]) + '</b><small>' + (items.length ? plural(items.length, 'Yum') : 'Find some') + '</small></span></button>';
   }).join('') + '</div>';
 }
 V.cat = (rt) => {
@@ -26,11 +26,11 @@ V.cat = (rt) => {
   const low = c[1].toLowerCase();
   const mine = sorted(list().filter(r => catsOf(r).indexOf(c[0]) >= 0), 'new');
   const ms = rt.mshown || 12;
-  let h = backBar('<div class="ph-t"><h1 class="title sm">' + esc(c[1]) + '</h1><p class="ph-sub">Your recipes and new ones picked for you</p></div>') + '<div class="wrap">'
+  let h = backBar('<div class="ph-t"><h1 class="title sm">' + esc(c[1]) + '</h1><p class="ph-sub">Your Yums and new ideas picked for you</p></div>') + '<div class="wrap">'
     + '<button class="kitcard" data-cookcat="' + c[0] + '"><span class="kc-ic">' + icon('pot') + '</span><span class="kc-t"><b>What can I make?</b><small>' + esc(cap1(low)) + ' you can cook with what\'s in your kitchen</small></span>' + icon('back', 'flip') + '</button>'
     + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(low) + '</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
     + (mine.length ? '<div class="grid">' + mine.slice(0, ms).map(r => card(r)).join('') + '</div>' + (mine.length > ms ? '<div class="morebar"><button class="btn ghost" data-act="catmore">Show more</button></div>' : '')
-      : '<p class="dhint">None of your saved recipes are ' + esc(low) + ' yet. Save some from the ideas below.</p>')
+      : '<p class="dhint">None of your Yums are ' + esc(low) + ' yet. Save some from the ideas below.</p>')
     + '</section>';
   if (canRead()) h += '<section class="sec"><div class="sec-h"><h2>New ideas for you</h2></div><div id="catfeed">' + catFeedHTML(rt) + '</div></section>';
   return h + '</div>';

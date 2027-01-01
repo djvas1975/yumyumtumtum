@@ -28,7 +28,8 @@ function setup(opts) {
   const SP = opts.sp || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-dev-'));
   const dirs = { new: path.join(SP, 'new'), old: path.join(SP, 'old') };
   fs.mkdirSync(dirs.new, { recursive: true });
-  fs.writeFileSync(path.join(dirs.new, 'index.html'), testCopy(fs.readFileSync(path.join(R, 'index.html'), 'utf8'), HOOK_NEW, true));
+  // YYT_INDEX=<another build's index.html>: run the same checks on it (3.1: every check for a fix has to fail on the released build first)
+  fs.writeFileSync(path.join(dirs.new, 'index.html'), testCopy(fs.readFileSync(process.env.YYT_INDEX || path.join(R, 'index.html'), 'utf8'), HOOK_NEW, true));
   if (opts.prev) { // the build live on main before Batch 2 (2.7.1, commit 616b986): mixed-version and rollback checks
     dirs.prev = path.join(SP, 'prev'); fs.mkdirSync(dirs.prev, { recursive: true });
     const PREV = cp.execFileSync('git', ['-C', R, 'show', '616b986:index.html'], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -96,4 +97,9 @@ function setup(opts) {
 function rec(id, title, extra) {
   return Object.assign({ id, title, url: '', platform: 'none', source: '', meal: ['Dinner'], tags: [], collections: [], ingredients: ['1 cup ' + id], steps: ['Cook ' + id + '.'], srcNotes: [], equipment: [], notes: '', rating: 0, fav: false, madeCount: 0, sample: false, createdAt: new Date().toISOString() }, extra || {});
 }
-module.exports = { setup, rec, testCopy, loadBackup };
+// 3.1: Serves and Units are two buttons on a recipe. Opens the one that holds this control, if it isn't open yet.
+async function fold(p, sel) {
+  if (await p.$(sel)) return;
+  await p.click('.svfold[data-k="' + (/units|wt/.test(sel) ? 'units' : 'sv') + '"]'); await p.waitForSelector(sel, { timeout: 5000 });
+}
+module.exports = { setup, rec, testCopy, loadBackup, fold };

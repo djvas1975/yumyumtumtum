@@ -38,7 +38,7 @@ async function libLoad(){
 
 /* the shelf */
 const BOOK_SORTS = [['open', 'Recently opened'], ['add', 'Newest'], ['t', 'Title'], ['a', 'Author']];
-const bookSeg = on => '<div class="seg2 rbseg" role="tablist" aria-label="Recipes or books"><button role="tab" aria-selected="' + (on === 'yums') + '"' + (on === 'yums' ? ' class="on"' : '') + ' data-act="segyums">Recipes</button><button role="tab" aria-selected="' + (on === 'books') + '"' + (on === 'books' ? ' class="on"' : '') + ' data-act="segbooks">Books</button></div>';
+const bookSeg = on => '<div class="seg2 rbseg" role="tablist" aria-label="Yums or books"><button role="tab" aria-selected="' + (on === 'yums') + '"' + (on === 'yums' ? ' class="on"' : '') + ' data-act="segyums">Yums</button><button role="tab" aria-selected="' + (on === 'books') + '"' + (on === 'books' ? ' class="on"' : '') + ' data-act="segbooks">Books</button></div>';
 const pct = p => Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
 function bookCover(b, cls){
   const u = LIB.covers.get(b.id);
@@ -179,7 +179,7 @@ function bookEdit(id){
 async function bookRemove(id){
   const b = bookOf(id); closeSheet(); if (!b) return;
   const rs = list().filter(r => r.book && r.book.id === id).length;
-  if (!await confirmBox({title:'Remove “' + b.t + '”?', msg:'It comes off your shelf on all your devices, with its bookmarks and your place in it.' + (b.od ? ' The file in your OneDrive isn\'t touched.' : bookHere(b) ? ' YumYum\'s copy on this device is deleted.' : '') + (rs ? ' The ' + plural(rs, 'recipe') + ' you saved from it stay' + (rs === 1 ? 's.' : '.') : ''), ok:'Remove'})) return;
+  if (!await confirmBox({title:'Remove “' + b.t + '”?', msg:'It comes off your shelf on all your devices, with its bookmarks and your place in it.' + (b.od ? ' The file in your OneDrive isn\'t touched.' : bookHere(b) ? ' YumYum\'s copy on this device is deleted.' : '') + (rs ? ' The ' + plural(rs, 'Yum') + ' you saved from it stay' + (rs === 1 ? 's.' : '.') : ''), ok:'Remove'})) return;
   const s = {['bk:' + id]:{gone:Date.now()}}; if (bookPos(id)) s['bp:' + id] = {gone:Date.now(), p:0, s:0, f:0}; bookMarks(id).forEach(m => { s['bm:' + id + ':' + m.id] = {gone:Date.now()}; });
   putSettings(s); await bookDrop(id, true); toast('Removed');
 }

@@ -7,6 +7,7 @@
 // the events part).
 const SCALE = {}; // recipe id -> factor (1 = as written)
 const B3_ACTS = {};
+let SVFOLD = {id: '', k: ''}, KHOPEN = ''; // 3.1: which of a recipe's folded parts is open (this visit only)
 const SV_CHIPS = [[0.5, '½×'], [1, '1×'], [1.5, '1½×'], [2, '2×']];
 function unitsSys(){ const u = Store.settings && Store.settings.units; return u === 'us' || u === 'metric' || u === 'weight' ? u : ''; } // 2.9.3 and older show 'weight' as written
 function weightUnit(){ return Store.settings && Store.settings.weightUnit === 'oz' ? 'oz' : 'g'; }
@@ -89,15 +90,34 @@ function svHTML(r){
   const whole = base && Math.abs(shown - Math.round(shown)) < 0.01;
   const line = base ? (f === 1 ? 'Makes ' + plural(base, 'serving') : 'Recipe makes ' + svFmt(base) + ' · showing ' + svFmt(shown)) : (f === 1 ? 'As written' : 'Showing ' + svFmt(f) + '× the recipe');
   const pick = (act, attr, list, on, label) => '<div class="seg2" role="radiogroup" aria-label="' + label + '">' + list.map(u => '<button role="radio" aria-checked="' + (on === u[0]) + '"' + (on === u[0] ? ' class="on"' : '') + ' data-act="' + act + '" ' + attr + '="' + (u[0] || 'asis') + '">' + u[1] + '</button>').join('') + '</div>';
-  let h = '<div class="svcard"><div class="svr"><span class="lbl2">Scale</span><div class="svchips">' + SV_CHIPS.map(c => '<button class="chip' + (Math.abs(f - c[0]) < 0.001 ? ' on' : '') + '" data-act="svset" data-sv="' + c[0] + '" aria-pressed="' + (Math.abs(f - c[0]) < 0.001) + '">' + c[1] + '</button>').join('') + '</div></div>';
-  if (base || f !== 1) h += '<div class="svr svrow"><span class="lbl2">Serves</span><div class="svt"><b>' + esc(line) + '</b></div>'
-    + (base ? '<button class="iconbtn" data-act="svstep" data-svd="-1" aria-label="Fewer servings"' + (whole && Math.round(shown) <= 1 ? ' disabled' : '') + '>' + icon('minus') + '</button><b class="svn" aria-live="polite">' + esc(svFmt(shown)) + '</b><button class="iconbtn" data-act="svstep" data-svd="1" aria-label="More servings"' + (shown >= 99 ? ' disabled' : '') + '>' + icon('plus') + '</button>' : '') + '</div>';
-  h += '<div class="svr"><span class="lbl2">Units</span>' + pick('svunits', 'data-units', [['', 'As written'], ['us', 'US'], ['metric', 'Metric'], ['weight', 'Weight']], sys, 'Units') + '</div>';
-  if (sys === 'weight') h += '<div class="svr"><span class="lbl2">Weight</span>' + pick('svwt', 'data-wt', [['g', 'Grams'], ['oz', 'Ounces']], weightUnit(), 'Weight in') + '</div>';
-  if (f !== 1) h += '<p class="svnote">' + icon('alert') + '<span>Cook times, pan sizes and pressure-cooker times don\'t scale. Check your pan, or the maker\'s manual for fill limits.</span></p>';
-  if (sys === 'weight') h += '<p class="svnote soft">' + icon('alert') + '<span>Ounces here are weight, not fluid ounces. A cup only turns into a weight when there\'s a published weight for that food, so some lines stay as written.</span></p>';
-  else if (sys && f === 1) h += '<p class="svnote soft">' + icon('alert') + '<span>Changed with standard kitchen measures. Cans, packages and pan sizes stay as written, and temperatures keep the recipe\'s own in brackets.</span></p>';
-  return h + '</div>';
+  // 3.1: two buttons (Serves, Units) that open their own controls; what has to be known stays below them, always in view
+  const open = SVFOLD.id === r.id ? SVFOLD.k : '', uName = {us: 'US', metric: 'Metric', weight: 'Weight'}[sys] || 'As written';
+  const fold = (k, label, val, on) => '<button class="svfold' + (on ? ' on' : '') + (open === k ? ' open' : '') + '" data-act="svfold" data-k="' + k + '" aria-expanded="' + (open === k) + '"' + (open === k ? ' aria-controls="svcard"' : '') + '><span>' + label + '</span><b>' + esc(val) + '</b>' + icon('back', 'down') + '</button>';
+  let h = '<div class="svbar">' + (base ? fold('sv', 'Serves', svFmt(shown), f !== 1) : fold('sv', 'Scale', svFmt(f) + '×', f !== 1)) + fold('units', 'Units', uName, !!sys) + '</div>';
+  if (open === 'sv') {
+    h += '<div class="svcard" id="svcard"><div class="svr"><span class="lbl2">Scale</span><div class="svchips">' + SV_CHIPS.map(c => '<button class="chip' + (Math.abs(f - c[0]) < 0.001 ? ' on' : '') + '" data-act="svset" data-sv="' + c[0] + '" aria-pressed="' + (Math.abs(f - c[0]) < 0.001) + '">' + c[1] + '</button>').join('') + '</div></div>';
+    if (base || f !== 1) h += '<div class="svr svrow"><span class="lbl2">Serves</span><div class="svt"><b>' + esc(line) + '</b></div>'
+      + (base ? '<button class="iconbtn" data-act="svstep" data-svd="-1" aria-label="Fewer servings"' + (whole && Math.round(shown) <= 1 ? ' disabled' : '') + '>' + icon('minus') + '</button><b class="svn" aria-live="polite">' + esc(svFmt(shown)) + '</b><button class="iconbtn" data-act="svstep" data-svd="1" aria-label="More servings"' + (shown >= 99 ? ' disabled' : '') + '>' + icon('plus') + '</button>' : '') + '</div>';
+    h += '</div>';
+  } else if (open === 'units') {
+    h += '<div class="svcard" id="svcard"><div class="svr"><span class="lbl2">Units</span>' + pick('svunits', 'data-units', [['', 'As written'], ['us', 'US'], ['metric', 'Metric'], ['weight', 'Weight']], sys, 'Units') + '</div>';
+    if (sys === 'weight') h += '<div class="svr"><span class="lbl2">Weight</span>' + pick('svwt', 'data-wt', [['g', 'Grams'], ['oz', 'Ounces']], weightUnit(), 'Weight in') + '</div>';
+    h += '</div>';
+  }
+  let n = '';
+  if (f !== 1) n += '<div class="svnote">' + icon('alert') + '<span>Cook times, pan sizes and pressure-cooker times don\'t scale. Check your pan, or the maker\'s manual for fill limits. <button class="linkbtn sm svorig" data-act="svorig">Show original</button></span></div>';
+  if (sys === 'weight') n += '<p class="svnote soft">' + icon('alert') + '<span>Ounces here are weight, not fluid ounces. A cup only turns into a weight when there\'s a published weight for that food, so some lines stay as written.</span></p>';
+  else if (sys && f === 1) n += '<p class="svnote soft">' + icon('alert') + '<span>Changed with standard kitchen measures. Cans, packages and pan sizes stay as written, and temperatures keep the recipe\'s own in brackets.</span></p>';
+  return h + (n ? '<div class="svnotes">' + n + '</div>' : '');
+}
+// 3.1: what you have for it, in one line; what's missing, the spices and the swaps you can make open under it
+function khaveRow(r, m, SW){
+  if (!m || !m.need) return swapNowHTML(SW);
+  const open = KHOPEN === r.id, sw = SW.filter(x => x && x.now).length, sp = m.spices.length;
+  const txt = m.ready ? 'You have everything for this' : m.main ? 'You have all the main ingredients' : 'You have ' + m.have + ' of ' + m.need;
+  const tail = [m.ready || m.main ? '' : 'See what you need', m.main && !m.ready && sp ? 'See the ' + plural(sp, 'spice') : '', sw ? plural(sw, 'swap') + ' you can make' : ''].filter(Boolean).join(' · ');
+  if (!tail) return khaveHTML(m);
+  return '<button class="khrow' + (m.ready || m.main ? ' ok' : '') + '" data-act="khopen" aria-expanded="' + open + '">' + (m.ready || m.main ? icon('check') : '') + '<b>' + txt + '</b><span>' + esc(tail) + '</span>' + icon('back', 'down') + '</button>' + (open ? '<div class="khbody">' + khaveHTML(m) + swapNowHTML(SW) + '</div>' : '');
 }
 // the ingredient list's rows, as shown
 function ingRowsHTML(r, checked, SW){
@@ -107,7 +127,7 @@ function ingRowsHTML(r, checked, SW){
     const v = viewLine(x, f, sys);
     const sub = v.mark ? '<small class="orig"><span class="aswr">As written</span>' + esc(keptWhy(v, f)) + '</small>' : v.w ? (weightNote(v, f) ? '<small class="orig">' + esc(weightNote(v, f)) + '</small>' : '') : v.orig ? '<small class="orig">Original: ' + esc(v.orig) + '</small>' : '';
     return '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(v.text) + sub + '</span></label>'
-      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + 'Swap</button>' : '') + '</li>';
+      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + '<span class="vh">Swap</span></button>' : '') + '</li>';
   }).join('');
 }
 function svRedraw(){ const y = window.scrollY; refresh(); window.scrollTo(0, y); }
@@ -120,11 +140,16 @@ function svStep(id, d){
   SCALE[id] = n / base; if (Math.abs(SCALE[id] - 1) < 0.001) delete SCALE[id];
   svRedraw();
 }
+// a choice closes its controls, so the ingredients are back in view (− and +, and grams or ounces, keep them open)
+function svShut(k){ SVFOLD = {id: '', k: ''}; requestAnimationFrame(() => { const b = $('.svfold[data-k="' + k + '"]'); if (b) b.focus({preventScroll: true}); }); }
 Object.assign(B3_ACTS, {
+  svfold: t => { const id = cur().id, k = t.dataset.k; SVFOLD = SVFOLD.id === id && SVFOLD.k === k ? {id: '', k: ''} : {id: id, k: k}; svRedraw(); requestAnimationFrame(() => { const b = $('.svfold[data-k="' + k + '"]'); if (b) b.focus({preventScroll: true}); }); },
+  khopen: () => { KHOPEN = KHOPEN === cur().id ? '' : cur().id; svRedraw(); requestAnimationFrame(() => { const b = $('.khrow'); if (b) b.focus({preventScroll: true}); }); },
+  rpane: t => { recipePane(t.dataset.k); },
   svstep: t => svStep(cur().id, +t.dataset.svd),
-  svset: t => { const id = cur().id, f = +t.dataset.sv; if (f === 1) delete SCALE[id]; else SCALE[id] = f; svRedraw(); },
+  svset: t => { const id = cur().id, f = +t.dataset.sv; if (f === 1) delete SCALE[id]; else SCALE[id] = f; svShut('sv'); svRedraw(); },
   svorig: () => { delete SCALE[cur().id]; svRedraw(); },
-  svunits: t => { const u = ['us', 'metric', 'weight'].indexOf(t.dataset.units) >= 0 ? t.dataset.units : 'asis'; if ((Store.settings.units || 'asis') === u) return; const y = window.scrollY; putSettings({units: u}); window.scrollTo(0, y); },
+  svunits: t => { const u = ['us', 'metric', 'weight'].indexOf(t.dataset.units) >= 0 ? t.dataset.units : 'asis'; if (u !== 'weight') svShut('units'); if ((Store.settings.units || 'asis') === u) { svRedraw(); return; } const y = window.scrollY; putSettings({units: u}); window.scrollTo(0, y); },
   svwt: t => { const u = t.dataset.wt === 'oz' ? 'oz' : 'g'; if (weightUnit() === u) return; const y = window.scrollY; putSettings({weightUnit: u}); window.scrollTo(0, y); }
 });
 // a recipe that's no longer open (on the screen stack, or as its cooking session) goes back to its own servings

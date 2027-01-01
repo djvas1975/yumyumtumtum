@@ -3,6 +3,8 @@
 // [id, label, kind, pattern, family]
 // kind: p protein, v veggies and fruit, d dairy and eggs, c pasta rice and bread, s sauces and cans, h herbs and spices, b basics
 // A line is read by its longest matches, so "chicken broth" wins over "chicken" and "peanut butter" over "butter".
+const MAYBE_CHEESE = '(oaxacan?|chihuahua|nacho|(mexican|italian|fiesta|taco)( style)?( blend)?)';
+const CHEESE_ENDS = '(?= *($|[,;.()*]|(or|and|for|to|plus|divided|optional) ))'; // nothing else named after it ("shredded Mexican chicken")
 const FOODS = [
   // broths and soups
   ['chicken broth', 'Chicken broth', 's', 'chicken (broth|stock|bouillon( cubes?| powder)?|base)|caldo de pollo|knorr( chicken)?( bouillon)?|better than bouillon( chicken)?', 'broth'],
@@ -121,7 +123,12 @@ const FOODS = [
   ['goat cheese', 'Goat or blue cheese', 'd', '(crumbled )?(goat|blue) cheese|chevre|gorgonzola'],
   ['cotija', 'Cotija or queso fresco', 'd', '(crumbled )?(cotija( cheese)?|queso fresco|queso blanco)'],
   ['ricotta', 'Ricotta', 'd', '(whole milk )?ricotta( cheese)?|cottage cheese'],
-  ['cheese', 'Cheese', 'd', '((sharp|mild|white|extra sharp|shredded|sliced|grated|cubed|freshly shredded) )*((cheddar|monterey jack|pepper jack|colby( jack)?|provolone|gouda|gruyere|havarti|muenster|oaxaca|asadero|chihuahua|mexican( style)?( blend)?|mexican four|italian blend|fiesta blend|taco blend|velveeta|nacho)( cheese( blend| sauce| dip)?)?|(american|swiss|jack) cheese|cheese( blend| slices| sauce)?|queso( dip)?)', 'cheese'],
+  // 3.1: "Mexican", "nacho", "Oaxaca" and the blends are only cheese when the line says cheese, or when it can't be anything
+  // else ("2 cups shredded Mexican blend", "8 oz Oaxaca, grated"). "Mexican Coke" and "nacho chips" are not.
+  ['cheese', 'Cheese', 'd', '((sharp|mild|white|extra sharp|shredded|sliced|grated|cubed|freshly shredded) )*((cheddar|monterey jack|pepper jack|colby( jack)?|provolone|gouda|gruyere|havarti|muenster|asadero|velveeta)( cheese( blend| sauce| dip)?)?|' + MAYBE_CHEESE + '( (three|four|4|3))? cheese( blend| sauce| dip)?|(american|swiss|jack) cheese|cheese( blend| slices| sauce)?|queso( dip)?)'
+    + '|(finely |freshly |coarsely )?(shredded|grated) (reduced fat |low fat |part skim )?' + MAYBE_CHEESE + CHEESE_ENDS
+    + '|' + MAYBE_CHEESE + '(?=,? (finely |freshly |coarsely )?(shredded|grated))'
+    + '|(?<=(^ |(cups?|oz|ounces?|lbs?|pounds?|grams?|g|bags?|packages?|pkgs?|handfuls?|blocks?|balls?) (of )?))(oaxacan?|chihuahua|mexican( style)? blend)' + CHEESE_ENDS, 'cheese'],
   ['eggs', 'Eggs', 'd', '(large |medium |hard boiled |beaten )?eggs?( yolks?| whites?)?|egg (yolks?|whites?|wash)'],
   ['butter', 'Butter', 'b', '(unsalted |salted |melted |softened |cold |cubed )?butter|margarine|ghee'],
   // meat, fish, and beans

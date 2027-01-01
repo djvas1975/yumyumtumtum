@@ -13,7 +13,7 @@
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.10', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.1.0.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -178,7 +178,7 @@ function syncNotes(m){
     if (x.kind === 'field') { if (x.field) syncLog('Edited on two devices: ' + t(x) + ' (' + fieldName(x.field) + '). The newer one is showing; the other waits in Review.'); return; }
     if (x.kind === 'mass') {
       const ids = (rv.mass ? rv.mass.ids : []).concat(x.ids).filter((v, i, a) => a.indexOf(v) === i);
-      rv.mass = {kind:'mass', ids:ids, at:Date.now()}; syncLog(plural(x.ids.length, 'recipe') + ' were deleted on your other device at once. Nothing was deleted here yet: it waits in Review.'); return;
+      rv.mass = {kind:'mass', ids:ids, at:Date.now()}; syncLog(plural(x.ids.length, 'Yum') + ' were deleted on your other device at once. Nothing was deleted here yet: it waits in Review.'); return;
     }
     const k = x.kind + ':' + (x.where || '') + ':' + x.id; seen.add(k);
     if (!rv[k]) {
@@ -196,7 +196,7 @@ function syncNotes(m){
     else if (x.col) syncLog('A collection was renamed on two devices. Kept “' + x.kept + '”.');
     else if (x.field) syncLog('Edited on two devices: ' + t(x) + ' (' + fieldName(x.field) + '). Kept ' + JSON.stringify(x.kept === undefined ? '' : x.kept).slice(0, 60) + ' over ' + JSON.stringify(x.other === undefined ? '' : x.other).slice(0, 60) + '.');
   });
-  if (m.deleted.length) syncLog(plural(m.deleted.length, 'recipe') + ' deleted on your other device ' + (m.deleted.length === 1 ? 'was' : 'were') + ' removed here.');
+  if (m.deleted.length) syncLog(plural(m.deleted.length, 'Yum') + ' deleted on your other device ' + (m.deleted.length === 1 ? 'was' : 'were') + ' removed here.');
   saveSY();
 }
 const FIELD_NAMES = {title:'name', ingredients:'ingredients', steps:'directions', notes:'notes', srcNotes:'tips', description:'description', servings:'servings', time:'total time', totalTime:'total time', prepTime:'prep time', cookTime:'cook time', url:'link', source:'source', equipment:'cookware', yieldText:'makes', madeCount:'times made', rating:'rating', fav:'favorite'};
@@ -346,7 +346,7 @@ async function syncRounds(manual, bg){
       knownForget(cloud);
     } else if (!cloud && (SY.lastWid || SY.base)) {
       lost = true; base = null;
-      syncLog('The cloud copy was missing. This device\'s recipes are being sent up again.');
+      syncLog('The cloud copy was missing. This device\'s Yums are being sent up again.');
       SY.lastWid = ''; SY.known = [];
     }
     // 2. written by the old app? then hold until every device is updated (or the person already moved)
@@ -397,8 +397,8 @@ async function syncRounds(manual, bg){
     const sc = YSync.shrinkCheck(o.recipes.map(r => String(r.id)), cloudIds(cloud), localGone);
     if (sc.block && !sc.unexplained.every(id => (SY.allowShrink || []).includes(id))) {
       SY.rv.shrink = {kind:'shrink', ids:sc.unexplained, at:Date.now()};
-      syncLog('Nothing was sent: ' + plural(sc.unexplained.length, 'recipe') + ' in the cloud would have been dropped. It waits in Review.');
-      throw Object.assign(new Error('Nothing was sent. ' + plural(sc.unexplained.length, 'recipe') + ' would have been dropped from the cloud. See Review.'), {shrink:true});
+      syncLog('Nothing was sent: ' + plural(sc.unexplained.length, 'Yum') + ' in the cloud would have been dropped. It waits in Review.');
+      throw Object.assign(new Error('Nothing was sent. ' + plural(sc.unexplained.length, 'Yum') + ' would have been dropped from the cloud. See Review.'), {shrink:true});
     }
     delete SY.rv.shrink;
     // 7. send it over the copy it pulled
@@ -406,7 +406,7 @@ async function syncRounds(manual, bg){
     o.wid = wid; o.prev = (cloud && cloud.wid) || ''; o.chain = YSync.nextChain(cloud && cloud.chain, wid);
     if (legacy) o.mig = {at:now(), by:{dev:SY.dev, ver:APP_VER}};
     const body = JSON.stringify(o);
-    if (body.length > 3900000) throw new Error('Your recipes got too big to send in one piece. Tell Claude so it can be split up.');
+    if (body.length > 3900000) throw new Error('Your Yums got too big to send in one piece. Tell Claude so it can be split up.');
     const day = localDay(), sent = {wid:wid, o:o, rev:rev0, day:day};
     SY.sentWid = wid; saveSY(true);
     try { await IDB.put('meta', sent, 'syncSent'); } catch (e) {}
@@ -535,13 +535,13 @@ function syncPend(){ const o = {}; Object.keys(SY.rv || {}).forEach(k => { const
 async function syncSettled(){ for (let i = 0; i < 60 && CLOUD_BUSY; i++) await new Promise(r => setTimeout(r, 500)); return syncStatus(); }
 function syncReport(s){
   s = s || syncStatus();
-  if (s.k === 'ok') return 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') + '.';
+  if (s.k === 'ok') return 'Synced · ' + plural(CLOUD.lastCount, 'Yum') + (s.review ? ' · ' + s.review + ' to review' : '') + '.';
   if (s.k === 'hold') return 'Got the cloud\'s changes. Waiting for your other devices to update.';
   if (s.k === 'setup') return 'Waiting on the storage in Vercel.';
   if (s.k === 'fail') return 'Couldn\'t sync: ' + SY.err;
   if (s.k === 'busy') return 'Still syncing. Check Me › Sync & backup in a moment.';
   if (s.k === 'off') return 'Sync is off on this device.';
-  if (s.k === 'ask') return 'Not synced yet: ' + plural(s.onlyHere, 'recipe') + (s.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review.';
+  if (s.k === 'ask') return 'Not synced yet: ' + plural(s.onlyHere, 'Yum') + (s.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review.';
   const w = [];
   if (s.changes) w.push(plural(s.changes, 'change') + ' waiting to send');
   if (s.photosWaiting) w.push(plural(s.photosWaiting, 'photo') + ' waiting to send');
@@ -578,20 +578,20 @@ async function rvAnswer(kind, id, yes){
   } else if (kind === 'mass') {
     const ids = SY.rv.mass ? SY.rv.mass.ids.slice() : [];
     delete SY.rv.mass;
-    if (yes) { ids.forEach(x => { delete SY.held[x]; if (Store.recipes.get(x)) delRecipe(x); }); syncLog('Deleted ' + plural(ids.length, 'recipe') + ' here too.'); }
-    else { ids.forEach(x => { delete SY.held[x]; SY.keep[x] = 1; const rr = Store.recipes.get(x); if (rr) syncKept(rr); }); syncLog('Kept ' + plural(ids.length, 'recipe') + '. They\'re going back to the cloud.'); }
+    if (yes) { ids.forEach(x => { delete SY.held[x]; if (Store.recipes.get(x)) delRecipe(x); }); syncLog('Deleted ' + plural(ids.length, 'Yum') + ' here too.'); }
+    else { ids.forEach(x => { delete SY.held[x]; SY.keep[x] = 1; const rr = Store.recipes.get(x); if (rr) syncKept(rr); }); syncLog('Kept ' + plural(ids.length, 'Yum') + '. They\'re going back to the cloud.'); }
   } else if (kind === 'shrink') {
     const ids = SY.rv.shrink ? SY.rv.shrink.ids.slice() : [];
     if (yes) {
-      const ok = await confirmBox({title:'Remove them from the cloud?', msg:plural(ids.length, 'recipe') + ' in the cloud aren\'t on this device. Sending anyway removes them from the cloud and your other devices.', ok:'Send anyway'});
+      const ok = await confirmBox({title:'Remove them from the cloud?', msg:plural(ids.length, 'Yum') + ' in the cloud aren\'t on this device. Sending anyway removes them from the cloud and your other devices.', ok:'Send anyway'});
       if (!ok) return;
-      SY.allowShrink = ids; delete SY.rv.shrink; syncLog('Sending without ' + plural(ids.length, 'recipe') + ', as asked.');
+      SY.allowShrink = ids; delete SY.rv.shrink; syncLog('Sending without ' + plural(ids.length, 'Yum') + ', as asked.');
     } else {
       const from = (SY.base && SY.base.o && SY.base.o.recipes) || [];
       SYNC_APPLY = true;
       try { from.filter(x => ids.includes(String(x.id))).forEach(x => { const y = Object.assign({}, x); if (y.photoRef) y.photoRef = cleanRef(y.photoRef); Store.recipes.set(String(y.id), y); persist('recipes', y.id, y); delete SYNC.gone['r:' + y.id]; delete SY.gonev['r:' + y.id]; }); }
       finally { SYNC_APPLY = false; }
-      delete SY.rv.shrink; saveSync(); syncLog('Put ' + plural(ids.length, 'recipe') + ' back from the cloud copy.'); refresh();
+      delete SY.rv.shrink; saveSync(); syncLog('Put ' + plural(ids.length, 'Yum') + ' back from the cloud copy.'); refresh();
     }
   }
   saveSY(true); closeSheet(); redrawCloud(); refresh();
@@ -645,8 +645,8 @@ function rvItemsHTML(){
   recs.forEach(r => out.push(row(r.title || 'Untitled', 'Edited on two devices: ' + esc(Object.keys(r._y.alt).map(fieldName).join(', ')), '<button class="btn primary sm" data-act="rvopen" data-id="' + esc(r.id) + '">Review</button>')));
   Object.keys(SY.rv).forEach(k => {
     const x = SY.rv[k];
-    if (x.kind === 'mass') out.push(row(plural(x.ids.length, 'recipe') + ' deleted on your other device', 'Deleted there all at once, so nothing was deleted here yet: ' + esc(x.ids.map(id => (Store.recipes.get(id) || {}).title).filter(Boolean).slice(0, 4).join(', ')) + (x.ids.length > 4 ? '…' : ''), b('rvno', 'Keep them', 'mass', '', 'primary') + b('rvyes', 'Delete here too', 'mass', '', 'ghost')));
-    else if (x.kind === 'shrink') out.push(row('Not sent: ' + plural(x.ids.length, 'recipe') + ' would be dropped', 'They\'re in the cloud but not on this device, and weren\'t deleted here.', b('rvno', 'Put them back here', 'shrink', '', 'primary') + b('rvyes', 'Send anyway', 'shrink', '', 'ghost')));
+    if (x.kind === 'mass') out.push(row(plural(x.ids.length, 'Yum') + ' deleted on your other device', 'Deleted there all at once, so nothing was deleted here yet: ' + esc(x.ids.map(id => (Store.recipes.get(id) || {}).title).filter(Boolean).slice(0, 4).join(', ')) + (x.ids.length > 4 ? '…' : ''), b('rvno', 'Keep them', 'mass', '', 'primary') + b('rvyes', 'Delete here too', 'mass', '', 'ghost')));
+    else if (x.kind === 'shrink') out.push(row('Not sent: ' + plural(x.ids.length, 'Yum') + ' would be dropped', 'They\'re in the cloud but not on this device, and weren\'t deleted here.', b('rvno', 'Put them back here', 'shrink', '', 'primary') + b('rvyes', 'Send anyway', 'shrink', '', 'ghost')));
     else if (x.kind === 'only') out.push(row(x.title, 'Only on this device, but it was in the cloud before (maybe deleted on another device).', b('rvyes', 'Keep it', 'only', x.id, 'primary') + b('rvno', 'Remove it', 'only', x.id, 'ghost')));
     else if (x.kind === 'del' && x.where === 'there') out.push(row(x.title, 'Deleted on your other device, but it has changes from this device that the other one didn\'t have.', b('rvyes', 'Keep it', 'delthere', x.id, 'primary') + b('rvno', 'Delete it here too', 'delthere', x.id, 'ghost')));
     else if (x.kind === 'del' && x.where === 'here') out.push(row(x.title, 'Deleted here, but changed on your other device after that. It\'s back for now.', b('rvyes', 'Keep it', 'delhere', x.id, 'primary') + b('rvno', 'Delete it again', 'delhere', x.id, 'ghost')));

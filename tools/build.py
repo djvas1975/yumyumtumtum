@@ -30,7 +30,7 @@ def build_index():
     cut = src.index('<div id="app">')
     head, body = src[:cut], src[cut:]
     return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
-            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content\">\n"  # 3.1: Android's keyboard makes the page shorter instead of covering Yum it
             "<meta name=\"description\" content=\"Dave's recipe box: save recipes and cooking videos from anywhere.\">\n"
             "<link rel=\"manifest\" href=\"manifest.webmanifest\">\n"
             "<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"icons/icon-192.png\">\n"
@@ -62,8 +62,8 @@ def build_manifest():
         "scope": BASE or "./",
         "display": "standalone",
         "orientation": "any",  # 0.5a: the tablet can turn sideways (phones too, like any app)
-        "background_color": "#FAF7FB",
-        "theme_color": "#E0431F",
+        "background_color": "#0F0C0A",  # 3.1: the dark app's own color, so the phone's button bar and opening screen match it
+        "theme_color": "#0F0C0A",
         "categories": ["food", "lifestyle"],
         "icons": [
             {"src": pic("icons/icon-192.png"), "sizes": "192x192", "type": "image/png", "purpose": "any"},

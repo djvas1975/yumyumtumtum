@@ -318,7 +318,7 @@ function kitchenHTML(rt){
   if (p.items.length) {
     h += '<div class="sec-h ksec"><h2>In your kitchen <span class="muted">' + p.items.length + '</span></h2><button class="link" data-act="pclear">Clear all</button></div>'
       + '<div class="wrapchips">' + p.items.map(x => '<button class="chip on kchip" data-prm="' + esc(x.id) + '" aria-label="Take out ' + esc(x.name) + '">' + esc(x.name) + icon('x') + '</button>').join('') + '</div>';
-  } else h += '<p class="dhint kintro">Type what you have, or tap foods below. It checks your saved recipes and 40+ recipe sites for things you can make, with the ones you\'d probably like first.</p>';
+  } else h += '<p class="dhint kintro">Type what you have, or tap foods below. It checks your Yums and 40+ recipe sites for things you can make, with the ones you\'d probably like first.</p>';
   const open = !p.items.length || rt.quickOpen;
   h += '<details class="kquick" id="kquick"' + (open ? ' open' : '') + '><summary>' + (p.items.length ? 'Add more foods' : 'Tap what you have') + '</summary>'
     + QUICK_FOODS.map(g => '<p class="kgrp">' + esc(g[0]) + '</p><div class="wrapchips">' + g[1].map(id => '<button class="chip' + (has.has(id) ? ' on' : '') + '" data-pq="' + esc(id) + '" aria-pressed="' + has.has(id) + '">' + esc(LABEL[id]) + '</button>').join('') + '</div>').join('')
@@ -343,13 +343,13 @@ function cookResultsHTML(rt){
   const S1 = only ? S0.rows.filter(x => x.m.main) : S0.rows, W1 = only ? W0.filter(x => x.m.main) : W0;
   const nReady = S0.rows.filter(x => x.m.main).length + W0.filter(x => x.m.main).length;
   const shown = rt.shown || 12, wshown = rt.wshown || 12;
-  const what = cat ? catLabel(cat).toLowerCase() : 'recipes';
+  const what = cat ? catLabel(cat).toLowerCase() : 'recipes', mineSay = cat ? 'saved ' + what : 'Yums';
   let h = '<div class="chips"><button class="chip' + (only ? ' on' : '') + '" data-act="cookready" aria-pressed="' + only + '">' + icon('check') + 'Ready to cook only' + (nReady ? ' · ' + nReady : '') + '</button></div>';
   // your recipes
-  h += '<section class="sec"><div class="sec-h"><h2>Your ' + esc(what) + '</h2>' + (S1.length ? '<span class="muted">' + S1.length + '</span>' : '') + '</div>';
+  h += '<section class="sec"><div class="sec-h"><h2>Your ' + esc(cat ? what : 'Yums') + '</h2>' + (S1.length ? '<span class="muted">' + S1.length + '</span>' : '') + '</div>';
   if (S1.length) h += '<div class="grid">' + S1.slice(0, shown).map(kcardSaved).join('') + '</div>' + (S1.length > shown ? '<div class="morebar"><button class="btn ghost" data-act="cookmore">Show more</button></div>' : '');
-  else h += '<p class="dhint">' + (only && S0.rows.length ? 'None of your saved ' + esc(what) + ' are ready with just these. Turn off Ready to cook only to see the close ones.' : list().some(r => !r.sample) ? 'None of your saved ' + esc(what) + ' use these yet.' : 'Once you save recipes, the ones you can make show up here.') + '</p>';
-  if (S0.noList && !cat) h += '<p class="hint">' + plural(S0.noList, 'saved recipe') + (S0.noList === 1 ? ' doesn\'t' : ' don\'t') + ' have an ingredient list yet, so ' + (S0.noList === 1 ? 'it isn\'t' : 'they aren\'t') + ' checked. Open one and tap ⋯ then Fill in missing details.</p>';
+  else h += '<p class="dhint">' + (only && S0.rows.length ? 'None of your ' + esc(mineSay) + ' are ready with just these. Turn off Ready to cook only to see the close ones.' : list().some(r => !r.sample) ? 'None of your ' + esc(mineSay) + ' use these yet.' : 'Once you save recipes, the ones you can make show up here.') + '</p>';
+  if (S0.noList && !cat) h += '<p class="hint">' + plural(S0.noList, 'Yum') + (S0.noList === 1 ? ' doesn\'t' : ' don\'t') + ' have an ingredient list yet, so ' + (S0.noList === 1 ? 'it isn\'t' : 'they aren\'t') + ' checked. Open one and tap ⋯ then Fill in missing details.</p>';
   h += '</section>';
   // new recipes from the sites
   h += '<section class="sec"><div class="sec-h"><h2>New ' + esc(what) + ' to try</h2>' + (W1.length ? '<span class="muted">' + W1.length + '</span>' : '') + '</div>';
@@ -390,7 +390,7 @@ function kitchenCardHTML(){
   let sub = 'Tell it what\'s in your fridge and it finds recipes you can make';
   if (p.items.length) {
     const ready = list().filter(r => !r.sample && countItems(r.ingredients) >= 2 && kitchenMatch(r).main).length;
-    sub = ready ? plural(ready, 'saved recipe') + ' ready to cook with what you have' : 'See what you can make with your ' + plural(p.items.length, 'food');
+    sub = ready ? plural(ready, 'Yum') + ' ready to cook with what you have' : 'See what you can make with your ' + plural(p.items.length, 'food');
   }
   return '<button class="kitcard" data-go="cook"><span class="kc-ic">' + icon('pot') + '</span><span class="kc-t"><b>What can I cook?</b><small>' + esc(sub) + '</small></span>' + icon('back', 'flip') + '</button>';
 }

@@ -68,7 +68,7 @@ async function boot(){
     if (db) {
       Store.db = db; Store.mode = 'cloud'; bootDone();
       let warned = false;
-      const onErr = () => { if (!warned) { warned = true; toast("Couldn't reach your recipe box. Reload to try again."); } };
+      const onErr = () => { if (!warned) { warned = true; toast("Couldn't reach your Yums. Reload to try again."); } };
       try {
         db.collection('recipes').onSnapshot(s => { Store.recipes = new Map(s.docs.filter(x => x.exists).map(x => [x.id, Object.assign({}, x.data(), {id:x.id})])); saveSoon(CACHE_KEY); refresh(); }, onErr);
         db.collection('collections').onSnapshot(s => { Store.cols = new Map(s.docs.filter(x => x.exists).map(x => [x.id, Object.assign({}, x.data(), {id:x.id})])); saveSoon(CACHE_KEY); refresh(); }, onErr);

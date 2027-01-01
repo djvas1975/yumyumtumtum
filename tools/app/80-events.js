@@ -124,7 +124,7 @@ const A = {
   rsreplacego: () => restoreGo('replace'),
   pvadd: () => PV.pvadd(), pvedit: () => PV.pvedit(), pvconflict: () => PV.pvconflict(), pvdelone: () => PV.pvdelone(), pvmass: () => PV.pvmass(), pvmade: () => PV.pvmade(), pvold: () => PV.pvold(), pvolddel: () => PV.pvolddel(), pvphoto: () => PV.pvphoto(), pvphotosend: () => PV.pvphotosend(), pvreset: () => PV.pvreset(),
   cloudmenu: () => cloudMenu(),
-  cloudcode: () => { closeSheet(); setTimeout(() => codeSheet('Your code', 'Type this code on your tablet or a new phone (Me > Sync &amp; backup > I have a code) to use the same recipes there.', fmtCode(CLOUD.key), '<div class="sh-foot"><button class="btn primary big" data-act="closesheet">Done</button></div>'), 60); },
+  cloudcode: () => { closeSheet(); setTimeout(() => codeSheet('Your code', 'Type this code on your tablet or a new phone (Me > Sync &amp; backup > I have a code) to use the same Yums there.', fmtCode(CLOUD.key), '<div class="sh-foot"><button class="btn primary big" data-act="closesheet">Done</button></div>'), 60); },
   cloudcopy: t => copyText(t.dataset.code),
   cloudshare: t => { try { navigator.share({title:'YumYum recovery code', text:'My YumYum recovery code: ' + t.dataset.code}).catch(() => {}); } catch (e) {} },
   cloudrestore: () => openCloudRestore(),
@@ -184,7 +184,7 @@ document.addEventListener('click', e => {
   if (d.tc) { toggleRecipeCol(addToRid, d.tc); return; }
   if (d.tagq) { S = SEARCH_DEFAULT(); S.q = d.tagq; go({name:'search'}); return; }
   if (d.step != null) { const id = cur().id; const c = (CHECKS[id] = CHECKS[id] || {}); const k = 's' + d.step; c[k] = !c[k]; t.classList.toggle('done', c[k]); return; }
-  if (d.jump) { const el = document.getElementById(d.jump); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if (d.jump) { const el = document.getElementById(d.jump), pn = el && $('.dbody.r2') && el.closest('.rpane'); if (pn) recipePane(pn.dataset.pane); else if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if (d.act && A[d.act]) A[d.act](t, e);
 });
 document.addEventListener('keydown', e => {

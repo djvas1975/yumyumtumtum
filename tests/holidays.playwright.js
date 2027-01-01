@@ -58,7 +58,7 @@ function discover(q) {
   await p.click('.holhero[data-holgo="thanksgiving"]'); await p.waitForTimeout(700);
   const top = await p.textContent('.ph-t');
   ok(/🦃 Thanksgiving/.test(top) && /Thursday, Nov 26 · In 5 days/.test(top), 'page title and date -> ' + top.replace(/\s+/g, ' '));
-  ok(/Your Thanksgiving recipes/.test(await p.textContent('#view')) && /Classic Pumpkin Pie/.test(await p.textContent('#view')), 'your pumpkin pie is under Your Thanksgiving recipes');
+  ok(/Your Thanksgiving Yums/.test(await p.textContent('#view')) && /Classic Pumpkin Pie/.test(await p.textContent('#view')), 'your pumpkin pie is under Your Thanksgiving Yums');
   ok(asked.join('|') === 'thanksgiving turkey|stuffing|pumpkin pie|leftover turkey', 'All ideas: one search from each course -> ' + asked.join('|'));
   const chips = await p.$$eval('[data-holc]', a => a.map(x => x.textContent));
   ok(chips.join('|') === 'All|Turkey & mains|Sides|Pies & desserts|Leftovers', 'course chips -> ' + chips.join('|'));
@@ -72,7 +72,7 @@ function discover(q) {
   const saved = await p.evaluate(() => window.__t.list().find(r => r.title === 'Easy Mashed Potatoes'));
   ok(saved && Array.isArray(saved.hols) && saved.hols[0] === 'thanksgiving', 'saving an idea files it under Thanksgiving (hols)');
   await p.evaluate(() => window.__t.refresh()); await p.waitForTimeout(300);
-  ok(/Easy Mashed Potatoes/.test(await p.$eval('.sec', el => el.textContent)), 'and it shows under Your Thanksgiving recipes');
+  ok(/Easy Mashed Potatoes/.test(await p.$eval('.sec', el => el.textContent)), 'and it shows under Your Thanksgiving Yums');
   ok(/Coming up/.test(await p.textContent('#view')) && (await p.$$('.holrow')).length === 3, 'Coming up: the next 3 holidays');
 
   // All holidays
@@ -81,7 +81,7 @@ function discover(q) {
   const hub = await p.evaluate(() => ({ hero: document.querySelector('.holhero').innerText.replace(/\s+/g, ' ').trim(), heroId: document.querySelector('.holhero').dataset.holgo,
     months: Array.from(document.querySelectorAll('.wrap .sec-h h2')).map(h => h.textContent), rows: Array.from(document.querySelectorAll('.holrow')).map(x => x.dataset.holgo),
     tabs: Array.from(document.querySelectorAll('.seg2 button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|') }));
-  ok(hub.heroId === 'thanksgiving' && /Next up Thanksgiving Thursday, Nov 26 · 2 recipes saved In 5 days/i.test(hub.hero) && hub.tabs === 'Holidays*|Seasons', 'All holidays: Holidays tab, Thanksgiving next up with its countdown -> ' + hub.hero);
+  ok(hub.heroId === 'thanksgiving' && /Next up Thanksgiving Thursday, Nov 26 · 2 Yums In 5 days/i.test(hub.hero) && hub.tabs === 'Holidays*|Seasons', 'All holidays: Holidays tab, Thanksgiving next up with its countdown -> ' + hub.hero);
   ok(hub.months[0] === 'Also coming up' && hub.months.slice(1, 4).join() === 'November,December,February', 'then Also coming up, then by month from November -> ' + hub.months.join(', '));
   const listed = hub.rows.slice(3);
   ok(listed.length === 17 && new Set(listed).size === 17 && listed[0] === 'thanksgiving' && listed.indexOf('mexindependence') > listed.indexOf('laborday'), 'all 17 holidays once in the by-month list, in order');

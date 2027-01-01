@@ -66,7 +66,13 @@ ok(JSON.stringify(m) === JSON.stringify({ 2: ['slow-cooker-safety'] }), 'slow co
 const ip = { title: 'Chili', ingredients: [], steps: ['Thaw the beef first.', 'Brown the beef using Saute on the Instant Pot.', 'Pressure cook on high pressure 15 minutes.', 'If you see Burn, release and stir.', 'Serve.'], equipment: [] };
 m = T.match(ip, K.gearFor(ip), { drafts: true });
 ok(m[1] && m[1][0] === 'thaw-safely', 'thawing card on the step that says thaw');
-ok(m[2] && m[3] && !m[4] && m[2].indexOf('pressure-cooker-burn') >= 0 && m[3].indexOf('pressure-cooker-burn') >= 0, 'the Burn card on at most 2 steps -> ' + JSON.stringify(m));
+ok(m[2] && m[2].indexOf('pressure-cooker-burn') >= 0 && !m[3] && !m[4], 'the Burn card once in the recipe, on the first step it fits (3.1) -> ' + JSON.stringify(m));
+// 3.1: cutting up and quartering are prep too
+{ const pr = x => texts({ title: 'x', ingredients: [x], steps: [] }).join('|');
+  [['2 lb pork shoulder, cut into 2-inch chunks', 'Cut 2 lb pork shoulder into 2-inch chunks'], ['1 white onion, quartered', 'Quarter 1 white onion'], ['2 lbs potatoes, peeled and quartered', 'Quarter 2 lbs potatoes'], ['1 onion, cut in half', 'Cut 1 onion in half'],
+    ['1 1/2 lbs chicken breasts cut into 1 inch cubes and patted dry', 'Cut 1 1/2 lbs chicken breasts into 1 inch cubes'], ['1 whole chicken (3 lb), cut into 8 pieces', 'Cut 1 whole chicken into 8 pieces'], ['4 carrots, chopped or cut into coins', 'Chop 4 carrots'], ['1 quartered onion', 'Quarter 1 onion'],
+    ['1 can (15 oz) artichoke hearts, quartered', ''], ['2 cups cut green beans', ''], ['1 bag pre-cut fries', ''], ['3 cloves garlic, minced', 'Mince 3 cloves garlic']].forEach(t => ok(pr(t[0]) === t[1], 'prep: ' + t[0] + ' -> ' + pr(t[0])));
+  const ids = C.prepList({ ingredients: ['1 onion, chopped', '2 lb beef, cut into cubes', '1 lime, juiced and quartered'], steps: [] }).map(x => x.id); ok(new Set(ids).size === ids.length, 'every prep item has its own id -> ' + ids.join()); }
 ok(Object.keys(m).every(k => m[k].length <= 2), 'at most 2 cards on a step');
 const gc = { title: 'Grilled Cheese', ingredients: [], steps: ['Butter the bread.', 'Cook in a skillet until golden.'], equipment: ['Large skillet'] };
 ok(JSON.stringify(T.match(gc, K.gearFor(gc), { drafts: true })) === '{}', '"Grilled Cheese" gets no cards');

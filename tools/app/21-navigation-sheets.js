@@ -4,7 +4,7 @@ let stack = [{name:'home'}];
 let pushed = 0;
 const cur = () => stack[stack.length - 1];
 function go(route){
-  const c = cur(); c.scroll = window.scrollY;
+  const c = cur(); c.scroll = window.scrollY; const sl = $('[data-sy]'); c.ls = sl ? sl.scrollTop : 0;
   if (!$('#sheet').hidden) closeSheet();
   if (TABS.indexOf(route.name) >= 0 || route.tab) stack = [route];
   else {
@@ -35,9 +35,11 @@ function show(forward){
   updateNav();
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   window.scrollTo(0, forward ? 0 : (r.scroll || 0));
+  if (!forward && r.ls && $('[data-sy]')) $('[data-sy]').scrollTop = r.ls;
+  if (r.name === 'recipe') recipePlace();
 }
 function mountView(r){
-  if (r.name === 'recipe') { recipeTabsNow(); return; }
+  if (r.name === 'recipe') { recipeTabsNow(); recipeFits(r); return; }
   if (r.name === 'discover') { if (discTab(r)) mountDiscoverTab(); else mountDiscover(r); return; }
   if (r.name === 'cook') { mountCook(r); return; }
   if (r.name === 'list') { mountList(r); return; }
@@ -61,11 +63,12 @@ function refresh(){
     const r = cur();
     if (r.name === 'search' && $('#results')) renderResults();
     else if (!(document.activeElement && ['myname', 'dq', 'dtq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote', 'lq', 'odid'].indexOf(document.activeElement.id) >= 0)) {
-      const y = window.scrollY; const sx = {};
+      const y = window.scrollY; const sx = {}, sy = $('[data-sy]') ? $('[data-sy]').scrollTop : 0;
       $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
       $('#view').innerHTML = (V[r.name] || V.home)(r);
       mountView(r);
       $$('[data-sx]').forEach(el => { if (sx[el.dataset.sx]) el.scrollLeft = sx[el.dataset.sx]; });
+      if (sy && $('[data-sy]')) $('[data-sy]').scrollTop = sy;
       window.scrollTo(0, y);
     }
     updateNav();
@@ -73,12 +76,12 @@ function refresh(){
   });
 }
 // 3.0: five places at the bottom of a phone (Home, Recipes, Discover, List, Cook); Add, the Inbox and Me are in the bar on
-// top. Tablets (768 px and wider) have a side rail: the logo and Add, the same five, then the Inbox, Timers and Me.
+// top. Tablets (720 px and wider; 768 before 3.1) have a side rail: the logo and Add, the same five, then the Inbox, Timers and Me.
 function navHTML(){
   const tab = (id, ic, name, more) => '<button class="tab" data-tab="' + id + '">' + icon(ic) + '<span>' + name + '</span>' + (more || '') + '</button>';
   return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
     + '<button class="addbtn rail-only" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
-    + tab('home', 'home', 'Home') + tab('yums', 'chef', 'Recipes') + tab('discover', 'compass', 'Discover') + tab('list', 'listck', 'List', '<b class="tbadge" id="lbadge" hidden></b>') + tab('cook', 'pot', 'Cook')
+    + tab('home', 'home', 'Home') + tab('yums', 'chef', 'Yums') + tab('discover', 'compass', 'Discover') + tab('list', 'listck', 'List', '<b class="tbadge" id="lbadge" hidden></b>') + tab('cook', 'pot', 'Cook')
     + '<span class="rail-only rail-gap" aria-hidden="true"></span>'
     + '<button class="tab rail-only" data-tab="inbox">' + icon('inbox') + '<span>Inbox</span><b class="tbadge" id="ibadge" hidden></b></button>'
     + '<button class="tab rail-only rail-tm" data-act="timers">' + icon('timer') + '<span>Timers</span></button>'
@@ -105,7 +108,7 @@ function quickChipsHTML(){
 function renderResults(){
   const box = $('#results'); if (!box) return;
   const res = sorted(filterList(), S.sort);
-  $('#rescount').textContent = plural(res.length, 'recipe');
+  $('#rescount').textContent = plural(res.length, 'Yum');
   const sm = $('#smine'); if (sm) sm.textContent = 'My Yums · ' + res.length;
   $('#sortlbl').textContent = SORTS[S.sort];
   const ch = $('#schips'); const sl = ch.scrollLeft; ch.innerHTML = quickChipsHTML(); ch.scrollLeft = sl;
@@ -313,7 +316,7 @@ function openAddTo(rid){
     const cols = customCols();
     box.innerHTML = cols.length ? cols.map(c => {
       const on = (r.collections || []).indexOf(c.id) >= 0; const n = colItems(c.id).length;
-      return '<button class="colpick' + (on ? ' on' : '') + '" data-tc="' + esc(c.id) + '" aria-pressed="' + on + '">' + mosaic(sorted(colItems(c.id), 'new'), 'mini') + '<span class="cp-name">' + esc(c.name) + '<small>' + plural(n, 'recipe') + '</small></span><span class="cp-check">' + icon('check') + '</span></button>';
+      return '<button class="colpick' + (on ? ' on' : '') + '" data-tc="' + esc(c.id) + '" aria-pressed="' + on + '">' + mosaic(sorted(colItems(c.id), 'new'), 'mini') + '<span class="cp-name">' + esc(c.name) + '<small>' + plural(n, 'Yum') + '</small></span><span class="cp-check">' + icon('check') + '</span></button>';
     }).join('') : '<p class="hint" style="margin-bottom:12px">No collections yet. Make your first one below.</p>';
   };
   openSheet(sheetHead('Collections') + '<div class="sh-body"><div id="addto-list" class="colpicks"></div><form class="ncform" id="ncform"><input class="inp" id="ncname" maxlength="60" placeholder="New collection name" aria-label="New collection name" autocomplete="off"><button class="btn primary" type="submit">Create</button></form></div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Done</button></div>', {label:'Collections', onRefresh:draw});
@@ -347,7 +350,7 @@ function openRename(id){ const c = Store.cols.get(id); if (!c) return; nameSheet
 async function deleteCol(id){
   closeSheet();
   const c = Store.cols.get(id); if (!c) return;
-  const ok = await confirmBox({title:'Delete “' + c.name + '”?', msg:'The recipes in it stay in your Yums.', ok:'Delete'});
+  const ok = await confirmBox({title:'Delete “' + c.name + '”?', msg:'What\'s in it stays in your Yums.', ok:'Delete'});
   if (!ok) return;
   delCol(id);
   if (cur().name === 'col' && cur().id === id) back();
@@ -369,7 +372,7 @@ function drawFilters(){
     + g('Total time', 'time', [['15','15 min or less'],['30','30 min or less'],['60','1 hr or less']])
     + g('Status', 'status', [['try','Want to try'],['made','Made it'],['fav','Favorites']])
     + g('Sort by', 'sort', Object.keys(SORTS).map(k => [k, SORTS[k]]));
-  $('#fshow').textContent = 'Show ' + plural(filterList().length, 'recipe');
+  $('#fshow').textContent = 'Show ' + plural(filterList().length, 'Yum');
 }
 function openSort(){ menuSheet(Object.keys(SORTS).map(k => '<button class="mi' + (S.sort === k ? ' on' : '') + '" data-sort="' + k + '">' + icon('check', S.sort === k ? '' : 'hideic') + '<span>' + SORTS[k] + '</span></button>'), 'Sort'); }
 
