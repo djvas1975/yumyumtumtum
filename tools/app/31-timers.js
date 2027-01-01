@@ -195,13 +195,14 @@ function tmNewHTML(){
 function tmRender(){
   tmPill();
   // full-screen alarm when something rings and the screen is on
-  const al = tmEl('talarm'), ring = TIMERS.filter(t => t.st === 'ring');
+  const al = tmEl('talarm'), ring = TIMERS.filter(t => t.st === 'ring'), was = al.hidden;
   if (ring.length && !document.hidden) {
     al.innerHTML = '<button class="ta-stop" data-act="tquiet"><span class="ta-ic">' + icon('timer') + '</span><b>' + esc(ring.map(t => t.name).join(', ')) + (ring.length > 1 ? ' are' : ' is') + ' done!</b>'
       + (ring[0].sub ? '<span class="ta-sub">' + esc(ring[0].sub) + '</span>' : '') + '<span class="ta-big">Stop</span><span class="ta-hint">Tap anywhere</span></button>'
       + '<div class="ta-more"><button data-act="tadd" data-ms="60000" data-id="' + ring[0].id + '">+1 min</button><button data-act="tadd" data-ms="300000" data-id="' + ring[0].id + '">+5 min</button></div>';
     al.hidden = false;
   } else al.hidden = true;
+  if (al.hidden !== was) navSync();
   const el = tmEl('tpanel');
   if (!TM_OPEN) { el.hidden = true; return; }
   const busy = tmBusy();
@@ -213,16 +214,14 @@ function tmRender(){
   el.hidden = false;
 }
 async function tmWakeOn(){ try { if ('wakeLock' in navigator && !TM_WAKE && TM_OPEN && !document.hidden) { TM_WAKE = await navigator.wakeLock.request('screen'); TM_WAKE.addEventListener('release', () => { TM_WAKE = null; }); } } catch (e) {} }
-let TM_PUSHED = false;
 function openTimers(){
-  if (!TM_OPEN) { try { history.pushState({yyt:'timers'}, ''); pushed++; TM_PUSHED = true; } catch (e) {} }
-  TM_OPEN = true; TM_PAD = null; document.documentElement.classList.add('tlock'); tmRender(); tmWakeOn();
+  TM_OPEN = true; TM_PAD = null; document.documentElement.classList.add('tlock'); tmRender(); tmWakeOn(); navSync();
 }
-// the phone's back gesture closes the panel too (see the popstate listener)
-function closeTimers(fromBack){
-  if (!fromBack && TM_PUSHED) { try { history.back(); return; } catch (e) {} }
-  TM_PUSHED = false; TM_OPEN = false; TM_PAD = null; document.documentElement.classList.remove('tlock'); tmRender();
+// the phone's Back closes the panel too (navBack)
+function closeTimers(){
+  TM_OPEN = false; TM_PAD = null; document.documentElement.classList.remove('tlock'); tmRender();
   try { if (TM_WAKE) TM_WAKE.release(); } catch (e) {} TM_WAKE = null;
+  navSync();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tmCheck(); tmWakeOn(); } });
 function tmRename(id){

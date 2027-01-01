@@ -48,19 +48,19 @@ function dupCompareHTML(hit, later){
     + '<p class="ibhint">Neither recipe is changed.</p>'
     + '<div class="dupcol"><div class="duprow"><button class="btn primary" data-dup="both">' + (later ? 'Not the same' : 'Keep both') + '</button><button class="btn soft" data-dup="version">' + (later ? 'Mark as a version' : 'Add as a version') + '</button></div><button class="linkbtn dupskip" data-dup="skip">' + (later ? 'Decide later' : 'Skip, don\'t save it') + '</button></div></div>';
 }
-// resolves 'open' | 'both' | 'version' | 'skip'
+// resolves 'open' | 'both' | 'version' | 'skip' | 'back' (the phone's Back or Escape: nothing is decided)
 function dupAsk(hit, opts){
   opts = opts || {};
   return new Promise(res => {
     if (modalResolve) closeModal(false);
-    modalResolve = v => res(v || 'skip');
+    modalResolve = v => res(v === false ? 'back' : v || 'skip');
     const m = $('#modal');
     m.innerHTML = opts.compare ? dupCompareHTML(hit, opts.later) : dupAskHTML(hit);
-    m.hidden = false;
+    m.hidden = false; navSync();
     m.onclick = ev => {
       if (ev.target === m) { closeModal('skip'); return; }
       const b = ev.target.closest && ev.target.closest('[data-dup]'); if (!b) return;
-      if (b.dataset.dup === 'compare') { m.innerHTML = dupCompareHTML(hit, opts.later); m.scrollTop = 0; return; }
+      if (b.dataset.dup === 'compare') { m.innerHTML = dupCompareHTML(hit, opts.later); m.scrollTop = 0; modalUp = () => { m.innerHTML = dupAskHTML(hit); }; return; }
       closeModal(b.dataset.dup);
     };
     setTimeout(() => { const f = m.querySelector('[data-dup]'); if (f) f.focus(); }, 30);
@@ -85,6 +85,7 @@ function dupFormCheck(){
   dupAsk(hit).then(a => {
     if (F !== f) return;
     if (a === 'open') { closeSheet(); go({name: 'recipe', id: hit.r.id}); return; }
+    if (a === 'back') return;
     if (a === 'skip') { toast('Not saved. Close the form if you don\'t need it.'); return; }
     F.dupDone = true; F.dupAns = a; F.dupOther = hit.r.id;
     saveEditor();
@@ -98,6 +99,7 @@ async function dupBeforeSave(x){
   const hit = dupHit(cand); if (!hit) return false;
   const a = await dupAsk(hit);
   if (a === 'open') { go({name: 'recipe', id: hit.r.id}); return true; }
+  if (a === 'back') return true;
   if (a === 'skip') { inboxSkip(x.id); return true; }
   x.dupAns = a; x.dupOther = hit.r.id;
   inboxSave(x.id, true);
@@ -110,7 +112,7 @@ async function dupDiscover(it, j){
   const hit = dupHit(cand); if (!hit) return {go: true};
   const a = await dupAsk(hit);
   if (a === 'open') { closeSheet(); go({name: 'recipe', id: hit.r.id}); return {go: false}; }
-  if (a === 'skip') return {go: false};
+  if (a === 'skip' || a === 'back') return {go: false};
   return {go: true, ans: a, other: hit.r.id};
 }
 // the Inbox shows "Looks like one you have" on a ready item
@@ -128,7 +130,7 @@ async function dupInboxCompare(id){
   const s = x.res || x.j || {}, d = x.url ? detect(x.url) : null;
   const hit = {kind: 'like', r: r, cand: {id: '_new', title: s.title || x.title || '', url: d ? d.url : '', platform: d ? d.platform : 'none', ingredients: s.ingredients || [], steps: s.steps || [], time: +s.totalTime || 0, servings: +s.servings || 0, cuisine: s.cuisine || '', source: d ? d.source : ''}};
   const a = await dupAsk(hit, {compare: true});
-  if (a === 'skip') return;
+  if (a === 'skip' || a === 'back') return;
   x.dupAns = a; x.dupOther = r.id; inboxSave(id, true);
 }
 // after a sync: recipes that came in from the other device, checked once

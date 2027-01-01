@@ -56,6 +56,41 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', draftSave);
 
+// 3.1.1: the phone's Back closes this form like its X does, but it's easy to press by accident, so when something would be
+// lost the form is kept as it was for a few seconds and Undo opens it again. (Android closing YumYum meanwhile: the draft above.)
+let FKEEP = null; // {f: the form's F, el: its sheet, y: its scroll, label, t}
+const formSig = () => JSON.stringify([$$('#edform input:not([type=file]),#edform textarea').map(e => e.value), Array.from(F.meal), F.tags, Array.from(F.cols), F.photoId, F.photoKey, F.photoUrl]);
+function formKeep(){
+  if (!F || F.saved || sheetClose !== editorCleanup || !$('#edform')) return false;
+  const a = document.activeElement; if (a && a.blur) a.blur(); // a tag still being typed counts
+  if (formSig() === F.was) return false;
+  draftSave(); vfCancel(); formDrop();
+  const el = $('#sheet .sheet'), b = $('.sh-body', el);
+  FKEEP = {f:F, el:el, y:b ? b.scrollTop : 0, label:el.getAttribute('aria-label') || '', t:0};
+  F.closed = true; F = null; sheetClose = null; closeSheet(); formTell();
+  return true;
+}
+function formTell(){
+  if (!FKEEP) return;
+  toast('Closed without saving', {label:'Undo', fn:formBack});
+  clearTimeout(FKEEP.t); FKEEP.t = setTimeout(() => { if (!document.hidden) formDrop(); }, 5200);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) formTell(); }); // Back again left YumYum: the offer is still there on return
+function formDrop(){
+  const k = FKEEP; if (!k) return; FKEEP = null; clearTimeout(k.t);
+  k.f.uploaded.forEach(deleteAsset); k.f.uploadedLocal.forEach(delPhotoKey);
+  if (!F) draftClear();
+}
+function formBack(){
+  const k = FKEEP; if (!k) return; FKEEP = null; clearTimeout(k.t);
+  openSheet('', {full:true, label:k.label, onClose:editorCleanup, onRefresh:renderFCols});
+  $('#sheet .sheet').replaceWith(k.el);
+  F = k.f; Object.assign(F, {closed:false, busy:false, photoFetching:false});
+  if (F.readState === 'reading') { F.readState = ''; F.lastReadUrl = ''; if (F.det) startRead(F.det.url); }
+  renderDet(); renderPrev(); renderFCols(); renderVF();
+  const b = $('.sh-body', k.el); if (b) b.scrollTop = k.y;
+}
+
 // on the recipe page of a recipe Gemini wrote from a video
 const aiNoteHTML = r => r.aiFill ? '<div class="fromnote ai">' + icon(r.aiFill.src === 'image' ? 'image' : 'play') + '<span>' + (r.aiFill.src === 'image' ? 'Gemini read this from a screenshot or photo' + (r.aiFill.lang ? ' and translated it from ' + esc(r.aiFill.lang) : '') + '.' : 'Gemini wrote this from the video.') + ' Check the amounts before you cook.'
   + ((r.aiFill.guesses || []).length ? ' It guessed: ' + esc(r.aiFill.guesses.slice(0, 3).join('; ').replace(/\.$/, '')) + '.' : '') + '</span></div>' : '';

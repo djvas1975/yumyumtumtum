@@ -71,9 +71,11 @@ function cookLeave(){
   sayStop();
   const c = cookState(), prev = stack[stack.length - 2];
   if (prev && prev.name === 'recipe' && c && prev.id === c.id) back();
-  else if (c) { stack.pop(); go({name: 'recipe', id: c.id}); }
+  else if (c) goInstead({name: 'recipe', id: c.id});
   else back();
 }
+// the phone's Back on the Finished page: a note that's typed but not saved yet is there when cooking is opened again
+function noteKeep(){ const c = COOKING, t = $('#cmnote'); if (c && t && c.step === 'done') { c.note = t.value.slice(0, 600); cookSave(); } }
 async function cookDone(){
   const c = cookState(), r = c && Store.recipes.get(c.id);
   const ta = $('#cmnote'), note = ta ? ta.value.trim().slice(0, 600) : '';
@@ -85,7 +87,7 @@ async function cookDone(){
   cookEnd();
   if (note) toast('Note added to My notes');
   const prev = stack[stack.length - 2];
-  if (prev && prev.name === 'recipe' && prev.id === id) back(); else if (id) { stack.pop(); go({name: 'recipe', id: id}); } else back();
+  if (prev && prev.name === 'recipe' && prev.id === id) back(); else if (id) goInstead({name: 'recipe', id: id}); else back();
 }
 // read aloud: the phone's own voice (free, on the device, works offline when the phone has the voice)
 const CAN_SAY = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -165,7 +167,7 @@ V.cookmode = rt => {
     return cmTop(r, 'Finished') + '<div class="cm-body cm-fin">' + (hasOwnPhoto(r) ? media(r, 'cm-pic') : '') + '<h1 class="dtitle">Nice cooking!</h1><p class="cm-finsub">' + esc([r.title, cookServ(r)].filter(Boolean).join(' · ')) + '</p>'
       + (c.made ? '<p class="cm-made">' + icon('check') + 'Marked as made · ' + plural(n, 'time') + '</p>' : '<button class="btn made wide" data-act="cookmade">' + icon('check') + 'Made it' + (n ? ' · that\'ll be ' + (n + 1) + ' times' : '') + '</button>')
       + '<p class="lbl2 cm-l">How was it?</p><div class="stars cm-stars">' + stars + '</div>'
-      + '<label class="lbl2 cm-l" for="cmnote">A note for next time</label><textarea id="cmnote" class="inp cm-note" rows="3" maxlength="600" placeholder="Swaps, tweaks, who liked it"></textarea></div>'
+      + '<label class="lbl2 cm-l" for="cmnote">A note for next time</label><textarea id="cmnote" class="inp cm-note" rows="3" maxlength="600" placeholder="Swaps, tweaks, who liked it">' + esc((cookState() || {}).note || '') + '</textarea></div>'
       + '<div class="cm-foot"><button class="btn ghost" data-act="cookprev">' + icon('back') + 'Back</button><button class="btn primary" data-act="cookdone">Done</button></div>';
   }
   const k = Math.max(0, Math.min(steps.length - 1, c.step)), i = steps[k];

@@ -26,10 +26,10 @@ function showCpPrompt(box){
   el.innerHTML = box
     ? '<b>Long-press in the box and tap Paste</b><span>Your phone didn\'t let YumYum see what you copied, so paste it here.</span><textarea class="inp" id="cpbox" rows="4" placeholder="Paste here"></textarea><div class="opt-b"><button type="button" class="btn primary" data-act="cpuse">Use it</button><button type="button" class="btn ghost" data-act="cpclose">Not now</button></div>'
     : '<b>Got the recipe copied?</b><span>YumYum will pick out the ingredients, steps and cookware.</span><div class="opt-b"><button type="button" class="btn primary" data-act="cppaste">Paste the recipe</button><button type="button" class="btn ghost" data-act="cpclose">Not now</button></div>';
-  el.hidden = false;
+  el.hidden = false; navSync();
   if (box) setTimeout(() => { const b = document.getElementById('cpbox'); if (b) b.focus(); }, 60);
 }
-function hideCpPrompt(){ const el = document.getElementById('cpprompt'); if (el) el.hidden = true; }
+function hideCpPrompt(){ const el = document.getElementById('cpprompt'); if (el) el.hidden = true; navSync(); }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && CP && Date.now() - CP.at < 20 * 60000 && !CP.asked) { CP.asked = true; setTimeout(() => showCpPrompt(false), 250); }
 });

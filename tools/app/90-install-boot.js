@@ -16,7 +16,7 @@ function readShare(){
   const out = {add:p.has('add'), cook:p.has('cook') || go0 === 'cook', go:go0 === 'list' ? go0 : '', timers:go0 === 'timers', title:(p.get('title') || '').trim(), text:(p.get('text') || '').trim(), url:(p.get('url') || '').trim(), video:p.get('video') === '1', image:Math.min(4, parseInt(p.get('image'), 10) || 0)};
   if (!out.add && !out.cook && !out.go && !out.timers && !out.title && !out.text && !out.url && !out.video && !out.image && !importCarnitas) return null;
   out.importCarnitas = importCarnitas;
-  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
   return out;
 }
 
@@ -56,7 +56,8 @@ async function startLocal(){
   }
   bootDone();
 }
-async function boot(){
+async function boot(){ try { await bootUp(); } finally { NAV.boot = false; navSync(); } } // while starting, a shared link's or a shortcut's place has nothing before it
+async function bootUp(){
   const framed = !!(window.claude && typeof window.claude.use === 'function');
   const share = readShare();
   if (framed) {

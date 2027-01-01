@@ -59,6 +59,7 @@ function openEditor(r, pre){
   const pbSort = () => setTimeout(() => { if (F && pb.isConnected && pb.value.trim()) fSortPasted(false); }, 60);
   pb.addEventListener('paste', pbSort);
   pb.addEventListener('input', e => { const n = pb.value.length; if (e.inputType === 'insertFromPaste' || (n - pbLen > 40 && /\n/.test(pb.value))) pbSort(); pbLen = n; });
+  F.was = formSig(); // as it opened, so the phone's Back knows whether anything would be lost
   if (pre && (pre.title || pre.text || pre.url)) applyShare(pre);
   else if (!r && !(pre && (pre.video || pre.image || pre.resume))) setTimeout(() => { const u = $('#f-url'); if (u) u.focus(); }, 320);
   if (pre && pre.video) vfShared();
