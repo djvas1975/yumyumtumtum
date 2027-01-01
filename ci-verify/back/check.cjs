@@ -28,13 +28,15 @@ const finish = code => { const n = (k, v) => R.filter(r => r.kind === k && r.ok 
     for (let i = 0; i < 9; i++) {
       us = ui(); const cancel = us.find(u => /^Cancel$/.test(u.text)), dlg = cancel && us.filter(u => /^(Install|Add|Create)$/.test(u.text) && Math.abs(u.y - cancel.y) < 60)[0], pin = find(us, /^(Add to home screen|Add automatically)$/i);
       const b = dlg || (pin && !/chrom/.test(pin.pkg) && pin) || (i < 3 && find(us, /^Install$/)) || (i < 2 && find(us, /^Add to Home screen/i)) || (i < 4 && find(us, /^(Install app|Create shortcut)$/i));
-      if (pin && !/chrom/.test(pin.pkg)) done = true; if (!b) { if (done) break; await sleep(4000); continue; } log('install: tapped', b.text || b.desc); tapXY(b.x, b.y); await sleep(dlg ? 15000 : 4000); if (done) break;
+      if (pin && !/chrom/.test(pin.pkg)) done = true; if (!b) { if (done) break; await sleep(4000); continue; } log('install: tapped', b.text || b.desc); if (PKG !== 'com.android.chrome') shot(path.join(out, 'install-' + k + i + '.png')); tapXY(b.x, b.y); await sleep(dlg ? 15000 : 4000); if (done) break;
     }
   }
   const icon = async () => { sh('input keyevent 3'); await sleep(1200); for (let i = 0; i < 3; i++) { const ic = find(ui(), /^YumYum$/); if (ic) return ic; sh('input swipe 900 1100 150 1100 200'); await sleep(1200); } return null; };
-  const ic0 = await icon(); shot(path.join(out, 'home-screen.png')); if (!ic0) { log('YumYum isn\'t on the home screen'); R.push({ kind: 'stays', ok: false, name: 'installed on the home screen' }); return finish(1); }
-  const open = async () => { shq('am force-stop ' + PKG); await sleep(800); const ic = await icon(); tapXY(ic.x, ic.y); const q = await A.page(60000); await sleep(1800); await q.ev(() => { const a = document.querySelector('#talarm:not([hidden]) .ta-stop'), f = document.querySelector('#sheet.open [data-act="closesheet"]'); if (a) a.click(); if (f) f.click(); }); await sleep(900); return q; };
-  p = await open(); const sa = await p.ev(() => matchMedia('(display-mode: standalone)').matches); R.push({ kind: 'stays', ok: sa, name: 'opens from the home screen as an app, with no browser bar' }); log((sa ? 'PASS' : 'FAIL') + ' [stays] opens from the home screen as an app', top());
+  const ic0 = await icon(); shot(path.join(out, 'home-screen.png')); const TAB = !ic0 && PKG !== 'com.android.chrome'; if (TAB) log('not installed here (this Chromium\'s own menus are different): the same checks in an ordinary browser tab');
+  if (!ic0 && !TAB) { log('YumYum isn\'t on the home screen'); R.push({ kind: 'stays', ok: false, name: 'installed on the home screen' }); return finish(1); }
+  const open = async () => { shq('am force-stop ' + PKG); await sleep(800); if (TAB) { sh('input keyevent 3'); await sleep(800); sh('am start -a android.intent.action.VIEW -d ' + A.URL0 + ' ' + PKG); } else { const ic = await icon(); tapXY(ic.x, ic.y); } const q = await A.page(60000); await sleep(1800); await q.ev(() => { const a = document.querySelector('#talarm:not([hidden]) .ta-stop'), f = document.querySelector('#sheet.open [data-act="closesheet"]'); if (a) a.click(); if (f) f.click(); }); await sleep(900); return q; };
+  ENV.how = TAB ? 'a browser tab' : 'installed, from its icon';
+  p = await open(); const sa = await p.ev(() => matchMedia('(display-mode: standalone)').matches); if (!TAB) { R.push({ kind: 'stays', ok: sa, name: 'opens from the home screen as an app, with no browser bar' }); log((sa ? 'PASS' : 'FAIL') + ' [stays] opens from the home screen as an app', top()); }
   // where the page sits on the screen: one real tap on a sheet of glass
   await p.ev(() => { const d = document.createElement('div'); d.id = 'glass'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647'; d.addEventListener('pointerdown', e => { window.__g = [e.clientX, e.clientY]; }); d.addEventListener('click', e => e.stopPropagation()); document.body.appendChild(d); }); tapXY(500, 1200); await sleep(700);
   const g = await p.ev(() => { document.querySelector('#glass').remove(); return window.__g.concat(devicePixelRatio); }), C = { k: g[2], dx: 500 - g[0] * g[2], dy: 1200 - g[1] * g[2] }; log('the page on the screen', C);
@@ -52,7 +54,7 @@ const finish = code => { const n = (k, v) => R.filter(r => r.kind === k && r.ok 
   let GESTURE = false; const back = async () => { if (GESTURE) sh('input swipe 2 1300 620 1300 180'); else sh('input keyevent 4'); await sleep(1300); };
   // name, how to get there, what's on the screen after each Back press; more = a last look at each state
   const T = async (kind, name, go, want, more) => {
-    if (process.env.BACK_ONLY && !new RegExp(process.env.BACK_ONLY).test(name)) return; const r = { kind, name, want, got: [] }; let before = null; const file = n => path.join(out, n + '-' + name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 60) + '.png');
+    if (TAB && /in the background/.test(name)) return; if (process.env.BACK_ONLY && !new RegExp(process.env.BACK_ONLY).test(name)) return; const r = { kind, name, want, got: [] }; let before = null; const file = n => path.join(out, n + '-' + name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 60) + '.png');
     try { try { p.close(); } catch (e) {} p = await open(); await go(); before = await see(); r.before = before; if (EXPECT === 'pass') shot(file('before'));
       for (const w of want) { await back(); const s = await see(); r.got.push(s); if (s.at !== w) break; } r.ok = r.got.length === want.length && r.got.every((s, i) => s.at === want[i]); if (r.ok && more) { const m = await more(r.got, before); if (m) { r.ok = false; r.why = m; } } }
     catch (e) { r.ok = false; r.why = e.message.slice(0, 200); }
