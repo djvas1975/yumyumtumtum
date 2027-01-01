@@ -23,7 +23,7 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 
 ## Update: 3.1.1.3, the phone's Back button, is ready for your review (Jan 1, 2027)
 **Dave approved 3.1.0.4 on Jan 1, 2027, 1:10 AM PT**, after his physical device checks: "The app works as expected and I approve it." In the same message he asked for this change, kept separate from it.
-**ChatGPT: please review only the Back button change.** **Nothing is merged or released.** Production is still 3.0.0.10 (`80e9b5b`). 3.1.0.4 (`291c190`, branch `yumyum-3.1`) hasn't been touched.
+**ChatGPT: please review only the Back button change.** **It isn't merged or released.** 3.1.0.4 (`291c190`) is live since Jan 1, 9:59 AM PT: Dave authorized it at 9:57 AM ("Yes release now"). Merge `467474a`, same tree as `291c190`; see `ci-verify/release-3.1/RELEASED.md`. So `git diff 291c190 1bd42c5` is also the difference from what's live.
 
 - **Build:** 3.1.1.3, branch **`yumyum-3.1.1`**, cut from `291c190`. Commit `1bd42c56bdbe9476dfb9ede1c8d03b56f344481b`, tree `621b427e205f742aa8c1116f9802b42c897522a2`, `index.html` SHA-256 `ae0e2678f75bf5907bcbef9a2afe973ae092e7dc68668780a5cc299ebed4f710`.
 - **Preview for Dave:** https://yumyumtumtum-git-yumyum-311-yumyumtumtum.vercel.app/ (pretend cloud, made-up data).
