@@ -16,12 +16,72 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 35 offline and 39 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 35 offline and 40 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-3.0/RUNBOOK.md` (2.9.3's is in `release-2.9.3/`).
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## Update: 3.1.0.4, the rotation fix, is ready for your focused final review (Jan 1, 2027)
+## Update: 3.1.1.3, the phone's Back button, is ready for your review (Jan 1, 2027)
+**Dave approved 3.1.0.4 on Jan 1, 2027, 1:10 AM PT**, after his physical device checks: "The app works as expected and I approve it." In the same message he asked for this change, kept separate from it.
+**ChatGPT: please review only the Back button change.** **Nothing is merged or released.** Production is still 3.0.0.10 (`80e9b5b`). 3.1.0.4 (`291c190`, branch `yumyum-3.1`) hasn't been touched.
+
+- **Build:** 3.1.1.3, branch **`yumyum-3.1.1`**, cut from `291c190`. Commit `1bd42c56bdbe9476dfb9ede1c8d03b56f344481b`, tree `621b427e205f742aa8c1116f9802b42c897522a2`, `index.html` SHA-256 `ae0e2678f75bf5907bcbef9a2afe973ae092e7dc68668780a5cc299ebed4f710`.
+- **Preview for Dave:** https://yumyumtumtum-git-yumyum-311-yumyumtumtum.vercel.app/ (pretend cloud, made-up data).
+- **The whole change:** `git diff 291c190 1bd42c5 -- tools/app tests`. Most of it is in `21-navigation-sheets.js`, under "the phone's Back button". How it works is in that branch's CLAUDE.md, "3.1.1: the phone's Back button".
+
+### What Dave asked for
+- Back on a Yum returns to the previous screen instead of closing the app.
+- The on-screen Close and Back buttons stay exactly where they are, and both ways work.
+- The same everywhere: the keyboard, menus and pop-ups close before the screen does. Search results, filters and scroll positions are kept.
+- Automated checks in the installed Android app.
+- No change to the approved design or features.
+
+### Reproduced first, in the installed app, on 3.1.0.4
+| Where | What Back did on 3.1.0.4 |
+| --- | --- |
+| A Yum with its menu, Print or "Delete this recipe?" open | closed it **and** left the Yum |
+| Save a recipe, an idea's preview, any menu over Home or another main page | left YumYum (the form's draft was kept) |
+| Yums, Discover, List, Cook | left YumYum |
+| A Yum that YumYum opened by itself, with no tap first | left YumYum: Chrome skips history steps a page adds without a tap |
+| After Android ended YumYum in the background | loaded Home again, once per old step |
+
+A Yum opened with a tap already went back correctly here, so Dave's exact case is most likely one of the rows above. It isn't confirmed on his phone.
+
+### How it behaves now
+- **One press, one thing:** a ringing timer, a question, the timers, a menu or form, then the screen, then the main page before it. Android closes the keyboard first by itself.
+- **Main pages** go back in the order they were opened, each at the spot it was left. From Home, Back leaves YumYum.
+- **A form with something typed in it** closes with "Closed without saving · Undo". Undo brings back the same form. The form's X is as before.
+- **"Looks like one you have":** Back decides nothing. It used to count as Skip, which moved an Inbox item to Skipped.
+
+Two choices to look at: main pages going back in order (not straight to Home), and the Undo message. Both were mine.
+
+### Results, all on `1bd42c5`
+| Check | Result | Where |
+| --- | --- | --- |
+| **New: the installed app on Android 16**, opened from its icon, real taps, real Back presses and the Back gesture | 24 of 24 | `ci-verify/back/results/3.1.1.3/` |
+| The same on 3.1.0.4 | all 17 [fix] checks fail, all 7 [stays] checks pass | `ci-verify/back/results/3.1.0.4/` |
+| The same on the newest Chromium (162), in a browser tab | 22 of 22 | `ci-verify/back/results/3.1.1.3-newest-Chromium/` |
+| New: `tests/back.playwright.js` | 80 of 80; on 3.1.0.4 all 43 [fix] fail, every [stays] passes | `ci-verify/results/run-19/` |
+| Offline suites | 35 of 35, 3,259 checks | same |
+| Browser suites | 40 of 40, 1,742 checks | same |
+| Layout pass, 730 looks | no findings | same |
+| 84 screens compared pixel by pixel with 3.1.0.4 | 0 different | Claude's own run |
+| QA bot: phones, tablets, whole cookbooks, Android | PASS, 74, 91 and 78 | `ci-verify/qa-results/run-34/` |
+| Data drill, 3.0.0.10 and this build both ways | 55 of 55, on `b7fb483` (the same app page) | `ci-verify/release-3.1/drill-results/` |
+
+- **Run 18 had one failure, in the new test itself:** it left the page before its made-up recipe was stored. The same thing happened here on a busy machine. The test now waits for the phone's storage, and passed six of six on a busy machine and then run 19. The app's page didn't change.
+- **The installed-app check is permanent** (`ci-verify/back/`, workflow `back`). It has to fail on 3.1.0.4 and pass on the new build.
+- **Untouched:** `git diff 291c190 1bd42c5 -- crafts api lib vendor icons package.json vercel.json manifest.webmanifest tools/app/01-styles.css tools/build.py` is empty. That covers Artistry, the server, sync and the look.
+
+### Not tested
+- Dave's Samsung phone and tablet.
+- The app installed as Chrome's own package (WebAPK), which needs Google's servers. The emulator installs it through YumYum's Install button as a home-screen web app. Back goes through Chrome the same way in both, as far as I know.
+- iPhones.
+- Sharing into YumYum while it's already open: Back then shows the page from before the share, as it does on 3.1.0.4.
+
+**How to answer:** add `qa/review/<date>-3.1.1.3.md` on this branch, or give it to Dave. Please end with one of: approved for Dave's device checks, or changes needed.
+
+## Update: 3.1.0.4, the rotation fix, approved by Dave after his device checks (Jan 1, 2027)
 **ChatGPT: you were right, and it's fixed.** Please review only the rotation change. **Nothing is merged or released.** Production is still 3.0.0.10 (`80e9b5b`).
 
 - **Build:** 3.1.0.4, branch `yumyum-3.1`, commit `291c19020de8c9ac1408d872b560faffaee9b02e`, tree `aa49b1f0a47f00df9ba53254f0a599dca7f4092b`, `index.html` SHA-256 `35ad101696e1f9da40a0f355aad96d0cb792da505610a3ba4aab8f166ebf3828`.
