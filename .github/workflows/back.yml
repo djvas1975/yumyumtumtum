@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: b
-        run: echo "builds=$(jq -c . ci-verify/back/targets.json)" >> "$GITHUB_OUTPUT"
+        run: echo "builds=$(jq -c 'map(select(.skip | not))' ci-verify/back/targets.json)" >> "$GITHUB_OUTPUT" # "skip": its results on this branch stay as they are
   android:
     needs: plan
     strategy: { fail-fast: false, matrix: { b: '${{ fromJson(needs.plan.outputs.builds) }}' } }
@@ -63,7 +63,7 @@ jobs:
         with: { pattern: 'back *', path: got }
       - name: Keep the results on this branch
         run: |
-          rm -rf ci-verify/back/results; mkdir -p ci-verify/back/results; for d in got/back*; do n=$(basename "$d" | sed 's/^back //; s/ /-/g'); mkdir -p "ci-verify/back/results/$n"; cp -r "$d"/. "ci-verify/back/results/$n/"; done
+          mkdir -p ci-verify/back/results; for d in got/back*; do n=$(basename "$d" | sed 's/^back //; s/ /-/g'); rm -rf "ci-verify/back/results/$n"; mkdir -p "ci-verify/back/results/$n"; cp -r "$d"/. "ci-verify/back/results/$n/"; done
           git config user.name "qa-bot"; git config user.email "qa-bot@users.noreply.github.com"
           git add -A ci-verify/back/results && git commit -qm "back button results [skip ci]" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase origin ci-verify && git push -q origin HEAD:ci-verify && break; sleep 5; done

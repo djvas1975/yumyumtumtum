@@ -6,7 +6,8 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'); const A = require('./android.cjs'); const { PKG, sleep, sh, shq, adb, ui, tapXY, top, shot } = A;
 const root = path.resolve(process.argv[2]), out = path.resolve(process.argv[3]), NAME = process.argv[4], EXPECT = process.argv[5] || 'pass'; fs.mkdirSync(out, { recursive: true });
-const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(s); fs.appendFileSync(path.join(out, 'back.log'), s + '\n'); };
+let LAST = Date.now(); setInterval(() => { if (Date.now() - LAST > 360000) { log('nothing happened for 6 minutes: stuck'); process.exit(3); } }, 5000).unref(); // the emulator or its browser can stop answering
+const log = (...a) => { LAST = Date.now(); const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(s); fs.appendFileSync(path.join(out, 'back.log'), s + '\n'); };
 const R = []; let ENV = {};
 const finish = code => { const n = (k, v) => R.filter(r => r.kind === k && r.ok === v).length, sum = { name: NAME, expect: EXPECT, env: ENV, fix: [n('fix', true), n('fix', false)], stays: [n('stays', true), n('stays', false)], checks: R };
   // the old build: every [fix] has to fail (else the check proves nothing) and every [stays] has to pass
