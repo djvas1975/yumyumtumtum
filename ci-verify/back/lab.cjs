@@ -16,10 +16,11 @@ const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.st
   let us = ui(), m = find(us, /^(Customize and control Google Chrome|More options)/i) || us.find(u => /menu_button$/.test(u.id)); log('menu button', m || us.map(u => u.text || u.desc).filter(Boolean)); if (m) tapXY(m.x, m.y); await sleep(1800); shot(path.join(out, '1-menu.png'));
   for (let i = 0; i < 10; i++) {
     us = ui(); log('screen', i, [...new Set(us.map(u => u.text || u.desc).filter(Boolean))].slice(0, 40)); shot(path.join(out, '2-step-' + i + '.png'));
-    const b = find(us, /^(Add to home screen|Add automatically|Install|Install app|Add|Install and open)$/i) || find(us, /^(Add to Home screen|Install app)/i) || find(us, /^No thanks$/i);
+    const ask = us.some(u => /^Cancel$/.test(u.text)), b = (ask && find(us, /^(Install|Add|Create|Create shortcut|Next)$/)) || find(us, /^(Add to home screen|Add automatically)$/i) || (i < 2 && find(us, /^(Add to Home screen|Install app)/i));
+    if (!b) { await sleep(4000); if (/YumYum/.test(shq('dumpsys shortcut | grep -i -A3 webapp')) || i > 5) break; continue; } log('tap', b.text || b.desc, b.pkg); tapXY(b.x, b.y); await sleep(5000);
     if (!b) { if (i < 2) { sh('input swipe 800 1600 800 600 300'); await sleep(1000); continue; } break; } log('tap', b.text || b.desc); tapXY(b.x, b.y); await sleep(3500);
   }
-  log('shortcuts', shq('dumpsys shortcut | grep -A12 -i yumyum | head -60')); log('webapk', shq('pm list packages | grep -i webapk') || 'none');
+  log('shortcuts', shq('dumpsys shortcut | grep -i -B3 -A14 yumyum | head -80')); log('webapk', shq('pm list packages -3')); log('chrome log', shq('logcat -d | grep -iE "webapk|webapp|addtohome" | tail -25'));
   sh('input keyevent 3'); await sleep(2500); shot(path.join(out, '3-home.png')); us = ui(); log('launcher', us.map(u => u.text || u.desc).filter(Boolean)); let ic = find(us, /^YumYum/); log('icon', ic || 'not on the home screen');
   sh('am force-stop com.android.chrome'); await sleep(1000); if (!ic) { log('NO ICON'); srv.close(); return; }
   const open = async () => { sh('input keyevent 3'); sh('am force-stop com.android.chrome'); await sleep(1200); tapXY(ic.x, ic.y); const q = await A.page(45000); await sleep(2500); return q; };
