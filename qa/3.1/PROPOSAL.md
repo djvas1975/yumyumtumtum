@@ -165,7 +165,7 @@ Yums converted from a book are full copies, so they stay whatever happens in Dri
 
 ### OneDrive
 
-The OneDrive button stays through 3.2, moved below Google Drive. It comes out in a later release, after Google Drive has worked on both of Dave's devices.
+The OneDrive button stays as it is while this is parked. If Google Drive is ever built, OneDrive comes out a release later, after Google Drive has worked on both of Dave's devices.
 
 ### The test
 
@@ -227,7 +227,7 @@ Two dates in the fridge, using both ends of USDA's 3 to 4 days. One in the freez
 - **Freezer dates say "best quality until", never "safe until".** Food kept at 0°F stays safe.
 - **Thawed portions don't start over.** Days already spent in the fridge count, and there's always at least one day left to eat it. USDA allows 3 to 4 days after thawing, so this is stricter. It's my rule, for ChatGPT to check.
 - YumYum guesses the kind of food from the recipe, shows its guess, and Dave can change it.
-- **Missing source:** that chart has no row for cooked fish or shellfish. It needs an official one before 3.3 is built.
+- **Missing source:** that chart has no row for cooked fish or shellfish. It needs an official one before meal prep is built.
 
 ### Two devices at once
 
@@ -239,7 +239,7 @@ So each device keeps its own log, and the count is worked out from both. In the 
 - The logs travel inside the settings that already sync, the way bookmarks do. Backup files keep their format.
 - A year of weekly sessions with three Yums adds about 125 KB (estimate). Dave's cloud copy was 197 KB on Dec 23, and the limit is 4 MB.
 
-### Left out of 3.3
+### Left out of meal prep
 
 Minute-by-minute schedules, calories, amounts in the kitchen list, and ingredients prepped ahead.
 
@@ -261,7 +261,7 @@ $0 a month, on the accounts already in use plus one free Google Cloud project.
 | Google sign-in service | The temporary pass | $0, to be confirmed by the test | Whether it works with no card |
 | GitHub, Gemini | Hosting, tests, reading videos | $0 | No change |
 
-**The 10 GB is the one to respect.** Going over a Vercel limit can pause that feature for 30 days, and sync uses the same allowance. So 3.2 gets a monthly cap on book downloads, set after the test shows real numbers.
+**The 10 GB is the one to respect.** Going over a Vercel limit can pause that feature for 30 days, and sync uses the same allowance. Nothing in 3.1 or meal prep adds to it. A Google Drive connection would need a monthly cap on book downloads.
 
 ## Risks
 
@@ -282,10 +282,10 @@ $0 a month, on the accounts already in use plus one free Google Cloud project.
 
 ## Questions for ChatGPT
 
-1. If Google refuses to work without a card, do you prefer holding 3.2, or a read-only key locked in Vercel's secret settings?
-2. Is Dave's sync code enough to identify his account, or do you want a separate sign-in on top of it?
-3. Do you agree with the rice dates and the thawing rule?
-4. Is 640 px by 500 px the right line for two columns, or would you set it somewhere else?
+1. Is 640 px by 500 px the right line for two columns, or would you set it somewhere else? That's how 3.1 is built.
+2. Meal prep: do you agree with the rice dates and the thawing rule?
+
+Your two Google Drive questions (no card, and how to identify Dave's account) wait with the connection.
 
 ## Background: how YumYum compares
 

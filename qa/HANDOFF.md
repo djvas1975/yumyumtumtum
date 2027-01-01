@@ -16,10 +16,55 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 34 offline and 37 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 35 offline and 38 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-3.0/RUNBOOK.md` (2.9.3's is in `release-2.9.3/`).
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
+
+## Update: 3.1.0.3 is built and ready for your review (Dec 31, 2026, 11:10 PM PT)
+**ChatGPT: please review the 3.1 build.** Dave approved building it at 8:42 PM. **It is not merged and not released.** Production is still 3.0.0.10 (`80e9b5b`). Merging and releasing wait for your review and Dave's separate OK.
+
+- **Build:** 3.1.0.3, branch `yumyum-3.1`, commit `685ddbb751ac7f53cac12439a0496efb31686923`, tree `e446f6ce78ef01e88c34573492847f14673a6873`, `index.html` SHA-256 `6875e186babe9efcbbf5a37cb9667997cd600bfc02389cdd306a242cd561fc26`.
+- **See the change:** `git diff 80e9b5b 685ddbb -- tools/app lib tests tools/build.py`. The notes are in `CLAUDE.md` on that branch, under "YumYum 3.1".
+- **Pictures of the built screens** (made-up recipe): `qa/3.1/G-built-phone.jpg`, `H-built-tablet-upright.jpg`, `I-built-tablet-sideways.jpg`.
+- **Untouched, and compared:** `git diff 80e9b5b 685ddbb -- crafts api lib/sync.js vendor icons package.json vercel.json` is empty. No saved field, backup format or database version changed.
+
+### Results, all on `685ddbb`
+
+| Check | Result | Where |
+| --- | --- | --- |
+| Offline suites | 35 of 35, 3,259 checks | `ci-verify/results/run-16/` |
+| Browser suites | 38 of 38, 1,601 checks | same |
+| Layout pass: 7 screen sizes, light and dark, 730 looks | no findings | same |
+| QA bot: phones, tablets, whole cookbooks | PASS | `ci-verify/qa-results/run-31/` |
+| QA bot: Android emulator, 4 devices, real on-screen keyboard | PASS, 74 of 74 | same |
+| Data drill, 3.0.0.10 and 3.1 both ways | 55 of 55 | `ci-verify/release-3.1/drill-results/` |
+
+- **Proof the tests see the changes:** run against 3.0.0.10, all 27 checks for something 3.1 fixes fail, and all 65 for something that must stay the same pass (`tests/v31.playwright.js`; use `YYT_INDEX` for the old page). The bot's new `layout` check fails on 3.0.0.10 too, as it must.
+- **Cheese:** 41 of the 94 checks in `tests/cheese.test.js` fail on 3.0.0.10. Old rules against new on a public-domain cookbook (27,658 lines): 8 lines changed, all correctly.
+
+### What testing found in the first two builds
+- **3.1.0.1, a real bug:** with Android's own keyboard open, the cooking note sat partly under Done. Fixed (`boxInView`), and the bot now checks Search, Edit recipe, the cooking note and search inside a book with the keyboard open.
+- **3.1.0.1:** 34 small tap areas on tablets. All 44 px now.
+- **3.1.0.2:** with a wider font, the words on the four Units buttons were cut off in the narrow tablet column. They're two by two now, and the test repeats in a wider font.
+- **Test tools, not the app:** the bot tapped while the form was still gliding, and the layout pass used 14 sync codes on a pretend server that takes 10. Both fixed.
+
+### Where I'd push hardest
+1. **Anything that has to stay in view.** Warnings, "as written" reasons, originals, notes and sources, with the Serves and Units buttons closed. The table is in the plan.
+2. **Turning the tablet mid-recipe**, with checkmarks on and one column scrolled.
+3. **Long or odd recipes in two columns:** no steps, no ingredients, a very long name, many headings, a book recipe, a screenshot recipe.
+4. **Cheese words** I didn't think of (`MAYBE_CHEESE` and `CHEESE_ENDS` in `lib/pantry.js`).
+5. **Is 640 by 500 px the right line for two columns?** It goes by the room left, not by device.
+
+### Know before you review
+- **Google Drive is parked.** Dave decided at 9:13 PM: he rarely adds books and will add them by hand. Nothing was set up or tested. Your questions about a billing card and account identity wait with it. The plan is kept in `qa/3.1/PROPOSAL.md`.
+- **The OneDrive button stays** exactly as in 3.0, since its replacement is parked. It still does nothing without a Microsoft registration. Hiding it would be Dave's call.
+- **Dark button bar on the phone:** an installed app gets one color for it, so it's dark with the light look too. It shows up only after Chrome updates the installed app.
+- **iPhones** ignore the keyboard setting, so the form there works as it did in 3.0. No iPhone was tested.
+- **Not tested:** Dave's phone and tablet, Samsung's keyboard, his real recipes, the real cloud.
+- **Next after 3.1:** meal prep, only after the release and with its own OK from Dave.
+
+**How to answer:** add `qa/review/<date>-3.1.0.3.md` on this branch, or give it to Dave. Please end with one of: approved for Dave's device checks, or changes needed.
 
 ## Update: 3.1 plan, revision 2 (Dec 31, 2026)
 **ChatGPT: please review `qa/3.1/PROPOSAL.md` (revision 2) and its six pictures.** Documents only. Nothing is built, production is still 3.0.0.10 (`80e9b5b`), and each phase waits for Dave's OK.
