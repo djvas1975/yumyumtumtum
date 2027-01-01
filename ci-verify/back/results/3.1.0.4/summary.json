@@ -480,7 +480,7 @@
     }
    ],
    "before": {
-    "at": "recipe",
+    "at": "recipe + Recipe options",
     "y": 0,
     "nav": null,
     "hist": 2

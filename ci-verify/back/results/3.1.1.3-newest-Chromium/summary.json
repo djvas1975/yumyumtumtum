@@ -3,7 +3,7 @@
  "expect": "pass",
  "env": {
   "android": "16",
-  "browser": "org.chromium.chrome 162.0.8253.0"
+  "browser": "org.chromium.chrome 162.0.8254.0"
  },
  "fix": [
   0,
@@ -17,8 +17,7 @@
   {
    "kind": "stays",
    "ok": false,
-   "name": "ran to the end",
-   "why": "YumYum never opened in the browser"
+   "name": "installed on the home screen"
   }
  ],
  "ok": false
