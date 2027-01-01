@@ -3,8 +3,9 @@ const TABS = ['home', 'yums', 'list']; // 3.0: Discover and Cook reset the stack
 let stack = [{name:'home'}];
 let past = []; // 3.1.1: the places left by tapping another one in the bar, oldest first (each is a whole stack), so the phone's Back goes back to them
 const cur = () => stack[stack.length - 1];
-// where this screen was left: the scroll, a recipe's own places, and its servings (svPrune forgets those once it's out of sight)
-function leaveRoute(){ const c = cur(), sl = $('[data-sy]'); c.scroll = window.scrollY; c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') { c.pl = Object.assign({w:window.innerWidth}, RPL); c.sv = SCALE[c.id]; } }
+// where this screen was left: the scroll, a recipe's own places and its servings (svPrune forgets those once it's out of sight),
+// and what was searched for (a tag tapped on a Yum is another search on top of the first)
+function leaveRoute(){ const c = cur(), sl = $('[data-sy]'); c.scroll = window.scrollY; c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') { c.pl = Object.assign({w:window.innerWidth}, RPL); c.sv = SCALE[c.id]; } if (c.name === 'search') c.S = clone(S); }
 function go(route){
   const c = cur(); leaveRoute();
   if (!$('#sheet').hidden) closeSheet();
@@ -35,6 +36,7 @@ function popRoute(){
     if (stack.length > 1) stack.pop();
     else { stack = past.pop(); stack.forEach(r => { if (r.name === 'recipe' && r.sv && !SCALE[r.id]) SCALE[r.id] = r.sv; }); }
   } while (routeGone(cur()) && stack.length + past.length > 1);
+  const r = cur(); if (r.S) S = clone(r.S); if (r.focus) r.focus = ''; // back at its own spot, not at the part it was opened for
   show(false); return true;
 }
 
@@ -107,7 +109,17 @@ window.addEventListener('popstate', () => {
 document.addEventListener('click', () => setTimeout(navSync, 0));
 function navStart(){
   try { history.scrollRestoration = 'manual'; if (!(history.state && history.state.yb >= 0)) history.replaceState({yb:0}, ''); } catch (e) {} // YumYum puts every screen back itself
-  NAV.h = navH();
+  NAV.h = navH(); navLeftovers();
+}
+// Android closes YumYum in the background and opens it again: the steps from before are still under this one, but they're pages
+// of their own now, so each Back would only load Home again. Go to the first of them at once; from there Back leaves.
+// (Not with a shared link or a shortcut in the address: those would be lost.)
+function navLeftovers(){
+  try {
+    const n = window.navigation, c = n && n.currentEntry; if (!c || !(c.index > 0) || location.search || location.hash || window.top !== window) return;
+    const all = n.entries(); let i = c.index; while (i > 0 && all[i - 1].url === location.href) i--;
+    if (all.slice(i, c.index).some(e => !e.sameDocument)) history.go(i - c.index); // this page's own steps (a reload) are navSync's to take off
+  } catch (e) {}
 }
 navStart();
 
@@ -130,9 +142,9 @@ function show(forward){
 // back where it was left; a screen that's still filling in (ideas, photos) gets there once it's tall enough, unless it's touched first
 let SCB = 0;
 function scrollBack(r){
-  const y = r.scroll || 0, n = ++SCB, end = Date.now() + 4000; window.scrollTo(0, y);
-  const again = () => { if (n !== SCB || cur() !== r || Date.now() > end || NAV.down) return; if (Math.abs(window.scrollY - y) < 2) return; if (document.documentElement.scrollHeight - window.innerHeight >= y) { window.scrollTo(0, y); return; } setTimeout(again, 60); };
-  if (y && Math.abs(window.scrollY - y) > 1) setTimeout(again, 60);
+  const y = r.scroll || 0, n = ++SCB, end = Date.now() + 4000; window.scrollTo(0, y); const got = window.scrollY;
+  const again = () => { if (n !== SCB || cur() !== r || Date.now() > end || NAV.down || window.scrollY !== got) return; if (document.documentElement.scrollHeight - window.innerHeight >= y) { window.scrollTo(0, y); return; } setTimeout(again, 60); };
+  if (Math.abs(got - y) > 1) setTimeout(again, 60);
 }
 function mountView(r){
   if (r.name === 'recipe') { recipeTabsNow(); recipeFits(r); return; }
@@ -225,7 +237,7 @@ function openSheet(html, opts){
   root.innerHTML = '<div class="scrim" data-act="closesheet"></div><div class="sheet' + (opts.full ? ' full' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || '') + '">' + html + '</div>';
   root.hidden = false;
   document.documentElement.classList.add('locked');
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (sheetOn) root.classList.add('open'); })); // closed again before it was drawn: it stays closed
   sheetClose = opts.onClose || null; sheetRefresh = opts.onRefresh || null; sheetOn = true; navSync();
 }
 function closeSheet(){

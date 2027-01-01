@@ -37,7 +37,7 @@ function cookStart(id){
   const r = Store.recipes.get(id); if (!r) return;
   const c = cookState();
   if (!(c && c.id === id && c.step !== 'done')) {
-    COOKING = {id: id, step: cookPrep(r).length ? 'prep' : 0, f: scaleOf(id), at: Date.now()};
+    COOKING = Object.assign({id: id, step: cookPrep(r).length ? 'prep' : 0, f: scaleOf(id), at: Date.now()}, c && c.id === id && c.note ? {note: c.note} : {});
     cookSave();
   }
   go({name: 'cookmode', id: id});

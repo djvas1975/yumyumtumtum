@@ -27,7 +27,7 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
   const fresh = async (p, q) => { await p.goto(ROOT + 'the-phones-home-screen'); if (OLD) await p.evaluate(() => localStorage.removeItem('yyt-draft-v1')); await p.goto(ROOT + (q || '')); await p.waitForFunction(() => window.__t && window.__t.list().length > 30); await p.waitForTimeout(350); };
   const back = async p => { await p.goBack({ waitUntil: 'commit', timeout: 4000 }).catch(() => {}); await p.waitForTimeout(450); };
   const see = p => p.evaluate(() => {
-    if (!window.__t) return { out: true, at: 'out' };
+    if (!window.__t) return location.pathname === '/' ? { out: false, at: 'YumYum, still loading' } : { out: true, at: 'out' };
     const on = s => { const e = document.querySelector(s); return !!e && !e.hidden && e.getBoundingClientRect().height > 0; }, c = window.__t.cur(), sh = document.querySelector('#sheet .sheet');
     return { out: false, at: c.name + (c.id ? ':' + c.id : '') + (c.key ? ':' + c.key : ''), y: Math.round(scrollY), sheet: document.querySelector('#sheet').classList.contains('open') ? sh.getAttribute('aria-label') : '', modal: on('#modal'), timers: on('#tpanel'), alarm: on('#talarm'), paste: on('#cpprompt'), cmp: !!document.querySelector('#cmp') };
   });
@@ -82,11 +82,13 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
   }
 
   // ---------- 4. Search keeps its words, filters and place ----------
-  await part('Search', async () => { await fresh(p); await tap(p, '.bigsearch .bs-main'); await p.fill('#q', 'c'); await tap(p, '#schips [data-f="status:fav"]'); await tap(p, '[data-act="sort"]'); await tap(p, '[data-sort="az"]', 600);
   const found = () => p.evaluate(() => ({ q: document.querySelector('#q').value, n: document.querySelector('#rescount').textContent, sort: document.querySelector('#sortlbl').textContent, on: Array.from(document.querySelectorAll('#schips .on')).map(e => e.textContent.trim()).join(), first: (document.querySelector('#results [data-open]') || { dataset: {} }).dataset.open }));
+  await part('Search', async () => { await fresh(p); await tap(p, '.bigsearch .bs-main'); await p.fill('#q', 'c'); await tap(p, '#schips [data-f="status:fav"]'); await tap(p, '[data-act="sort"]'); await tap(p, '[data-sort="az"]', 600);
   await scroll(p, 300); s = await found(); const y0 = (await see(p)).y; id = await tapCard(p); await back(p); t = await found(); ok('stays', JSON.stringify(s) === JSON.stringify(t) && /Favorites/.test(t.on), 'a Yum from Search and Back: the same words, filters, order and results -> ' + JSON.stringify(t)); ok('stays', Math.abs((await see(p)).y - y0) < 3, 'at the same spot -> ' + y0);
   await tap(p, '[data-act="filters"]'); await tap(p, '#sheet [data-ff="time:30"]'); await back(p); s = await see(p); t = await found(); ok('fix', s.at === 'search' && clear(s) && /30 min/.test(t.on), 'the Filters sheet: Back closes it, keeps what was picked, and stays in Search -> ' + say(s) + ', ' + t.on); await back(p); ok('fix', (await see(p)).at === 'home', 'the next Back returns to Home'); });
 
+  await part('a second Search', async () => { await p.evaluate(() => window.__t.putRecipe(Object.assign({}, window.__t.Store.recipes.get('y39'), { tags: ['weeknight'] }))); await fresh(p); await tap(p, '.bigsearch .bs-main'); await p.fill('#q', 'potato'); await p.waitForTimeout(200); const a = await found(); id = await tapCard(p); await tap(p, '#view [data-tagq]', 600); const m = await found(); await back(p); await back(p); t = await found();
+    ok('fix', a.q === 'potato' && m.q === 'weeknight' && JSON.stringify(t) === JSON.stringify(a), 'Search, a Yum, its tag (another Search), Back, Back: the first search again -> ' + JSON.stringify([m.q, t.q, t.n])); });
   // Discover: a filter, a place, an idea's preview
   await part('Discover', async () => { await fresh(p); await tap(p, '.tab[data-tab="discover"]', 1200); await tap(p, '[data-act="dtquality"]'); await tap(p, '#sheet [data-g="stars"][data-v="4.7"]'); await back(p); s = await see(p); const disc = () => p.evaluate(() => ({ n: document.querySelectorAll('#dtlist [data-dopen]').length, first: (document.querySelector('#dtlist [data-dopen]') || { textContent: '' }).textContent.slice(0, 30) })); const d0 = await disc();
   ok('fix', s.at === 'discover' && clear(s) && d0.n > 5, 'Discover\'s Quality sheet: Back closes it and keeps what was picked -> ' + say(s) + ', ' + d0.n + ' ideas'); if (s.out) for (let i = 0; i < 3; i++) ok('fix', false, 'left YumYum'); else {
@@ -107,7 +109,7 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
   // ---------- 6. cooking mode ----------
   const cookTo = async n => { for (let i = 0; i < 40; i++) { if (await p.$('#cmnote')) return; const x = await p.$('.cm-foot [data-act="cooknext"]'); if (!x) return; await x.click(); await p.waitForTimeout(60); } };
   await part('cooking', async () => { await onYum(); await tap(p, '.cta-bar [data-act="cookstart"]', 500); await cookTo(); await p.fill('#cmnote', 'less salt next time'); await back(p); s = await see(p); ok('stays', s.at === 'recipe:' + id, 'Finished cooking, Back: the Yum -> ' + say(s)); await tap(p, '.cta-bar [data-act="cookstart"], .cta-bar [data-act="cookresume"]', 600); await cookTo();
-  ok('now', OLD || await p.evaluate(() => document.querySelector('#cmnote').value) !== undefined, 'and cooking opens again'); });
+  ok('now', OLD || await p.evaluate(() => (document.querySelector('#cmnote') || {}).value) === 'less salt next time', 'the note that was typed is there at the end of the next round'); });
   await part('Continue cooking', async () => { await fresh(p); await scroll(p, 180); const hy = (await see(p)).y; const cont = await p.$('[data-act="cookresume"]'); if (cont) { await cont.scrollIntoViewIfNeeded(); const y1 = (await see(p)).y; await cont.click(); await p.waitForTimeout(600); await tap(p, '[data-act="cookleave"]', 700); s = await see(p); await back(p); t = await see(p); ok('fix', /^recipe/.test(s.at) && t.at === 'home' && Math.abs(t.y - y1) < 3, 'Continue cooking from Home, closed with its X, then Back: Home at the same spot -> ' + y1 + ', ' + say(t)); } else ok('now', false, 'Continue cooking isn\'t on Home'); });
 
   // ---------- 7. a form with something typed in it ----------
@@ -140,6 +142,7 @@ const IDEAS = Array.from({ length: 36 }, (_, i) => ({ title: DISHES[i % 12] + ' 
 
   // ---------- 9. a reload in the middle (Android closing YumYum in the background), and Forward ----------
   await part('a reload', async () => { await fresh(p); await tap(p, '.tab[data-tab="yums"]'); id = await tapCard(p); await tap(p, '#view [data-act="more"]'); await p.reload(); await p.waitForTimeout(1500); s = await see(p); await back(p); t = await see(p); ok('fix', s.at === 'home' && t.out, 'YumYum starts again on Home: no empty Back presses are left over -> ' + say(s) + ', then ' + say(t)); });
+  await part('opened again over its old steps', async () => { await fresh(p); await tap(p, '.tab[data-tab="yums"]'); await tapCard(p); await p.goto(ROOT); await p.waitForTimeout(1800); const n = await p.evaluate(() => navigation.currentEntry.index); await back(p); s = await see(p); ok('fix', s.out, 'opened again over the steps of a run Android ended: one Back leaves -> step ' + n + ', ' + say(s)); });
   await part('Forward', async () => { await onYum(); await back(p); await p.goForward().catch(() => {}); await p.waitForTimeout(900); s = await see(p); ok('stays', s.at === 'home' && clear(s), 'Forward (a computer\'s browser) opens nothing by itself -> ' + say(s)); await back(p); ok('fix', (await see(p)).out, 'and Back leaves'); }); await p.ctx.close();
 
   // ---------- 10. a tablet: from a Yum to another place in the side menu and back ----------
