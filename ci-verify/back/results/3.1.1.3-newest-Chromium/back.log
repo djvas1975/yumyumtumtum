@@ -1,0 +1,10 @@
+3.1.1.3 newest Chromium {"android":"16","browser":"org.chromium.chrome 162.0.8253.0"}
+opening again: the app's page didn't show up in 40 s: [""]
+opening again: the app's page didn't show up in 40 s: ["",""]
+opening again: the app's page didn't show up in 40 s: ["","",""]
+opening again: the app's page didn't show up in 40 s: ["","","",""]
+FATAL Error: YumYum never opened in the browser
+    at /home/runner/work/yumyumtumtum/yumyumtumtum/ci-verify/back/check.cjs:20:494
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+[fix] 0 passed, 0 failed · [stays] 0 passed, 1 failed -> NOT as it should be
