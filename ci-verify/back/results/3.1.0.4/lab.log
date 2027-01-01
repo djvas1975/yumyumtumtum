@@ -1,0 +1,28 @@
+Android 16 Chrome versionName=133.0.6943.137 Play Store package:com.android.vending
+page http://localhost:8790/ {"sw":true,"man":true,"prev":false,"w":412,"h":765,"dpr":2.625,"sa":false}
+menu button {"text":"","desc":"Customize and control Google Chrome","id":"com.android.chrome:id/menu_button","pkg":"com.android.chrome","x":1017,"y":256.5}
+screen 0 ["Forward","Bookmark","Download","Page info","Refresh","New tab","New Incognito tab","History","Delete browsing data","Downloads","Bookmarks","Recent tabs","Share…","Find in page","Translate…","Add to Home screen","Desktop site","Settings","Help &amp; feedback"]
+tap Add to Home screen
+screen 1 ["Web View","No internet connection","Open the home page","Your connection to this site is not secure","localhost:8790","New tab","See 1 tab","Customize and control Google Chrome","Install app","YumYum","http://localhost:8790","Cancel","Install"]
+tap Install app
+screen 2 ["YumYum","Save a recipe","Inbox","Me and settings","Your Yums","Welcome to YumYum!","What should we call you?","Save","Skip","Get the app","Home screen icon, plus save straight from TikTok's Share button.","Install","Search your Yums","Ingredients","All","Favorites","Want to try","Quick meals","Collections","See all","Breakfast, 1 Yum","Desserts, 1 Yum","Game Day, 2 Yums","Taco Tuesday, 1 Yum","Weeknight Dinners, 3 Yums","Recently saved","Birria Tacos with Consommé","TikTokEXAMPLE","Remove from Favorites","3 hr 30 min","One-Pan Lemon Garlic Chicken","EXAMPLE","Add to Favorites","40 min","Crispy Smash Burgers","YouTubeEXAMPLE","20 min","Peanut Butter Overnight Oats","5 min","Tres Leches Cake"]
+tap Install
+screen 3 ["Web View","No internet connection","Open the home page","Your connection to this site is not secure","localhost:8790","New tab","See 1 tab","Customize and control Google Chrome","Install app","YumYum","http://localhost:8790","Cancel","Install"]
+tap Install app
+screen 4 ["YumYum","Save a recipe","Inbox","Me and settings","Your Yums","Welcome to YumYum!","What should we call you?","Save","Skip","Get the app","Home screen icon, plus save straight from TikTok's Share button.","Install","Search your Yums","Ingredients","All","Favorites","Want to try","Quick meals","Collections","See all","Breakfast, 1 Yum","Desserts, 1 Yum","Game Day, 2 Yums","Taco Tuesday, 1 Yum","Weeknight Dinners, 3 Yums","Recently saved","Birria Tacos with Consommé","TikTokEXAMPLE","Remove from Favorites","3 hr 30 min","One-Pan Lemon Garlic Chicken","EXAMPLE","Add to Favorites","40 min","Crispy Smash Burgers","YouTubeEXAMPLE","20 min","Peanut Butter Overnight Oats","5 min","Tres Leches Cake"]
+tap Install
+screen 5 ["Web View","No internet connection","Open the home page","Your connection to this site is not secure","localhost:8790","New tab","See 1 tab","Customize and control Google Chrome","Install app","YumYum","http://localhost:8790","Cancel","Install"]
+tap Install app
+screen 6 ["YumYum","Save a recipe","Inbox","Me and settings","Your Yums","Welcome to YumYum!","What should we call you?","Save","Skip","Get the app","Home screen icon, plus save straight from TikTok's Share button.","Install","Search your Yums","Ingredients","All","Favorites","Want to try","Quick meals","Collections","See all","Breakfast, 1 Yum","Desserts, 1 Yum","Game Day, 2 Yums","Taco Tuesday, 1 Yum","Weeknight Dinners, 3 Yums","Recently saved","Birria Tacos with Consommé","TikTokEXAMPLE","Remove from Favorites","3 hr 30 min","One-Pan Lemon Garlic Chicken","EXAMPLE","Add to Favorites","40 min","Crispy Smash Burgers","YouTubeEXAMPLE","20 min","Peanut Butter Overnight Oats","5 min","Tres Leches Cake"]
+tap Install
+screen 7 ["Web View","No internet connection","Open the home page","Your connection to this site is not secure","localhost:8790","New tab","See 1 tab","Customize and control Google Chrome","Install app","YumYum","http://localhost:8790","Cancel","Install"]
+tap Install app
+screen 8 ["YumYum","Save a recipe","Inbox","Me and settings","Your Yums","Welcome to YumYum!","What should we call you?","Save","Skip","Get the app","Home screen icon, plus save straight from TikTok's Share button.","Install","Search your Yums","Ingredients","All","Favorites","Want to try","Quick meals","Collections","See all","Breakfast, 1 Yum","Desserts, 1 Yum","Game Day, 2 Yums","Taco Tuesday, 1 Yum","Weeknight Dinners, 3 Yums","Recently saved","Birria Tacos with Consommé","TikTokEXAMPLE","Remove from Favorites","3 hr 30 min","One-Pan Lemon Garlic Chicken","EXAMPLE","Add to Favorites","40 min","Crispy Smash Burgers","YouTubeEXAMPLE","20 min","Peanut Butter Overnight Oats","5 min","Tres Leches Cake"]
+tap Install
+screen 9 ["Web View","No internet connection","Open the home page","Your connection to this site is not secure","localhost:8790","New tab","See 1 tab","Customize and control Google Chrome","Install app","YumYum","http://localhost:8790","Cancel","Install"]
+tap Install app
+shortcuts 
+webapk ERR Command failed: adb shell pm list packages | grep -i webapk
+launcher ["At a glance","Fri, Jan 1","Gmail","Photos","YouTube","Home","Phone","Messages","Chrome","Gmail","Google search","Google app","Voice search","Google Lens"]
+icon not on the home screen
+NO ICON
