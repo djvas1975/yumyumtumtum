@@ -1,0 +1,7 @@
+3.1.1.1 newest Chromium {"android":"16","browser":"org.chromium.chrome 162.0.8253.0"}
+FATAL Error: the app's page didn't show up in 90 s: [""]
+    at Object.page (/home/runner/work/yumyumtumtum/yumyumtumtum/ci-verify/back/android.cjs:52:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async /home/runner/work/yumyumtumtum/yumyumtumtum/ci-verify/back/check.cjs:20:82
+
+[fix] 0 passed, 0 failed · [stays] 0 passed, 1 failed -> NOT as it should be
