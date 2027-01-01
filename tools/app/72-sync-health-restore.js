@@ -10,7 +10,7 @@ function cloudSizeText(){
 }
 function openHealth(fileH, fileName){
   const c = syncCounts(), h = healthOf({recipes:list(), collections:Array.from(Store.cols.values()), settings:Store.settings});
-  const rows = [['Recipes', h.recipes, 'recipes'], ['With notes', h.notes, 'notes'], ['Rated', h.ratings, 'ratings'], ['Times made (all recipes)', h.made, 'made'], ['Tags', h.tags, 'tags'], ['Collections', h.collections, 'collections'], ['Grocery list items', h.list, 'list'], ['Kitchen items', h.kitchen, 'kitchen'], ['With a photo', h.photos, 'photos']];
+  const rows = [['Yums', h.recipes, 'recipes'], ['With notes', h.notes, 'notes'], ['Rated', h.ratings, 'ratings'], ['Times made (all Yums)', h.made, 'made'], ['Tags', h.tags, 'tags'], ['Collections', h.collections, 'collections'], ['Grocery list items', h.list, 'list'], ['Kitchen items', h.kitchen, 'kitchen'], ['With a photo', h.photos, 'photos']];
   const cell = (k, v) => { if (!fileH) return ''; const fv = fileH[k]; return '<td class="' + (fv === v ? 'same' : 'diff') + '">' + (fv == null ? '—' : fv) + '</td>'; };
   const t = '<table class="hgrid"><tr><th></th><th>Here</th>' + (fileH ? '<th>' + esc(fileName || 'File') + '</th>' : '') + '</tr>'
     + rows.map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td>' + cell(x[2], x[1]) + '</tr>').join('')
@@ -22,7 +22,7 @@ function openHealth(fileH, fileName){
     + '<tr><td>Sync version</td><td>' + YSync.SYNCV + (SY.hold ? ' (holding)' : '') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr></table>';
   const diffs = fileH ? rows.filter(x => fileH[x[2]] !== x[1]).length : 0;
   openSheet(sheetHead('Sync health') + '<div class="sh-body"><p class="dhint">What\'s on this device right now. To check nothing went missing, download a backup before a change, then compare it here after. Nothing is sent anywhere.</p>' + t
-    + (fileH ? '<p class="cstat ' + (diffs ? 'warn' : 'ok') + '">' + (diffs ? plural(diffs, 'number') + ' differ from the file. Recipes you added or deleted since explain it; anything else, send Claude a screenshot.' : icon('check') + '<span>Every number matches the file.</span>') + '</p>' : '')
+    + (fileH ? '<p class="cstat ' + (diffs ? 'warn' : 'ok') + '">' + (diffs ? plural(diffs, 'number') + ' differ from the file. Yums you added or deleted since explain it; anything else, send Claude a screenshot.' : icon('check') + '<span>Every number matches the file.</span>') + '</p>' : '')
     + '<div class="acts"><label class="btn ghost" for="hfile">' + icon('upload') + 'Compare with a backup file</label><input type="file" id="hfile" class="vh" accept=".json,application/json"></div></div>', {label:'Sync health'});
 }
 async function healthFile(file){
@@ -71,7 +71,7 @@ function whenText(iso){
 }
 function sharePanel(){
   if (!onPhone() || PREVIEW) return '';
-  return '<section class="panel"><h2>Share YumYum</h2><p>Send the app to family. Each person gets their own recipes, kitchen, and grocery list on their own phone, and the app updates for everyone by itself.</p><div class="acts"><button class="btn ghost" data-act="shareapp">' + icon('ext') + 'Share the app</button></div></section>';
+  return '<section class="panel"><h2>Share YumYum</h2><p>Send the app to family. Each person gets their own Yums, kitchen, and grocery list on their own phone, and the app updates for everyone by itself.</p><div class="acts"><button class="btn ghost" data-act="shareapp">' + icon('ext') + 'Share the app</button></div></section>';
 }
 async function shareApp(){
   if (PREVIEW) { toast('Sharing the app is off in this preview'); return; }
@@ -87,7 +87,7 @@ function cloudPanel(){
   const waits = () => [c.changes ? plural(c.changes, 'change') : '', c.photosUp ? plural(c.photosUp, 'photo') : ''].filter(Boolean).join(', ');
   const next = SY.nextAt && SY.nextAt > Date.now() ? ' · next try ' + timeText(SY.nextAt) : '';
   let st;
-  if (s.k === 'off') st = '<p>Keeps your recipes, photos, collections, kitchen, and grocery list the same on your phone and tablet, and backs them up to private cloud storage, all by itself.</p>';
+  if (s.k === 'off') st = '<p>Keeps your Yums, photos, collections, kitchen, and grocery list the same on your phone and tablet, and backs them up to private cloud storage, all by itself.</p>';
   else if (s.k === 'busy') st = '<p class="cstat"><span class="spin sm"></span>Syncing…</p>';
   else if (s.k === 'hold') st = '<div class="holdcard"><b>Waiting for your other devices to update</b><p>The cloud copy was saved by an older YumYum. This device takes its changes, but won\'t send any of its own until every device that uses this code has the new YumYum. Open YumYum on your other phone or tablet while online, so it updates and shows this same screen.</p>'
     + (waits() ? '<p class="cstat warn">Waiting here: ' + esc(waits()) + '</p>' : '') + '<p class="hint">Only use YumYum on this device? Tap the button too.</p><div class="acts"><button class="btn primary" data-act="syncmigrate">All my devices are updated</button></div></div>';
@@ -98,8 +98,8 @@ function cloudPanel(){
       : c.photosMissing ? 'Waiting for ' + plural(c.photosMissing, 'photo') + ' your other device hasn\'t sent yet' : c.photosUnverified ? plural(c.photosUnverified, 'photo') + ' sent, not checked yet' : 'On. The first sync is coming up.';
     st = '<p class="cstat warn">' + (navigator.onLine === false ? 'Offline · ' : '') + esc(head) + esc(next) + '</p>' + (SY.okAt ? '<p class="hint">Last synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
   }
-  else if (s.k === 'ask') st = '<p class="cstat warn">' + esc(plural(c.onlyHere, 'recipe') + (c.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review') + '</p>' + (SY.okAt ? '<p class="hint">Everything else synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
-  else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'recipe') + '</span></p>' + how;
+  else if (s.k === 'ask') st = '<p class="cstat warn">' + esc(plural(c.onlyHere, 'Yum') + (c.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review') + '</p>' + (SY.okAt ? '<p class="hint">Everything else synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
+  else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'Yum') + '</span></p>' + how;
   if (s.k !== 'off') {
     if (c.photosFailed) st += '<p class="hint">' + plural(c.photosFailed, 'photo') + ' couldn\'t be sent yet. YumYum tries again by itself.</p>';
     if (c.photosUnverified) st += '<p class="hint">' + plural(c.photosUnverified, 'photo') + ' went to the cloud, but the cloud couldn\'t confirm ' + (c.photosUnverified === 1 ? 'it' : 'them') + ' yet. YumYum checks again on the next sync.</p>';
@@ -108,7 +108,7 @@ function cloudPanel(){
     if (SY.hlc && Math.abs(SY.hlc.off || 0) > 2 * 60e3) st += '<p class="hint">This device\'s clock is off by ' + Math.round(Math.abs(SY.hlc.off) / 60e3) + ' minutes. Syncing uses the cloud\'s time instead.</p>';
     if (c.review) st += '<button class="revcard" data-act="rvlist">' + icon('swap') + '<span><b>' + plural(c.review, 'thing') + ' to review</b><small>Nothing was thrown away. Tap to pick what to keep.</small></span></button>';
   }
-  const pv = PREVIEW ? '<p class="cstat warn">This is a preview. Sync here uses a pretend cloud kept in this browser. It never reaches your real recipes or your real code.</p>' : '';
+  const pv = PREVIEW ? '<p class="cstat warn">This is a preview. Sync here uses a pretend cloud kept in this browser. It never reaches your real Yums or your real code.</p>' : '';
   return '<section class="panel" id="cloudp"><h2>Sync &amp; backup</h2>' + pv + st + '<div class="acts">'
     + (CLOUD.on ? '<button class="btn primary" data-act="cloudnow"' + (CLOUD_BUSY ? ' disabled' : '') + '>' + icon('upload') + 'Sync now</button><button class="btn ghost" data-act="cloudmenu">' + icon('more') + 'More</button>'
       : '<button class="btn primary" data-act="cloudon">Turn on</button>' + (PREVIEW ? '' : '<button class="btn ghost" data-act="cloudjoin">' + icon('download') + 'I have a code</button>') + '<button class="btn ghost" data-act="synchealth">Sync health</button>')
@@ -123,7 +123,7 @@ function codeSheet(title, intro, code, foot){
 function openCloudOn(){
   if (PREVIEW) { CLOUD_PENDING = PV_CODE; cloudStart(); return; }
   CLOUD_PENDING = CLOUD.key || newRecoveryCode();
-  codeSheet('Turn on sync & backup', 'This is your <b>code</b>. Type the same code on your tablet to keep the two in sync, and use it to get your recipes back on a new phone. Save it somewhere safe, like a note or an email to yourself.', CLOUD_PENDING,
+  codeSheet('Turn on sync & backup', 'This is your <b>code</b>. Type the same code on your tablet to keep the two in sync, and use it to get your Yums back on a new phone. Save it somewhere safe, like a note or an email to yourself.', CLOUD_PENDING,
     '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="cloudstart">I saved it. Turn on</button></div>');
 }
 async function cloudStart(){
@@ -138,7 +138,7 @@ function cloudMenu(){
 }
 async function cloudOff(){
   closeSheet();
-  const ok = await confirmBox({title:'Turn off sync on this device?', msg:'Your recipes stay here and in the cloud. This device just stops syncing and backing up. You can turn it back on with the same code.', ok:'Turn off'});
+  const ok = await confirmBox({title:'Turn off sync on this device?', msg:'Your Yums stay here and in the cloud. This device just stops syncing and backing up. You can turn it back on with the same code.', ok:'Turn off'});
   if (!ok) return;
   CLOUD.on = false; saveCloud(); redrawCloud(); toast('Sync is off on this device');
 }
@@ -150,14 +150,14 @@ function crHTML(){
   const head = sheetHead(CR.step === 'join' ? 'I have a code' : 'Bring back an older copy');
   const status = (CR.err ? '<p class="readst bad">' + esc(CR.err) + '</p>' : '') + (CR.busy ? '<p class="readst"><span class="spin sm"></span>' + esc(CR.busy) + '</p>' : '');
   if (CR.step === 'join') return head + '<div class="sh-body"><p class="dhint">Type the code from your other device. It\'s under Me > Sync &amp; backup > More > See my code there, and starts with YUM.</p><div class="field"><label class="lbl" for="cr-code">Code</label><input class="inp" id="cr-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YUM-XXXX-XXXX-XXXX-XXXX" value="' + esc(CR.code) + '"></div>'
-    + '<p class="hint">Your recipes from both devices end up on both. Nothing on this device gets deleted.</p>' + status + '</div>'
+    + '<p class="hint">Your Yums from both devices end up on both. Nothing on this device gets deleted.</p>' + status + '</div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="crjoin"' + (CR.busy ? ' disabled' : '') + '>Connect</button></div>';
   if (CR.step === 'code') return head + '<div class="sh-body"><p class="dhint">Type your recovery code. It starts with YUM.</p><div class="field"><label class="lbl" for="cr-code">Recovery code</label><input class="inp" id="cr-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YUM-XXXX-XXXX-XXXX-XXXX" value="' + esc(CR.code) + '"></div>' + status + '</div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="crfind"' + (CR.busy ? ' disabled' : '') + '>Find my backup</button></div>';
   const rows = [];
   if (CR.info.latest) rows.push(['latest', 'Latest backup', whenText(CR.info.latest.at)]);
   CR.info.days.forEach(d => rows.push([d.day, new Date(d.day + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}), 'Copy from that day']));
-  return head + '<div class="sh-body"><p class="dhint">Pick a backup. Next you choose: add what\'s missing here (recipes already here stay), or replace everything.</p><div class="crlist">'
+  return head + '<div class="sh-body"><p class="dhint">Pick a backup. Next you choose: add what\'s missing here (Yums already here stay), or replace everything.</p><div class="crlist">'
     + rows.map(x => '<button class="crrow' + (CR.pick === x[0] ? ' on' : '') + '" data-crpick="' + x[0] + '" aria-pressed="' + (CR.pick === x[0]) + '"><span class="crdot"></span><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></button>').join('') + '</div>' + status + '</div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="crgo"' + (CR.busy ? ' disabled' : '') + '>Next</button></div>';
 }
@@ -183,14 +183,14 @@ async function crJoin(){
   try {
     const p = await cloudJSON('op=pull', {}, key);
     if (p.none || !p.backup) throw Object.assign(new Error(''), {empty:true});
-    CR.busy = 'Bringing in ' + plural(p.backup.recipes.filter(r => r && !r.sample).length, 'recipe') + '…'; crRedraw();
+    CR.busy = 'Bringing in ' + plural(p.backup.recipes.filter(r => r && !r.sample).length, 'Yum') + '…'; crRedraw();
     if (normCode(CLOUD.key) !== normCode(key)) syncResetFor();
     Object.assign(CLOUD, {on:true, key:key, err:''}); saveCloud();
     closeSheet(); CR = null; redrawCloud();
     await syncRun(true); // the cloud's recipes come in, this device's own go up, and the photos come down
     const st = await syncSettled();
-    toast('Connected. ' + plural(list().filter(r => !r.sample).length, 'recipe') + ' on this device now. ' + syncReport(st));
-  } catch (e) { if (!CR) return; CR.busy = ''; CR.err = e.wrongKey || e.empty ? 'No recipes found for that code. Check it and try again.' : e.needsSetup ? 'Sync isn\'t set up in Vercel yet.' : e.message; crRedraw(); }
+    toast('Connected. ' + plural(list().filter(r => !r.sample).length, 'Yum') + ' on this device now. ' + syncReport(st));
+  } catch (e) { if (!CR) return; CR.busy = ''; CR.err = e.wrongKey || e.empty ? 'No Yums found for that code. Check it and try again.' : e.needsSetup ? 'Sync isn\'t set up in Vercel yet.' : e.message; crRedraw(); }
 }
 async function crGo(){
   if (!CR || !CR.pick) return;
@@ -227,14 +227,14 @@ let RESTORE = null;
 function restoreChoose(o, getPhoto, after){
   const p = restorePlan(o), cols = Array.isArray(o.collections) ? o.collections : [];
   RESTORE = {o:o, getPhoto:getPhoto, after:after};
-  openSheet(sheetHead('Restore this backup?') + '<div class="sh-body"><p class="dhint">' + plural(o.recipes.length, 'recipe') + ' and ' + plural(cols.length, 'collection') + ' in it' + (o.exportedAt ? ', from ' + esc(whenText(o.exportedAt)) : '') + '.</p>'
+  openSheet(sheetHead('Restore this backup?') + '<div class="sh-body"><p class="dhint">' + plural(o.recipes.length, 'Yum') + ' and ' + plural(cols.length, 'collection') + ' in it' + (o.exportedAt ? ', from ' + esc(whenText(o.exportedAt)) : '') + '.</p>'
     + '<ul class="rplan"><li><b>' + p.add + '</b> aren\'t on this device</li><li><b>' + p.diff + '</b> are here but different</li><li><b>' + p.same + '</b> are the same as here</li></ul>'
-    + '<div class="rvitem"><div><b>Add what\'s missing</b><small>Recipes already here stay as they are. Where the backup\'s text is different, it waits in Review so you can pick.</small></div><div class="acts"><button class="btn primary" data-act="rsadd">Add what\'s missing</button></div></div>'
-    + '<div class="rvitem"><div><b>Replace everything with this backup</b><small>The backup\'s version of every recipe in it wins, here and then on your other devices.</small></div><div class="acts"><button class="btn danger" data-act="rsreplace">Replace everything…</button></div></div>'
+    + '<div class="rvitem"><div><b>Add what\'s missing</b><small>Yums already here stay as they are. Where the backup\'s text is different, it waits in Review so you can pick.</small></div><div class="acts"><button class="btn primary" data-act="rsadd">Add what\'s missing</button></div></div>'
+    + '<div class="rvitem"><div><b>Replace everything with this backup</b><small>The backup\'s version of every Yum in it wins, here and then on your other devices.</small></div><div class="acts"><button class="btn danger" data-act="rsreplace">Replace everything…</button></div></div>'
     + '</div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Cancel</button></div>', {label:'Restore this backup?'});
 }
 function restoreReplaceAsk(){
-  openSheet(sheetHead('Replace everything?') + '<div class="sh-body"><p class="dhint">Every recipe in the backup replaces the one here. Changes made since the backup are lost, also on your other devices once it syncs. Type <b>REPLACE</b> to go ahead.</p>'
+  openSheet(sheetHead('Replace everything?') + '<div class="sh-body"><p class="dhint">Every Yum in the backup replaces the one here. Changes made since the backup are lost, also on your other devices once it syncs. Type <b>REPLACE</b> to go ahead.</p>'
     + '<div class="field"><label class="lbl" for="rs-word">Type REPLACE</label><input class="inp" id="rs-word" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn danger" data-act="rsreplacego">Replace everything</button></div>', {label:'Replace everything?'});
 }
@@ -244,7 +244,7 @@ async function restoreGo(mode){
   const R = RESTORE; RESTORE = null; closeSheet();
   toast('Restoring…');
   const n = await restoreData(R.o, R.getPhoto, mode);
-  toast((mode === 'replace' ? 'Replaced ' + plural(n.replaced + n.added, 'recipe') + ' from the backup' : 'Added ' + plural(n.added, 'recipe') + (n.reviewed ? '. ' + plural(n.reviewed, 'recipe') + ' to review' : ''))
+  toast((mode === 'replace' ? 'Replaced ' + plural(n.replaced + n.added, 'Yum') + ' from the backup' : 'Added ' + plural(n.added, 'Yum') + (n.reviewed ? '. ' + plural(n.reviewed, 'Yum') + ' to review' : ''))
     + (n.photosLater ? '. ' + plural(n.photosLater, 'photo') + (n.photosLater === 1 ? ' isn\'t' : ' aren\'t') + ' back yet; ' + (CLOUD.on ? 'sync keeps trying.' : 'turn on sync to get ' + (n.photosLater === 1 ? 'it' : 'them') + ' from the cloud.') : ''));
   if (R.after) await R.after();
 }
@@ -325,7 +325,7 @@ async function restoreData(o, getPhoto, mode){
   if (o.settings && o.settings.taste && o.settings.taste.w && !Object.keys(tasteStore().w || {}).length) putSettings({taste:Object.assign({}, o.settings.taste, {never:neverList()})});
   if (o.settings) { const bk = {}; Object.keys(o.settings).forEach(k => { if (/^b[kpm]:/.test(k) && o.settings[k] && typeof o.settings[k] === 'object' && !Store.settings[k]) bk[k] = o.settings[k]; }); if (Object.keys(bk).length) putSettings(bk); } // the bookshelf
   if (o.settings && o.settings.listView && !Store.settings.listView) putSettings({listView:o.settings.listView});
-  syncLog('Restored a backup: ' + plural(added, 'recipe') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + (photosLater ? '; ' + plural(photosLater, 'photo') + ' not brought back yet (sync keeps trying)' : '') + '.');
+  syncLog('Restored a backup: ' + plural(added, 'Yum') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + (photosLater ? '; ' + plural(photosLater, 'photo') + ' not brought back yet (sync keeps trying)' : '') + '.');
   return {added:added, reviewed:reviewed, replaced:replaced, photosLater:photosLater};
 }
 

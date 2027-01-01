@@ -5,7 +5,7 @@
 // node tests/cookmode.playwright.js [scratch dir]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { setup, rec } = require('./lib/devices');
+const { setup, rec, fold } = require('./lib/devices');
 const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-cm-'));
 const env = setup({ sp: SP });
 let fails = 0, n = 0;
@@ -49,7 +49,7 @@ const STUBS = (wake) => `
     // start at 2×
     await go({ name: 'recipe', id: 'r1' });
     ok(/Start cooking/.test(await text('.startcook')), tag + ' the recipe page has Start cooking');
-    await tap('[data-act="svset"][data-sv="2"]');
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await tap('[data-act="svset"][data-sv="2"]');
     await tap('.startcook', 700);
     ok(await route() === 'cookmode', tag + ' Start cooking opens cooking mode');
     ok(/Before you start/.test(await text('.cm-prog b')) && /12 servings/.test(await text('.cm-prog small')), tag + ' it opens on Before you start, at 12 servings -> ' + await text('.cm-prog small'));

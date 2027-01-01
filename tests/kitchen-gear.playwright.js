@@ -41,7 +41,7 @@ const BOTH = rec('b1', 'Pulled Pork Two Ways', { ingredients: ['3 lb pork should
     // suggestion: Add it
     await go({ name: 'kitchen' });
     const sug = await p.$eval('.gsug b', e => e.textContent).catch(() => '');
-    ok(/Looks like you use (an air fryer|a slow cooker) \(3 of your recipes\)\. Add it\?/.test(sug), tag + ' a suggestion from saved names -> ' + sug);
+    ok(/Looks like you use (an air fryer|a slow cooker) \(3 of your Yums\)\. Add it\?/.test(sug), tag + ' a suggestion from saved names -> ' + sug);
     ok(await gear() === undefined, tag + ' nothing is added without a tap');
     const first = await p.$eval('.gsug [data-act="gearyes"]', e => e.dataset.gear);
     await tap('.gsug [data-act="gearyes"]');

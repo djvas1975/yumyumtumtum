@@ -6,8 +6,8 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-**Branch `yumyum-3.0` (not merged or released) is the 3.0 interface rebuild; read "YumYum 3.0" below first.** Live is 2.9.3 (`main`, `1109305`, Dec 25, 2026).
-Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
+**Live is 3.0.0.10** (`main`, `80e9b5b`, Dec 29, 2026). **Branch `yumyum-3.1` (not merged or released) is 3.1; read "YumYum 3.1" below first.**
+Before it: 2.9.3 (Dec 25, 2026). Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
 sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
 2.8.1: servings and units, My kitchen, cooking mode, the Recipe Inbox, the duplicate check and tips, with the corrective
@@ -247,7 +247,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `2.8.1` live, `2.9.3` on `batch-3`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `3.0.0.10` live, `3.1.0.N` on `yumyum-3.1`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -260,7 +260,34 @@ for live checks. WebFetch drops query params named `src` or `t` and long base64-
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
 
-## YumYum 3.0: the interface rebuild (branch `yumyum-3.0`, started Dec 26, 2026; NOT merged, NOT released)
+## YumYum 3.1: ingredients first, two columns, Yums (branch `yumyum-3.1`, Dec 31, 2026; NOT merged, NOT released)
+Cut from 3.0.0.10. Plan: `qa/3.1/PROPOSAL.md` on `ci-verify` (revision 2), reviewed by ChatGPT, build approved by Dave Dec 31, 2026 (8:42 PM PT).
+**No merge or production deploy without Dave's separate OK.** `APP_VER` 3.1.0.N. Server, sync engine, saved fields, reader libraries and Artistry are unchanged.
+- **Recipe page, one column** (`V.recipe`, 20-views.js): shorter photo; time, servings, source, its link and My notes run on together (`.rinfo`); the tabs; then two
+  buttons, **Serves** (or Scale) and **Units** (`svHTML`, `SVFOLD`, `data-act="svfold"`), that open the same controls as before (`.svcard`). A chip or unit closes them; − and +,
+  and grams/ounces, don't. **The warnings and Show original are in `.svnotes`, always in view, never inside the fold.** What you have is one line (`khaveRow`, `KHOPEN`) that opens
+  what's missing, spices and swaps. Swap is an icon (its name is still read out).
+- **Two columns** (`roomCols(id)`): 640 px left after the side menu and 500 px tall, by room, not device. `'up'` = photo and name across the top, `'side'` = photo and name over the
+  ingredients. Same parts, same order: `.rside` (head, ingredients) and `.rmain` with `.rpane` steps / equip / notes behind three tabs (`recipePane`, the route's `rp`); in one column all three
+  are `display:contents`. The ingredients scroll by themselves (`[data-sy]`). Text that doesn't fit -> one column for that width (`recipeFits`, `NOFIT`). No ingredients = always one column.
+- **Turning keeps both places (3.1.0.4, ChatGPT's review of 3.1.0.3):** the ingredient at the top of its column and the step at the top on the right, each on its own (`RPL` = {dir, ing, one}; `recipePlace` reads them,
+  `recipePlaceBack` puts them back), with the open tab and the checkmarks. A place is the item and how much of it is off the top, **never a scroll number**: upright scrolls `#sec-ing`, sideways scrolls `.rside` with the photo
+  and name in it, so the same number is a different ingredient. Read again only once something has moved. One column has one place and keeps the other two for turning back. Same after cooking mode, the timers or a sheet
+  (`scrollRestoration` is manual on a recipe). A change of height alone (the browser's address bar) puts nothing back. tests/rotate.playwright.js: [fix] checks fail on 3.1.0.3.
+- **Side menu from 720 px** (was 768; `RAIL_AT` and every `min-width:720px` rule).
+- **Keyboard:** `interactive-widget=resizes-content` in tools/build.py (not in crafts/): Android makes the page shorter instead of covering Yum it. `ROOM` remembers the height from before the
+  keyboard, so the columns don't change; `html.kb` hides the bars at the bottom; the book reader doesn't redraw for it. iPhones ignore it, so they stay as they were. `boxInView` keeps the box being typed in above Yum it, or Done after cooking (the bot found that one on Android's real keyboard, run 29).
+- **Cheese** (lib/pantry.js `MAYBE_CHEESE`, `CHEESE_ENDS`; tests/cheese.test.js): "Mexican", "nacho", "Oaxaca", "Chihuahua" and the blends are cheese only when the line says cheese or
+  can't be anything else ("2 cups shredded Mexican blend", "8 oz Oaxaca"). Things already on a list aren't rewritten.
+- **Yums** is the one name for what's saved (tab, headings, counts, search, Home's title, sync and backup texts). "Recipe" stays for what isn't saved yet and for the recipe itself
+  (Save a recipe, Edit recipe, Print recipe). Nothing underneath is renamed.
+- Also: hearts you can see in light mode (`--heart`, `--heart-on`), manifest colors #0F0C0A (the phone's button bar; shows up after Chrome updates the installed app), each tip once per
+  recipe, "cut into chunks" and "quartered" on the prep list.
+- **Books are added by hand** (Dave, Dec 31, 9:13 PM: "I rarely will add but like the function"). The Google Drive connection is parked until he adds books more often. Next after 3.1: meal prep.
+- **Tests:** tests/rotate.playwright.js (turning the tablet), tests/v31.playwright.js (checks marked [fix] fail on 3.0.0.10, [stays] pass on both: `YYT_INDEX=<its index.html>`), tests/cheese.test.js. Browser tests open Serves or Units first
+  with `fold(p, selector)` from tests/lib/devices.js. tests/foryou.playwright.js now runs on a fixed day (its small pool depended on the month).
+
+## YumYum 3.0: the interface rebuild (branch `yumyum-3.0`, started Dec 26, 2026; released Dec 29, 2026 as 3.0.0.10)
 Cut from `batch-4` (`2952617` = 2.9.3 plus the CSS fixes M-3 and M-4). Design and rules: ChatGPT's handoff and four mockups,
 `qa/3.0/` on `ci-verify`; status and open questions: `qa/HANDOFF.md` there. Dave approved the dark cookbook look, a Discover tab
 of its own, his saved sources and YouTube creators' websites in Discover, and Weight. `APP_VER` is 3.0.0.N, N going up with each

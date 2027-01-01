@@ -29,7 +29,7 @@
   --basil:#1F7048; --basil-soft:#DDEFE2; --blue-soft:#E3ECFA; --blue-ink:#28487D; --saffron-ink:#7A4F00;
   --berry:#B4325F; --berry-soft:#FAE1EA;
   --danger:#B92718;
-  --nav-bg:rgba(251,246,238,.95);
+  --nav-bg:rgba(251,246,238,.95); --heart:#5A493B; --heart-on:#BF3A0E;
   --scrim:rgba(35,22,12,.5);
   --shadow:0 1px 2px rgba(43,29,19,.06),0 6px 18px rgba(43,29,19,.07);
   --radius:16px;
@@ -46,7 +46,7 @@
     --basil:#5CC792; --basil-soft:#14291E; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
     --berry:#F27BA4; --berry-soft:#3A1727;
     --danger:#FF7A6C;
-    --nav-bg:rgba(15,12,10,.95);
+    --nav-bg:rgba(15,12,10,.95); --heart:#fff; --heart-on:#FF8A62;
     --scrim:rgba(0,0,0,.65);
     --shadow:none;
   }
@@ -60,7 +60,7 @@
   --basil:#5CC792; --basil-soft:#14291E; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
   --berry:#F27BA4; --berry-soft:#3A1727;
   --danger:#FF7A6C;
-  --nav-bg:rgba(15,12,10,.95);
+  --nav-bg:rgba(15,12,10,.95); --heart:#fff; --heart-on:#FF8A62;
   --scrim:rgba(0,0,0,.65);
   --shadow:none;
 }
@@ -460,7 +460,7 @@ body[data-route="recipe"] .tabbar{display:none}
 .stxt{flex:1;min-width:0}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;background:var(--saffron-soft);color:var(--ink);font-weight:800;font-size:14.5px;border:1px solid transparent}
-.tchip .ic{width:17px;height:17px;color:var(--chili)}
+.tchip .ic{width:17px;height:17px;color:var(--chili)}.step .tchip{height:44px}
 .step.done .tchip{opacity:.6}
 html.tlock,html.tlock body{overflow:hidden}
 #tpill{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 13px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.25);font:800 17px/1 var(--body);font-variant-numeric:tabular-nums;cursor:pointer}
@@ -895,7 +895,7 @@ html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-
 /* tablets: the side rail (Batch 2, AC-1.16) */
 .rail-only{display:none!important}
 .tabs [hidden]{display:none!important}
-@media (min-width:768px){
+@media (min-width:720px){
   body{padding-left:88px}
   .tabbar{top:0;right:auto;width:88px;border-top:0;border-right:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(12px + env(safe-area-inset-bottom,0px))}
   .tabs{height:100%;max-width:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}
@@ -977,7 +977,7 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .cm-l{display:block;margin-top:22px}
 .cm-stars{justify-content:center;margin-top:6px}
 .cm-note{height:auto;min-height:88px;padding:12px 14px;margin-top:8px;text-align:left;resize:vertical;font:500 16px/1.4 var(--body)}
-@media (min-width:768px){
+@media (min-width:720px){
   body[data-route="cookmode"]{padding-left:0}
   body[data-route="cookmode"] #toast{left:50%}
   .cm-body{max-width:none;padding:16px 28px 0}
@@ -1033,7 +1033,7 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .ibacts .btn.grow{flex:1}
 .ibacts .btn.soft{background:var(--sunk);color:var(--ink)}
 .ibskipped{margin-top:14px}
-@media (min-width:768px){#ybadge{display:none!important}} /* tablets show the count on the rail's Inbox */
+@media (min-width:720px){#ybadge{display:none!important}} /* tablets show the count on the rail's Inbox */
 .ibskipped summary{min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--ink-2);cursor:pointer}
 /* Batch 3: duplicate check */
 #modal .dialog.dupdlg{width:min(440px,100%);max-height:calc(100vh - 48px);overflow:auto;text-align:left}
@@ -1157,18 +1157,23 @@ html[data-preview]{--pv:22px}
 .rbar{background:var(--bg)}
 .dbody{padding-top:4px}
 .hero{padding:0;max-width:none}
-.hero .media{aspect-ratio:2/1;max-height:300px;border-radius:18px}
+.hero .media{aspect-ratio:2.67/1;max-height:260px;border-radius:18px}
 .hero .media .art svg{width:26%;right:37%;bottom:auto;top:22%}
-.dtitle{margin:14px 0 6px;font-size:clamp(27px,7.6vw,38px);line-height:1.1}
+.dtitle{margin:12px 0 4px;font-size:clamp(27px,7.6vw,38px);line-height:1.1}
 .rmeta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--ink-2);font-size:16px;font-weight:500}
 .rmeta span{display:inline-flex;align-items:center;gap:7px}
 .rmeta .ic{width:20px;height:20px}
-.subtimes{text-align:left;margin-top:4px}
-.eyebrow{margin-top:6px;gap:0 12px}
+.subtimes{text-align:left;margin:2px 0 0}
+/* 3.1: time, servings, where it's from, its link and My notes run on together, so the ingredients start sooner */
+.rinfo{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.rinfo .rmeta,.rinfo .eyebrow{display:contents}.rinfo .rmeta span{color:var(--ink-2);font-size:16px;font-weight:500;min-height:26px}
+.rinfo .pchip{height:26px;color:var(--ink);font-size:12.5px;font-weight:800}.rinfo .src{color:var(--ink-2);font-weight:700;font-size:14px;max-width:100%}
+.rtop>:first-child{margin-top:12px}.rtop .exnote{margin-bottom:0}
 .rlinks{display:contents}
 .rlink{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--chili);font-weight:700;font-size:15px;text-decoration:none}
 .rlink .ic{width:17px;height:17px}
-.rtabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--pv) + var(--bar));z-index:19;display:flex;gap:10px;margin:14px -16px 0;padding:8px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rside,.rmain,.rpane{display:contents}.rpane[hidden]{display:none}
+.rtabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--pv) + var(--bar));z-index:19;display:flex;gap:10px;margin:6px -16px 0;padding:6px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .rtabs .chip{flex:1;justify-content:center;height:44px;padding:0 6px;font-size:15px}
 .rtabs .chip::before{display:none}
 .block{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--pv) + var(--bar) + 78px)}
@@ -1185,7 +1190,22 @@ html[data-preview]{--pv:22px}
 .svrow .svt b{font-size:14px;font-weight:500;color:var(--ink-2)}
 .svn{font-weight:600}
 .svnote{margin:0}
-.ing label{padding-block:14px;font-size:16px}
+/* 3.1: Serves and Units are two buttons; their controls open under them, and what has to be known is always below */
+.rtabs+#sec-ing>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.svbar{display:flex;flex-wrap:wrap;gap:8px}
+.svfold{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 15px;border:1px solid var(--edge);border-radius:999px;color:var(--ink-2);font-size:15px;font-weight:500}
+.svfold b{color:var(--ink);font-weight:700}.svfold .ic{width:16px;height:16px;color:var(--ink)}
+.svfold.on{border-color:var(--chili);background:var(--chili-soft)}.svfold.open .ic.down,.khrow[aria-expanded="true"] .ic.down{transform:rotate(90deg)}
+.r2up .svr [aria-label="Units"]{display:grid;grid-template-columns:1fr 1fr}.r2up .svr [aria-label="Units"] button:nth-child(3){border-left:0}.r2up .svr [aria-label="Units"] button:nth-child(n+3){border-top:1px solid var(--line)}
+.r2up .svr{grid-template-columns:minmax(0,1fr);gap:6px}.r2up .svr.svrow{grid-template-columns:minmax(0,1fr) auto auto auto}.r2up .svrow .svt{grid-column:1/-1;grid-row:2}
+.svnotes .svnote{padding:8px 11px;font-size:13px;line-height:1.35;gap:8px}
+#sec-ing .svcard{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.svnotes{display:grid;gap:8px;margin-top:10px}.svnote .svorig{min-height:32px;margin:-6px 0;padding:6px 2px;position:relative}.svnote .svorig::before{content:"";position:absolute;inset:-6px}
+.khrow{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;width:100%;min-height:44px;margin:2px 0 -4px;text-align:left;font-size:14px;color:var(--ink-2);font-weight:600}
+.khrow b{color:var(--basil);font-weight:700}.khrow:not(.ok) b{color:var(--ink)}.khrow>.ic{width:16px;height:16px}.khrow>.ic:first-child{color:var(--basil);stroke-width:2.8}
+.khbody{margin:4px 0 10px}.khbody .khave{margin:0 0 10px}.svbar+.khave,.svnotes+.khave,.svcard+.khave{margin:10px 0 2px}
+#sec-ing>.ing{margin-top:8px}#sec-ing>.khrow+.ing{margin-top:4px}
+.ing label{padding-block:12px;font-size:16px}
 .ing small.orig{font-weight:500;color:var(--ink-3)}
 .swapbtn{height:36px;padding:0 13px;border:1px solid var(--edge);background:transparent;color:var(--ink);position:relative}
 .swapbtn::before{content:"";position:absolute;inset:-5px 0}
@@ -1194,7 +1214,7 @@ html[data-preview]{--pv:22px}
 .cta-in .btn.ghost{flex:1;min-width:0}
 .cta-in a.btn.primary{justify-content:space-between;padding:0 16px}
 .startcook,.cta-in .tolist{margin-top:0}
-.rtabs+.block{margin-top:16px}
+.rtabs+.block{margin-top:10px}
 .logo{box-shadow:none}
 .cta-in .ic{width:23px;height:23px}
 #sec-about .desc{margin:0 0 14px}
@@ -1229,7 +1249,7 @@ html[data-preview]{--pv:22px}
 .dtg{margin:8px 0 18px}
 .dtold{margin-top:22px;border-color:var(--edge)}
 .dtold .ic:first-child{color:var(--chili)}
-@media (min-width:768px){
+@media (min-width:720px){
   html{--bar:60px}
   .rootbar{display:none}
   .roothead{padding-top:20px}
@@ -1242,12 +1262,12 @@ html[data-preview]{--pv:22px}
   .addbtn{box-shadow:none;align-items:center;justify-content:center}
 }
 /* sideways phones: the rail scrolls instead of squashing its buttons */
-@media (min-width:768px) and (max-height:700px){
+@media (min-width:720px) and (max-height:700px){
   .tabs{overflow-y:auto;scrollbar-width:none;gap:0}
   .tab{min-height:50px}
   .rail-logo{display:none!important}
 }
-@media (min-width:768px){.addbtn{flex:none}}
+@media (min-width:720px){.addbtn{flex:none}}
 /* bigger text or a very narrow screen (320 CSS px and less): let rows wrap instead of widening the page */
 @media (max-width:339px){
   .svr,.svr.svrow{grid-template-columns:minmax(0,1fr)}
@@ -1305,7 +1325,7 @@ html[data-preview]{--pv:22px}
 .odbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.odbar b{overflow-wrap:anywhere}.odgo{margin:12px 0 14px}.odcr button:first-child{padding-left:0}.odgo .flip{margin-left:auto}
 .bkbusy:empty{display:none}.bkdl{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 12px}.bkdl>span{flex:1;min-width:0;display:grid;gap:4px}.bkdl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkdl .bkbar{position:static}
 .odfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding:10px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}.odfoot .btn{flex:1}
-@media (min-width:768px){.odfoot{bottom:16px}.bkgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@media (min-width:720px){.odfoot{bottom:16px}.bkgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 #reader{position:fixed;inset:0;z-index:42;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
 #reader[hidden]{display:none}
 .rd-main{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top,0px) + var(--pv,0px));bottom:calc(136px + env(safe-area-inset-bottom,0px));overflow:hidden}
@@ -1366,7 +1386,7 @@ html[data-preview]{--pv:22px}
 .bkseg{margin:12px 0 0}
 body[data-route="read"] .tabbar{display:none!important}
 body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-@media (min-width:768px){.rd-main{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.rd-bot{display:flex;align-items:center;gap:16px;padding-top:8px}.rd-nav{flex:1}.rd-bot .btn.wide{margin:0;width:auto;flex:none}}
+@media (min-width:720px){.rd-main{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.rd-bot{display:flex;align-items:center;gap:16px;padding-top:8px}.rd-nav{flex:1}.rd-bot .btn.wide{margin:0;width:auto;flex:none}}
 @media (max-height:480px){.rd-main{bottom:64px}.rd-bot{display:flex;align-items:center;gap:10px;padding:4px 10px}.rd-nav{flex:1}.rd-bot .btn.wide{margin:0;width:auto;flex:none;min-height:44px;font-size:14px}}
 @media (max-width:339px){.bkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-t{font-size:15px}}
 .wrap>.searchbox+.chips[data-sx="bkc"]{margin-top:12px}.bksorts{margin-top:10px}
@@ -1379,7 +1399,7 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .rowgrid>.card .media{flex:0 0 96px;width:96px;height:96px;aspect-ratio:auto;border-radius:12px}
 .rowgrid>.card .media .play,.rowgrid>.card .media .tbadge{display:none}
 .rowgrid>.card .card-body{flex:1;min-width:0;padding:0 40px 0 0}.rowgrid>.card .card-body h3{font:600 18px/1.22 var(--display)}
-.rowgrid>.card .heart{top:50%;right:4px;transform:translateY(-50%);background:none}
+.rowgrid>.card .heart{top:50%;right:4px;transform:translateY(-50%);background:none;color:var(--heart,#fff)}.rowgrid>.card .heart.on{color:var(--heart-on,#FF8A62)}
 .rowgrid>.empty{grid-column:1/-1}
 .ylist{margin-top:14px}
 #view .searchbox+.seg2{margin-top:10px}#view .topbar .seg2+.chips{margin-top:10px}
@@ -1399,7 +1419,28 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .panel .seg2 button{padding:0 4px}
 .rbseg+.searchpill{margin-top:12px}.rowgrid>.card .meta{white-space:normal;overflow:visible}
 /* 3.0.0.8: every control a finger can hit, 44 px (the independent layout pass's list) */
-.star{width:44px}.rate{flex-wrap:wrap}.rate .stars{max-width:100%;flex-wrap:wrap}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px}.swapbtn::before{inset:0} .desc[data-act]{min-height:44px}
+.star{width:44px}.rate{flex-wrap:wrap}.rate .stars{max-width:100%;flex-wrap:wrap}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px;width:44px;padding:0;justify-content:center;border-color:transparent;color:var(--ink-2)}.swapbtn .ic{width:18px;height:18px}.swapbtn::before{inset:0}.swapbtn.now{border-color:var(--basil);color:var(--basil)} .desc[data-act]{min-height:44px}
+/* 3.1: a recipe in two columns, where there's room (roomCols in 20-views.js): ingredients stay beside the rest */
+.r2bar .wrap,.dbody.r2{max-width:1240px}
+.dbody.r2{--rt:calc(env(safe-area-inset-top,0px) + var(--pv,0px) + 60px);--rb:calc(78px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(272px,5fr) minmax(0,7fr);column-gap:22px;align-items:start;padding-top:0}
+.r2 .rtop{grid-column:1/-1;margin-bottom:14px}.r2 .rtop>*{max-width:760px}
+.r2 .rmain{display:block;min-width:0;grid-column:2}.r2 .rpane{display:block}.r2 .rpane[hidden]{display:none}
+.r2 .block{scroll-margin-top:calc(var(--rt) + 66px)}
+.r2 .rpane>.block:first-child{margin-top:0}.r2 #sec-steps>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rsegw{position:sticky;top:var(--rt);z-index:18;padding-bottom:12px;background:var(--bg)}.seg2.rseg{margin:0}.rseg button{flex:1 1 auto;padding:0 6px;min-height:46px;font-size:14px}
+.rdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-left:7px;vertical-align:1px}.rseg .on .rdot{background:#fff}.r2 .duo .btn{padding-inline:8px;gap:6px;font-size:14px}
+.r2 [data-sy]{position:sticky;top:var(--rt);max-height:calc(100dvh - var(--rt) - var(--rb));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 4px 14px 0}
+.r2 #sec-ing{margin-top:0}.r2 #sec-ing h2{margin-bottom:8px}
+.r2up .rside{display:contents}.r2up .rhead{grid-column:1/-1;display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:center;margin-bottom:16px}
+.r2 .hero{width:100%;margin:0}.r2up .hero .media{aspect-ratio:236/150}.r2up .dtitle{margin-top:0;font-size:36px}.r2up #sec-ing{grid-column:1}
+.r2side .rside{display:block;min-width:0;grid-column:1}.r2side .hero .media{aspect-ratio:2.27/1;max-height:clamp(96px,calc(100dvh - 563px),190px)}.r2side .dtitle{font-size:33px}.r2side #sec-ing{margin-top:10px}
+@media (max-width:339px){.svbar{gap:6px}.svfold{font-size:13.5px;padding:0 8px 0 10px;gap:4px}.svfold .ic{width:14px;height:14px}}
+.r2 .ing label{font-size:15.5px}.r2 .svbar{gap:6px}.r2 .svfold{font-size:14px;padding:0 9px 0 11px;gap:5px}.r2 .svfold .ic{width:15px;height:15px}
+/* while the keyboard is open, the bars at the bottom of a phone step out of the way; what's being saved stays in reach */
+html.kb .cta-bar,html.kb #tpill{display:none}
+/* larger text, or a small phone: with the keyboard open there's little room, so the form's heading and button get smaller */
+@media (max-height:420px){html.kb .sheet.full{height:calc(100% - 6px)}html.kb .sheet{max-height:calc(100% - 6px)}html.kb .sh-head{padding:0 16px 6px}html.kb .sh-foot{padding-block:6px}html.kb .sh-foot .btn{height:46px}}
+@media (max-width:719px){html.kb .tabbar{display:none}html.kb body:not([data-route="cookmode"]) #view{padding-bottom:24px}}
 </style>
 
 <div id="app"><main id="view"></main></div>
@@ -1684,7 +1725,7 @@ async function runQ(path, s, fn){
 }
 function writeErr(e){
   const c = e && e.code;
-  if (c === 'quota_exceeded') toast('Your recipe box is full. Delete a few recipes to save new ones.');
+  if (c === 'quota_exceeded') toast('Your Yums are full. Delete a few to save new ones.');
   else toast("Couldn't save that change. Check your connection and try again.");
 }
 function putRecipe(r){ const prev = Store.recipes.get(r.id); r = Object.assign({}, r, {updatedAt:now()}); try { r = syncStampRec(prev, r); } catch (e) {} Store.recipes.set(r.id, r); refresh(); persist('recipes', r.id, r); return r; }
@@ -1817,9 +1858,9 @@ function cuisineRowHTML(all){
   const withRecipes = tiles.filter(x => x.items.length), empty = tiles.filter(x => !x.items.length);
   return '<div class="row scroll-x" data-sx="cuis">' + withRecipes.concat(empty).map(x => {
     const pic = x.items.find(r => photoSrc(r));
-    return '<button class="cuis' + (x.items.length ? '' : ' none') + '" data-hf="cuisine:' + esc(x.t[0]) + '" aria-label="' + esc(x.t[0]) + ', ' + plural(x.items.length, 'recipe') + '">'
+    return '<button class="cuis' + (x.items.length ? '' : ' none') + '" data-hf="cuisine:' + esc(x.t[0]) + '" aria-label="' + esc(x.t[0]) + ', ' + plural(x.items.length, 'Yum') + '">'
       + artHTML({a:x.t[1], b:x.t[2], g:x.t[3]}) + (pic ? imgHTML(pic) : '')
-      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.t[0]) + '</b><small>' + (x.items.length ? plural(x.items.length, 'recipe') : 'Nothing yet') + '</small></span></button>';
+      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.t[0]) + '</b><small>' + (x.items.length ? plural(x.items.length, 'Yum') : 'Nothing yet') + '</small></span></button>';
   }).join('') + '</div>';
 }
 
@@ -1893,9 +1934,9 @@ function mosaic(items, extra){
 }
 function colTile(c){
   const items = sorted(colItems(c.id), 'new');
-  return '<button class="coltile" data-col="' + esc(c.id) + '">' + mosaic(items) + '<span class="ct-name">' + esc(c.name) + '</span><span class="ct-n">' + plural(items.length, 'recipe') + '</span></button>';
+  return '<button class="coltile" data-col="' + esc(c.id) + '">' + mosaic(items) + '<span class="ct-name">' + esc(c.name) + '</span><span class="ct-n">' + plural(items.length, 'Yum') + '</span></button>';
 }
-const newColTile = () => '<button class="coltile" data-act="newcol"><span class="mosaic none dashed">' + icon('plus') + '</span><span class="ct-name">New collection</span><span class="ct-n">Group recipes your way</span></button>';
+const newColTile = () => '<button class="coltile" data-act="newcol"><span class="mosaic none dashed">' + icon('plus') + '</span><span class="ct-name">New collection</span><span class="ct-n">Group your Yums your way</span></button>';
 function sec(title, body, link){
   let a = '';
   if (link) { const attr = link.col ? 'data-col="' + link.col + '"' : link.tab ? 'data-tab="' + link.tab + '"' : link.go ? 'data-go="' + link.go + '"' : 'data-hf="' + link.hf + '"'; a = '<button class="link" ' + attr + '>See all</button>'; }
@@ -1934,21 +1975,21 @@ function homeCollections(all){
   auto.forEach(x => { if (out.length < 8 && !out.some(y => y.name.toLowerCase() === x.name.toLowerCase())) out.push(x); });
   if (!out.length) return '';
   return '<section class="sec"><div class="sec-h"><h2>Collections</h2><button class="link" data-tab="yums">See all</button></div><div class="row scroll-x hcols" data-sx="hcols">'
-    + out.slice(0, 8).map(x => { const s = sorted(x.items, 'new'), pic = s.find(r => photoSrc(r)); return '<button class="cuis" data-col="' + esc(x.id) + '" aria-label="' + esc(x.name) + ', ' + plural(x.items.length, 'recipe') + '">' + artHTML(artFor(s[0])) + (pic ? imgHTML(pic) : '') + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.name) + '</b></span></button>'; }).join('') + '</div></section>';
+    + out.slice(0, 8).map(x => { const s = sorted(x.items, 'new'), pic = s.find(r => photoSrc(r)); return '<button class="cuis" data-col="' + esc(x.id) + '" aria-label="' + esc(x.name) + ', ' + plural(x.items.length, 'Yum') + '">' + artHTML(artFor(s[0])) + (pic ? imgHTML(pic) : '') + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.name) + '</b></span></button>'; }).join('') + '</div></section>';
 }
 V.home = () => {
   const all = sorted(list(), 'new');
-  const head = rootHead('Your cookbook');
+  const head = rootHead('Your Yums');
   const name = !(Store.settings.name || '').trim() && !Store.settings.nameSkip ? '<div class="namecard"><b>Welcome to YumYum!</b><span>What should we call you?</span><form id="nameform" class="namerow" autocomplete="off"><input class="inp" id="hname" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name"><button type="submit" class="btn primary sm">Save</button></form><button class="linkbtn sm" data-act="noname">Skip</button></div>' : '';
-  if (!all.length) return head + '<div class="wrap">' + name + '<div class="empty">' + LOGO + '<h3>Your cookbook is empty</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-tab="discover">' + icon('compass') + 'Find new recipes</button>' : '') + '</div></div>';
+  if (!all.length) return head + '<div class="wrap">' + name + '<div class="empty">' + LOGO + '<h3>No Yums yet</h3><p>Tap the + button to save a recipe from TikTok, Instagram, YouTube, Pinterest, or any website.</p><button class="btn primary" data-act="add">' + icon('plus') + 'Save your first recipe</button>' + (canRead() ? '<button class="btn ghost" data-tab="discover">' + icon('compass') + 'Find new recipes</button>' : '') + '</div></div>';
   const f = HOME_FS.find(x => x[0] === HOME_F) || HOME_FS[0], items = f[0] === '_all' ? all : sorted(colItems(f[0]), 'new');
   return head + '<div class="wrap">' + name + continueCookHTML()
     + (installEvt ? '<div class="installcard"><div><b>Get the app</b><span>Home screen icon, plus save straight from TikTok\'s Share button.</span></div><button class="btn primary sm" data-act="install">Install</button></div>' : '')
-    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search your recipes</span></button><button class="bs-ing" data-go="cook">' + icon('pot') + 'Ingredients</button></div>'
+    + '<div class="bigsearch"><button class="bs-main" data-go="search" data-focus="1">' + icon('search') + '<span>Search your Yums</span></button><button class="bs-ing" data-go="cook">' + icon('pot') + 'Ingredients</button></div>'
     + '<div class="chips scroll-x hf" data-sx="hf">' + HOME_FS.map(x => '<button class="chip' + (x === f ? ' on' : '') + '" data-act="homef" data-k="' + x[0] + '" aria-pressed="' + (x === f) + '">' + x[1] + '</button>').join('') + '</div>'
     + (f[0] === '_all' ? homeCollections(all) + homeBooks() : '')
     + '<section class="sec"><div class="sec-h"><h2>' + f[2] + '</h2>' + (items.length ? '<button class="link" data-col="' + f[0] + '">See all' + (items.length > 8 ? ' ' + items.length : '') + '</button>' : '') + '</div>'
-    + (items.length ? '<div class="grid hgrid2">' + items.slice(0, 8).map(homeCard).join('') + '</div>' : '<div class="empty small"><h3>Nothing here yet</h3><p>' + (f[0] === '_fav' ? 'Tap the heart on a recipe to keep it here.' : f[0] === '_quick' ? 'Recipes that take 30 minutes or less show up here.' : 'Recipes you haven\'t made yet show up here.') + '</p></div>')
+    + (items.length ? '<div class="grid hgrid2">' + items.slice(0, 8).map(homeCard).join('') + '</div>' : '<div class="empty small"><h3>Nothing here yet</h3><p>' + (f[0] === '_fav' ? 'Tap the heart on a Yum to keep it here.' : f[0] === '_quick' ? 'Yums that take 30 minutes or less show up here.' : 'Yums you haven\'t made yet show up here.') + '</p></div>')
     + '</section></div>';
 };
 function themePanel(){
@@ -1976,18 +2017,18 @@ function homeHolSec(all){
     + '<button class="hsc hsc-sea" data-act="holhub" data-ht="seasons">' + icon('snow') + '<b>Seasonal</b><span>' + esc(se.season.name + ' · through ' + fmtMD(se.until) + (sc ? ' · ' + sc + ' saved' : '')) + '</span></button></div></section>';
 }
 V.search = () => '<header class="topbar"><div class="wrap"><div class="pagehead"><button class="iconbtn" data-act="back" aria-label="Back">' + icon('back') + '</button><h1 class="title sm">Search</h1></div>'
-  + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your recipes"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
+  + '<div class="searchbox">' + icon('search') + '<input id="q" type="search" enterkeyhint="search" placeholder="Name, ingredient, tag, or @creator" autocomplete="off" aria-label="Search your Yums"><button class="clear" data-act="qclear" aria-label="Clear search" hidden>' + icon('x') + '</button></div>'
   + (canRead() ? '<div class="seg2" role="tablist" aria-label="Where to search"><button role="tab" aria-selected="true" class="on" id="smine">My Yums</button><button role="tab" aria-selected="false" data-act="snew">New ideas</button></div>' : '')
   + '<div class="chips scroll-x" id="schips"></div></div></header>'
   + '<div class="wrap"><div class="resbar"><span id="rescount"></span><button class="sortbtn" data-act="sort">' + icon('sort') + '<span id="sortlbl"></span></button></div><div class="rowgrid" id="results"></div></div>';
 V.yums = () => {
   const all = list();
-  const smart = Object.keys(SMART).map(id => { const s = SMART[id]; const n = colItems(id).length; return '<button class="chip smart" data-col="' + id + '" aria-label="' + s.name + ', ' + plural(n, 'recipe') + '">' + icon(s.ic) + s.name + ' <span class="cn">' + n + '</span></button>'; }).join(''), recent = sorted(all, 'new').slice(0, 6);
+  const smart = Object.keys(SMART).map(id => { const s = SMART[id]; const n = colItems(id).length; return '<button class="chip smart" data-col="' + id + '" aria-label="' + s.name + ', ' + plural(n, 'Yum') + '">' + icon(s.ic) + s.name + ' <span class="cn">' + n + '</span></button>'; }).join(''), recent = sorted(all, 'new').slice(0, 6);
   const cols = customCols();
   const made = all.filter(r => r.madeCount > 0).length;
-  return rootHead('Recipes', plural(all.length, 'recipe') + (made ? ' · ' + made + ' made' : ''))
+  return rootHead('Yums', plural(all.length, 'Yum') + (made ? ' · ' + made + ' made' : ''))
     + '<div class="wrap">' + bookSeg('yums') + inboxSecHTML() + dupPairsHTML()
-    + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'recipe') + '</span></button>' : '')
+    + (all.length ? '<button class="searchpill" data-go="search" data-focus="1">' + icon('search') + '<span>Search your ' + plural(all.length, 'Yum') + '</span></button>' : '')
     + '<div class="chips scroll-x smartrow" data-sx="smart">' + smart + '</div>'
     + (recent.length ? '<section class="sec ylist"><div class="sec-h"><h2>Newest</h2><button class="link" data-col="_all">See all ' + all.length + '</button></div><div class="rowgrid">' + recent.map(r => card(r)).join('') + '</div></section>' : '')
     + '<section class="sec"><div class="sec-h"><h2>Categories</h2></div>' + yumsCatsHTML(all) + '</section>'
@@ -2000,11 +2041,11 @@ function yumsCatsHTML(all){
   const tiles = CATS.map(c => ({c:c, items:all.filter(r => catsOf(r).indexOf(c[0]) >= 0)}));
   const none = all.filter(r => !catsOf(r).length);
   const tile = x => { const pic = sorted(x.items, 'new').find(r => photoSrc(r));
-    return '<button class="cuis' + (x.items.length ? '' : ' none') + '" data-col="cat:' + x.c[0] + '" aria-label="' + esc(x.c[1]) + ', ' + plural(x.items.length, 'recipe') + '">'
+    return '<button class="cuis' + (x.items.length ? '' : ' none') + '" data-col="cat:' + x.c[0] + '" aria-label="' + esc(x.c[1]) + ', ' + plural(x.items.length, 'Yum') + '">'
       + artHTML({a:x.c[3], b:x.c[4], g:x.c[2]}) + (pic ? imgHTML(pic) : '')
-      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.c[1]) + '</b><small>' + (x.items.length ? plural(x.items.length, 'recipe') : 'Nothing yet') + '</small></span></button>'; };
+      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.c[1]) + '</b><small>' + (x.items.length ? plural(x.items.length, 'Yum') : 'Nothing yet') + '</small></span></button>'; };
   return '<div class="catgrid">' + tiles.filter(x => x.items.length).concat(tiles.filter(x => !x.items.length)).map(tile).join('') + '</div>'
-    + (none.length ? '<button class="addrow sortrow" data-col="cat:_none">' + icon('sliders') + '<span><b>' + plural(none.length, 'recipe') + ' not sorted yet</b><small>Pick a category for them so they show up above</small></span></button>' : '');
+    + (none.length ? '<button class="addrow sortrow" data-col="cat:_none">' + icon('sliders') + '<span><b>' + plural(none.length, 'Yum') + ' not sorted yet</b><small>Pick a category for them so they show up above</small></span></button>' : '');
 }
 // cuisines you have recipes for
 function yumsCuisinesHTML(all){
@@ -2021,13 +2062,13 @@ V.col = (rt) => {
   if (!info) return missingHTML('That collection was deleted.');
   const all = colItems(rt.id); const sort = rt.sort || 'new';
   const items = sorted(all, sort);
-  const inner = '<div class="ph-t"><h1 class="title sm">' + esc(info.name) + '</h1><p class="ph-sub">' + plural(items.length, 'recipe') + '</p></div>'
+  const inner = '<div class="ph-t"><h1 class="title sm">' + esc(info.name) + '</h1><p class="ph-sub">' + plural(items.length, 'Yum') + '</p></div>'
     + (info.auto ? '' : '<button class="iconbtn" data-act="colmore" data-id="' + esc(rt.id) + '" aria-label="Collection options">' + icon('more') + '</button>');
   let top = '';
   if (items.length > 1) top += '<div class="chips scroll-x" data-sx="csort">' + COL_SORTS.map(x => '<button class="chip' + (sort === x[0] ? ' on' : '') + '" data-csort="' + x[0] + '" aria-pressed="' + (sort === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
   if (rt.id === 'cat:_none') top += '<p class="dhint">These didn\'t fit a category on their own. Open one and tap <b>Category</b> to pick where it goes.</p>';
   if (info.key) top += '<button class="kitcard" data-catgo="' + info.key + '"><span class="kc-ic">' + icon('globe') + '</span><span class="kc-t"><b>Find new ' + esc(info.name.toLowerCase()) + '</b><small>Ideas from the recipe sites, and what you can make with your kitchen</small></span>' + icon('back', 'flip') + '</button>';
-  const empty = '<div class="empty small"><h3>Nothing here yet</h3><p>' + (info.kind === 'cat' ? 'Save a recipe like this and it shows up here on its own. You can also pick the category on any recipe.' : info.auto ? 'Recipes will show up here as you save and cook them.' : 'Open any recipe and tap Collections to add it here.') + '</p></div>';
+  const empty = '<div class="empty small"><h3>Nothing here yet</h3><p>' + (info.kind === 'cat' ? 'Save a recipe like this and it shows up here on its own. You can also pick the category on any Yum.' : info.auto ? 'Yums will show up here as you save and cook them.' : 'Open any Yum and tap Collections to add it here.') + '</p></div>';
   return backBar(inner) + '<div class="wrap">' + top + (items.length ? '<div class="grid" style="padding-top:12px">' + items.map(r => card(r)).join('') + '</div>' : empty) + '</div>';
 };
 const CHECKS = {};
@@ -2050,36 +2091,46 @@ V.recipe = (rt) => {
   const orig = origLink(r);
   // 3.0: a bar with back, video, timers, favorite and more; a compact photo; name, time, servings and source; then the
   // tabs. Ingredients, Directions and Cookware stay on one page (the tabs jump and follow along), so nothing is hidden.
-  let h = '<header class="topbar rbar"><div class="wrap brandbar"><button class="hbtn" data-act="back" aria-label="Back">' + icon('back') + '</button><span class="sp"></span>'
+  // 3.1: with room for it (roomCols), ingredients stay on the left and the rest is on the right behind three tabs: 'up'
+  // (photo and name across the top) or 'side' (photo and name over the ingredients). The parts and their order are the same.
+  const two = nIng ? roomCols(r.id) : '';
+  let h = '<header class="topbar rbar' + (two ? ' r2bar' : '') + '"><div class="wrap brandbar"><button class="hbtn" data-act="back" aria-label="Back">' + icon('back') + '</button><span class="sp"></span>'
     + (r.igLocked && r.platform === 'instagram' ? '<a class="hbtn circ" href="' + esc(igAppUrl(r.url)) + '"' + igTarget() + ' aria-label="Watch it in Instagram">' + icon('play') + '</a>'
       : vidOf(r) ? '<button class="hbtn circ' + (VP && VP.id === r.id ? ' on' : '') + '" data-act="vplay" data-id="' + esc(r.id) + '" aria-pressed="' + !!(VP && VP.id === r.id) + '" aria-label="' + (VP && VP.id === r.id ? 'Close the video' : 'Play the video') + '">' + icon('play') + '</button>' : '')
     + '<button class="hbtn circ" data-act="timers" aria-label="Timers">' + icon('timer') + '</button>'
     + '<button class="hbtn circ' + (r.fav ? ' on' : '') + '" data-fav="' + esc(r.id) + '" aria-pressed="' + (!!r.fav) + '" aria-label="' + (r.fav ? 'Remove from Favorites' : 'Add to Favorites') + '">' + icon(r.fav ? 'heartf' : 'heart') + '</button>'
     + '<button class="hbtn circ" data-act="more" data-id="' + esc(r.id) + '" aria-label="More options">' + icon('more') + '</button></div></header>';
-  h += '<div class="wrap dbody"><div class="hero">' + media(r, 'hero-media') + '</div>'
+  const head = '<div class="rhead"><div class="hero">' + media(r, 'hero-media') + '</div><div class="rh-t">'
     + '<h1 class="dtitle">' + esc(r.title || 'Untitled') + '</h1>'
-    + '<p class="rmeta">' + [r.time ? icon('clock') + esc(fmtTime(r.time)) : '', r.servings ? icon('user') + esc(/^\d+$/.test(String(r.servings)) ? plural(+r.servings, 'serving') : r.servings) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('') + '</p>'
+    + '<div class="rinfo"><p class="rmeta">' + [r.time ? icon('clock') + esc(fmtTime(r.time)) : '', r.servings ? icon('user') + esc(/^\d+$/.test(String(r.servings)) ? plural(+r.servings, 'serving') : r.servings) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('') + '</p>'
+    + '<div class="eyebrow"><span class="pchip">' + icon(p.ic) + esc(p.name) + '</span>' + (src && src !== p.name ? '<span class="src">' + esc(src) + '</span>' : '') + (byline ? '<span class="src">' + esc(byline) + '</span>' : '')
+    + (orig || r.notes ? '<div class="rlinks">' + (orig ? '<a class="rlink" href="' + esc(orig.href) + '"' + orig.attrs + '>' + esc(orig.a + ' ' + orig.b) + icon('ext') + '</a>' : '') + (orig && orig.noLink ? '<button class="rlink" data-act="edit" data-id="' + esc(r.id) + '" aria-label="Add the post’s link">' + icon('link') + 'Add its link</button>' : '') + (r.notes ? '<button class="rlink" data-jump="sec-notes">' + icon('edit') + 'My notes</button>' : '') + '</div>' : '') + '</div></div>'
     + (times ? '<p class="subtimes">' + esc(times) + '</p>' : '')
-    + '<div class="eyebrow"><span class="pchip">' + icon(p.ic) + esc(p.name) + '</span>' + (src && src !== p.name ? '<span class="src">' + esc(src) + '</span>' : '') + (byline ? '<span class="src">' + esc(byline) + '</span>' : '') 
-    + (orig || r.notes ? '<div class="rlinks">' + (orig ? '<a class="rlink" href="' + esc(orig.href) + '"' + orig.attrs + '>' + esc(orig.a + ' ' + orig.b) + icon('ext') + '</a>' : '') + (orig && orig.noLink ? '<button class="rlink" data-act="edit" data-id="' + esc(r.id) + '" aria-label="Add the post’s link">' + icon('link') + 'Add its link</button>' : '') + (r.notes ? '<button class="rlink" data-jump="sec-notes">' + icon('edit') + 'My notes</button>' : '') + '</div>' : '') + '</div>'
-    + (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples in Me.</p>' : '')
-    + bookLineHTML(r) + recipeReviewHTML(r);
+    + bookLineHTML(r) + '</div></div>';
+  // what has to be seen first: above both columns, or under the name
+  let top = (r.sample ? '<p class="exnote">This is an example so you can see how things work. Its link opens a search page. You can remove all the examples in Me.</p>' : '')
+    + recipeReviewHTML(r);
   if (wantsMore) {
     const vid = isVideo(r);
-    h += '<div class="getcard"><div><b>' + (vid ? 'Get the recipe from the video' : 'Get the full recipe') + '</b><span>'
+    top += '<div class="getcard"><div><b>' + (vid ? 'Get the recipe from the video' : 'Get the full recipe') + '</b><span>'
       + (vid ? 'Pulls in the cover photo and the whole caption, including any recipe written in it or linked from it.' : 'Pulls in the photo, ingredients, directions, and notes from ' + esc(site || 'the site') + '.')
       + '</span></div><button class="btn primary sm" data-act="getdetails" data-id="' + esc(r.id) + '"' + (reading ? ' disabled' : '') + '>' + (reading ? '<span class="spin sm"></span>Reading' : 'Get it') + '</button></div>';
-    if (CP_FAIL.has(r.id) && !reading) h += copyCardHTML('recipe', r.id);
+    if (CP_FAIL.has(r.id) && !reading) top += copyCardHTML('recipe', r.id);
   }
+  if (top) top = '<div class="rtop">' + top + '</div>';
+  h += '<div class="wrap dbody' + (two ? ' r2 r2' + two : '') + '" data-cols="' + two + '">' + (two === 'side' ? top : '') + '<div class="rside"' + (two === 'side' ? ' data-sy="rl"' : '') + '>' + head + (two === 'side' ? '' : top);
   const KH = toolsFor(r), GE = gearFor(r);
   h += '<!--rtabs-->';
   // ingredients
   const SW = nIng ? ingSwaps(ing) : [];
-  if (nIng) h += '<div class="block" id="sec-ing"><h2>Ingredients <span class="muted">' + nIng + '</span>' + (scaleOf(r.id) !== 1 ? '<button class="linkbtn sm svorig" data-act="svorig">Show original</button>' : '') + '</h2>' + svHTML(r) + aiNoteHTML(r) + (hasKitchen() ? khaveHTML(kitchenMatch(r)) + swapNowHTML(SW) : '') + '<ul class="ing">'
+  if (nIng) h += '<div class="block" id="sec-ing"' + (two === 'up' ? ' data-sy="rl"' : '') + '><h2>Ingredients <span class="muted">' + nIng + '</span></h2>' + svHTML(r) + aiNoteHTML(r) + (hasKitchen() ? khaveRow(r, kitchenMatch(r), SW) : '') + '<ul class="ing">'
     + ingRowsHTML(r, checked, SW) + '</ul>'
     + onListHTML(r)
     + (r.captionCut ? cutNote(r) : '') + '</div>';
   else if (!wantsMore) h += '<div class="block" id="sec-ing"><h2>Ingredients</h2><button class="addrow" data-act="edit" data-id="' + esc(r.id) + '">' + icon('plus') + 'Add the ingredients, or paste the recipe text</button></div>';
+  h += '</div><div class="rmain"><!--rseg-->';
+  const pane = (two && rt.rp) || 'steps', paneTag = k => '<div class="rpane" data-pane="' + k + '"' + (two ? ' role="tabpanel" aria-labelledby="rp-' + k + '"' + (k === pane ? '' : ' hidden') : '') + '>';
+  h += paneTag('steps');
   // directions
   if (nSteps) {
     let n = 0;
@@ -2107,9 +2158,13 @@ V.recipe = (rt) => {
   if (r.caption && (nIng || nSteps)) h += '<details class="block capbox"><summary>Full caption<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.caption) + '</p></details>';
   if (r.speech && nSteps) h += '<details class="block capbox"><summary>What they said in the video<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.speech) + '</p></details>';
   if (r.recipeUrl && r.platform !== 'web') h += '<div class="block"><a class="addrow" href="' + esc(r.recipeUrl.replace(/#.*$/, '') + (r.anchor ? '#' + encodeURIComponent(r.anchor) : '')) + '" target="_blank" rel="noopener noreferrer">' + icon('ext') + 'Full recipe on ' + esc(hostOf(r.recipeUrl)) + '</a></div>';
+  h += '</div>' + paneTag('equip');
+  const at2 = h.length;
   h += cookwareHTML(KH, GE, checked);
   if (tips.length) h += '<div class="block" id="sec-tips"><h2>Notes, tips &amp; substitutions</h2><ul class="tips">' + tips.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   if (nut.length) h += '<div class="block" id="sec-nut"><h2>Nutrition</h2><div class="nut">' + nut.map(x => '<div><b>' + esc(x.value) + '</b><span>' + esc(x.label) + '</span></div>').join('') + '</div><p class="hint nutnote">Per serving, as listed by the recipe.</p></div>';
+  const hasEquip = h.length > at2;
+  h += '</div>' + paneTag('notes');
   h += r.notes
     ? '<div class="block" id="sec-notes"><h2>My notes</h2><p class="notes">' + esc(r.notes) + '</p></div>'
     : '<div class="block"><h2>My notes</h2><button class="addrow" data-act="edit" data-id="' + esc(r.id) + '">' + icon('edit') + 'Add a note: swaps, tweaks, who liked it</button></div>';
@@ -2118,10 +2173,12 @@ V.recipe = (rt) => {
     + '<div class="duo"><button class="btn made" data-act="made">' + icon('pot') + (r.madeCount ? 'Made it again · ' + r.madeCount : 'I made this') + '</button><button class="btn ghost" data-act="addto" data-id="' + esc(r.id) + '">' + icon('folder') + 'Collections</button></div>' + catLineHTML(r) + '</div>';
   if (cols.length) h += '<div class="block"><h2>In collections</h2><div class="wrapchips">' + cols.map(c => '<button class="chip" data-col="' + esc(c.id) + '">' + icon('folder') + esc(c.name) + '</button>').join('') + '</div></div>';
   if (tags.length) h += '<div class="block"><h2>Tags</h2><div class="wrapchips">' + tags.map(t => '<button class="chip" data-tagq="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div></div>';
-  h += '<p class="saved">Saved ' + fmtDate(r.createdAt) + (r.lastMade ? ' · Last made ' + fmtDate(r.lastMade) : '') + (r.cuisine ? ' · ' + esc(r.cuisine) : '') + (site && r.platform === 'web' ? ' · Recipe from ' + esc(site) : '') + '</p></div>';
+  h += '<p class="saved">Saved ' + fmtDate(r.createdAt) + (r.lastMade ? ' · Last made ' + fmtDate(r.lastMade) : '') + (r.cuisine ? ' · ' + esc(r.cuisine) : '') + (site && r.platform === 'web' ? ' · Recipe from ' + esc(site) : '') + '</p></div></div></div>';
   // the tabs, for the parts this recipe has
   const tabs = [['sec-ing', 'Ingredients'], ['sec-steps', 'Directions'], ['sec-equip', 'Cookware']].filter(x => h.indexOf('id="' + x[0] + '"') >= 0);
-  h = h.replace('<!--rtabs-->', () => tabs.length > 1 ? '<nav class="rtabs" aria-label="Parts of the recipe">' + tabs.map((x, i) => '<button class="chip' + (i ? '' : ' on') + '" data-jump="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav>' : '');
+  h = h.replace('<!--rtabs-->', () => !two && tabs.length > 1 ? '<nav class="rtabs" aria-label="Parts of the recipe">' + tabs.map((x, i) => '<button class="chip' + (i ? '' : ' on') + '" data-jump="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav>' : '');
+  const segs = [['steps', 'Directions'], hasEquip ? ['equip', 'Cookware &amp; tips'] : null, ['notes', 'Notes']].filter(Boolean);
+  h = h.replace('<!--rseg-->', () => two ? '<div class="rsegw"><div class="seg2 rseg" role="tablist" aria-label="Parts of the recipe">' + segs.map(x => '<button role="tab" id="rp-' + x[0] + '" aria-selected="' + (x[0] === pane) + '"' + (x[0] === pane ? ' class="on"' : '') + ' data-act="rpane" data-k="' + x[0] + '">' + x[1] + (x[0] === 'notes' && r.notes ? '<i class="rdot" aria-hidden="true"></i><span class="vh">, you have notes</span>' : '') + '</button>').join('') + '</div></div>' : '');
   // always in reach: Add to list, and Start cooking (or the original, when there are no steps to cook from)
   const main = nSteps ? '<button class="btn primary startcook" data-act="cookstart" data-id="' + esc(r.id) + '">' + icon('pot') + (cookState() && cookState().id === r.id ? 'Continue cooking' : 'Start cooking') + '</button>'
     : orig ? '<a class="btn primary" href="' + esc(orig.href) + '"' + orig.attrs + '><span class="cta-t"><small>' + esc(orig.a) + '</small><b>' + esc(orig.b) + '</b></span>' + icon('ext') + '</a>'
@@ -2144,7 +2201,55 @@ function recipeTabsNow(){
   if (innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && window.scrollY > 0 && document.getElementById(b[b.length - 1].dataset.jump).getBoundingClientRect().top < innerHeight) on = b[b.length - 1];
   b.forEach(x => { x.classList.toggle('on', x === on); if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
 }
-window.addEventListener('scroll', () => { if (cur().name === 'recipe') recipeTabsNow(); }, {passive:true});
+window.addEventListener('scroll', e => { if (cur().name !== 'recipe') return; if (e.target === document) recipeTabsNow(); else if (!(e.target.matches && e.target.matches('[data-sy]'))) return; recipePlace(); }, {passive:true, capture:true}); // the page, or the ingredients beside the directions
+// two columns: show one of the parts on the right, from its start
+function recipePane(k, keep){
+  const d = $('.dbody.r2'); if (!d || !$('[data-pane="' + k + '"]', d)) return false;
+  cur().rp = k;
+  $$('.rpane', d).forEach(x => { x.hidden = x.dataset.pane !== k; });
+  $$('.rseg [role="tab"]', d).forEach(x => { const on = x.dataset.k === k; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  if (!keep) { const m = $('.rmain', d).getBoundingClientRect().top, t = barBottom(); if (m < t) window.scrollTo(0, window.scrollY + m - t - 8); }
+  recipePlace(true); return true;
+}
+const barBottom = () => { const b = $('.rbar'); return b ? b.getBoundingClientRect().bottom : 0; };
+const placeTop = () => { const t = $('.rtabs,.rsegw') || $('.rbar'); return t ? (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight + 4 : 0; }; // under the bar and the tabs once they're at the top: from their styles, because they let go while a sheet or the timers are open
+// Where you are on a recipe, so turning the tablet keeps it. In two columns the directions and the ingredients scroll by
+// themselves, so each has a place of its own (dir, ing); in one column there's one (one), and those two are kept for turning
+// back. A place is what's at the top, never how far it's scrolled: the layouts aren't the same length. It's read again only when
+// something has moved, so a place that one layout can't reach (the end of the list) is still right after turning back.
+let RPL = {}, RHOLD = false; // the places, and hands off while the screen is turning
+const RTOP = {top:true}, ingRows = () => $$('#sec-ing .ing li');
+function placeAt(els, y){
+  const el = els.find(e => { const b = e.getBoundingClientRect(); return b.height && b.bottom > y + 1; }) || els.filter(e => e.offsetHeight).pop(); if (!el) return null;
+  const b = el.getBoundingClientRect(), d = y - b.top; // above the edge: a share of it, as rows change height; below it: pixels
+  return {li:ingRows().indexOf(el), css:el.id ? '#' + el.id : '.step[data-step="' + el.dataset.step + '"]', up:d > 0 ? d / b.height : 0, off:d < 0 ? -d : 0};
+}
+const placeEl = a => a.li >= 0 ? ingRows()[a.li] : $(a.css), placeBy = (a, el, y) => { const b = el.getBoundingClientRect(); return b.top - y + a.up * b.height - a.off; }; // how far to scroll
+const placeBegun = a => !!a && !a.top && !(a.off && (a.li === 0 || a.css === '.step[data-step="0"]')); // past its start
+function placeKept(d){ const L = $('[data-sy]', d); Object.assign(RPL, {cols:d.dataset.cols, wy:window.scrollY, wh:document.documentElement.scrollHeight, ly:L ? L.scrollTop : 0, lh:L ? L.scrollHeight : 0}); }
+function recipePlace(tab){
+  if (RHOLD) return; const d = $('.dbody'); if (!d) return;
+  const L = $('[data-sy]', d), fresh = RPL.cols !== d.dataset.cols, moved = (a, b) => a == null || Math.abs(a - b) > 1;
+  const w = fresh || tab || moved(RPL.wy, window.scrollY) || RPL.wh !== document.documentElement.scrollHeight, top = window.scrollY < 24;
+  if (L) {
+    if (w) RPL.dir = top ? RTOP : placeAt($$('.rmain .step,.rmain .block[id]:not(#sec-steps)', d), placeTop()) || RPL.dir;
+    if (fresh || moved(RPL.ly, L.scrollTop) || RPL.lh !== L.scrollHeight) RPL.ing = L.scrollTop < 24 ? RTOP : placeAt(ingRows(), L.getBoundingClientRect().top) || RPL.ing;
+  } else if (w) { RPL.one = top ? RTOP : placeAt($$('#sec-ing .ing li,.step,.block[id]:not(#sec-ing):not(#sec-steps)', d), placeTop()) || RPL.one; RPL.auto = false; }
+  placeKept(d);
+}
+function recipePlaceBack(){
+  const d = $('.dbody'); if (!d) return; const L = $('[data-sy]', d), o = RPL.one, hold = RHOLD; RHOLD = true;
+  const win = a => { const el = !a.top && placeEl(a); if (!el) { if (a.top) window.scrollTo(0, 0); return; } const pn = el.closest('.rpane'); if (pn && pn.hidden) recipePane(pn.dataset.pane, true); window.scrollBy(0, placeBy(a, el, placeTop())); };
+  if (L) {
+    if (o && !RPL.auto) { if (o.top) RPL.dir = RPL.ing = RTOP; else if (o.li >= 0) RPL.ing = o; else RPL.dir = o; } // moved while it was one column
+    RPL.one = null; win(RPL.dir || RTOP);
+    const a = RPL.ing || RTOP, el = !a.top && placeEl(a); if (a.top) L.scrollTop = 0; else if (el) L.scrollTop += placeBy(a, el, L.getBoundingClientRect().top);
+  } else {
+    if (!o) { RPL.one = [RPL.dir, RPL.ing].find(placeBegun) || RTOP; RPL.auto = true; } // the directions if they were scrolled, else the ingredients
+    win(RPL.one);
+  }
+  RHOLD = hold; placeKept(d);
+}
 const ME_PARTS = [['look', 'Appearance'], ['sync', 'Your data'], ['cook', 'Your cooking'], ['app', 'Sharing']];
 V.me = () => {
   const all = list();
@@ -2154,29 +2259,76 @@ V.me = () => {
   const nm = Store.settings.name || '';
   const canBackup = !!Store.downloads || window.top === window;
   const mode = Store.mode === 'cloud'
-    ? ['Synced to your recipe box', 'Your recipes and photos are stored with this app in your claude.ai account, so they show up on your phone and your computer.']
+    ? ['Your Yums are synced', 'Your Yums and photos are stored with this app in your claude.ai account, so they show up on your phone and your computer.']
     : Store.mode === 'local'
-      ? (onPhone() ? ['Saved on this phone', 'Your recipes and photos are stored right on this phone and work without internet. ' + (CLOUD.on ? 'Sync & backup keeps a copy in your private storage too, and the same recipes on your other devices.' : 'Turn on Sync & backup (or download a backup now and then) so nothing gets lost if the phone does.')] : ['Saved on this device only', 'Recipes live in this browser. Download a backup now and then so nothing gets lost.'])
-      : ['Connecting', 'Loading your recipe box.'];
+      ? (onPhone() ? ['Saved on this phone', 'Your Yums and photos are stored right on this phone and work without internet. ' + (CLOUD.on ? 'Sync & backup keeps a copy in your private storage too, and the same Yums on your other devices.' : 'Turn on Sync & backup (or download a backup now and then) so nothing gets lost if the phone does.')] : ['Saved on this device only', 'Your Yums live in this browser. Download a backup now and then so nothing gets lost.'])
+      : ['Connecting', 'Loading your Yums.'];
   const mini = (n, l) => '<div><b>' + n + '</b><span>' + l + '</span></div>';
   return backBar('<div class="ph-t"><h1 class="title sm">Me</h1><p class="ph-sub">Settings, sync and backup</p></div>') + '<div class="wrap">'
     + '<div class="profile"><div class="avatar" aria-hidden="true">' + esc((nm.trim().charAt(0) || 'Y').toUpperCase()) + '</div><div class="field"><label class="lbl" for="myname">Your name</label><input class="inp" id="myname" maxlength="40" value="' + esc(nm) + '" autocomplete="given-name"></div></div>'
-    + '<div class="statrow">' + mini(all.length, 'Recipes') + mini(Store.cols.size, 'Collections') + mini(vids, 'Videos') + mini(cooked, 'Times cooked') + '</div>'
+    + '<div class="statrow">' + mini(all.length, 'Yums') + mini(Store.cols.size, 'Collections') + mini(vids, 'Videos') + mini(cooked, 'Times cooked') + '</div>'
     + (installEvt ? '<section class="panel"><h2>Put it on your home screen</h2><p>Installs YumYum as an app with its own icon. It also shows up when you tap Share in TikTok, Instagram, YouTube, or Chrome.</p><div class="acts"><button class="btn primary" data-act="install">' + icon('download') + 'Install app</button></div></section>' : '')
     + '<nav class="mejump scroll-x" aria-label="Parts of this page">' + ME_PARTS.map(x => '<button class="chip" data-act="mejump" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav>'
     + '<h2 class="megroup" id="me-look">Appearance</h2>' + themePanel()
     + '<h2 class="megroup" id="me-sync">Your data</h2>' + cloudPanel()
-    + '<section class="panel"><h2>Backup file</h2><p>One file with every recipe, collection, and photo. Keep a copy somewhere safe, like Google Drive or iCloud.</p><div class="acts">'
+    + '<section class="panel"><h2>Backup file</h2><p>One file with every Yum, collection, and photo. Keep a copy somewhere safe, like Google Drive or iCloud.</p><div class="acts">'
     + (canBackup ? '<button class="btn primary" data-act="export">' + icon('download') + 'Download backup</button>' : '')
     + '<label class="btn ghost" for="restore">' + icon('upload') + 'Restore a backup</label><input type="file" id="restore" class="vh" accept=".json,application/json"></div>'
     + (canBackup ? '' : '<p class="hint">Downloading a backup is not available in this view yet.</p>') + '</section>'
     + '<h2 class="megroup" id="me-cook">Your cooking</h2>' + kitchenPanel() + tastePanel()
     + '<h2 class="megroup" id="me-app">Sharing</h2>' + geminiPanel() + sharePanel()
-    + (hasEx ? '<section class="panel"><h2>Example recipes</h2><p>The recipes marked Example are here so you can see how things work. Remove them when you\'re ready to start fresh. Your own recipes stay put.</p><div class="acts"><button class="btn ghost" data-act="rmexamples">' + icon('trash') + 'Remove examples</button></div></section>' : '')
+    + (hasEx ? '<section class="panel"><h2>Examples</h2><p>The recipes marked Example are here so you can see how things work. Remove them when you\'re ready to start fresh. Your own Yums stay put.</p><div class="acts"><button class="btn ghost" data-act="rmexamples">' + icon('trash') + 'Remove examples</button></div></section>' : '')
     + '<section class="panel"><h2>' + mode[0] + '</h2><p>' + mode[1] + '</p></section>'
     + '<p class="ver">YumYum · version ' + APP_VER + (PREVIEW ? ' (preview)' : '') + '</p></div>';
 };
 function missingHTML(msg){ return backBar('') + '<div class="wrap"><div class="empty"><h3>' + esc(msg) + '</h3><button class="btn primary" data-tab="home">Go to Home</button></div></div>'; }
+
+/* ---------- room on the screen (3.1): one or two columns on a recipe, and the keyboard ---------- */
+// Two columns go by the room that's left, not by the device: 640 px wide after the side menu, and 500 px tall. Smaller than
+// that, or larger text that doesn't fit, is one column. Since 3.1 Android's keyboard makes the page shorter instead of
+// covering it (interactive-widget in tools/build.py), so the height used here is the one from before the keyboard opened.
+const RAIL_AT = 720; // the side menu, as in 01-styles.css
+const ROOM = {w:0, h:0, kb:false, t:0};
+const NOFIT = new Map(); // recipe id -> the widths its two columns didn't fit in
+function typingNow(){ const e = document.activeElement; return !!e && (e.tagName === 'TEXTAREA' || e.isContentEditable || (e.tagName === 'INPUT' && !/^(?:button|checkbox|radio|range|submit|reset|file|color|image)$/.test(e.type))); }
+function roomNow(){
+  const w = window.innerWidth, h = window.innerHeight, ty = typingNow();
+  if (w !== ROOM.w) { ROOM.h = ty && ROOM.kb ? Math.max(h, ROOM.w) : h; ROOM.w = w; } // turned with the keyboard open: the old width is about the new height
+  else if (!ty || h > ROOM.h) ROOM.h = h;
+  ROOM.kb = ty && h < ROOM.h - 120;
+  document.documentElement.classList.toggle('kb', ROOM.kb);
+}
+function roomCols(id){
+  if (!ROOM.w) roomNow();
+  const w = ROOM.w - (ROOM.w >= RAIL_AT ? 88 : 0);
+  if (w < 640 || ROOM.h < 500 || (NOFIT.get(id) || []).indexOf(ROOM.w) >= 0) return '';
+  return ROOM.w > ROOM.h ? 'side' : 'up';
+}
+function roomSettled(){
+  const turned = RHOLD; RHOLD = false; roomNow();
+  const d = cur().name === 'recipe' && $('.dbody'); if (!d) return;
+  const r = Store.recipes.get(cur().id), want = r && countItems(r.ingredients || []) ? roomCols(r.id) : '';
+  if (d.dataset.cols === want) { if (turned) recipePlaceBack(); return; }
+  RHOLD = true; refresh(); requestAnimationFrame(() => { RHOLD = false; }); // refresh puts both places back when the columns have changed
+}
+// the box being typed in stays in view: not under the bar at the bottom (Yum it, or Done after cooking), and all of it when it fits
+function boxInView(){
+  const e = document.activeElement; if (!ROOM.kb || !typingNow()) return;
+  const r = e.getBoundingClientRect(), bar = e.closest('.sheet') ? $('.sh-foot', e.closest('.sheet')) : $('.cm-foot'), low = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : window.innerHeight, room = low - 70;
+  if (r.bottom < 90 || r.top > low - 40 || (r.bottom > low && r.height < room)) e.scrollIntoView({block:r.height > room ? 'start' : 'center'});
+}
+roomNow();
+window.addEventListener('resize', () => {
+  const w0 = ROOM.w; roomNow();
+  if (ROOM.w === w0 && ROOM.kb) { setTimeout(boxInView, 60); return; }
+  if (ROOM.w !== w0) RHOLD = cur().name === 'recipe'; clearTimeout(ROOM.t); ROOM.t = setTimeout(roomSettled, 140); });
+document.addEventListener('focusout', () => setTimeout(() => { if (ROOM.kb && !typingNow()) { ROOM.kb = false; document.documentElement.classList.remove('kb'); } }, 400));
+// after a recipe is drawn: if the columns are too narrow for the words, it goes back to one column for this width
+function recipeFits(r){
+  const d = $('.dbody.r2'); if (!d) return;
+  const over = $$('#sec-ing,.rside,.rmain', d).some(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1) || d.scrollWidth > d.clientWidth + 1;
+  if (over) { NOFIT.set(r.id, (NOFIT.get(r.id) || []).concat(ROOM.w)); refresh(); }
+}
 
 /* ---------- navigation ---------- */
 const TABS = ['home', 'yums', 'list']; // 3.0: Discover and Cook reset the stack with route.tab; Search, Me and the Inbox open on top, so Back returns
@@ -2184,7 +2336,7 @@ let stack = [{name:'home'}];
 let pushed = 0;
 const cur = () => stack[stack.length - 1];
 function go(route){
-  const c = cur(); c.scroll = window.scrollY;
+  const c = cur(); c.scroll = window.scrollY; const sl = $('[data-sy]'); c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') c.pl = Object.assign({w:window.innerWidth}, RPL);
   if (!$('#sheet').hidden) closeSheet();
   if (TABS.indexOf(route.name) >= 0 || route.tab) stack = [route];
   else {
@@ -2205,6 +2357,7 @@ window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPE
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
+  try { history.scrollRestoration = r.name === 'recipe' ? 'manual' : 'auto'; } catch (e) {} // a recipe is put back by place (below); the browser would put back pixels
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
   try { cookRoute(r); } catch (e) {}
@@ -2215,9 +2368,11 @@ function show(forward){
   updateNav();
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   window.scrollTo(0, forward ? 0 : (r.scroll || 0));
+  if (!forward && r.ls && $('[data-sy]')) $('[data-sy]').scrollTop = r.ls;
+  if (r.name === 'recipe') { RPL = forward ? {} : Object.assign({}, r.pl); if (!forward && r.pl && r.pl.w !== window.innerWidth) recipePlaceBack(); else recipePlace(); } // turned on another screen: by place, not by pixels
 }
 function mountView(r){
-  if (r.name === 'recipe') { recipeTabsNow(); return; }
+  if (r.name === 'recipe') { recipeTabsNow(); recipeFits(r); return; }
   if (r.name === 'discover') { if (discTab(r)) mountDiscoverTab(); else mountDiscover(r); return; }
   if (r.name === 'cook') { mountCook(r); return; }
   if (r.name === 'list') { mountList(r); return; }
@@ -2241,24 +2396,26 @@ function refresh(){
     const r = cur();
     if (r.name === 'search' && $('#results')) renderResults();
     else if (!(document.activeElement && ['myname', 'dq', 'dtq', 'pq', 'neverin', 'gq', 'hname', 'simq', 'cmnote', 'lq', 'odid'].indexOf(document.activeElement.id) >= 0)) {
-      const y = window.scrollY; const sx = {};
+      const y = window.scrollY; const sx = {}, sy = $('[data-sy]') ? $('[data-sy]').scrollTop : 0;
       $$('[data-sx]').forEach(el => { sx[el.dataset.sx] = el.scrollLeft; });
       $('#view').innerHTML = (V[r.name] || V.home)(r);
       mountView(r);
       $$('[data-sx]').forEach(el => { if (sx[el.dataset.sx]) el.scrollLeft = sx[el.dataset.sx]; });
+      if (sy && $('[data-sy]')) $('[data-sy]').scrollTop = sy;
       window.scrollTo(0, y);
+      if (r.name === 'recipe' && $('.dbody')) { if (RPL.cols != null && RPL.cols !== $('.dbody').dataset.cols) recipePlaceBack(); else recipePlace(); }
     }
     updateNav();
     if (sheetRefresh) sheetRefresh();
   });
 }
 // 3.0: five places at the bottom of a phone (Home, Recipes, Discover, List, Cook); Add, the Inbox and Me are in the bar on
-// top. Tablets (768 px and wider) have a side rail: the logo and Add, the same five, then the Inbox, Timers and Me.
+// top. Tablets (720 px and wider; 768 before 3.1) have a side rail: the logo and Add, the same five, then the Inbox, Timers and Me.
 function navHTML(){
   const tab = (id, ic, name, more) => '<button class="tab" data-tab="' + id + '">' + icon(ic) + '<span>' + name + '</span>' + (more || '') + '</button>';
   return '<span class="rail-only rail-logo" aria-hidden="true">' + LOGO + '</span>'
     + '<button class="addbtn rail-only" data-act="add" aria-label="Save a recipe">' + icon('plus') + '</button>'
-    + tab('home', 'home', 'Home') + tab('yums', 'chef', 'Recipes') + tab('discover', 'compass', 'Discover') + tab('list', 'listck', 'List', '<b class="tbadge" id="lbadge" hidden></b>') + tab('cook', 'pot', 'Cook')
+    + tab('home', 'home', 'Home') + tab('yums', 'chef', 'Yums') + tab('discover', 'compass', 'Discover') + tab('list', 'listck', 'List', '<b class="tbadge" id="lbadge" hidden></b>') + tab('cook', 'pot', 'Cook')
     + '<span class="rail-only rail-gap" aria-hidden="true"></span>'
     + '<button class="tab rail-only" data-tab="inbox">' + icon('inbox') + '<span>Inbox</span><b class="tbadge" id="ibadge" hidden></b></button>'
     + '<button class="tab rail-only rail-tm" data-act="timers">' + icon('timer') + '<span>Timers</span></button>'
@@ -2285,7 +2442,7 @@ function quickChipsHTML(){
 function renderResults(){
   const box = $('#results'); if (!box) return;
   const res = sorted(filterList(), S.sort);
-  $('#rescount').textContent = plural(res.length, 'recipe');
+  $('#rescount').textContent = plural(res.length, 'Yum');
   const sm = $('#smine'); if (sm) sm.textContent = 'My Yums · ' + res.length;
   $('#sortlbl').textContent = SORTS[S.sort];
   const ch = $('#schips'); const sl = ch.scrollLeft; ch.innerHTML = quickChipsHTML(); ch.scrollLeft = sl;
@@ -2493,7 +2650,7 @@ function openAddTo(rid){
     const cols = customCols();
     box.innerHTML = cols.length ? cols.map(c => {
       const on = (r.collections || []).indexOf(c.id) >= 0; const n = colItems(c.id).length;
-      return '<button class="colpick' + (on ? ' on' : '') + '" data-tc="' + esc(c.id) + '" aria-pressed="' + on + '">' + mosaic(sorted(colItems(c.id), 'new'), 'mini') + '<span class="cp-name">' + esc(c.name) + '<small>' + plural(n, 'recipe') + '</small></span><span class="cp-check">' + icon('check') + '</span></button>';
+      return '<button class="colpick' + (on ? ' on' : '') + '" data-tc="' + esc(c.id) + '" aria-pressed="' + on + '">' + mosaic(sorted(colItems(c.id), 'new'), 'mini') + '<span class="cp-name">' + esc(c.name) + '<small>' + plural(n, 'Yum') + '</small></span><span class="cp-check">' + icon('check') + '</span></button>';
     }).join('') : '<p class="hint" style="margin-bottom:12px">No collections yet. Make your first one below.</p>';
   };
   openSheet(sheetHead('Collections') + '<div class="sh-body"><div id="addto-list" class="colpicks"></div><form class="ncform" id="ncform"><input class="inp" id="ncname" maxlength="60" placeholder="New collection name" aria-label="New collection name" autocomplete="off"><button class="btn primary" type="submit">Create</button></form></div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Done</button></div>', {label:'Collections', onRefresh:draw});
@@ -2527,7 +2684,7 @@ function openRename(id){ const c = Store.cols.get(id); if (!c) return; nameSheet
 async function deleteCol(id){
   closeSheet();
   const c = Store.cols.get(id); if (!c) return;
-  const ok = await confirmBox({title:'Delete “' + c.name + '”?', msg:'The recipes in it stay in your Yums.', ok:'Delete'});
+  const ok = await confirmBox({title:'Delete “' + c.name + '”?', msg:'What\'s in it stays in your Yums.', ok:'Delete'});
   if (!ok) return;
   delCol(id);
   if (cur().name === 'col' && cur().id === id) back();
@@ -2549,7 +2706,7 @@ function drawFilters(){
     + g('Total time', 'time', [['15','15 min or less'],['30','30 min or less'],['60','1 hr or less']])
     + g('Status', 'status', [['try','Want to try'],['made','Made it'],['fav','Favorites']])
     + g('Sort by', 'sort', Object.keys(SORTS).map(k => [k, SORTS[k]]));
-  $('#fshow').textContent = 'Show ' + plural(filterList().length, 'recipe');
+  $('#fshow').textContent = 'Show ' + plural(filterList().length, 'Yum');
 }
 function openSort(){ menuSheet(Object.keys(SORTS).map(k => '<button class="mi' + (S.sort === k ? ' on' : '') + '" data-sort="' + k + '">' + icon('check', S.sort === k ? '' : 'hideic') + '<span>' + SORTS[k] + '</span></button>'), 'Sort'); }
 
@@ -4279,7 +4436,7 @@ function kitchenHTML(rt){
   if (p.items.length) {
     h += '<div class="sec-h ksec"><h2>In your kitchen <span class="muted">' + p.items.length + '</span></h2><button class="link" data-act="pclear">Clear all</button></div>'
       + '<div class="wrapchips">' + p.items.map(x => '<button class="chip on kchip" data-prm="' + esc(x.id) + '" aria-label="Take out ' + esc(x.name) + '">' + esc(x.name) + icon('x') + '</button>').join('') + '</div>';
-  } else h += '<p class="dhint kintro">Type what you have, or tap foods below. It checks your saved recipes and 40+ recipe sites for things you can make, with the ones you\'d probably like first.</p>';
+  } else h += '<p class="dhint kintro">Type what you have, or tap foods below. It checks your Yums and 40+ recipe sites for things you can make, with the ones you\'d probably like first.</p>';
   const open = !p.items.length || rt.quickOpen;
   h += '<details class="kquick" id="kquick"' + (open ? ' open' : '') + '><summary>' + (p.items.length ? 'Add more foods' : 'Tap what you have') + '</summary>'
     + QUICK_FOODS.map(g => '<p class="kgrp">' + esc(g[0]) + '</p><div class="wrapchips">' + g[1].map(id => '<button class="chip' + (has.has(id) ? ' on' : '') + '" data-pq="' + esc(id) + '" aria-pressed="' + has.has(id) + '">' + esc(LABEL[id]) + '</button>').join('') + '</div>').join('')
@@ -4304,13 +4461,13 @@ function cookResultsHTML(rt){
   const S1 = only ? S0.rows.filter(x => x.m.main) : S0.rows, W1 = only ? W0.filter(x => x.m.main) : W0;
   const nReady = S0.rows.filter(x => x.m.main).length + W0.filter(x => x.m.main).length;
   const shown = rt.shown || 12, wshown = rt.wshown || 12;
-  const what = cat ? catLabel(cat).toLowerCase() : 'recipes';
+  const what = cat ? catLabel(cat).toLowerCase() : 'recipes', mineSay = cat ? 'saved ' + what : 'Yums';
   let h = '<div class="chips"><button class="chip' + (only ? ' on' : '') + '" data-act="cookready" aria-pressed="' + only + '">' + icon('check') + 'Ready to cook only' + (nReady ? ' · ' + nReady : '') + '</button></div>';
   // your recipes
-  h += '<section class="sec"><div class="sec-h"><h2>Your ' + esc(what) + '</h2>' + (S1.length ? '<span class="muted">' + S1.length + '</span>' : '') + '</div>';
+  h += '<section class="sec"><div class="sec-h"><h2>Your ' + esc(cat ? what : 'Yums') + '</h2>' + (S1.length ? '<span class="muted">' + S1.length + '</span>' : '') + '</div>';
   if (S1.length) h += '<div class="grid">' + S1.slice(0, shown).map(kcardSaved).join('') + '</div>' + (S1.length > shown ? '<div class="morebar"><button class="btn ghost" data-act="cookmore">Show more</button></div>' : '');
-  else h += '<p class="dhint">' + (only && S0.rows.length ? 'None of your saved ' + esc(what) + ' are ready with just these. Turn off Ready to cook only to see the close ones.' : list().some(r => !r.sample) ? 'None of your saved ' + esc(what) + ' use these yet.' : 'Once you save recipes, the ones you can make show up here.') + '</p>';
-  if (S0.noList && !cat) h += '<p class="hint">' + plural(S0.noList, 'saved recipe') + (S0.noList === 1 ? ' doesn\'t' : ' don\'t') + ' have an ingredient list yet, so ' + (S0.noList === 1 ? 'it isn\'t' : 'they aren\'t') + ' checked. Open one and tap ⋯ then Fill in missing details.</p>';
+  else h += '<p class="dhint">' + (only && S0.rows.length ? 'None of your ' + esc(mineSay) + ' are ready with just these. Turn off Ready to cook only to see the close ones.' : list().some(r => !r.sample) ? 'None of your ' + esc(mineSay) + ' use these yet.' : 'Once you save recipes, the ones you can make show up here.') + '</p>';
+  if (S0.noList && !cat) h += '<p class="hint">' + plural(S0.noList, 'Yum') + (S0.noList === 1 ? ' doesn\'t' : ' don\'t') + ' have an ingredient list yet, so ' + (S0.noList === 1 ? 'it isn\'t' : 'they aren\'t') + ' checked. Open one and tap ⋯ then Fill in missing details.</p>';
   h += '</section>';
   // new recipes from the sites
   h += '<section class="sec"><div class="sec-h"><h2>New ' + esc(what) + ' to try</h2>' + (W1.length ? '<span class="muted">' + W1.length + '</span>' : '') + '</div>';
@@ -4351,7 +4508,7 @@ function kitchenCardHTML(){
   let sub = 'Tell it what\'s in your fridge and it finds recipes you can make';
   if (p.items.length) {
     const ready = list().filter(r => !r.sample && countItems(r.ingredients) >= 2 && kitchenMatch(r).main).length;
-    sub = ready ? plural(ready, 'saved recipe') + ' ready to cook with what you have' : 'See what you can make with your ' + plural(p.items.length, 'food');
+    sub = ready ? plural(ready, 'Yum') + ' ready to cook with what you have' : 'See what you can make with your ' + plural(p.items.length, 'food');
   }
   return '<button class="kitcard" data-go="cook"><span class="kc-ic">' + icon('pot') + '</span><span class="kc-t"><b>What can I cook?</b><small>' + esc(sub) + '</small></span>' + icon('back', 'flip') + '</button>';
 }
@@ -4471,7 +4628,7 @@ function holHomeSec(all){
 }
 function holRowsHTML(hs, now, all){
   return '<div class="holrows">' + hs.map(h => '<button class="holrow" data-holgo="' + h.id + '"><span class="he" style="--a:' + h.a + ';--b:' + h.b + '" aria-hidden="true">' + h.emoji + '</span>'
-    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) + holAsk(h, n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'recipe') + ' saved' : '') + '</small></span>'
+    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) + holAsk(h, n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'Yum') : '') + '</small></span>'
     + (h.start ? '' : (() => { const n = holNext(h, now); return n ? '<span class="hw">' + esc(holSoon(n, now)) + '</span>' : ''; })()) + icon('back', 'flip') + '</button>').join('') + '</div>';
 }
 // Holidays & seasons (Batch 2, AC-1.12/1.13): two tabs. Holidays: the next one big with its countdown, "Also coming up",
@@ -4481,7 +4638,7 @@ function holHeroHTML(h, n, now, all){
   const c = holCount(h, all), soon = n.days === 0 ? holWhen(n, now) : n.days === 1 ? 'Tomorrow' : 'In ' + n.days + ' days';
   return '<button class="holhero" data-holgo="' + h.id + '" style="--a:' + h.a + ';--b:' + h.b + '" aria-label="' + esc(h.name + ', ' + soon + ', ' + holDateText(n)) + '">'
     + '<span class="hh-emo" aria-hidden="true">' + h.emoji + '</span><span class="hh-t"><small>Next up</small><b>' + esc(h.name) + '</b>'
-    + '<span>' + esc(holDateText(n) + holAsk(h, n)) + (c ? ' · ' + plural(c, 'recipe') + ' saved' : '') + '</span></span>'
+    + '<span>' + esc(holDateText(n) + holAsk(h, n)) + (c ? ' · ' + plural(c, 'Yum') : '') + '</span></span>'
     + '<span class="hh-when">' + esc(soon) + '</span></button>';
 }
 function holSeasonOrder(now){
@@ -4508,11 +4665,11 @@ function holAllHTML(rt){
     if (none.length) body += '<section class="sec"><div class="sec-h"><h2>No date yet</h2></div>' + holRowsHTML(none, now, all) + '</section>';
   } else {
     const se = holSeason(now);
-    body += '<section class="sec">' + '<button class="holhero" data-holgo="' + se.season.id + '" style="--a:' + se.season.a + ';--b:' + se.season.b + '"><span class="hh-emo" aria-hidden="true">' + se.season.emoji + '</span><span class="hh-t"><small>Now</small><b>' + esc(se.season.name) + '</b><span>' + esc('Now through ' + fmtMD(se.until)) + (holCount(se.season, all) ? ' · ' + plural(holCount(se.season, all), 'recipe') + ' saved' : '') + '</span></span></button></section>'
+    body += '<section class="sec">' + '<button class="holhero" data-holgo="' + se.season.id + '" style="--a:' + se.season.a + ';--b:' + se.season.b + '"><span class="hh-emo" aria-hidden="true">' + se.season.emoji + '</span><span class="hh-t"><small>Now</small><b>' + esc(se.season.name) + '</b><span>' + esc('Now through ' + fmtMD(se.until)) + (holCount(se.season, all) ? ' · ' + plural(holCount(se.season, all), 'Yum') : '') + '</span></span></button></section>'
       + '<section class="sec"><div class="sec-h"><h2>Coming seasons</h2></div>' + holRowsHTML(holSeasonOrder(now).slice(1), now, all)
       + '<p class="dhint" style="margin-top:14px">Seasonal ideas use what\'s in season (soups and stews in winter, grilling in summer), not holiday words.</p></section>';
   }
-  return backBar('<div class="ph-t"><h1 class="title sm">Holidays &amp; seasons</h1><p class="ph-sub">Ideas for every one, and your recipes for it</p></div>') + '<div class="wrap">'
+  return backBar('<div class="ph-t"><h1 class="title sm">Holidays &amp; seasons</h1><p class="ph-sub">Ideas for every one, and your Yums for it</p></div>') + '<div class="wrap">'
     + '<div class="seg2" role="tablist" aria-label="Holidays or seasons">' + [['holidays', 'Holidays'], ['seasons', 'Seasons']].map(t => '<button role="tab" aria-selected="' + (t[0] === tab) + '"' + (t[0] === tab ? ' class="on"' : '') + ' data-act="holtab" data-ht="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'
     + body + '</div>';
 }
@@ -4523,7 +4680,7 @@ V.hol = (rt) => {
   const sub = h.start ? holSub(h, now) : n ? holDateText(n) + ' · ' + holSoon(n, now) + holAsk(h, n) : 'No date for this one yet';
   const mine = sorted(all.filter(r => holMatch(r, h)), 'new'), ms = rt.mshown || 12, course = rt.course || '';
   let html = backBar('<div class="ph-t"><h1 class="title sm">' + h.emoji + ' ' + esc(h.name) + '</h1><p class="ph-sub">' + esc(sub) + '</p></div>') + '<div class="wrap">'
-    + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(h.name) + ' recipes</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
+    + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(h.name) + ' Yums</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
     + (mine.length ? '<div class="grid">' + mine.slice(0, ms).map(r => card(r)).join('') + '</div>' + (mine.length > ms ? '<div class="morebar"><button class="btn ghost" data-act="holmore">Show more</button></div>' : '')
       : '<p class="dhint">Nothing saved for ' + esc(h.name) + ' yet. Tap ' + icon('heart') + ' on an idea below and it shows up here.</p>')
     + '</section>';
@@ -4610,9 +4767,9 @@ function catRowHTML(all){
   return '<div class="row scroll-x" data-sx="cats">' + CATS.map(c => {
     const items = all.filter(r => catsOf(r).indexOf(c[0]) >= 0);
     const pic = items.find(r => photoSrc(r));
-    return '<button class="cuis' + (items.length ? '' : ' none') + '" data-catgo="' + c[0] + '" aria-label="' + esc(c[1]) + ', ' + plural(items.length, 'recipe') + '">'
+    return '<button class="cuis' + (items.length ? '' : ' none') + '" data-catgo="' + c[0] + '" aria-label="' + esc(c[1]) + ', ' + plural(items.length, 'Yum') + '">'
       + artHTML({a:c[3], b:c[4], g:c[2]}) + (pic ? imgHTML(pic) : '')
-      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(c[1]) + '</b><small>' + (items.length ? plural(items.length, 'recipe') : 'Find some') + '</small></span></button>';
+      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(c[1]) + '</b><small>' + (items.length ? plural(items.length, 'Yum') : 'Find some') + '</small></span></button>';
   }).join('') + '</div>';
 }
 V.cat = (rt) => {
@@ -4620,11 +4777,11 @@ V.cat = (rt) => {
   const low = c[1].toLowerCase();
   const mine = sorted(list().filter(r => catsOf(r).indexOf(c[0]) >= 0), 'new');
   const ms = rt.mshown || 12;
-  let h = backBar('<div class="ph-t"><h1 class="title sm">' + esc(c[1]) + '</h1><p class="ph-sub">Your recipes and new ones picked for you</p></div>') + '<div class="wrap">'
+  let h = backBar('<div class="ph-t"><h1 class="title sm">' + esc(c[1]) + '</h1><p class="ph-sub">Your Yums and new ideas picked for you</p></div>') + '<div class="wrap">'
     + '<button class="kitcard" data-cookcat="' + c[0] + '"><span class="kc-ic">' + icon('pot') + '</span><span class="kc-t"><b>What can I make?</b><small>' + esc(cap1(low)) + ' you can cook with what\'s in your kitchen</small></span>' + icon('back', 'flip') + '</button>'
     + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(low) + '</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
     + (mine.length ? '<div class="grid">' + mine.slice(0, ms).map(r => card(r)).join('') + '</div>' + (mine.length > ms ? '<div class="morebar"><button class="btn ghost" data-act="catmore">Show more</button></div>' : '')
-      : '<p class="dhint">None of your saved recipes are ' + esc(low) + ' yet. Save some from the ideas below.</p>')
+      : '<p class="dhint">None of your Yums are ' + esc(low) + ' yet. Save some from the ideas below.</p>')
     + '</section>';
   if (canRead()) h += '<section class="sec"><div class="sec-h"><h2>New ideas for you</h2></div><div id="catfeed">' + catFeedHTML(rt) + '</div></section>';
   return h + '</div>';
@@ -4825,6 +4982,7 @@ function tlAdd(){
 // the events part).
 const SCALE = {}; // recipe id -> factor (1 = as written)
 const B3_ACTS = {};
+let SVFOLD = {id: '', k: ''}, KHOPEN = ''; // 3.1: which of a recipe's folded parts is open (this visit only)
 const SV_CHIPS = [[0.5, '½×'], [1, '1×'], [1.5, '1½×'], [2, '2×']];
 function unitsSys(){ const u = Store.settings && Store.settings.units; return u === 'us' || u === 'metric' || u === 'weight' ? u : ''; } // 2.9.3 and older show 'weight' as written
 function weightUnit(){ return Store.settings && Store.settings.weightUnit === 'oz' ? 'oz' : 'g'; }
@@ -4907,15 +5065,34 @@ function svHTML(r){
   const whole = base && Math.abs(shown - Math.round(shown)) < 0.01;
   const line = base ? (f === 1 ? 'Makes ' + plural(base, 'serving') : 'Recipe makes ' + svFmt(base) + ' · showing ' + svFmt(shown)) : (f === 1 ? 'As written' : 'Showing ' + svFmt(f) + '× the recipe');
   const pick = (act, attr, list, on, label) => '<div class="seg2" role="radiogroup" aria-label="' + label + '">' + list.map(u => '<button role="radio" aria-checked="' + (on === u[0]) + '"' + (on === u[0] ? ' class="on"' : '') + ' data-act="' + act + '" ' + attr + '="' + (u[0] || 'asis') + '">' + u[1] + '</button>').join('') + '</div>';
-  let h = '<div class="svcard"><div class="svr"><span class="lbl2">Scale</span><div class="svchips">' + SV_CHIPS.map(c => '<button class="chip' + (Math.abs(f - c[0]) < 0.001 ? ' on' : '') + '" data-act="svset" data-sv="' + c[0] + '" aria-pressed="' + (Math.abs(f - c[0]) < 0.001) + '">' + c[1] + '</button>').join('') + '</div></div>';
-  if (base || f !== 1) h += '<div class="svr svrow"><span class="lbl2">Serves</span><div class="svt"><b>' + esc(line) + '</b></div>'
-    + (base ? '<button class="iconbtn" data-act="svstep" data-svd="-1" aria-label="Fewer servings"' + (whole && Math.round(shown) <= 1 ? ' disabled' : '') + '>' + icon('minus') + '</button><b class="svn" aria-live="polite">' + esc(svFmt(shown)) + '</b><button class="iconbtn" data-act="svstep" data-svd="1" aria-label="More servings"' + (shown >= 99 ? ' disabled' : '') + '>' + icon('plus') + '</button>' : '') + '</div>';
-  h += '<div class="svr"><span class="lbl2">Units</span>' + pick('svunits', 'data-units', [['', 'As written'], ['us', 'US'], ['metric', 'Metric'], ['weight', 'Weight']], sys, 'Units') + '</div>';
-  if (sys === 'weight') h += '<div class="svr"><span class="lbl2">Weight</span>' + pick('svwt', 'data-wt', [['g', 'Grams'], ['oz', 'Ounces']], weightUnit(), 'Weight in') + '</div>';
-  if (f !== 1) h += '<p class="svnote">' + icon('alert') + '<span>Cook times, pan sizes and pressure-cooker times don\'t scale. Check your pan, or the maker\'s manual for fill limits.</span></p>';
-  if (sys === 'weight') h += '<p class="svnote soft">' + icon('alert') + '<span>Ounces here are weight, not fluid ounces. A cup only turns into a weight when there\'s a published weight for that food, so some lines stay as written.</span></p>';
-  else if (sys && f === 1) h += '<p class="svnote soft">' + icon('alert') + '<span>Changed with standard kitchen measures. Cans, packages and pan sizes stay as written, and temperatures keep the recipe\'s own in brackets.</span></p>';
-  return h + '</div>';
+  // 3.1: two buttons (Serves, Units) that open their own controls; what has to be known stays below them, always in view
+  const open = SVFOLD.id === r.id ? SVFOLD.k : '', uName = {us: 'US', metric: 'Metric', weight: 'Weight'}[sys] || 'As written';
+  const fold = (k, label, val, on) => '<button class="svfold' + (on ? ' on' : '') + (open === k ? ' open' : '') + '" data-act="svfold" data-k="' + k + '" aria-expanded="' + (open === k) + '"' + (open === k ? ' aria-controls="svcard"' : '') + '><span>' + label + '</span><b>' + esc(val) + '</b>' + icon('back', 'down') + '</button>';
+  let h = '<div class="svbar">' + (base ? fold('sv', 'Serves', svFmt(shown), f !== 1) : fold('sv', 'Scale', svFmt(f) + '×', f !== 1)) + fold('units', 'Units', uName, !!sys) + '</div>';
+  if (open === 'sv') {
+    h += '<div class="svcard" id="svcard"><div class="svr"><span class="lbl2">Scale</span><div class="svchips">' + SV_CHIPS.map(c => '<button class="chip' + (Math.abs(f - c[0]) < 0.001 ? ' on' : '') + '" data-act="svset" data-sv="' + c[0] + '" aria-pressed="' + (Math.abs(f - c[0]) < 0.001) + '">' + c[1] + '</button>').join('') + '</div></div>';
+    if (base || f !== 1) h += '<div class="svr svrow"><span class="lbl2">Serves</span><div class="svt"><b>' + esc(line) + '</b></div>'
+      + (base ? '<button class="iconbtn" data-act="svstep" data-svd="-1" aria-label="Fewer servings"' + (whole && Math.round(shown) <= 1 ? ' disabled' : '') + '>' + icon('minus') + '</button><b class="svn" aria-live="polite">' + esc(svFmt(shown)) + '</b><button class="iconbtn" data-act="svstep" data-svd="1" aria-label="More servings"' + (shown >= 99 ? ' disabled' : '') + '>' + icon('plus') + '</button>' : '') + '</div>';
+    h += '</div>';
+  } else if (open === 'units') {
+    h += '<div class="svcard" id="svcard"><div class="svr"><span class="lbl2">Units</span>' + pick('svunits', 'data-units', [['', 'As written'], ['us', 'US'], ['metric', 'Metric'], ['weight', 'Weight']], sys, 'Units') + '</div>';
+    if (sys === 'weight') h += '<div class="svr"><span class="lbl2">Weight</span>' + pick('svwt', 'data-wt', [['g', 'Grams'], ['oz', 'Ounces']], weightUnit(), 'Weight in') + '</div>';
+    h += '</div>';
+  }
+  let n = '';
+  if (f !== 1) n += '<div class="svnote">' + icon('alert') + '<span>Cook times, pan sizes and pressure-cooker times don\'t scale. Check your pan, or the maker\'s manual for fill limits. <button class="linkbtn sm svorig" data-act="svorig">Show original</button></span></div>';
+  if (sys === 'weight') n += '<p class="svnote soft">' + icon('alert') + '<span>Ounces here are weight, not fluid ounces. A cup only turns into a weight when there\'s a published weight for that food, so some lines stay as written.</span></p>';
+  else if (sys && f === 1) n += '<p class="svnote soft">' + icon('alert') + '<span>Changed with standard kitchen measures. Cans, packages and pan sizes stay as written, and temperatures keep the recipe\'s own in brackets.</span></p>';
+  return h + (n ? '<div class="svnotes">' + n + '</div>' : '');
+}
+// 3.1: what you have for it, in one line; what's missing, the spices and the swaps you can make open under it
+function khaveRow(r, m, SW){
+  if (!m || !m.need) return swapNowHTML(SW);
+  const open = KHOPEN === r.id, sw = SW.filter(x => x && x.now).length, sp = m.spices.length;
+  const txt = m.ready ? 'You have everything for this' : m.main ? 'You have all the main ingredients' : 'You have ' + m.have + ' of ' + m.need;
+  const tail = [m.ready || m.main ? '' : 'See what you need', m.main && !m.ready && sp ? 'See the ' + plural(sp, 'spice') : '', sw ? plural(sw, 'swap') + ' you can make' : ''].filter(Boolean).join(' · ');
+  if (!tail) return khaveHTML(m);
+  return '<button class="khrow' + (m.ready || m.main ? ' ok' : '') + '" data-act="khopen" aria-expanded="' + open + '">' + (m.ready || m.main ? icon('check') : '') + '<b>' + txt + '</b><span>' + esc(tail) + '</span>' + icon('back', 'down') + '</button>' + (open ? '<div class="khbody">' + khaveHTML(m) + swapNowHTML(SW) + '</div>' : '');
 }
 // the ingredient list's rows, as shown
 function ingRowsHTML(r, checked, SW){
@@ -4925,7 +5102,7 @@ function ingRowsHTML(r, checked, SW){
     const v = viewLine(x, f, sys);
     const sub = v.mark ? '<small class="orig"><span class="aswr">As written</span>' + esc(keptWhy(v, f)) + '</small>' : v.w ? (weightNote(v, f) ? '<small class="orig">' + esc(weightNote(v, f)) + '</small>' : '') : v.orig ? '<small class="orig">Original: ' + esc(v.orig) + '</small>' : '';
     return '<li><label><input type="checkbox" data-chk="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(v.text) + sub + '</span></label>'
-      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + 'Swap</button>' : '') + '</li>';
+      + (SW[i] ? '<button class="swapbtn' + (SW[i].now ? ' now' : '') + '" data-swap="' + i + '" aria-label="Swaps for ' + esc(SW[i].sw.name) + '">' + icon('swap') + '<span class="vh">Swap</span></button>' : '') + '</li>';
   }).join('');
 }
 function svRedraw(){ const y = window.scrollY; refresh(); window.scrollTo(0, y); }
@@ -4938,11 +5115,16 @@ function svStep(id, d){
   SCALE[id] = n / base; if (Math.abs(SCALE[id] - 1) < 0.001) delete SCALE[id];
   svRedraw();
 }
+// a choice closes its controls, so the ingredients are back in view (− and +, and grams or ounces, keep them open)
+function svShut(k){ SVFOLD = {id: '', k: ''}; requestAnimationFrame(() => { const b = $('.svfold[data-k="' + k + '"]'); if (b) b.focus({preventScroll: true}); }); }
 Object.assign(B3_ACTS, {
+  svfold: t => { const id = cur().id, k = t.dataset.k; SVFOLD = SVFOLD.id === id && SVFOLD.k === k ? {id: '', k: ''} : {id: id, k: k}; svRedraw(); requestAnimationFrame(() => { const b = $('.svfold[data-k="' + k + '"]'); if (b) b.focus({preventScroll: true}); }); },
+  khopen: () => { KHOPEN = KHOPEN === cur().id ? '' : cur().id; svRedraw(); requestAnimationFrame(() => { const b = $('.khrow'); if (b) b.focus({preventScroll: true}); }); },
+  rpane: t => { recipePane(t.dataset.k); },
   svstep: t => svStep(cur().id, +t.dataset.svd),
-  svset: t => { const id = cur().id, f = +t.dataset.sv; if (f === 1) delete SCALE[id]; else SCALE[id] = f; svRedraw(); },
+  svset: t => { const id = cur().id, f = +t.dataset.sv; if (f === 1) delete SCALE[id]; else SCALE[id] = f; svShut('sv'); svRedraw(); },
   svorig: () => { delete SCALE[cur().id]; svRedraw(); },
-  svunits: t => { const u = ['us', 'metric', 'weight'].indexOf(t.dataset.units) >= 0 ? t.dataset.units : 'asis'; if ((Store.settings.units || 'asis') === u) return; const y = window.scrollY; putSettings({units: u}); window.scrollTo(0, y); },
+  svunits: t => { const u = ['us', 'metric', 'weight'].indexOf(t.dataset.units) >= 0 ? t.dataset.units : 'asis'; if (u !== 'weight') svShut('units'); if ((Store.settings.units || 'asis') === u) { svRedraw(); return; } const y = window.scrollY; putSettings({units: u}); window.scrollTo(0, y); },
   svwt: t => { const u = t.dataset.wt === 'oz' ? 'oz' : 'g'; if (weightUnit() === u) return; const y = window.scrollY; putSettings({weightUnit: u}); window.scrollTo(0, y); }
 });
 // a recipe that's no longer open (on the screen stack, or as its cooking session) goes back to its own servings
@@ -4990,7 +5172,7 @@ function gearSuggest(){
 const KITCHEN_SAY = {pressure: 'a pressure cooker or Instant Pot', slow: 'a slow cooker', air: 'an air fryer', sheet: 'sheet pans', grill: 'a grill'};
 function kitchenSuggestHTML(where){
   const s = gearSuggest(); if (!s) return '';
-  return '<div class="gsug"><b>Looks like you use ' + esc(KITCHEN_SAY[s.id] || KITCHEN_NAME[s.id].toLowerCase()) + ' (' + s.n + ' of your recipes). Add it?</b>'
+  return '<div class="gsug"><b>Looks like you use ' + esc(KITCHEN_SAY[s.id] || KITCHEN_NAME[s.id].toLowerCase()) + ' (' + s.n + ' of your Yums). Add it?</b>'
     + '<div class="acts"><button class="btn primary sm" data-act="gearyes" data-gear="' + s.id + '">Add it</button><button class="btn ghost sm" data-act="gearno" data-gear="' + s.id + '">Not now</button></div></div>';
 }
 V.kitchen = () => {
@@ -5503,6 +5685,8 @@ function recipeFromPage(text) {
 // [id, label, kind, pattern, family]
 // kind: p protein, v veggies and fruit, d dairy and eggs, c pasta rice and bread, s sauces and cans, h herbs and spices, b basics
 // A line is read by its longest matches, so "chicken broth" wins over "chicken" and "peanut butter" over "butter".
+const MAYBE_CHEESE = '(oaxacan?|chihuahua|nacho|(mexican|italian|fiesta|taco)( style)?( blend)?)';
+const CHEESE_ENDS = '(?= *($|[,;.()*]|(or|and|for|to|plus|divided|optional) ))'; // nothing else named after it ("shredded Mexican chicken")
 const FOODS = [
   // broths and soups
   ['chicken broth', 'Chicken broth', 's', 'chicken (broth|stock|bouillon( cubes?| powder)?|base)|caldo de pollo|knorr( chicken)?( bouillon)?|better than bouillon( chicken)?', 'broth'],
@@ -5621,7 +5805,12 @@ const FOODS = [
   ['goat cheese', 'Goat or blue cheese', 'd', '(crumbled )?(goat|blue) cheese|chevre|gorgonzola'],
   ['cotija', 'Cotija or queso fresco', 'd', '(crumbled )?(cotija( cheese)?|queso fresco|queso blanco)'],
   ['ricotta', 'Ricotta', 'd', '(whole milk )?ricotta( cheese)?|cottage cheese'],
-  ['cheese', 'Cheese', 'd', '((sharp|mild|white|extra sharp|shredded|sliced|grated|cubed|freshly shredded) )*((cheddar|monterey jack|pepper jack|colby( jack)?|provolone|gouda|gruyere|havarti|muenster|oaxaca|asadero|chihuahua|mexican( style)?( blend)?|mexican four|italian blend|fiesta blend|taco blend|velveeta|nacho)( cheese( blend| sauce| dip)?)?|(american|swiss|jack) cheese|cheese( blend| slices| sauce)?|queso( dip)?)', 'cheese'],
+  // 3.1: "Mexican", "nacho", "Oaxaca" and the blends are only cheese when the line says cheese, or when it can't be anything
+  // else ("2 cups shredded Mexican blend", "8 oz Oaxaca, grated"). "Mexican Coke" and "nacho chips" are not.
+  ['cheese', 'Cheese', 'd', '((sharp|mild|white|extra sharp|shredded|sliced|grated|cubed|freshly shredded) )*((cheddar|monterey jack|pepper jack|colby( jack)?|provolone|gouda|gruyere|havarti|muenster|asadero|velveeta)( cheese( blend| sauce| dip)?)?|' + MAYBE_CHEESE + '( (three|four|4|3))? cheese( blend| sauce| dip)?|(american|swiss|jack) cheese|cheese( blend| slices| sauce)?|queso( dip)?)'
+    + '|(finely |freshly |coarsely )?(shredded|grated) (reduced fat |low fat |part skim )?' + MAYBE_CHEESE + CHEESE_ENDS
+    + '|' + MAYBE_CHEESE + '(?=,? (finely |freshly |coarsely )?(shredded|grated))'
+    + '|(?<=(^ |(cups?|oz|ounces?|lbs?|pounds?|grams?|g|bags?|packages?|pkgs?|handfuls?|blocks?|balls?) (of )?))(oaxacan?|chihuahua|mexican( style)? blend)' + CHEESE_ENDS, 'cheese'],
   ['eggs', 'Eggs', 'd', '(large |medium |hard boiled |beaten )?eggs?( yolks?| whites?)?|egg (yolks?|whites?|wash)'],
   ['butter', 'Butter', 'b', '(unsalted |salted |melted |softened |cold |cubed )?butter|margarine|ghee'],
   // meat, fish, and beans
@@ -8728,7 +8917,12 @@ const YCook = (function () {
     ['Mince', /\bminced\b/i],
     ['Dice', /\bdiced\b/i],
     ['Chop', /\b(chopped|chop)\b/i],
+    ['Cut', /\bcut (?:up )?(?:into|in) (?!season|until)/i],
+    ['Quarter', /\bquartered\b/i],
   ];
+  const CUTS = ['Mince', 'Dice', 'Chop', 'Cut', 'Quarter']; // the same knife work: the first one a line asks for
+  // "pork shoulder, cut into 2-inch chunks, patted dry" -> "into 2-inch chunks"
+  const shape = l => { const m = String(l).match(/\bcut (?:up )?((?:into|in) [^,;()]+)/i); return m ? m[1].split(/\s(?:and|then|for|if|or so)\s/i)[0].replace(/\s+/g, ' ').trim() : ''; };
   // bought ready to use: a can, jar or package of it, or the juice itself
   const READY = /\b(cans?|canned|jars?|jarred|packages?|pkgs?|cartons?|bottled|frozen (diced|chopped)|store[- ]bought)\b/i;
   const TASTE = /\b(to taste|as needed|for serving|pinch)\b/i;
@@ -8739,9 +8933,10 @@ const YCook = (function () {
   function what(line, verb) {
     let s = String(line).replace(/\([^)]*\)/g, ' ').split(/,|;| - | – /)[0];
     if (verb === 'Juice') s = s.replace(/\bjuice of\b/i, ' ');
+    if (verb === 'Cut') s = s.replace(/\bcut (?:up )?(?:into|in) .*$/i, ' ');
     if (verb === 'Zest') s = s.replace(/\b(grated\s+)?(zest(ed)?|peel|rind)(\s+of)?\b/gi, ' ');
     s = s.replace(/\b(finely|roughly|coarsely|thinly|freshly|very|well)\s+/gi, ' ')
-      .replace(/\b(diced|chopped|minced|juiced|zested|softened|thawed|defrosted)\b/gi, ' ').replace(/\s+and\s*$|^\s*and\s+/gi, ' ').replace(/\s+/g, ' ').trim();
+      .replace(/\b(diced|chopped|minced|quartered|juiced|zested|softened|thawed|defrosted)\b/gi, ' ').replace(/\s+and\s*$|^\s*and\s+/gi, ' ').replace(/\s+/g, ' ').trim();
     return s;
   }
   function prepList(r) {
@@ -8751,8 +8946,8 @@ const YCook = (function () {
       const l = String(line || '');
       if (HEAD.test(l)) { under = l.replace(/^\s*#+\s*/, ''); return; }
       if (!l.trim() || TASTE.test(l) && !/\bjuice of|zest\b/i.test(l)) return;
-      // a line can ask for more than one ("1 lime, zested and juiced"); chopping words count once
-      VERBS.filter(x => x[1].test(l)).filter((x, k, all) => !(x[0] === 'Chop' && all.some(y => y[0] === 'Dice' || y[0] === 'Mince'))).forEach(v => {
+      // a line can ask for more than one ("1 lime, zested and juiced"); knife work counts once
+      VERBS.filter(x => x[1].test(l)).filter((x, k, all) => CUTS.indexOf(x[0]) < 0 || !all.some(y => CUTS.indexOf(y[0]) >= 0 && CUTS.indexOf(y[0]) < CUTS.indexOf(x[0]))).forEach(v => {
       const verb = v[0];
       if (READY.test(l) && verb !== 'Thaw') return;                                       // canned diced tomatoes aren't prep
       if (verb === 'Juice' && !/\b(juiced|juice of)\b/i.test(l)) return;
@@ -8760,13 +8955,13 @@ const YCook = (function () {
       const w = what(l, verb).replace(/\s+and\s*$/i, '');
       if (!/[a-z]{3}/i.test(w)) return;
       const opt = P.readIngredient(l, /garnish|topping|to serve|for serving|optional/i.test(under)).optional;
-      let text = verb + ' ' + w;
+      let text = verb + ' ' + w + (verb === 'Cut' ? ' ' + shape(l) : '');
       if (verb === 'Zest' && !/\b(zest(ed)?|peel|rind) of\b|\bzested\b/i.test(l)) { // "1 tsp lemon zest" -> "Zest the lemon (1 tsp zest)"
         const id = P.foodsIn(l).find(x => /lemon|lime|orange|grapefruit|citrus/.test(x)), name = id ? P.foodName(l, id).toLowerCase() : '';
         const at = name ? w.toLowerCase().lastIndexOf(name) : -1, amt = at > 0 ? w.slice(0, at).trim() : '';
         if (name) text = 'Zest the ' + name + (amt ? ' (' + amt + ' zest)' : '');
       }
-      out.push({ id: 'i' + i + verb.charAt(0).toLowerCase(), verb, text: text + (verb === 'Thaw' && /if frozen/i.test(l) ? ' (if frozen)' : '') + (verb === 'Soften' ? ' (leave it out to reach room temperature)' : ''),
+      out.push({ id: 'i' + i + (verb === 'Cut' ? 'k' : verb.charAt(0).toLowerCase()), verb, text: text + (verb === 'Thaw' && /if frozen/i.test(l) ? ' (if frozen)' : '') + (verb === 'Soften' ? ' (leave it out to reach room temperature)' : ''),
         from: 'ingredient', line: i, optional: opt, card: verb === 'Thaw' ? 'thaw-safely' : '' });
       });
     });
@@ -8972,8 +9167,8 @@ const YCook = (function () {
     opts = opts || {};
     const cards = CARDS.filter(c => opts.drafts || c.status === 'checked').slice().sort((a, b) => (a.kind === 'trouble') - (b.kind === 'trouble'));
     const steps = ((recipe && recipe.steps) || []).map(norm), equip = norm(((recipe && recipe.equipment) || []).join(' . '));
-    const byStep = {}, used = {};
-    const put = (n, c) => { const k = String(n); byStep[k] = byStep[k] || []; if (byStep[k].length >= 2 || byStep[k].indexOf(c.id) >= 0 || (used[c.id] || 0) >= 2) return; byStep[k].push(c.id); used[c.id] = (used[c.id] || 0) + 1; };
+    const byStep = {}, used = {}; // 3.1: each card once in a recipe, on the first step it fits
+    const put = (n, c) => { const k = String(n); byStep[k] = byStep[k] || []; if (byStep[k].length >= 2 || byStep[k].indexOf(c.id) >= 0 || used[c.id]) return; byStep[k].push(c.id); used[c.id] = (used[c.id] || 0) + 1; };
     cards.forEach(c => {
       const words = (c.match && c.match.words) || [], gids = (c.match && c.match.gear) || [];
       steps.forEach((t, i) => {
@@ -11359,7 +11554,7 @@ function dupPairs(){
 }
 function dupPairsHTML(){
   const ps = dupPairs(); if (!ps.length) return '';
-  return '<section class="sec dupsec"><div class="sec-h"><h2>' + icon('compare') + 'Check these</h2></div><p class="ibhint">These came in from your other device and look like recipes you have. Nothing was merged or deleted.</p>'
+  return '<section class="sec dupsec"><div class="sec-h"><h2>' + icon('compare') + 'Check these</h2></div><p class="ibhint">These came in from your other device and look like Yums you have. Nothing was merged or deleted.</p>'
     + ps.slice(0, 3).map(p => { const a = Store.recipes.get(p.a), b = Store.recipes.get(p.b); return '<div class="ibitem"><div class="ibt"><span class="ibtag chili">' + (p.kind === 'same' ? 'Same link' : 'Looks like the same recipe') + '</span><b>' + esc(a.title || 'Untitled') + '</b><small>and ' + esc(b.title || 'Untitled') + '</small></div><div class="ibacts"><button class="btn sm primary grow" data-act="duppair" data-a="' + esc(p.a) + '" data-b="' + esc(p.b) + '">Compare</button><button class="btn sm soft" data-act="dupnot" data-a="' + esc(p.a) + '" data-b="' + esc(p.b) + '">Not the same</button></div></div>'; }).join('') + '</section>';
 }
 function dupAnswerPair(aId, bId, ans){
@@ -11490,7 +11685,7 @@ function dtListHTML(){
 }
 function discoverTabHTML(){
   const n = Object.keys(DISC.fsel).reduce((a, k) => a + DISC.fsel[k].length, 0), src = [['all', 'All sources'], ['mine', 'My sources'], ['trusted', 'Trusted sites'], ['youtube', 'YouTube creators']];
-  let h = rootHead('Discover', 'Well-rated recipes, matched to your cookbook') + '<div class="wrap">';
+  let h = rootHead('Discover', 'Well-rated recipes, matched to your Yums') + '<div class="wrap">';
   if (!canRead()) return h + '<div class="empty small"><h3>Open the app on your phone</h3><p>Discover looks for recipes online. It works in the YumYum app on your home screen.</p></div></div>';
   h += '<div class="bigsearch dtsearch">' + icon('search') + '<input id="dtq" type="search" enterkeyhint="search" maxlength="80" placeholder="Search recipes online" autocomplete="off" aria-label="Search recipes online"><button class="bs-ing dtf' + (n ? ' on' : '') + '" data-act="fyfilter" aria-label="Filters' + (n ? ', ' + n + ' on' : '') + '">' + icon('sliders') + (n || '') + '</button></div>'
     + '<div class="chips scroll-x hf" data-sx="dts">' + src.map(s => '<button class="chip' + (DT.src === s[0] ? ' on' : '') + '" data-act="dtsrc" data-k="' + s[0] + '" aria-pressed="' + (DT.src === s[0]) + '">' + s[1] + '</button>').join('') + '</div>'
@@ -11567,7 +11762,7 @@ async function libLoad(){
 
 /* the shelf */
 const BOOK_SORTS = [['open', 'Recently opened'], ['add', 'Newest'], ['t', 'Title'], ['a', 'Author']];
-const bookSeg = on => '<div class="seg2 rbseg" role="tablist" aria-label="Recipes or books"><button role="tab" aria-selected="' + (on === 'yums') + '"' + (on === 'yums' ? ' class="on"' : '') + ' data-act="segyums">Recipes</button><button role="tab" aria-selected="' + (on === 'books') + '"' + (on === 'books' ? ' class="on"' : '') + ' data-act="segbooks">Books</button></div>';
+const bookSeg = on => '<div class="seg2 rbseg" role="tablist" aria-label="Yums or books"><button role="tab" aria-selected="' + (on === 'yums') + '"' + (on === 'yums' ? ' class="on"' : '') + ' data-act="segyums">Yums</button><button role="tab" aria-selected="' + (on === 'books') + '"' + (on === 'books' ? ' class="on"' : '') + ' data-act="segbooks">Books</button></div>';
 const pct = p => Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
 function bookCover(b, cls){
   const u = LIB.covers.get(b.id);
@@ -11708,7 +11903,7 @@ function bookEdit(id){
 async function bookRemove(id){
   const b = bookOf(id); closeSheet(); if (!b) return;
   const rs = list().filter(r => r.book && r.book.id === id).length;
-  if (!await confirmBox({title:'Remove “' + b.t + '”?', msg:'It comes off your shelf on all your devices, with its bookmarks and your place in it.' + (b.od ? ' The file in your OneDrive isn\'t touched.' : bookHere(b) ? ' YumYum\'s copy on this device is deleted.' : '') + (rs ? ' The ' + plural(rs, 'recipe') + ' you saved from it stay' + (rs === 1 ? 's.' : '.') : ''), ok:'Remove'})) return;
+  if (!await confirmBox({title:'Remove “' + b.t + '”?', msg:'It comes off your shelf on all your devices, with its bookmarks and your place in it.' + (b.od ? ' The file in your OneDrive isn\'t touched.' : bookHere(b) ? ' YumYum\'s copy on this device is deleted.' : '') + (rs ? ' The ' + plural(rs, 'Yum') + ' you saved from it stay' + (rs === 1 ? 's.' : '.') : ''), ok:'Remove'})) return;
   const s = {['bk:' + id]:{gone:Date.now()}}; if (bookPos(id)) s['bp:' + id] = {gone:Date.now(), p:0, s:0, f:0}; bookMarks(id).forEach(m => { s['bm:' + id + ':' + m.id] = {gone:Date.now()}; });
   putSettings(s); await bookDrop(id, true); toast('Removed');
 }
@@ -12258,7 +12453,7 @@ function gestures(on, el){
 function zoomTo(z, px, py){ const R = RD, el = $('.rd-scroll'); if (!R || !el) return; const b = el.getBoundingClientRect(); px = (px == null ? b.width / 2 : px - b.left); py = (py == null ? b.height / 2 : py - b.top); R.zc = {x:(el.scrollLeft + px) / el.scrollWidth, y:(el.scrollTop + py) / el.scrollHeight, px:px, py:py}; R.z = Math.max(1, Math.min(6, z)); readerDraw(); }
 function readerKey(e){ if (!RD || !$('#sheet').hidden || /^(?:INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? -1 : 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); readerStep(RD.b && RD.b.rtl ? 1 : -1); } else if (e.key === 'Escape') back(); }
 document.addEventListener('keydown', readerKey);
-let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
+let rdRz = 0; window.addEventListener('resize', () => { if (!RD || !RD.b) return; const z = ROOM.w + 'x' + ROOM.h; if (ROOM.kb || z === RD.size) return; RD.size = z; clearTimeout(rdRz); rdRz = setTimeout(() => { if (RD && RD.b) { readerDraw(); if (CV && CV.how === 'part') partDraw().catch(() => {}); } }, 200); });
 async function leaveTo(u){ let h = ''; try { h = new URL(u).hostname; } catch (e) { return; } if (await confirmBox({title:'Open a web page?', msg:'This link in the book goes to ' + h + '.', ok:'Open it', danger:false})) window.open(u, '_blank', 'noopener,noreferrer'); }
 
 /* contents, bookmarks, look, search */
@@ -12507,7 +12702,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.0.0.10', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.1.0.4', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -12672,7 +12867,7 @@ function syncNotes(m){
     if (x.kind === 'field') { if (x.field) syncLog('Edited on two devices: ' + t(x) + ' (' + fieldName(x.field) + '). The newer one is showing; the other waits in Review.'); return; }
     if (x.kind === 'mass') {
       const ids = (rv.mass ? rv.mass.ids : []).concat(x.ids).filter((v, i, a) => a.indexOf(v) === i);
-      rv.mass = {kind:'mass', ids:ids, at:Date.now()}; syncLog(plural(x.ids.length, 'recipe') + ' were deleted on your other device at once. Nothing was deleted here yet: it waits in Review.'); return;
+      rv.mass = {kind:'mass', ids:ids, at:Date.now()}; syncLog(plural(x.ids.length, 'Yum') + ' were deleted on your other device at once. Nothing was deleted here yet: it waits in Review.'); return;
     }
     const k = x.kind + ':' + (x.where || '') + ':' + x.id; seen.add(k);
     if (!rv[k]) {
@@ -12690,7 +12885,7 @@ function syncNotes(m){
     else if (x.col) syncLog('A collection was renamed on two devices. Kept “' + x.kept + '”.');
     else if (x.field) syncLog('Edited on two devices: ' + t(x) + ' (' + fieldName(x.field) + '). Kept ' + JSON.stringify(x.kept === undefined ? '' : x.kept).slice(0, 60) + ' over ' + JSON.stringify(x.other === undefined ? '' : x.other).slice(0, 60) + '.');
   });
-  if (m.deleted.length) syncLog(plural(m.deleted.length, 'recipe') + ' deleted on your other device ' + (m.deleted.length === 1 ? 'was' : 'were') + ' removed here.');
+  if (m.deleted.length) syncLog(plural(m.deleted.length, 'Yum') + ' deleted on your other device ' + (m.deleted.length === 1 ? 'was' : 'were') + ' removed here.');
   saveSY();
 }
 const FIELD_NAMES = {title:'name', ingredients:'ingredients', steps:'directions', notes:'notes', srcNotes:'tips', description:'description', servings:'servings', time:'total time', totalTime:'total time', prepTime:'prep time', cookTime:'cook time', url:'link', source:'source', equipment:'cookware', yieldText:'makes', madeCount:'times made', rating:'rating', fav:'favorite'};
@@ -12840,7 +13035,7 @@ async function syncRounds(manual, bg){
       knownForget(cloud);
     } else if (!cloud && (SY.lastWid || SY.base)) {
       lost = true; base = null;
-      syncLog('The cloud copy was missing. This device\'s recipes are being sent up again.');
+      syncLog('The cloud copy was missing. This device\'s Yums are being sent up again.');
       SY.lastWid = ''; SY.known = [];
     }
     // 2. written by the old app? then hold until every device is updated (or the person already moved)
@@ -12891,8 +13086,8 @@ async function syncRounds(manual, bg){
     const sc = YSync.shrinkCheck(o.recipes.map(r => String(r.id)), cloudIds(cloud), localGone);
     if (sc.block && !sc.unexplained.every(id => (SY.allowShrink || []).includes(id))) {
       SY.rv.shrink = {kind:'shrink', ids:sc.unexplained, at:Date.now()};
-      syncLog('Nothing was sent: ' + plural(sc.unexplained.length, 'recipe') + ' in the cloud would have been dropped. It waits in Review.');
-      throw Object.assign(new Error('Nothing was sent. ' + plural(sc.unexplained.length, 'recipe') + ' would have been dropped from the cloud. See Review.'), {shrink:true});
+      syncLog('Nothing was sent: ' + plural(sc.unexplained.length, 'Yum') + ' in the cloud would have been dropped. It waits in Review.');
+      throw Object.assign(new Error('Nothing was sent. ' + plural(sc.unexplained.length, 'Yum') + ' would have been dropped from the cloud. See Review.'), {shrink:true});
     }
     delete SY.rv.shrink;
     // 7. send it over the copy it pulled
@@ -12900,7 +13095,7 @@ async function syncRounds(manual, bg){
     o.wid = wid; o.prev = (cloud && cloud.wid) || ''; o.chain = YSync.nextChain(cloud && cloud.chain, wid);
     if (legacy) o.mig = {at:now(), by:{dev:SY.dev, ver:APP_VER}};
     const body = JSON.stringify(o);
-    if (body.length > 3900000) throw new Error('Your recipes got too big to send in one piece. Tell Claude so it can be split up.');
+    if (body.length > 3900000) throw new Error('Your Yums got too big to send in one piece. Tell Claude so it can be split up.');
     const day = localDay(), sent = {wid:wid, o:o, rev:rev0, day:day};
     SY.sentWid = wid; saveSY(true);
     try { await IDB.put('meta', sent, 'syncSent'); } catch (e) {}
@@ -13029,13 +13224,13 @@ function syncPend(){ const o = {}; Object.keys(SY.rv || {}).forEach(k => { const
 async function syncSettled(){ for (let i = 0; i < 60 && CLOUD_BUSY; i++) await new Promise(r => setTimeout(r, 500)); return syncStatus(); }
 function syncReport(s){
   s = s || syncStatus();
-  if (s.k === 'ok') return 'Synced · ' + plural(CLOUD.lastCount, 'recipe') + (s.review ? ' · ' + s.review + ' to review' : '') + '.';
+  if (s.k === 'ok') return 'Synced · ' + plural(CLOUD.lastCount, 'Yum') + (s.review ? ' · ' + s.review + ' to review' : '') + '.';
   if (s.k === 'hold') return 'Got the cloud\'s changes. Waiting for your other devices to update.';
   if (s.k === 'setup') return 'Waiting on the storage in Vercel.';
   if (s.k === 'fail') return 'Couldn\'t sync: ' + SY.err;
   if (s.k === 'busy') return 'Still syncing. Check Me › Sync & backup in a moment.';
   if (s.k === 'off') return 'Sync is off on this device.';
-  if (s.k === 'ask') return 'Not synced yet: ' + plural(s.onlyHere, 'recipe') + (s.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review.';
+  if (s.k === 'ask') return 'Not synced yet: ' + plural(s.onlyHere, 'Yum') + (s.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review.';
   const w = [];
   if (s.changes) w.push(plural(s.changes, 'change') + ' waiting to send');
   if (s.photosWaiting) w.push(plural(s.photosWaiting, 'photo') + ' waiting to send');
@@ -13072,20 +13267,20 @@ async function rvAnswer(kind, id, yes){
   } else if (kind === 'mass') {
     const ids = SY.rv.mass ? SY.rv.mass.ids.slice() : [];
     delete SY.rv.mass;
-    if (yes) { ids.forEach(x => { delete SY.held[x]; if (Store.recipes.get(x)) delRecipe(x); }); syncLog('Deleted ' + plural(ids.length, 'recipe') + ' here too.'); }
-    else { ids.forEach(x => { delete SY.held[x]; SY.keep[x] = 1; const rr = Store.recipes.get(x); if (rr) syncKept(rr); }); syncLog('Kept ' + plural(ids.length, 'recipe') + '. They\'re going back to the cloud.'); }
+    if (yes) { ids.forEach(x => { delete SY.held[x]; if (Store.recipes.get(x)) delRecipe(x); }); syncLog('Deleted ' + plural(ids.length, 'Yum') + ' here too.'); }
+    else { ids.forEach(x => { delete SY.held[x]; SY.keep[x] = 1; const rr = Store.recipes.get(x); if (rr) syncKept(rr); }); syncLog('Kept ' + plural(ids.length, 'Yum') + '. They\'re going back to the cloud.'); }
   } else if (kind === 'shrink') {
     const ids = SY.rv.shrink ? SY.rv.shrink.ids.slice() : [];
     if (yes) {
-      const ok = await confirmBox({title:'Remove them from the cloud?', msg:plural(ids.length, 'recipe') + ' in the cloud aren\'t on this device. Sending anyway removes them from the cloud and your other devices.', ok:'Send anyway'});
+      const ok = await confirmBox({title:'Remove them from the cloud?', msg:plural(ids.length, 'Yum') + ' in the cloud aren\'t on this device. Sending anyway removes them from the cloud and your other devices.', ok:'Send anyway'});
       if (!ok) return;
-      SY.allowShrink = ids; delete SY.rv.shrink; syncLog('Sending without ' + plural(ids.length, 'recipe') + ', as asked.');
+      SY.allowShrink = ids; delete SY.rv.shrink; syncLog('Sending without ' + plural(ids.length, 'Yum') + ', as asked.');
     } else {
       const from = (SY.base && SY.base.o && SY.base.o.recipes) || [];
       SYNC_APPLY = true;
       try { from.filter(x => ids.includes(String(x.id))).forEach(x => { const y = Object.assign({}, x); if (y.photoRef) y.photoRef = cleanRef(y.photoRef); Store.recipes.set(String(y.id), y); persist('recipes', y.id, y); delete SYNC.gone['r:' + y.id]; delete SY.gonev['r:' + y.id]; }); }
       finally { SYNC_APPLY = false; }
-      delete SY.rv.shrink; saveSync(); syncLog('Put ' + plural(ids.length, 'recipe') + ' back from the cloud copy.'); refresh();
+      delete SY.rv.shrink; saveSync(); syncLog('Put ' + plural(ids.length, 'Yum') + ' back from the cloud copy.'); refresh();
     }
   }
   saveSY(true); closeSheet(); redrawCloud(); refresh();
@@ -13139,8 +13334,8 @@ function rvItemsHTML(){
   recs.forEach(r => out.push(row(r.title || 'Untitled', 'Edited on two devices: ' + esc(Object.keys(r._y.alt).map(fieldName).join(', ')), '<button class="btn primary sm" data-act="rvopen" data-id="' + esc(r.id) + '">Review</button>')));
   Object.keys(SY.rv).forEach(k => {
     const x = SY.rv[k];
-    if (x.kind === 'mass') out.push(row(plural(x.ids.length, 'recipe') + ' deleted on your other device', 'Deleted there all at once, so nothing was deleted here yet: ' + esc(x.ids.map(id => (Store.recipes.get(id) || {}).title).filter(Boolean).slice(0, 4).join(', ')) + (x.ids.length > 4 ? '…' : ''), b('rvno', 'Keep them', 'mass', '', 'primary') + b('rvyes', 'Delete here too', 'mass', '', 'ghost')));
-    else if (x.kind === 'shrink') out.push(row('Not sent: ' + plural(x.ids.length, 'recipe') + ' would be dropped', 'They\'re in the cloud but not on this device, and weren\'t deleted here.', b('rvno', 'Put them back here', 'shrink', '', 'primary') + b('rvyes', 'Send anyway', 'shrink', '', 'ghost')));
+    if (x.kind === 'mass') out.push(row(plural(x.ids.length, 'Yum') + ' deleted on your other device', 'Deleted there all at once, so nothing was deleted here yet: ' + esc(x.ids.map(id => (Store.recipes.get(id) || {}).title).filter(Boolean).slice(0, 4).join(', ')) + (x.ids.length > 4 ? '…' : ''), b('rvno', 'Keep them', 'mass', '', 'primary') + b('rvyes', 'Delete here too', 'mass', '', 'ghost')));
+    else if (x.kind === 'shrink') out.push(row('Not sent: ' + plural(x.ids.length, 'Yum') + ' would be dropped', 'They\'re in the cloud but not on this device, and weren\'t deleted here.', b('rvno', 'Put them back here', 'shrink', '', 'primary') + b('rvyes', 'Send anyway', 'shrink', '', 'ghost')));
     else if (x.kind === 'only') out.push(row(x.title, 'Only on this device, but it was in the cloud before (maybe deleted on another device).', b('rvyes', 'Keep it', 'only', x.id, 'primary') + b('rvno', 'Remove it', 'only', x.id, 'ghost')));
     else if (x.kind === 'del' && x.where === 'there') out.push(row(x.title, 'Deleted on your other device, but it has changes from this device that the other one didn\'t have.', b('rvyes', 'Keep it', 'delthere', x.id, 'primary') + b('rvno', 'Delete it here too', 'delthere', x.id, 'ghost')));
     else if (x.kind === 'del' && x.where === 'here') out.push(row(x.title, 'Deleted here, but changed on your other device after that. It\'s back for now.', b('rvyes', 'Keep it', 'delhere', x.id, 'primary') + b('rvno', 'Delete it again', 'delhere', x.id, 'ghost')));
@@ -13176,7 +13371,7 @@ function cloudSizeText(){
 }
 function openHealth(fileH, fileName){
   const c = syncCounts(), h = healthOf({recipes:list(), collections:Array.from(Store.cols.values()), settings:Store.settings});
-  const rows = [['Recipes', h.recipes, 'recipes'], ['With notes', h.notes, 'notes'], ['Rated', h.ratings, 'ratings'], ['Times made (all recipes)', h.made, 'made'], ['Tags', h.tags, 'tags'], ['Collections', h.collections, 'collections'], ['Grocery list items', h.list, 'list'], ['Kitchen items', h.kitchen, 'kitchen'], ['With a photo', h.photos, 'photos']];
+  const rows = [['Yums', h.recipes, 'recipes'], ['With notes', h.notes, 'notes'], ['Rated', h.ratings, 'ratings'], ['Times made (all Yums)', h.made, 'made'], ['Tags', h.tags, 'tags'], ['Collections', h.collections, 'collections'], ['Grocery list items', h.list, 'list'], ['Kitchen items', h.kitchen, 'kitchen'], ['With a photo', h.photos, 'photos']];
   const cell = (k, v) => { if (!fileH) return ''; const fv = fileH[k]; return '<td class="' + (fv === v ? 'same' : 'diff') + '">' + (fv == null ? '—' : fv) + '</td>'; };
   const t = '<table class="hgrid"><tr><th></th><th>Here</th>' + (fileH ? '<th>' + esc(fileName || 'File') + '</th>' : '') + '</tr>'
     + rows.map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td>' + cell(x[2], x[1]) + '</tr>').join('')
@@ -13188,7 +13383,7 @@ function openHealth(fileH, fileName){
     + '<tr><td>Sync version</td><td>' + YSync.SYNCV + (SY.hold ? ' (holding)' : '') + '</td>' + (fileH ? '<td>—</td>' : '') + '</tr></table>';
   const diffs = fileH ? rows.filter(x => fileH[x[2]] !== x[1]).length : 0;
   openSheet(sheetHead('Sync health') + '<div class="sh-body"><p class="dhint">What\'s on this device right now. To check nothing went missing, download a backup before a change, then compare it here after. Nothing is sent anywhere.</p>' + t
-    + (fileH ? '<p class="cstat ' + (diffs ? 'warn' : 'ok') + '">' + (diffs ? plural(diffs, 'number') + ' differ from the file. Recipes you added or deleted since explain it; anything else, send Claude a screenshot.' : icon('check') + '<span>Every number matches the file.</span>') + '</p>' : '')
+    + (fileH ? '<p class="cstat ' + (diffs ? 'warn' : 'ok') + '">' + (diffs ? plural(diffs, 'number') + ' differ from the file. Yums you added or deleted since explain it; anything else, send Claude a screenshot.' : icon('check') + '<span>Every number matches the file.</span>') + '</p>' : '')
     + '<div class="acts"><label class="btn ghost" for="hfile">' + icon('upload') + 'Compare with a backup file</label><input type="file" id="hfile" class="vh" accept=".json,application/json"></div></div>', {label:'Sync health'});
 }
 async function healthFile(file){
@@ -13237,7 +13432,7 @@ function whenText(iso){
 }
 function sharePanel(){
   if (!onPhone() || PREVIEW) return '';
-  return '<section class="panel"><h2>Share YumYum</h2><p>Send the app to family. Each person gets their own recipes, kitchen, and grocery list on their own phone, and the app updates for everyone by itself.</p><div class="acts"><button class="btn ghost" data-act="shareapp">' + icon('ext') + 'Share the app</button></div></section>';
+  return '<section class="panel"><h2>Share YumYum</h2><p>Send the app to family. Each person gets their own Yums, kitchen, and grocery list on their own phone, and the app updates for everyone by itself.</p><div class="acts"><button class="btn ghost" data-act="shareapp">' + icon('ext') + 'Share the app</button></div></section>';
 }
 async function shareApp(){
   if (PREVIEW) { toast('Sharing the app is off in this preview'); return; }
@@ -13253,7 +13448,7 @@ function cloudPanel(){
   const waits = () => [c.changes ? plural(c.changes, 'change') : '', c.photosUp ? plural(c.photosUp, 'photo') : ''].filter(Boolean).join(', ');
   const next = SY.nextAt && SY.nextAt > Date.now() ? ' · next try ' + timeText(SY.nextAt) : '';
   let st;
-  if (s.k === 'off') st = '<p>Keeps your recipes, photos, collections, kitchen, and grocery list the same on your phone and tablet, and backs them up to private cloud storage, all by itself.</p>';
+  if (s.k === 'off') st = '<p>Keeps your Yums, photos, collections, kitchen, and grocery list the same on your phone and tablet, and backs them up to private cloud storage, all by itself.</p>';
   else if (s.k === 'busy') st = '<p class="cstat"><span class="spin sm"></span>Syncing…</p>';
   else if (s.k === 'hold') st = '<div class="holdcard"><b>Waiting for your other devices to update</b><p>The cloud copy was saved by an older YumYum. This device takes its changes, but won\'t send any of its own until every device that uses this code has the new YumYum. Open YumYum on your other phone or tablet while online, so it updates and shows this same screen.</p>'
     + (waits() ? '<p class="cstat warn">Waiting here: ' + esc(waits()) + '</p>' : '') + '<p class="hint">Only use YumYum on this device? Tap the button too.</p><div class="acts"><button class="btn primary" data-act="syncmigrate">All my devices are updated</button></div></div>';
@@ -13264,8 +13459,8 @@ function cloudPanel(){
       : c.photosMissing ? 'Waiting for ' + plural(c.photosMissing, 'photo') + ' your other device hasn\'t sent yet' : c.photosUnverified ? plural(c.photosUnverified, 'photo') + ' sent, not checked yet' : 'On. The first sync is coming up.';
     st = '<p class="cstat warn">' + (navigator.onLine === false ? 'Offline · ' : '') + esc(head) + esc(next) + '</p>' + (SY.okAt ? '<p class="hint">Last synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
   }
-  else if (s.k === 'ask') st = '<p class="cstat warn">' + esc(plural(c.onlyHere, 'recipe') + (c.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review') + '</p>' + (SY.okAt ? '<p class="hint">Everything else synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
-  else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'recipe') + '</span></p>' + how;
+  else if (s.k === 'ask') st = '<p class="cstat warn">' + esc(plural(c.onlyHere, 'Yum') + (c.onlyHere === 1 ? ' is' : ' are') + ' only on this device until you answer in Review') + '</p>' + (SY.okAt ? '<p class="hint">Everything else synced ' + esc(whenText(SY.okAt)) + '</p>' : '') + how;
+  else st = '<p class="cstat ok">' + icon('check') + '<span>Synced ' + esc(whenText(SY.okAt)) + ' · ' + plural(list().filter(r => !r.sample).length, 'Yum') + '</span></p>' + how;
   if (s.k !== 'off') {
     if (c.photosFailed) st += '<p class="hint">' + plural(c.photosFailed, 'photo') + ' couldn\'t be sent yet. YumYum tries again by itself.</p>';
     if (c.photosUnverified) st += '<p class="hint">' + plural(c.photosUnverified, 'photo') + ' went to the cloud, but the cloud couldn\'t confirm ' + (c.photosUnverified === 1 ? 'it' : 'them') + ' yet. YumYum checks again on the next sync.</p>';
@@ -13274,7 +13469,7 @@ function cloudPanel(){
     if (SY.hlc && Math.abs(SY.hlc.off || 0) > 2 * 60e3) st += '<p class="hint">This device\'s clock is off by ' + Math.round(Math.abs(SY.hlc.off) / 60e3) + ' minutes. Syncing uses the cloud\'s time instead.</p>';
     if (c.review) st += '<button class="revcard" data-act="rvlist">' + icon('swap') + '<span><b>' + plural(c.review, 'thing') + ' to review</b><small>Nothing was thrown away. Tap to pick what to keep.</small></span></button>';
   }
-  const pv = PREVIEW ? '<p class="cstat warn">This is a preview. Sync here uses a pretend cloud kept in this browser. It never reaches your real recipes or your real code.</p>' : '';
+  const pv = PREVIEW ? '<p class="cstat warn">This is a preview. Sync here uses a pretend cloud kept in this browser. It never reaches your real Yums or your real code.</p>' : '';
   return '<section class="panel" id="cloudp"><h2>Sync &amp; backup</h2>' + pv + st + '<div class="acts">'
     + (CLOUD.on ? '<button class="btn primary" data-act="cloudnow"' + (CLOUD_BUSY ? ' disabled' : '') + '>' + icon('upload') + 'Sync now</button><button class="btn ghost" data-act="cloudmenu">' + icon('more') + 'More</button>'
       : '<button class="btn primary" data-act="cloudon">Turn on</button>' + (PREVIEW ? '' : '<button class="btn ghost" data-act="cloudjoin">' + icon('download') + 'I have a code</button>') + '<button class="btn ghost" data-act="synchealth">Sync health</button>')
@@ -13289,7 +13484,7 @@ function codeSheet(title, intro, code, foot){
 function openCloudOn(){
   if (PREVIEW) { CLOUD_PENDING = PV_CODE; cloudStart(); return; }
   CLOUD_PENDING = CLOUD.key || newRecoveryCode();
-  codeSheet('Turn on sync & backup', 'This is your <b>code</b>. Type the same code on your tablet to keep the two in sync, and use it to get your recipes back on a new phone. Save it somewhere safe, like a note or an email to yourself.', CLOUD_PENDING,
+  codeSheet('Turn on sync & backup', 'This is your <b>code</b>. Type the same code on your tablet to keep the two in sync, and use it to get your Yums back on a new phone. Save it somewhere safe, like a note or an email to yourself.', CLOUD_PENDING,
     '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="cloudstart">I saved it. Turn on</button></div>');
 }
 async function cloudStart(){
@@ -13304,7 +13499,7 @@ function cloudMenu(){
 }
 async function cloudOff(){
   closeSheet();
-  const ok = await confirmBox({title:'Turn off sync on this device?', msg:'Your recipes stay here and in the cloud. This device just stops syncing and backing up. You can turn it back on with the same code.', ok:'Turn off'});
+  const ok = await confirmBox({title:'Turn off sync on this device?', msg:'Your Yums stay here and in the cloud. This device just stops syncing and backing up. You can turn it back on with the same code.', ok:'Turn off'});
   if (!ok) return;
   CLOUD.on = false; saveCloud(); redrawCloud(); toast('Sync is off on this device');
 }
@@ -13316,14 +13511,14 @@ function crHTML(){
   const head = sheetHead(CR.step === 'join' ? 'I have a code' : 'Bring back an older copy');
   const status = (CR.err ? '<p class="readst bad">' + esc(CR.err) + '</p>' : '') + (CR.busy ? '<p class="readst"><span class="spin sm"></span>' + esc(CR.busy) + '</p>' : '');
   if (CR.step === 'join') return head + '<div class="sh-body"><p class="dhint">Type the code from your other device. It\'s under Me > Sync &amp; backup > More > See my code there, and starts with YUM.</p><div class="field"><label class="lbl" for="cr-code">Code</label><input class="inp" id="cr-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YUM-XXXX-XXXX-XXXX-XXXX" value="' + esc(CR.code) + '"></div>'
-    + '<p class="hint">Your recipes from both devices end up on both. Nothing on this device gets deleted.</p>' + status + '</div>'
+    + '<p class="hint">Your Yums from both devices end up on both. Nothing on this device gets deleted.</p>' + status + '</div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="crjoin"' + (CR.busy ? ' disabled' : '') + '>Connect</button></div>';
   if (CR.step === 'code') return head + '<div class="sh-body"><p class="dhint">Type your recovery code. It starts with YUM.</p><div class="field"><label class="lbl" for="cr-code">Recovery code</label><input class="inp" id="cr-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YUM-XXXX-XXXX-XXXX-XXXX" value="' + esc(CR.code) + '"></div>' + status + '</div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="crfind"' + (CR.busy ? ' disabled' : '') + '>Find my backup</button></div>';
   const rows = [];
   if (CR.info.latest) rows.push(['latest', 'Latest backup', whenText(CR.info.latest.at)]);
   CR.info.days.forEach(d => rows.push([d.day, new Date(d.day + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}), 'Copy from that day']));
-  return head + '<div class="sh-body"><p class="dhint">Pick a backup. Next you choose: add what\'s missing here (recipes already here stay), or replace everything.</p><div class="crlist">'
+  return head + '<div class="sh-body"><p class="dhint">Pick a backup. Next you choose: add what\'s missing here (Yums already here stay), or replace everything.</p><div class="crlist">'
     + rows.map(x => '<button class="crrow' + (CR.pick === x[0] ? ' on' : '') + '" data-crpick="' + x[0] + '" aria-pressed="' + (CR.pick === x[0]) + '"><span class="crdot"></span><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></button>').join('') + '</div>' + status + '</div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn primary" data-act="crgo"' + (CR.busy ? ' disabled' : '') + '>Next</button></div>';
 }
@@ -13349,14 +13544,14 @@ async function crJoin(){
   try {
     const p = await cloudJSON('op=pull', {}, key);
     if (p.none || !p.backup) throw Object.assign(new Error(''), {empty:true});
-    CR.busy = 'Bringing in ' + plural(p.backup.recipes.filter(r => r && !r.sample).length, 'recipe') + '…'; crRedraw();
+    CR.busy = 'Bringing in ' + plural(p.backup.recipes.filter(r => r && !r.sample).length, 'Yum') + '…'; crRedraw();
     if (normCode(CLOUD.key) !== normCode(key)) syncResetFor();
     Object.assign(CLOUD, {on:true, key:key, err:''}); saveCloud();
     closeSheet(); CR = null; redrawCloud();
     await syncRun(true); // the cloud's recipes come in, this device's own go up, and the photos come down
     const st = await syncSettled();
-    toast('Connected. ' + plural(list().filter(r => !r.sample).length, 'recipe') + ' on this device now. ' + syncReport(st));
-  } catch (e) { if (!CR) return; CR.busy = ''; CR.err = e.wrongKey || e.empty ? 'No recipes found for that code. Check it and try again.' : e.needsSetup ? 'Sync isn\'t set up in Vercel yet.' : e.message; crRedraw(); }
+    toast('Connected. ' + plural(list().filter(r => !r.sample).length, 'Yum') + ' on this device now. ' + syncReport(st));
+  } catch (e) { if (!CR) return; CR.busy = ''; CR.err = e.wrongKey || e.empty ? 'No Yums found for that code. Check it and try again.' : e.needsSetup ? 'Sync isn\'t set up in Vercel yet.' : e.message; crRedraw(); }
 }
 async function crGo(){
   if (!CR || !CR.pick) return;
@@ -13393,14 +13588,14 @@ let RESTORE = null;
 function restoreChoose(o, getPhoto, after){
   const p = restorePlan(o), cols = Array.isArray(o.collections) ? o.collections : [];
   RESTORE = {o:o, getPhoto:getPhoto, after:after};
-  openSheet(sheetHead('Restore this backup?') + '<div class="sh-body"><p class="dhint">' + plural(o.recipes.length, 'recipe') + ' and ' + plural(cols.length, 'collection') + ' in it' + (o.exportedAt ? ', from ' + esc(whenText(o.exportedAt)) : '') + '.</p>'
+  openSheet(sheetHead('Restore this backup?') + '<div class="sh-body"><p class="dhint">' + plural(o.recipes.length, 'Yum') + ' and ' + plural(cols.length, 'collection') + ' in it' + (o.exportedAt ? ', from ' + esc(whenText(o.exportedAt)) : '') + '.</p>'
     + '<ul class="rplan"><li><b>' + p.add + '</b> aren\'t on this device</li><li><b>' + p.diff + '</b> are here but different</li><li><b>' + p.same + '</b> are the same as here</li></ul>'
-    + '<div class="rvitem"><div><b>Add what\'s missing</b><small>Recipes already here stay as they are. Where the backup\'s text is different, it waits in Review so you can pick.</small></div><div class="acts"><button class="btn primary" data-act="rsadd">Add what\'s missing</button></div></div>'
-    + '<div class="rvitem"><div><b>Replace everything with this backup</b><small>The backup\'s version of every recipe in it wins, here and then on your other devices.</small></div><div class="acts"><button class="btn danger" data-act="rsreplace">Replace everything…</button></div></div>'
+    + '<div class="rvitem"><div><b>Add what\'s missing</b><small>Yums already here stay as they are. Where the backup\'s text is different, it waits in Review so you can pick.</small></div><div class="acts"><button class="btn primary" data-act="rsadd">Add what\'s missing</button></div></div>'
+    + '<div class="rvitem"><div><b>Replace everything with this backup</b><small>The backup\'s version of every Yum in it wins, here and then on your other devices.</small></div><div class="acts"><button class="btn danger" data-act="rsreplace">Replace everything…</button></div></div>'
     + '</div><div class="sh-foot"><button class="btn ghost big" data-act="closesheet">Cancel</button></div>', {label:'Restore this backup?'});
 }
 function restoreReplaceAsk(){
-  openSheet(sheetHead('Replace everything?') + '<div class="sh-body"><p class="dhint">Every recipe in the backup replaces the one here. Changes made since the backup are lost, also on your other devices once it syncs. Type <b>REPLACE</b> to go ahead.</p>'
+  openSheet(sheetHead('Replace everything?') + '<div class="sh-body"><p class="dhint">Every Yum in the backup replaces the one here. Changes made since the backup are lost, also on your other devices once it syncs. Type <b>REPLACE</b> to go ahead.</p>'
     + '<div class="field"><label class="lbl" for="rs-word">Type REPLACE</label><input class="inp" id="rs-word" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div>'
     + '<div class="sh-foot"><button class="btn ghost" data-act="closesheet">Cancel</button><button class="btn danger" data-act="rsreplacego">Replace everything</button></div>', {label:'Replace everything?'});
 }
@@ -13410,7 +13605,7 @@ async function restoreGo(mode){
   const R = RESTORE; RESTORE = null; closeSheet();
   toast('Restoring…');
   const n = await restoreData(R.o, R.getPhoto, mode);
-  toast((mode === 'replace' ? 'Replaced ' + plural(n.replaced + n.added, 'recipe') + ' from the backup' : 'Added ' + plural(n.added, 'recipe') + (n.reviewed ? '. ' + plural(n.reviewed, 'recipe') + ' to review' : ''))
+  toast((mode === 'replace' ? 'Replaced ' + plural(n.replaced + n.added, 'Yum') + ' from the backup' : 'Added ' + plural(n.added, 'Yum') + (n.reviewed ? '. ' + plural(n.reviewed, 'Yum') + ' to review' : ''))
     + (n.photosLater ? '. ' + plural(n.photosLater, 'photo') + (n.photosLater === 1 ? ' isn\'t' : ' aren\'t') + ' back yet; ' + (CLOUD.on ? 'sync keeps trying.' : 'turn on sync to get ' + (n.photosLater === 1 ? 'it' : 'them') + ' from the cloud.') : ''));
   if (R.after) await R.after();
 }
@@ -13491,7 +13686,7 @@ async function restoreData(o, getPhoto, mode){
   if (o.settings && o.settings.taste && o.settings.taste.w && !Object.keys(tasteStore().w || {}).length) putSettings({taste:Object.assign({}, o.settings.taste, {never:neverList()})});
   if (o.settings) { const bk = {}; Object.keys(o.settings).forEach(k => { if (/^b[kpm]:/.test(k) && o.settings[k] && typeof o.settings[k] === 'object' && !Store.settings[k]) bk[k] = o.settings[k]; }); if (Object.keys(bk).length) putSettings(bk); } // the bookshelf
   if (o.settings && o.settings.listView && !Store.settings.listView) putSettings({listView:o.settings.listView});
-  syncLog('Restored a backup: ' + plural(added, 'recipe') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + (photosLater ? '; ' + plural(photosLater, 'photo') + ' not brought back yet (sync keeps trying)' : '') + '.');
+  syncLog('Restored a backup: ' + plural(added, 'Yum') + ' added' + (replaced ? ', ' + replaced + ' replaced' : '') + (reviewed ? ', ' + reviewed + ' to review' : '') + (photosLater ? '; ' + plural(photosLater, 'photo') + ' not brought back yet (sync keeps trying)' : '') + '.');
   return {added:added, reviewed:reviewed, replaced:replaced, photosLater:photosLater};
 }
 
@@ -13760,7 +13955,7 @@ const A = {
   rsreplacego: () => restoreGo('replace'),
   pvadd: () => PV.pvadd(), pvedit: () => PV.pvedit(), pvconflict: () => PV.pvconflict(), pvdelone: () => PV.pvdelone(), pvmass: () => PV.pvmass(), pvmade: () => PV.pvmade(), pvold: () => PV.pvold(), pvolddel: () => PV.pvolddel(), pvphoto: () => PV.pvphoto(), pvphotosend: () => PV.pvphotosend(), pvreset: () => PV.pvreset(),
   cloudmenu: () => cloudMenu(),
-  cloudcode: () => { closeSheet(); setTimeout(() => codeSheet('Your code', 'Type this code on your tablet or a new phone (Me > Sync &amp; backup > I have a code) to use the same recipes there.', fmtCode(CLOUD.key), '<div class="sh-foot"><button class="btn primary big" data-act="closesheet">Done</button></div>'), 60); },
+  cloudcode: () => { closeSheet(); setTimeout(() => codeSheet('Your code', 'Type this code on your tablet or a new phone (Me > Sync &amp; backup > I have a code) to use the same Yums there.', fmtCode(CLOUD.key), '<div class="sh-foot"><button class="btn primary big" data-act="closesheet">Done</button></div>'), 60); },
   cloudcopy: t => copyText(t.dataset.code),
   cloudshare: t => { try { navigator.share({title:'YumYum recovery code', text:'My YumYum recovery code: ' + t.dataset.code}).catch(() => {}); } catch (e) {} },
   cloudrestore: () => openCloudRestore(),
@@ -13820,7 +14015,7 @@ document.addEventListener('click', e => {
   if (d.tc) { toggleRecipeCol(addToRid, d.tc); return; }
   if (d.tagq) { S = SEARCH_DEFAULT(); S.q = d.tagq; go({name:'search'}); return; }
   if (d.step != null) { const id = cur().id; const c = (CHECKS[id] = CHECKS[id] || {}); const k = 's' + d.step; c[k] = !c[k]; t.classList.toggle('done', c[k]); return; }
-  if (d.jump) { const el = document.getElementById(d.jump); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if (d.jump) { const el = document.getElementById(d.jump), pn = el && $('.dbody.r2') && el.closest('.rpane'); if (pn) recipePane(pn.dataset.pane); else if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if (d.act && A[d.act]) A[d.act](t, e);
 });
 document.addEventListener('keydown', e => {
@@ -13915,7 +14110,7 @@ async function boot(){
     if (db) {
       Store.db = db; Store.mode = 'cloud'; bootDone();
       let warned = false;
-      const onErr = () => { if (!warned) { warned = true; toast("Couldn't reach your recipe box. Reload to try again."); } };
+      const onErr = () => { if (!warned) { warned = true; toast("Couldn't reach your Yums. Reload to try again."); } };
       try {
         db.collection('recipes').onSnapshot(s => { Store.recipes = new Map(s.docs.filter(x => x.exists).map(x => [x.id, Object.assign({}, x.data(), {id:x.id})])); saveSoon(CACHE_KEY); refresh(); }, onErr);
         db.collection('collections').onSnapshot(s => { Store.cols = new Map(s.docs.filter(x => x.exists).map(x => [x.id, Object.assign({}, x.data(), {id:x.id})])); saveSoon(CACHE_KEY); refresh(); }, onErr);

@@ -6,7 +6,7 @@
   --basil:#1F7048; --basil-soft:#DDEFE2; --blue-soft:#E3ECFA; --blue-ink:#28487D; --saffron-ink:#7A4F00;
   --berry:#B4325F; --berry-soft:#FAE1EA;
   --danger:#B92718;
-  --nav-bg:rgba(251,246,238,.95);
+  --nav-bg:rgba(251,246,238,.95); --heart:#5A493B; --heart-on:#BF3A0E;
   --scrim:rgba(35,22,12,.5);
   --shadow:0 1px 2px rgba(43,29,19,.06),0 6px 18px rgba(43,29,19,.07);
   --radius:16px;
@@ -23,7 +23,7 @@
     --basil:#5CC792; --basil-soft:#14291E; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
     --berry:#F27BA4; --berry-soft:#3A1727;
     --danger:#FF7A6C;
-    --nav-bg:rgba(15,12,10,.95);
+    --nav-bg:rgba(15,12,10,.95); --heart:#fff; --heart-on:#FF8A62;
     --scrim:rgba(0,0,0,.65);
     --shadow:none;
   }
@@ -37,7 +37,7 @@
   --basil:#5CC792; --basil-soft:#14291E; --blue-soft:#172440; --blue-ink:#9DB8E8; --saffron-ink:#FFC24D;
   --berry:#F27BA4; --berry-soft:#3A1727;
   --danger:#FF7A6C;
-  --nav-bg:rgba(15,12,10,.95);
+  --nav-bg:rgba(15,12,10,.95); --heart:#fff; --heart-on:#FF8A62;
   --scrim:rgba(0,0,0,.65);
   --shadow:none;
 }
@@ -437,7 +437,7 @@ body[data-route="recipe"] .tabbar{display:none}
 .stxt{flex:1;min-width:0}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;background:var(--saffron-soft);color:var(--ink);font-weight:800;font-size:14.5px;border:1px solid transparent}
-.tchip .ic{width:17px;height:17px;color:var(--chili)}
+.tchip .ic{width:17px;height:17px;color:var(--chili)}.step .tchip{height:44px}
 .step.done .tchip{opacity:.6}
 html.tlock,html.tlock body{overflow:hidden}
 #tpill{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 13px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.25);font:800 17px/1 var(--body);font-variant-numeric:tabular-nums;cursor:pointer}
@@ -872,7 +872,7 @@ html.haspill body[data-route="recipe"] #toast{bottom:calc(146px + env(safe-area-
 /* tablets: the side rail (Batch 2, AC-1.16) */
 .rail-only{display:none!important}
 .tabs [hidden]{display:none!important}
-@media (min-width:768px){
+@media (min-width:720px){
   body{padding-left:88px}
   .tabbar{top:0;right:auto;width:88px;border-top:0;border-right:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(12px + env(safe-area-inset-bottom,0px))}
   .tabs{height:100%;max-width:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}
@@ -954,7 +954,7 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .cm-l{display:block;margin-top:22px}
 .cm-stars{justify-content:center;margin-top:6px}
 .cm-note{height:auto;min-height:88px;padding:12px 14px;margin-top:8px;text-align:left;resize:vertical;font:500 16px/1.4 var(--body)}
-@media (min-width:768px){
+@media (min-width:720px){
   body[data-route="cookmode"]{padding-left:0}
   body[data-route="cookmode"] #toast{left:50%}
   .cm-body{max-width:none;padding:16px 28px 0}
@@ -1010,7 +1010,7 @@ html.haspill body[data-route="cookmode"] #toast{bottom:calc(146px + env(safe-are
 .ibacts .btn.grow{flex:1}
 .ibacts .btn.soft{background:var(--sunk);color:var(--ink)}
 .ibskipped{margin-top:14px}
-@media (min-width:768px){#ybadge{display:none!important}} /* tablets show the count on the rail's Inbox */
+@media (min-width:720px){#ybadge{display:none!important}} /* tablets show the count on the rail's Inbox */
 .ibskipped summary{min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--ink-2);cursor:pointer}
 /* Batch 3: duplicate check */
 #modal .dialog.dupdlg{width:min(440px,100%);max-height:calc(100vh - 48px);overflow:auto;text-align:left}
@@ -1134,18 +1134,23 @@ html[data-preview]{--pv:22px}
 .rbar{background:var(--bg)}
 .dbody{padding-top:4px}
 .hero{padding:0;max-width:none}
-.hero .media{aspect-ratio:2/1;max-height:300px;border-radius:18px}
+.hero .media{aspect-ratio:2.67/1;max-height:260px;border-radius:18px}
 .hero .media .art svg{width:26%;right:37%;bottom:auto;top:22%}
-.dtitle{margin:14px 0 6px;font-size:clamp(27px,7.6vw,38px);line-height:1.1}
+.dtitle{margin:12px 0 4px;font-size:clamp(27px,7.6vw,38px);line-height:1.1}
 .rmeta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--ink-2);font-size:16px;font-weight:500}
 .rmeta span{display:inline-flex;align-items:center;gap:7px}
 .rmeta .ic{width:20px;height:20px}
-.subtimes{text-align:left;margin-top:4px}
-.eyebrow{margin-top:6px;gap:0 12px}
+.subtimes{text-align:left;margin:2px 0 0}
+/* 3.1: time, servings, where it's from, its link and My notes run on together, so the ingredients start sooner */
+.rinfo{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.rinfo .rmeta,.rinfo .eyebrow{display:contents}.rinfo .rmeta span{color:var(--ink-2);font-size:16px;font-weight:500;min-height:26px}
+.rinfo .pchip{height:26px;color:var(--ink);font-size:12.5px;font-weight:800}.rinfo .src{color:var(--ink-2);font-weight:700;font-size:14px;max-width:100%}
+.rtop>:first-child{margin-top:12px}.rtop .exnote{margin-bottom:0}
 .rlinks{display:contents}
 .rlink{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--chili);font-weight:700;font-size:15px;text-decoration:none}
 .rlink .ic{width:17px;height:17px}
-.rtabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--pv) + var(--bar));z-index:19;display:flex;gap:10px;margin:14px -16px 0;padding:8px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rside,.rmain,.rpane{display:contents}.rpane[hidden]{display:none}
+.rtabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--pv) + var(--bar));z-index:19;display:flex;gap:10px;margin:6px -16px 0;padding:6px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .rtabs .chip{flex:1;justify-content:center;height:44px;padding:0 6px;font-size:15px}
 .rtabs .chip::before{display:none}
 .block{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--pv) + var(--bar) + 78px)}
@@ -1162,7 +1167,22 @@ html[data-preview]{--pv:22px}
 .svrow .svt b{font-size:14px;font-weight:500;color:var(--ink-2)}
 .svn{font-weight:600}
 .svnote{margin:0}
-.ing label{padding-block:14px;font-size:16px}
+/* 3.1: Serves and Units are two buttons; their controls open under them, and what has to be known is always below */
+.rtabs+#sec-ing>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.svbar{display:flex;flex-wrap:wrap;gap:8px}
+.svfold{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 15px;border:1px solid var(--edge);border-radius:999px;color:var(--ink-2);font-size:15px;font-weight:500}
+.svfold b{color:var(--ink);font-weight:700}.svfold .ic{width:16px;height:16px;color:var(--ink)}
+.svfold.on{border-color:var(--chili);background:var(--chili-soft)}.svfold.open .ic.down,.khrow[aria-expanded="true"] .ic.down{transform:rotate(90deg)}
+.r2up .svr [aria-label="Units"]{display:grid;grid-template-columns:1fr 1fr}.r2up .svr [aria-label="Units"] button:nth-child(3){border-left:0}.r2up .svr [aria-label="Units"] button:nth-child(n+3){border-top:1px solid var(--line)}
+.r2up .svr{grid-template-columns:minmax(0,1fr);gap:6px}.r2up .svr.svrow{grid-template-columns:minmax(0,1fr) auto auto auto}.r2up .svrow .svt{grid-column:1/-1;grid-row:2}
+.svnotes .svnote{padding:8px 11px;font-size:13px;line-height:1.35;gap:8px}
+#sec-ing .svcard{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.svnotes{display:grid;gap:8px;margin-top:10px}.svnote .svorig{min-height:32px;margin:-6px 0;padding:6px 2px;position:relative}.svnote .svorig::before{content:"";position:absolute;inset:-6px}
+.khrow{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;width:100%;min-height:44px;margin:2px 0 -4px;text-align:left;font-size:14px;color:var(--ink-2);font-weight:600}
+.khrow b{color:var(--basil);font-weight:700}.khrow:not(.ok) b{color:var(--ink)}.khrow>.ic{width:16px;height:16px}.khrow>.ic:first-child{color:var(--basil);stroke-width:2.8}
+.khbody{margin:4px 0 10px}.khbody .khave{margin:0 0 10px}.svbar+.khave,.svnotes+.khave,.svcard+.khave{margin:10px 0 2px}
+#sec-ing>.ing{margin-top:8px}#sec-ing>.khrow+.ing{margin-top:4px}
+.ing label{padding-block:12px;font-size:16px}
 .ing small.orig{font-weight:500;color:var(--ink-3)}
 .swapbtn{height:36px;padding:0 13px;border:1px solid var(--edge);background:transparent;color:var(--ink);position:relative}
 .swapbtn::before{content:"";position:absolute;inset:-5px 0}
@@ -1171,7 +1191,7 @@ html[data-preview]{--pv:22px}
 .cta-in .btn.ghost{flex:1;min-width:0}
 .cta-in a.btn.primary{justify-content:space-between;padding:0 16px}
 .startcook,.cta-in .tolist{margin-top:0}
-.rtabs+.block{margin-top:16px}
+.rtabs+.block{margin-top:10px}
 .logo{box-shadow:none}
 .cta-in .ic{width:23px;height:23px}
 #sec-about .desc{margin:0 0 14px}
@@ -1206,7 +1226,7 @@ html[data-preview]{--pv:22px}
 .dtg{margin:8px 0 18px}
 .dtold{margin-top:22px;border-color:var(--edge)}
 .dtold .ic:first-child{color:var(--chili)}
-@media (min-width:768px){
+@media (min-width:720px){
   html{--bar:60px}
   .rootbar{display:none}
   .roothead{padding-top:20px}
@@ -1219,12 +1239,12 @@ html[data-preview]{--pv:22px}
   .addbtn{box-shadow:none;align-items:center;justify-content:center}
 }
 /* sideways phones: the rail scrolls instead of squashing its buttons */
-@media (min-width:768px) and (max-height:700px){
+@media (min-width:720px) and (max-height:700px){
   .tabs{overflow-y:auto;scrollbar-width:none;gap:0}
   .tab{min-height:50px}
   .rail-logo{display:none!important}
 }
-@media (min-width:768px){.addbtn{flex:none}}
+@media (min-width:720px){.addbtn{flex:none}}
 /* bigger text or a very narrow screen (320 CSS px and less): let rows wrap instead of widening the page */
 @media (max-width:339px){
   .svr,.svr.svrow{grid-template-columns:minmax(0,1fr)}
@@ -1282,7 +1302,7 @@ html[data-preview]{--pv:22px}
 .odbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.odbar b{overflow-wrap:anywhere}.odgo{margin:12px 0 14px}.odcr button:first-child{padding-left:0}.odgo .flip{margin-left:auto}
 .bkbusy:empty{display:none}.bkdl{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 12px}.bkdl>span{flex:1;min-width:0;display:grid;gap:4px}.bkdl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkdl .bkbar{position:static}
 .odfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding:10px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}.odfoot .btn{flex:1}
-@media (min-width:768px){.odfoot{bottom:16px}.bkgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@media (min-width:720px){.odfoot{bottom:16px}.bkgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 #reader{position:fixed;inset:0;z-index:42;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
 #reader[hidden]{display:none}
 .rd-main{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top,0px) + var(--pv,0px));bottom:calc(136px + env(safe-area-inset-bottom,0px));overflow:hidden}
@@ -1343,7 +1363,7 @@ html[data-preview]{--pv:22px}
 .bkseg{margin:12px 0 0}
 body[data-route="read"] .tabbar{display:none!important}
 body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-@media (min-width:768px){.rd-main{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.rd-bot{display:flex;align-items:center;gap:16px;padding-top:8px}.rd-nav{flex:1}.rd-bot .btn.wide{margin:0;width:auto;flex:none}}
+@media (min-width:720px){.rd-main{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.rd-bot{display:flex;align-items:center;gap:16px;padding-top:8px}.rd-nav{flex:1}.rd-bot .btn.wide{margin:0;width:auto;flex:none}}
 @media (max-height:480px){.rd-main{bottom:64px}.rd-bot{display:flex;align-items:center;gap:10px;padding:4px 10px}.rd-nav{flex:1}.rd-bot .btn.wide{margin:0;width:auto;flex:none;min-height:44px;font-size:14px}}
 @media (max-width:339px){.bkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-t{font-size:15px}}
 .wrap>.searchbox+.chips[data-sx="bkc"]{margin-top:12px}.bksorts{margin-top:10px}
@@ -1356,7 +1376,7 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .rowgrid>.card .media{flex:0 0 96px;width:96px;height:96px;aspect-ratio:auto;border-radius:12px}
 .rowgrid>.card .media .play,.rowgrid>.card .media .tbadge{display:none}
 .rowgrid>.card .card-body{flex:1;min-width:0;padding:0 40px 0 0}.rowgrid>.card .card-body h3{font:600 18px/1.22 var(--display)}
-.rowgrid>.card .heart{top:50%;right:4px;transform:translateY(-50%);background:none}
+.rowgrid>.card .heart{top:50%;right:4px;transform:translateY(-50%);background:none;color:var(--heart,#fff)}.rowgrid>.card .heart.on{color:var(--heart-on,#FF8A62)}
 .rowgrid>.empty{grid-column:1/-1}
 .ylist{margin-top:14px}
 #view .searchbox+.seg2{margin-top:10px}#view .topbar .seg2+.chips{margin-top:10px}
@@ -1376,4 +1396,25 @@ body[data-route="read"] #tpill{bottom:calc(150px + env(safe-area-inset-bottom,0p
 .panel .seg2 button{padding:0 4px}
 .rbseg+.searchpill{margin-top:12px}.rowgrid>.card .meta{white-space:normal;overflow:visible}
 /* 3.0.0.8: every control a finger can hit, 44 px (the independent layout pass's list) */
-.star{width:44px}.rate{flex-wrap:wrap}.rate .stars{max-width:100%;flex-wrap:wrap}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px}.swapbtn::before{inset:0} .desc[data-act]{min-height:44px}
+.star{width:44px}.rate{flex-wrap:wrap}.rate .stars{max-width:100%;flex-wrap:wrap}.sortbtn,.catline .linkbtn{min-height:44px}.catline .linkbtn{padding:0 6px}.catline .chip,a.chip,.addbox .btn{height:auto;min-height:44px}.swapbtn{height:44px;width:44px;padding:0;justify-content:center;border-color:transparent;color:var(--ink-2)}.swapbtn .ic{width:18px;height:18px}.swapbtn::before{inset:0}.swapbtn.now{border-color:var(--basil);color:var(--basil)} .desc[data-act]{min-height:44px}
+/* 3.1: a recipe in two columns, where there's room (roomCols in 20-views.js): ingredients stay beside the rest */
+.r2bar .wrap,.dbody.r2{max-width:1240px}
+.dbody.r2{--rt:calc(env(safe-area-inset-top,0px) + var(--pv,0px) + 60px);--rb:calc(78px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(272px,5fr) minmax(0,7fr);column-gap:22px;align-items:start;padding-top:0}
+.r2 .rtop{grid-column:1/-1;margin-bottom:14px}.r2 .rtop>*{max-width:760px}
+.r2 .rmain{display:block;min-width:0;grid-column:2}.r2 .rpane{display:block}.r2 .rpane[hidden]{display:none}
+.r2 .block{scroll-margin-top:calc(var(--rt) + 66px)}
+.r2 .rpane>.block:first-child{margin-top:0}.r2 #sec-steps>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rsegw{position:sticky;top:var(--rt);z-index:18;padding-bottom:12px;background:var(--bg)}.seg2.rseg{margin:0}.rseg button{flex:1 1 auto;padding:0 6px;min-height:46px;font-size:14px}
+.rdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-left:7px;vertical-align:1px}.rseg .on .rdot{background:#fff}.r2 .duo .btn{padding-inline:8px;gap:6px;font-size:14px}
+.r2 [data-sy]{position:sticky;top:var(--rt);max-height:calc(100dvh - var(--rt) - var(--rb));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 4px 14px 0}
+.r2 #sec-ing{margin-top:0}.r2 #sec-ing h2{margin-bottom:8px}
+.r2up .rside{display:contents}.r2up .rhead{grid-column:1/-1;display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:center;margin-bottom:16px}
+.r2 .hero{width:100%;margin:0}.r2up .hero .media{aspect-ratio:236/150}.r2up .dtitle{margin-top:0;font-size:36px}.r2up #sec-ing{grid-column:1}
+.r2side .rside{display:block;min-width:0;grid-column:1}.r2side .hero .media{aspect-ratio:2.27/1;max-height:clamp(96px,calc(100dvh - 563px),190px)}.r2side .dtitle{font-size:33px}.r2side #sec-ing{margin-top:10px}
+@media (max-width:339px){.svbar{gap:6px}.svfold{font-size:13.5px;padding:0 8px 0 10px;gap:4px}.svfold .ic{width:14px;height:14px}}
+.r2 .ing label{font-size:15.5px}.r2 .svbar{gap:6px}.r2 .svfold{font-size:14px;padding:0 9px 0 11px;gap:5px}.r2 .svfold .ic{width:15px;height:15px}
+/* while the keyboard is open, the bars at the bottom of a phone step out of the way; what's being saved stays in reach */
+html.kb .cta-bar,html.kb #tpill{display:none}
+/* larger text, or a small phone: with the keyboard open there's little room, so the form's heading and button get smaller */
+@media (max-height:420px){html.kb .sheet.full{height:calc(100% - 6px)}html.kb .sheet{max-height:calc(100% - 6px)}html.kb .sh-head{padding:0 16px 6px}html.kb .sh-foot{padding-block:6px}html.kb .sh-foot .btn{height:46px}}
+@media (max-width:719px){html.kb .tabbar{display:none}html.kb body:not([data-route="cookmode"]) #view{padding-bottom:24px}}

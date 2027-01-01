@@ -32,7 +32,7 @@ function holHomeSec(all){
 }
 function holRowsHTML(hs, now, all){
   return '<div class="holrows">' + hs.map(h => '<button class="holrow" data-holgo="' + h.id + '"><span class="he" style="--a:' + h.a + ';--b:' + h.b + '" aria-hidden="true">' + h.emoji + '</span>'
-    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) + holAsk(h, n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'recipe') + ' saved' : '') + '</small></span>'
+    + '<span class="ht"><b>' + esc(h.name) + '</b><small>' + esc(h.start ? holSub(h, now) : (() => { const n = holNext(h, now); return n ? holDateText(n) + holAsk(h, n) : 'No date yet'; })()) + (holCount(h, all) ? ' · ' + plural(holCount(h, all), 'Yum') : '') + '</small></span>'
     + (h.start ? '' : (() => { const n = holNext(h, now); return n ? '<span class="hw">' + esc(holSoon(n, now)) + '</span>' : ''; })()) + icon('back', 'flip') + '</button>').join('') + '</div>';
 }
 // Holidays & seasons (Batch 2, AC-1.12/1.13): two tabs. Holidays: the next one big with its countdown, "Also coming up",
@@ -42,7 +42,7 @@ function holHeroHTML(h, n, now, all){
   const c = holCount(h, all), soon = n.days === 0 ? holWhen(n, now) : n.days === 1 ? 'Tomorrow' : 'In ' + n.days + ' days';
   return '<button class="holhero" data-holgo="' + h.id + '" style="--a:' + h.a + ';--b:' + h.b + '" aria-label="' + esc(h.name + ', ' + soon + ', ' + holDateText(n)) + '">'
     + '<span class="hh-emo" aria-hidden="true">' + h.emoji + '</span><span class="hh-t"><small>Next up</small><b>' + esc(h.name) + '</b>'
-    + '<span>' + esc(holDateText(n) + holAsk(h, n)) + (c ? ' · ' + plural(c, 'recipe') + ' saved' : '') + '</span></span>'
+    + '<span>' + esc(holDateText(n) + holAsk(h, n)) + (c ? ' · ' + plural(c, 'Yum') : '') + '</span></span>'
     + '<span class="hh-when">' + esc(soon) + '</span></button>';
 }
 function holSeasonOrder(now){
@@ -69,11 +69,11 @@ function holAllHTML(rt){
     if (none.length) body += '<section class="sec"><div class="sec-h"><h2>No date yet</h2></div>' + holRowsHTML(none, now, all) + '</section>';
   } else {
     const se = holSeason(now);
-    body += '<section class="sec">' + '<button class="holhero" data-holgo="' + se.season.id + '" style="--a:' + se.season.a + ';--b:' + se.season.b + '"><span class="hh-emo" aria-hidden="true">' + se.season.emoji + '</span><span class="hh-t"><small>Now</small><b>' + esc(se.season.name) + '</b><span>' + esc('Now through ' + fmtMD(se.until)) + (holCount(se.season, all) ? ' · ' + plural(holCount(se.season, all), 'recipe') + ' saved' : '') + '</span></span></button></section>'
+    body += '<section class="sec">' + '<button class="holhero" data-holgo="' + se.season.id + '" style="--a:' + se.season.a + ';--b:' + se.season.b + '"><span class="hh-emo" aria-hidden="true">' + se.season.emoji + '</span><span class="hh-t"><small>Now</small><b>' + esc(se.season.name) + '</b><span>' + esc('Now through ' + fmtMD(se.until)) + (holCount(se.season, all) ? ' · ' + plural(holCount(se.season, all), 'Yum') : '') + '</span></span></button></section>'
       + '<section class="sec"><div class="sec-h"><h2>Coming seasons</h2></div>' + holRowsHTML(holSeasonOrder(now).slice(1), now, all)
       + '<p class="dhint" style="margin-top:14px">Seasonal ideas use what\'s in season (soups and stews in winter, grilling in summer), not holiday words.</p></section>';
   }
-  return backBar('<div class="ph-t"><h1 class="title sm">Holidays &amp; seasons</h1><p class="ph-sub">Ideas for every one, and your recipes for it</p></div>') + '<div class="wrap">'
+  return backBar('<div class="ph-t"><h1 class="title sm">Holidays &amp; seasons</h1><p class="ph-sub">Ideas for every one, and your Yums for it</p></div>') + '<div class="wrap">'
     + '<div class="seg2" role="tablist" aria-label="Holidays or seasons">' + [['holidays', 'Holidays'], ['seasons', 'Seasons']].map(t => '<button role="tab" aria-selected="' + (t[0] === tab) + '"' + (t[0] === tab ? ' class="on"' : '') + ' data-act="holtab" data-ht="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'
     + body + '</div>';
 }
@@ -84,7 +84,7 @@ V.hol = (rt) => {
   const sub = h.start ? holSub(h, now) : n ? holDateText(n) + ' · ' + holSoon(n, now) + holAsk(h, n) : 'No date for this one yet';
   const mine = sorted(all.filter(r => holMatch(r, h)), 'new'), ms = rt.mshown || 12, course = rt.course || '';
   let html = backBar('<div class="ph-t"><h1 class="title sm">' + h.emoji + ' ' + esc(h.name) + '</h1><p class="ph-sub">' + esc(sub) + '</p></div>') + '<div class="wrap">'
-    + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(h.name) + ' recipes</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
+    + '<section class="sec"><div class="sec-h"><h2>Your ' + esc(h.name) + ' Yums</h2>' + (mine.length ? '<span class="muted">' + mine.length + '</span>' : '') + '</div>'
     + (mine.length ? '<div class="grid">' + mine.slice(0, ms).map(r => card(r)).join('') + '</div>' + (mine.length > ms ? '<div class="morebar"><button class="btn ghost" data-act="holmore">Show more</button></div>' : '')
       : '<p class="dhint">Nothing saved for ' + esc(h.name) + ' yet. Tap ' + icon('heart') + ' on an idea below and it shows up here.</p>')
     + '</section>';

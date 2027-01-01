@@ -8,8 +8,9 @@ const { setup, rec } = require('./lib/devices');
 const env = setup({ sp: process.argv[2] });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
+const DAY = new Date('2026-12-15T12:00:00'); // one fixed day: the seasonal search changes with the month, and this small test pool with it
 const SITES = require('../lib/quality').ACTIVE.filter(s => !/marinad|bak/.test(s)).slice(0, 30); // 3.0: only approved sites with a real rating may show
-const RATING = { value: 4.8, best: 5, count: 240, at: new Date().toISOString() };
+const RATING = { value: 4.8, best: 5, count: 240, at: DAY.toISOString() };
 const it = (title, i, extra) => Object.assign({ title: title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '', rating: RATING }, extra || {});
 const CARN = ['Carnitas', 'Easy Carnitas', 'Slow Cooker Carnitas', 'Instant Pot Carnitas', 'Pork Carnitas', 'Crispy Carnitas', 'Carnitas Tacos', 'Carnitas Burrito Bowls', 'Carnitas Quesadillas', 'Carnitas Enchiladas'];
 const MIX = ['Chicken Tikka Masala', 'Lasagna Roll Ups', 'Beef Stir Fry', 'Easy Fried Rice', 'Chicken and Dumplings', 'Instant Pot Pot Roast', 'Instant Pot Chicken Curry', 'Instant Pot Chili',
@@ -28,6 +29,7 @@ function answer(q) {
   const b = await chromium.launch();
   const errs = [], asked = [];
   const p = await env.device(b, 8775, 390, 844, errs);
+  await p.clock.install({ time: DAY }); await p.reload(); await p.waitForTimeout(900);
   await p.route(/vercel\.app\/api\/discover/, r => { const q = new URL(r.request().url()).searchParams.get('q') || ''; asked.push(q); r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, items: answer(q) }) }); });
   const T = (fn, a) => p.evaluate(fn, a);
   await p.reload(); await p.waitForTimeout(900); // the first Home load used the harness's empty Discover

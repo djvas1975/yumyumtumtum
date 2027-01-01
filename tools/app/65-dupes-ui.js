@@ -157,7 +157,7 @@ function dupPairs(){
 }
 function dupPairsHTML(){
   const ps = dupPairs(); if (!ps.length) return '';
-  return '<section class="sec dupsec"><div class="sec-h"><h2>' + icon('compare') + 'Check these</h2></div><p class="ibhint">These came in from your other device and look like recipes you have. Nothing was merged or deleted.</p>'
+  return '<section class="sec dupsec"><div class="sec-h"><h2>' + icon('compare') + 'Check these</h2></div><p class="ibhint">These came in from your other device and look like Yums you have. Nothing was merged or deleted.</p>'
     + ps.slice(0, 3).map(p => { const a = Store.recipes.get(p.a), b = Store.recipes.get(p.b); return '<div class="ibitem"><div class="ibt"><span class="ibtag chili">' + (p.kind === 'same' ? 'Same link' : 'Looks like the same recipe') + '</span><b>' + esc(a.title || 'Untitled') + '</b><small>and ' + esc(b.title || 'Untitled') + '</small></div><div class="ibacts"><button class="btn sm primary grow" data-act="duppair" data-a="' + esc(p.a) + '" data-b="' + esc(p.b) + '">Compare</button><button class="btn sm soft" data-act="dupnot" data-a="' + esc(p.a) + '" data-b="' + esc(p.b) + '">Not the same</button></div></div>'; }).join('') + '</section>';
 }
 function dupAnswerPair(aId, bId, ans){

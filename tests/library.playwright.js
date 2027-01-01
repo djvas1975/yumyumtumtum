@@ -3,7 +3,7 @@
 // pretend Microsoft is counted, and there must be none. Run after building: node tests/library.playwright.js [scratch folder]
 const { chromium } = require('playwright');
 const path = require('path'), http = require('http'), fs = require('fs');
-const { testCopy } = require('./lib/devices');
+const { testCopy, fold } = require('./lib/devices');
 const R = path.join(__dirname, '..'), BK = path.join(__dirname, 'fixtures', 'books'), SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-lib-'));
 fs.mkdirSync(SP, { recursive: true });
 const HOOK = 'window.__t = {go, cur, back, list, Store, LIB, LDB, books, bookOf, bookPos, bookFile, bookMarks, openBook, readerStep, readerGo, OD, ODV, CLOUD, SYNC, SY, putSettings, putRecipe, addFiles, get RD(){ return RD; }, get CV(){ return CV; }, get F(){ return F; }, get OCRW(){ return OCRW; }};';
@@ -83,7 +83,7 @@ const file = f => path.join(BK, f);
   const rec = await T(p, () => { const r = window.__t.list().find(x => x.title === 'Orange Pork Carnitas'); return r && { id: r.id, book: r.book, prep: r.prepTime, cook: r.cookTime, src: r.source }; });
   ok(rec && rec.book.id === pdfId && rec.book.t === 'Sample Sunday Kitchen' && rec.book.a === 'Test Author' && rec.book.l === 'page 3' && rec.book.fn === 'sample-cookbook.pdf' && rec.prep === 20 && rec.cook === 180, 'saved with the book, author, file and page -> ' + JSON.stringify(rec));
   ok(await T(p, () => window.__t.cur().name) === 'recipe' && /From Sample Sunday Kitchen by Test Author, page 3/.test(await p.textContent('#view')), 'its recipe page says where it came from'); await shot(p, '08-recipe');
-  await p.click('.sv [data-sv], [data-sv="2"], [data-svd="1"]').catch(() => {}); await p.click('[data-act="svunits"][data-units="weight"]'); await p.waitForTimeout(300); ok(/1361 g/.test(await p.textContent('#sec-ing')) || /\d+ g/.test(await p.textContent('#sec-ing')), 'Weight, servings and the rest work on it like any recipe'); await p.click('[data-act="svunits"][data-units="asis"]');
+  await fold(p, '[data-sv="2"]'); await p.click('[data-sv="2"]'); await fold(p, '[data-act="svunits"][data-units="weight"]'); await p.click('[data-act="svunits"][data-units="weight"]'); await p.waitForTimeout(300); ok(/1361 g/.test(await p.textContent('#sec-ing')) || /\d+ g/.test(await p.textContent('#sec-ing')), 'Weight, servings and the rest work on it like any recipe'); await fold(p, '[data-act="svunits"][data-units="asis"]'); await p.click('[data-act="svunits"][data-units="asis"]');
   await p.click('[data-act="bkorig"]'); await p.waitForFunction(() => window.__t.RD && document.querySelector('.rd-page canvas')); await p.waitForTimeout(400); ok(await label(p) === 'Page 3 of 5' && /YumYum version: Orange Pork Carnitas/.test(await p.textContent('.rd-bot')), 'Original page opens the book there, with a way back to the YumYum version'); await shot(p, '09-original');
   await p.click('[data-act="rdrecipe"]'); await p.waitForTimeout(500); ok(await T(p, () => window.__t.cur().name) === 'recipe', 'and back');
 
@@ -137,7 +137,7 @@ const file = f => path.join(BK, f);
   ok(await T(p, () => window.__pwn === undefined), 'no script from any book ran');
 
   // ---------- remove ----------
-  await T(p, () => window.__t.go({ name: 'books', tab: true })); await p.waitForTimeout(400); await p.click('.bk-m[data-id="' + pdfId + '"]'); await p.waitForTimeout(350); await p.click('[data-act="bkdel"]'); await p.waitForTimeout(400); ok(/2 recipes you saved from it stay\./.test(await p.textContent('#modal')), 'removing a book says its recipe stays'); await p.click('#dlg-yes'); await p.waitForTimeout(500);
+  await T(p, () => window.__t.go({ name: 'books', tab: true })); await p.waitForTimeout(400); await p.click('.bk-m[data-id="' + pdfId + '"]'); await p.waitForTimeout(350); await p.click('[data-act="bkdel"]'); await p.waitForTimeout(400); ok(/2 Yums you saved from it stay\./.test(await p.textContent('#modal')), 'removing a book says its recipe stays'); await p.click('#dlg-yes'); await p.waitForTimeout(500);
   ok(await T(p, async id => !window.__t.bookOf(id) && !(await window.__t.LDB.keys('files')).includes(id) && window.__t.list().some(r => r.book && r.book.id === id), pdfId), 'the book and its file are gone, the recipe is still here');
 
   // ---------- a tablet: two pages, sideways ----------

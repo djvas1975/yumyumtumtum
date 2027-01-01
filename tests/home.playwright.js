@@ -56,7 +56,7 @@ const SAVED = [rec('a1', 'Pozole Rojo'), rec('a2', 'Carne Asada Tacos'), rec('a3
     const rail = w >= 768;
     ok(rail ? a.tabbar.x === 0 && a.tabbar.y === 0 && a.tabbar.w === 88 && a.tabbar.h === h : a.tabbar.y + a.tabbar.h === h && a.tabbar.w === w, tag + ': ' + (rail ? 'side rail on the left' : 'bottom bar') + ' -> ' + JSON.stringify(a.tabbar));
     // Batch 3 built the Inbox: its own place in the tablet rail (on phones it's at the top of Yums); the Plan stays hidden until built
-    ok(rail ? a.railShown.join() === 'Home,Recipes,Discover,List2,Cook,Inbox,Timers,Me' : a.railShown.join() === 'Home,Recipes,Discover,List2,Cook', tag + ': the places shown -> ' + a.railShown.join());
+    ok(rail ? a.railShown.join() === 'Home,Yums,Discover,List2,Cook,Inbox,Timers,Me' : a.railShown.join() === 'Home,Yums,Discover,List2,Cook', tag + ': the places shown -> ' + a.railShown.join());
     await p.screenshot({ path: path.join(env.SP, 'home-' + w + 'x' + h + (dark ? '-dark' : '') + '.png'), fullPage: true });
     await p.ctx.close();
   }

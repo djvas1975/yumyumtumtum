@@ -138,7 +138,12 @@ const YCook = (function () {
     ['Mince', /\bminced\b/i],
     ['Dice', /\bdiced\b/i],
     ['Chop', /\b(chopped|chop)\b/i],
+    ['Cut', /\bcut (?:up )?(?:into|in) (?!season|until)/i],
+    ['Quarter', /\bquartered\b/i],
   ];
+  const CUTS = ['Mince', 'Dice', 'Chop', 'Cut', 'Quarter']; // the same knife work: the first one a line asks for
+  // "pork shoulder, cut into 2-inch chunks, patted dry" -> "into 2-inch chunks"
+  const shape = l => { const m = String(l).match(/\bcut (?:up )?((?:into|in) [^,;()]+)/i); return m ? m[1].split(/\s(?:and|then|for|if|or so)\s/i)[0].replace(/\s+/g, ' ').trim() : ''; };
   // bought ready to use: a can, jar or package of it, or the juice itself
   const READY = /\b(cans?|canned|jars?|jarred|packages?|pkgs?|cartons?|bottled|frozen (diced|chopped)|store[- ]bought)\b/i;
   const TASTE = /\b(to taste|as needed|for serving|pinch)\b/i;
@@ -149,9 +154,10 @@ const YCook = (function () {
   function what(line, verb) {
     let s = String(line).replace(/\([^)]*\)/g, ' ').split(/,|;| - | – /)[0];
     if (verb === 'Juice') s = s.replace(/\bjuice of\b/i, ' ');
+    if (verb === 'Cut') s = s.replace(/\bcut (?:up )?(?:into|in) .*$/i, ' ');
     if (verb === 'Zest') s = s.replace(/\b(grated\s+)?(zest(ed)?|peel|rind)(\s+of)?\b/gi, ' ');
     s = s.replace(/\b(finely|roughly|coarsely|thinly|freshly|very|well)\s+/gi, ' ')
-      .replace(/\b(diced|chopped|minced|juiced|zested|softened|thawed|defrosted)\b/gi, ' ').replace(/\s+and\s*$|^\s*and\s+/gi, ' ').replace(/\s+/g, ' ').trim();
+      .replace(/\b(diced|chopped|minced|quartered|juiced|zested|softened|thawed|defrosted)\b/gi, ' ').replace(/\s+and\s*$|^\s*and\s+/gi, ' ').replace(/\s+/g, ' ').trim();
     return s;
   }
   function prepList(r) {
@@ -161,8 +167,8 @@ const YCook = (function () {
       const l = String(line || '');
       if (HEAD.test(l)) { under = l.replace(/^\s*#+\s*/, ''); return; }
       if (!l.trim() || TASTE.test(l) && !/\bjuice of|zest\b/i.test(l)) return;
-      // a line can ask for more than one ("1 lime, zested and juiced"); chopping words count once
-      VERBS.filter(x => x[1].test(l)).filter((x, k, all) => !(x[0] === 'Chop' && all.some(y => y[0] === 'Dice' || y[0] === 'Mince'))).forEach(v => {
+      // a line can ask for more than one ("1 lime, zested and juiced"); knife work counts once
+      VERBS.filter(x => x[1].test(l)).filter((x, k, all) => CUTS.indexOf(x[0]) < 0 || !all.some(y => CUTS.indexOf(y[0]) >= 0 && CUTS.indexOf(y[0]) < CUTS.indexOf(x[0]))).forEach(v => {
       const verb = v[0];
       if (READY.test(l) && verb !== 'Thaw') return;                                       // canned diced tomatoes aren't prep
       if (verb === 'Juice' && !/\b(juiced|juice of)\b/i.test(l)) return;
@@ -170,13 +176,13 @@ const YCook = (function () {
       const w = what(l, verb).replace(/\s+and\s*$/i, '');
       if (!/[a-z]{3}/i.test(w)) return;
       const opt = P.readIngredient(l, /garnish|topping|to serve|for serving|optional/i.test(under)).optional;
-      let text = verb + ' ' + w;
+      let text = verb + ' ' + w + (verb === 'Cut' ? ' ' + shape(l) : '');
       if (verb === 'Zest' && !/\b(zest(ed)?|peel|rind) of\b|\bzested\b/i.test(l)) { // "1 tsp lemon zest" -> "Zest the lemon (1 tsp zest)"
         const id = P.foodsIn(l).find(x => /lemon|lime|orange|grapefruit|citrus/.test(x)), name = id ? P.foodName(l, id).toLowerCase() : '';
         const at = name ? w.toLowerCase().lastIndexOf(name) : -1, amt = at > 0 ? w.slice(0, at).trim() : '';
         if (name) text = 'Zest the ' + name + (amt ? ' (' + amt + ' zest)' : '');
       }
-      out.push({ id: 'i' + i + verb.charAt(0).toLowerCase(), verb, text: text + (verb === 'Thaw' && /if frozen/i.test(l) ? ' (if frozen)' : '') + (verb === 'Soften' ? ' (leave it out to reach room temperature)' : ''),
+      out.push({ id: 'i' + i + (verb === 'Cut' ? 'k' : verb.charAt(0).toLowerCase()), verb, text: text + (verb === 'Thaw' && /if frozen/i.test(l) ? ' (if frozen)' : '') + (verb === 'Soften' ? ' (leave it out to reach room temperature)' : ''),
         from: 'ingredient', line: i, optional: opt, card: verb === 'Thaw' ? 'thaw-safely' : '' });
       });
     });

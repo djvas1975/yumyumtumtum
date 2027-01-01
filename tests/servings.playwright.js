@@ -3,7 +3,7 @@
 // node tests/servings.playwright.js [scratch dir]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { setup, rec } = require('./lib/devices');
+const { setup, rec, fold } = require('./lib/devices');
 const SP = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'yyt-sv-'));
 const env = setup({ sp: SP });
 let fails = 0, n = 0;
@@ -27,7 +27,7 @@ const R2 = rec('r2', 'Grandma Soup', { ingredients: ['3 carrots', '1 cup rice'],
     const go = async (r, t) => { await p.evaluate(x => window.__t.go(x), r); await p.waitForTimeout(t || 600); };
     const tap = async sel => { await p.click(sel); await p.waitForTimeout(350); };
     const lines = () => p.$$eval('#sec-ing .ing li:not(.ihead) label > span', a => a.map(e => ({ text: e.childNodes[0].textContent, sub: (e.querySelector('small') || {}).textContent || '' })));
-    const card = () => p.$eval('.svcard .svt b', e => e.textContent).catch(() => '');
+    const card = async () => { await fold(p, '[data-act="svset"]'); return p.$eval('.svcard .svt b', e => e.textContent).catch(() => ''); }; // 3.1: behind the Serves button
 
     await go({ name: 'recipe', id: 'r1' });
     ok(await card() === 'Makes 6 servings', tag + ' the card says what the recipe makes -> ' + await card());
@@ -36,7 +36,7 @@ const R2 = rec('r2', 'Grandma Soup', { ingredients: ['3 carrots', '1 cup rice'],
     ok(l0[0].text === ING[0] && !l0[0].sub, tag + ' at 1× and As written the lines are the recipe\'s own, with nothing under them');
 
     // 2×
-    await tap('[data-act="svset"][data-sv="2"]');
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await tap('[data-act="svset"][data-sv="2"]');
     ok(await card() === 'Recipe makes 6 · showing 12', tag + ' 2× -> ' + await card());
     const l2 = await lines();
     ok(l2[0].text === '4 cups shredded cooked chicken' && l2[0].sub === 'Original: ' + ING[0], tag + ' 2×: amounts doubled with "Original:" under -> ' + l2[0].text + ' | ' + l2[0].sub);
@@ -50,15 +50,15 @@ const R2 = rec('r2', 'Grandma Soup', { ingredients: ['3 carrots', '1 cup rice'],
     ok(saved === ING[0], tag + ' the saved recipe is unchanged -> ' + saved);
 
     // stepper
-    await tap('[data-act="svstep"][data-svd="1"]');
+    await fold(p, '[data-act="svstep"][data-svd="1"]'); await tap('[data-act="svstep"][data-svd="1"]');
     ok(await card() === 'Recipe makes 6 · showing 13' && (await p.$eval('.svn', e => e.textContent)) === '13', tag + ' + makes 13 servings');
-    await tap('[data-act="svstep"][data-svd="-1"]'); await tap('[data-act="svstep"][data-svd="-1"]');
+    await fold(p, '[data-act="svstep"][data-svd="-1"]'); await tap('[data-act="svstep"][data-svd="-1"]'); await fold(p, '[data-act="svstep"][data-svd="-1"]'); await tap('[data-act="svstep"][data-svd="-1"]');
     ok(await card() === 'Recipe makes 6 · showing 11', tag + ' − twice makes 11 -> ' + await card());
     await tap('.svorig');
     ok(await card() === 'Makes 6 servings' && !(await p.$('.svorig')), tag + ' Show original goes back to 1×');
 
     // grocery list takes the scaled amounts
-    await tap('[data-act="svset"][data-sv="2"]');
+    await fold(p, '[data-act="svset"][data-sv="2"]'); await tap('[data-act="svset"][data-sv="2"]');
     await tap('[data-act="tolist"]');
     const sheet = await p.$eval('#sheet', e => e.textContent).catch(() => '');
     ok(/4 cups shredded cooked chicken/.test(sheet), tag + ' Add to grocery list at 2× uses the doubled amounts');
@@ -69,7 +69,7 @@ const R2 = rec('r2', 'Grandma Soup', { ingredients: ['3 carrots', '1 cup rice'],
     ok(/4 cups shredded cooked chicken/.test(pr) && /12 \(recipe: 6\)/.test(pr) && /scaled/.test(pr), tag + ' print at 2× shows the doubled amounts and "12 (recipe: 6)"');
 
     // units
-    await tap('[data-act="svunits"][data-units="metric"]');
+    await fold(p, '[data-act="svunits"][data-units="metric"]'); await tap('[data-act="svunits"][data-units="metric"]');
     const lm = await lines();
     ok(lm[0].text === '960 ml shredded cooked chicken' && lm[5].text === '2 tsp ground cumin', tag + ' Metric at 2× -> ' + lm[0].text + ' / ' + lm[5].text);
     const st = await p.$eval('#sec-steps .step .stxt p', e => e.textContent);
@@ -85,25 +85,26 @@ const R2 = rec('r2', 'Grandma Soup', { ingredients: ['3 carrots', '1 cup rice'],
     ok(lb[0].text === '480 ml shredded cooked chicken', tag + ' Units stays Metric on every recipe -> ' + lb[0].text);
     const one = await p.evaluate(() => window.__t.b3.viewLine('1 cup rice', 1, 'metric').text);
     ok(one === '240 ml rice', tag + ' 1 cup is 240 ml (NIST) -> ' + one);
-    await tap('[data-act="svunits"][data-units="us"]');
+    await fold(p, '[data-act="svunits"][data-units="us"]'); await tap('[data-act="svunits"][data-units="us"]');
     ok((await lines())[0].text === ING[0], tag + ' US leaves US amounts as written');
-    await tap('[data-act="svunits"][data-units="asis"]');
+    await fold(p, '[data-act="svunits"][data-units="asis"]'); await tap('[data-act="svunits"][data-units="asis"]');
     ok(await p.evaluate(() => window.__t.Store.settings.units) === 'asis' && (await lines())[0].text === ING[0], tag + ' As written again');
 
     // tap sizes
+    await fold(p, '[data-act="svset"]');
     const sizes = await p.$$eval('.svcard button', a => a.map(e => { const r = e.getBoundingClientRect(); return Math.round(Math.max(r.height, e.classList.contains('chip') ? r.height + 8 : 0)); }));
     ok(sizes.every(x => x >= 44), tag + ' every control on the card takes a 44 px tap -> ' + sizes.join(','));
     const fit = await p.$eval('.svcard', e => e.getBoundingClientRect().right <= innerWidth);
     ok(fit, tag + ' the card fits the screen');
 
     // a recipe that doesn't say how many it serves: chips only
-    await go({ name: 'recipe', id: 'r2' });
+    await go({ name: 'recipe', id: 'r2' }); await fold(p, '[data-act="svset"]');
     ok(!(await p.$('.svcard [data-act="svstep"]')) && (await p.$$('.svcard [data-act="svset"]')).length === 4, tag + ' no servings on the recipe: chips only, no stepper');
-    await tap('[data-act="svset"][data-sv="1.5"]');
+    await fold(p, '[data-act="svset"][data-sv="1.5"]'); await tap('[data-act="svset"][data-sv="1.5"]');
     ok((await lines()).map(x => x.text).join('|') === '4 1/2 carrots|1 1/2 cups rice' || /carrots/.test((await lines())[0].text), tag + ' 1½× -> ' + (await lines()).map(x => x.text).join(' | '));
     ok(await card() === 'Showing 1.5× the recipe', tag + ' it says how much -> ' + await card());
 
-    await go({ name: 'recipe', id: 'r1' }); await tap('[data-act="svset"][data-sv="2"]');
+    await go({ name: 'recipe', id: 'r1' }); await fold(p, '[data-act="svset"][data-sv="2"]'); await tap('[data-act="svset"][data-sv="2"]');
     await p.screenshot({ path: path.join(SP, 'servings-' + tag.replace(' ', '-') + '.png'), fullPage: false });
     ok(!errs.length, tag + ' no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await c.close();

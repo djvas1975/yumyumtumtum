@@ -39,7 +39,7 @@ function gearSuggest(){
 const KITCHEN_SAY = {pressure: 'a pressure cooker or Instant Pot', slow: 'a slow cooker', air: 'an air fryer', sheet: 'sheet pans', grill: 'a grill'};
 function kitchenSuggestHTML(where){
   const s = gearSuggest(); if (!s) return '';
-  return '<div class="gsug"><b>Looks like you use ' + esc(KITCHEN_SAY[s.id] || KITCHEN_NAME[s.id].toLowerCase()) + ' (' + s.n + ' of your recipes). Add it?</b>'
+  return '<div class="gsug"><b>Looks like you use ' + esc(KITCHEN_SAY[s.id] || KITCHEN_NAME[s.id].toLowerCase()) + ' (' + s.n + ' of your Yums). Add it?</b>'
     + '<div class="acts"><button class="btn primary sm" data-act="gearyes" data-gear="' + s.id + '">Add it</button><button class="btn ghost sm" data-act="gearno" data-gear="' + s.id + '">Not now</button></div></div>';
 }
 V.kitchen = () => {

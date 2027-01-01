@@ -273,7 +273,7 @@ async function runQ(path, s, fn){
 }
 function writeErr(e){
   const c = e && e.code;
-  if (c === 'quota_exceeded') toast('Your recipe box is full. Delete a few recipes to save new ones.');
+  if (c === 'quota_exceeded') toast('Your Yums are full. Delete a few to save new ones.');
   else toast("Couldn't save that change. Check your connection and try again.");
 }
 function putRecipe(r){ const prev = Store.recipes.get(r.id); r = Object.assign({}, r, {updatedAt:now()}); try { r = syncStampRec(prev, r); } catch (e) {} Store.recipes.set(r.id, r); refresh(); persist('recipes', r.id, r); return r; }
@@ -406,9 +406,9 @@ function cuisineRowHTML(all){
   const withRecipes = tiles.filter(x => x.items.length), empty = tiles.filter(x => !x.items.length);
   return '<div class="row scroll-x" data-sx="cuis">' + withRecipes.concat(empty).map(x => {
     const pic = x.items.find(r => photoSrc(r));
-    return '<button class="cuis' + (x.items.length ? '' : ' none') + '" data-hf="cuisine:' + esc(x.t[0]) + '" aria-label="' + esc(x.t[0]) + ', ' + plural(x.items.length, 'recipe') + '">'
+    return '<button class="cuis' + (x.items.length ? '' : ' none') + '" data-hf="cuisine:' + esc(x.t[0]) + '" aria-label="' + esc(x.t[0]) + ', ' + plural(x.items.length, 'Yum') + '">'
       + artHTML({a:x.t[1], b:x.t[2], g:x.t[3]}) + (pic ? imgHTML(pic) : '')
-      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.t[0]) + '</b><small>' + (x.items.length ? plural(x.items.length, 'recipe') : 'Nothing yet') + '</small></span></button>';
+      + '<span class="cuis-shade"></span><span class="cuis-t"><b>' + esc(x.t[0]) + '</b><small>' + (x.items.length ? plural(x.items.length, 'Yum') : 'Nothing yet') + '</small></span></button>';
   }).join('') + '</div>';
 }
 
@@ -482,9 +482,9 @@ function mosaic(items, extra){
 }
 function colTile(c){
   const items = sorted(colItems(c.id), 'new');
-  return '<button class="coltile" data-col="' + esc(c.id) + '">' + mosaic(items) + '<span class="ct-name">' + esc(c.name) + '</span><span class="ct-n">' + plural(items.length, 'recipe') + '</span></button>';
+  return '<button class="coltile" data-col="' + esc(c.id) + '">' + mosaic(items) + '<span class="ct-name">' + esc(c.name) + '</span><span class="ct-n">' + plural(items.length, 'Yum') + '</span></button>';
 }
-const newColTile = () => '<button class="coltile" data-act="newcol"><span class="mosaic none dashed">' + icon('plus') + '</span><span class="ct-name">New collection</span><span class="ct-n">Group recipes your way</span></button>';
+const newColTile = () => '<button class="coltile" data-act="newcol"><span class="mosaic none dashed">' + icon('plus') + '</span><span class="ct-name">New collection</span><span class="ct-n">Group your Yums your way</span></button>';
 function sec(title, body, link){
   let a = '';
   if (link) { const attr = link.col ? 'data-col="' + link.col + '"' : link.tab ? 'data-tab="' + link.tab + '"' : link.go ? 'data-go="' + link.go + '"' : 'data-hf="' + link.hf + '"'; a = '<button class="link" ' + attr + '>See all</button>'; }
