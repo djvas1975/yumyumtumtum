@@ -1,7 +1,55 @@
 3.1.0.4 {"android":"16","browser":"com.android.chrome 133.0.6943.137"}
-FATAL Error: the app's page didn't show up in 90 s: ["chrome-native://newtab/"]
-    at Object.page (/home/runner/work/yumyumtumtum/yumyumtumtum/ci-verify/back/android.cjs:52:9)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-    at async /home/runner/work/yumyumtumtum/yumyumtumtum/ci-verify/back/check.cjs:20:82
+install: tapped Add to Home screen
+install: tapped Install
+install: tapped Add to home screen
+PASS [stays] opens from the home screen as an app com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity
+the page on the screen {"k":2.625,"dx":-0.0000152587890625,"dy":128.00000381469727}
+notifications: Allow
+FAIL [stays] a Yum opened from Home: ? ->    (wanted home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] a Yum opened from the Yums page, scrolled down: recipe -> home   (wanted yums)
+       {"at":"recipe","y":0,"nav":null,"hist":2} [{"at":"home","y":600,"nav":null,"hist":2}]
+FAIL [fix] the same, all the way out: recipe -> home   (wanted yums -> home -> left)
+       {"at":"recipe","y":0,"nav":null,"hist":2} [{"at":"home","y":372,"nav":null,"hist":2}]
+FAIL [stays] the Back button on the screen, then the phone's: ? ->    (wanted home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [fix] the menu on a Yum: ? ->    (wanted recipe -> home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [fix] Print, opened from the menu: ? ->    (wanted recipe -> home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [fix] Delete this recipe?: ? ->    (wanted recipe -> home; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] the timers on a Yum: ? ->    (wanted recipe -> home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] menus closed with their own buttons leave no empty press: ? ->    (wanted home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] Search: words, a filter and the spot are kept: ? ->    (wanted search -> home; Runtime.evaluate timed out)
+        []
+FAIL [fix] the Filters sheet in Search: search + Filters -> home   (wanted search -> home -> left)
+       {"at":"search + Filters","y":0,"q":"|Filters · 1,Under 30 min","nav":null,"hist":2} [{"at":"home","y":0,"nav":null,"hist":2}]
+FAIL [fix] Save a recipe, empty: the keyboard it opens, then the form: home + Save a recipe -> home + Save a recipe -> left   (wanted home + Save a recipe -> home -> left)
+       {"at":"home + Save a recipe","y":0,"form":"","nav":null,"hist":1} [{"at":"home + Save a recipe","y":0,"form":"","nav":null,"hist":1},{"at":"left"}]
+FAIL [fix] Save a recipe, typing: the keyboard, then the form: home + Save a recipe -> home + Save a recipe -> left   (wanted home + Save a recipe -> home)
+       {"at":"home + Save a recipe","y":0,"form":"Grandma Beans","nav":null,"hist":1} [{"at":"home + Save a recipe","y":0,"form":"Grandma Beans","nav":null,"hist":1},{"at":"left"}]
+FAIL [fix] the places in the bar, one by one: ? ->    (wanted discover -> yums -> home -> left; nothing to tap: .tab[data-tab="discover"])
+        []
+FAIL [fix] an idea's preview in Discover: ? ->    (wanted discover -> home -> left; nothing to tap: #dtlist [data-dopen])
+        []
+FAIL [fix] Yums, Favorites, a Yum, cooking: cookmode -> recipe -> col -> yums -> left   (wanted recipe -> col -> yums -> home -> left)
+       {"at":"cookmode","y":0,"nav":null,"hist":4} [{"at":"recipe","y":0,"nav":null,"hist":4},{"at":"col","y":0,"nav":null,"hist":4},{"at":"yums","y":0,"nav":null,"hist":4},{"at":"left"}]
+FAIL [fix] a Yum that opens by itself: recipe -> left   (wanted home -> left)
+       {"at":"recipe","y":0,"nav":null,"hist":2} [{"at":"left"}]
+FAIL [fix] a Yum that opens by itself, with its menu opened by itself too: recipe + Recipe options -> left   (wanted recipe -> home -> left)
+       {"at":"recipe + Recipe options","y":0,"nav":null,"hist":2} [{"at":"left"}]
+FAIL [fix] a timer that goes off on a Yum right after a Back press: recipe + alarm -> home + alarm   (wanted recipe -> home -> left)
+       {"at":"recipe + alarm","y":0,"nav":null,"hist":3} [{"at":"home + alarm","y":448,"nav":null,"hist":3}]
+FAIL [fix] Android closed YumYum in the background on a Yum: home -> no answer   (wanted left)
+       {"at":"home","y":0,"nav":null,"hist":2} [{"at":"no answer","why":"{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":136,\"scriptId\":\"7\",\"exception\":{\"type\":\"object\",\"subtyp","page":"http://localhost:8790/ loading YumYum 2 null"}]
+FAIL [fix] a menu that opens by itself on a Yum right after a Back press: ? ->    (wanted recipe -> home -> left; {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":56,"scriptId":"10","exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read propert)
+        []
+FAIL [fix] Back gesture: the menu on a Yum: recipe + Recipe options -> home   (wanted recipe -> home -> left)
+       {"at":"recipe + Recipe options","y":0,"nav":null,"hist":2} [{"at":"home","y":448,"nav":null,"hist":2}]
+FAIL [fix] Back gesture: the places in the bar: list -> left   (wanted yums -> home -> left)
+       {"at":"list","y":0,"nav":null,"hist":1} [{"at":"left"}]
 
-[fix] 0 passed, 0 failed · [stays] 0 passed, 1 failed -> NOT as it should be
+[fix] 0 passed, 17 failed · [stays] 1 passed, 6 failed -> NOT as it should be

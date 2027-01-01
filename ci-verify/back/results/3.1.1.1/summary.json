@@ -6,12 +6,12 @@
   "browser": "com.android.chrome 133.0.6943.137"
  },
  "fix": [
-  12,
-  4
+  11,
+  6
  ],
  "stays": [
-  6,
-  1
+  1,
+  6
  ],
  "checks": [
   {
@@ -26,10 +26,20 @@
     "home",
     "left"
    ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "stays",
+   "name": "a Yum opened from the Yums page, scrolled down",
+   "want": [
+    "yums"
+   ],
    "got": [
     {
      "at": "home",
-     "y": 371,
+     "y": 600,
      "nav": {
       "h": 0,
       "d": 0,
@@ -37,9 +47,6 @@
       "act": false
      },
      "hist": 2
-    },
-    {
-     "at": "left"
     }
    ],
    "before": {
@@ -53,39 +60,7 @@
     },
     "hist": 2
    },
-   "ok": true
-  },
-  {
-   "kind": "stays",
-   "name": "a Yum opened from the Yums page, scrolled down",
-   "want": [
-    "yums"
-   ],
-   "got": [
-    {
-     "at": "yums",
-     "y": 600,
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    }
-   ],
-   "before": {
-    "at": "recipe",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
-   "ok": true
+   "ok": false
   },
   {
    "kind": "fix",
@@ -97,53 +72,6 @@
    ],
    "got": [
     {
-     "at": "yums",
-     "y": 0,
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "home",
-     "y": 0,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "left"
-    }
-   ],
-   "before": {
-    "at": "recipe",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
-   "ok": true
-  },
-  {
-   "kind": "stays",
-   "name": "the Back button on the screen, then the phone's",
-   "want": [
-    "home",
-    "left"
-   ],
-   "got": [
-    {
      "at": "home",
      "y": 371,
      "nav": {
@@ -153,9 +81,6 @@
       "act": false
      },
      "hist": 2
-    },
-    {
-     "at": "left"
     }
    ],
    "before": {
@@ -169,7 +94,18 @@
     },
     "hist": 2
    },
-   "ok": true
+   "ok": false
+  },
+  {
+   "kind": "stays",
+   "name": "the Back button on the screen, then the phone's",
+   "want": [
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
   },
   {
    "kind": "fix",
@@ -179,45 +115,9 @@
     "home",
     "left"
    ],
-   "got": [
-    {
-     "at": "recipe",
-     "y": 0,
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "home",
-     "y": 371,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "left"
-    }
-   ],
-   "before": {
-    "at": "recipe + Recipe options",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
-   "ok": true
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
   },
   {
    "kind": "fix",
@@ -227,45 +127,9 @@
     "home",
     "left"
    ],
-   "got": [
-    {
-     "at": "recipe",
-     "y": 0,
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "home",
-     "y": 371,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "left"
-    }
-   ],
-   "before": {
-    "at": "recipe + Print",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
-   "ok": true
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
   },
   {
    "kind": "fix",
@@ -274,42 +138,9 @@
     "recipe",
     "home"
    ],
-   "got": [
-    {
-     "at": "recipe",
-     "y": 0,
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "home",
-     "y": 371,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    }
-   ],
-   "before": {
-    "at": "recipe + question",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
-   "ok": true
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
   },
   {
    "kind": "stays",
@@ -319,45 +150,9 @@
     "home",
     "left"
    ],
-   "got": [
-    {
-     "at": "recipe",
-     "y": 0,
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "home",
-     "y": 371,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "left"
-    }
-   ],
-   "before": {
-    "at": "recipe + timers",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
-   "ok": true
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
   },
   {
    "kind": "stays",
@@ -366,34 +161,9 @@
     "home",
     "left"
    ],
-   "got": [
-    {
-     "at": "home",
-     "y": 371,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "left"
-    }
-   ],
-   "before": {
-    "at": "recipe",
-    "y": 0,
-    "nav": {
-     "h": 1,
-     "d": 1,
-     "cw": false,
-     "act": false
-    },
-    "hist": 3
-   },
-   "ok": true
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
   },
   {
    "kind": "stays",
@@ -402,44 +172,9 @@
     "search",
     "home"
    ],
-   "got": [
-    {
-     "at": "search",
-     "y": 299,
-     "q": "c|",
-     "nav": {
-      "h": 1,
-      "d": 1,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    },
-    {
-     "at": "home",
-     "y": 0,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 3
-    }
-   ],
-   "before": {
-    "at": "recipe",
-    "y": 0,
-    "nav": {
-     "h": 2,
-     "d": 2,
-     "cw": false,
-     "act": true
-    },
-    "hist": 3
-   },
+   "got": [],
    "ok": false,
-   "why": "Search came back as c| at 299"
+   "why": "Runtime.evaluate timed out"
   },
   {
    "kind": "fix",
@@ -493,8 +228,9 @@
   },
   {
    "kind": "fix",
-   "name": "Save a recipe, empty",
+   "name": "Save a recipe, empty: the keyboard it opens, then the form",
    "want": [
+    "home + Save a recipe",
     "home",
     "left"
    ],
@@ -510,6 +246,20 @@
       "act": true
      },
      "hist": 2
+    },
+    {
+     "at": "home",
+     "y": 0,
+     "nav": {
+      "h": 0,
+      "d": 0,
+      "cw": false,
+      "act": false
+     },
+     "hist": 2
+    },
+    {
+     "at": "left"
     }
    ],
    "before": {
@@ -524,7 +274,7 @@
     },
     "hist": 2
    },
-   "ok": false
+   "ok": true
   },
   {
    "kind": "fix",
@@ -535,8 +285,21 @@
    ],
    "got": [
     {
+     "at": "home + Save a recipe",
+     "y": 0,
+     "form": "Grandma Beans",
+     "nav": {
+      "h": 1,
+      "d": 1,
+      "cw": false,
+      "act": true
+     },
+     "hist": 2
+    },
+    {
      "at": "home",
      "y": 0,
+     "toast": "Closed without savingUndo",
      "nav": {
       "h": 0,
       "d": 0,
@@ -549,7 +312,7 @@
    "before": {
     "at": "home + Save a recipe",
     "y": 0,
-    "form": "",
+    "form": "Grandma Beans",
     "nav": {
      "h": 1,
      "d": 1,
@@ -558,7 +321,7 @@
     },
     "hist": 2
    },
-   "ok": false
+   "ok": true
   },
   {
    "kind": "fix",
@@ -786,7 +549,7 @@
    ],
    "got": [
     {
-     "at": "recipe",
+     "at": "recipe + Recipe options",
      "y": 0,
      "nav": {
       "h": 0,
@@ -795,24 +558,10 @@
       "act": false
      },
      "hist": 1
-    },
-    {
-     "at": "home",
-     "y": 0,
-     "nav": {
-      "h": 0,
-      "d": 0,
-      "cw": false,
-      "act": false
-     },
-     "hist": 1
-    },
-    {
-     "at": "left"
     }
    ],
    "before": {
-    "at": "recipe + Recipe options",
+    "at": "recipe",
     "y": 0,
     "nav": {
      "h": 0,
@@ -822,7 +571,7 @@
     },
     "hist": 1
    },
-   "ok": true
+   "ok": false
   },
   {
    "kind": "fix",
@@ -834,15 +583,29 @@
    ],
    "got": [
     {
-     "at": "recipe + alarm",
+     "at": "recipe",
      "y": 0,
      "nav": {
       "h": 1,
-      "d": 2,
-      "cw": true,
+      "d": 1,
+      "cw": false,
       "act": false
      },
      "hist": 3
+    },
+    {
+     "at": "home",
+     "y": 448,
+     "nav": {
+      "h": 0,
+      "d": 0,
+      "cw": false,
+      "act": false
+     },
+     "hist": 3
+    },
+    {
+     "at": "left"
     }
    ],
    "before": {
@@ -856,7 +619,7 @@
     },
     "hist": 3
    },
-   "ok": false
+   "ok": true
   },
   {
    "kind": "fix",
@@ -866,7 +629,9 @@
    ],
    "got": [
     {
-     "at": "no answer: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":136,\"scriptId\":"
+     "at": "no answer",
+     "why": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":136,\"scriptId\":\"7\",\"exception\":{\"type\":\"object\",\"subtyp",
+     "page": "http://localhost:8790/ loading YumYum 3 {\"yb\":1}"
     }
    ],
    "before": {
@@ -881,6 +646,54 @@
     "hist": 3
    },
    "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "a menu that opens by itself on a Yum right after a Back press",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "recipe",
+     "y": 0,
+     "nav": {
+      "h": 1,
+      "d": 1,
+      "cw": false,
+      "act": false
+     },
+     "hist": 3
+    },
+    {
+     "at": "home",
+     "y": 448,
+     "nav": {
+      "h": 0,
+      "d": 0,
+      "cw": false,
+      "act": false
+     },
+     "hist": 3
+    },
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "recipe + Recipe options",
+    "y": 0,
+    "nav": {
+     "h": 1,
+     "d": 2,
+     "cw": true,
+     "act": false
+    },
+    "hist": 3
+   },
+   "ok": true
   },
   {
    "kind": "fix",

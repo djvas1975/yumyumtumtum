@@ -7,18 +7,445 @@
  },
  "fix": [
   0,
-  0
+  17
  ],
  "stays": [
-  0,
-  1
+  1,
+  6
  ],
  "checks": [
   {
    "kind": "stays",
+   "ok": true,
+   "name": "opens from the home screen as an app, with no browser bar"
+  },
+  {
+   "kind": "stays",
+   "name": "a Yum opened from Home",
+   "want": [
+    "home",
+    "left"
+   ],
+   "got": [],
    "ok": false,
-   "name": "ran to the end",
-   "why": "the app's page didn't show up in 90 s: [\"chrome-native://newtab/\"]"
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "stays",
+   "name": "a Yum opened from the Yums page, scrolled down",
+   "want": [
+    "yums"
+   ],
+   "got": [
+    {
+     "at": "home",
+     "y": 600,
+     "nav": null,
+     "hist": 2
+    }
+   ],
+   "before": {
+    "at": "recipe",
+    "y": 0,
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "the same, all the way out",
+   "want": [
+    "yums",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "home",
+     "y": 372,
+     "nav": null,
+     "hist": 2
+    }
+   ],
+   "before": {
+    "at": "recipe",
+    "y": 0,
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "stays",
+   "name": "the Back button on the screen, then the phone's",
+   "want": [
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "fix",
+   "name": "the menu on a Yum",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "fix",
+   "name": "Print, opened from the menu",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "fix",
+   "name": "Delete this recipe?",
+   "want": [
+    "recipe",
+    "home"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "stays",
+   "name": "the timers on a Yum",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "stays",
+   "name": "menus closed with their own buttons leave no empty press",
+   "want": [
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Cannot read properties of null (reading '0')"
+  },
+  {
+   "kind": "stays",
+   "name": "Search: words, a filter and the spot are kept",
+   "want": [
+    "search",
+    "home"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "Runtime.evaluate timed out"
+  },
+  {
+   "kind": "fix",
+   "name": "the Filters sheet in Search",
+   "want": [
+    "search",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "home",
+     "y": 0,
+     "nav": null,
+     "hist": 2
+    }
+   ],
+   "before": {
+    "at": "search + Filters",
+    "y": 0,
+    "q": "|Filters · 1,Under 30 min",
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Save a recipe, empty: the keyboard it opens, then the form",
+   "want": [
+    "home + Save a recipe",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "home + Save a recipe",
+     "y": 0,
+     "form": "",
+     "nav": null,
+     "hist": 1
+    },
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "home + Save a recipe",
+    "y": 0,
+    "form": "",
+    "nav": null,
+    "hist": 1
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Save a recipe, typing: the keyboard, then the form",
+   "want": [
+    "home + Save a recipe",
+    "home"
+   ],
+   "got": [
+    {
+     "at": "home + Save a recipe",
+     "y": 0,
+     "form": "Grandma Beans",
+     "nav": null,
+     "hist": 1
+    },
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "home + Save a recipe",
+    "y": 0,
+    "form": "Grandma Beans",
+    "nav": null,
+    "hist": 1
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "the places in the bar, one by one",
+   "want": [
+    "discover",
+    "yums",
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "nothing to tap: .tab[data-tab=\"discover\"]"
+  },
+  {
+   "kind": "fix",
+   "name": "an idea's preview in Discover",
+   "want": [
+    "discover",
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "nothing to tap: #dtlist [data-dopen]"
+  },
+  {
+   "kind": "fix",
+   "name": "Yums, Favorites, a Yum, cooking",
+   "want": [
+    "recipe",
+    "col",
+    "yums",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "recipe",
+     "y": 0,
+     "nav": null,
+     "hist": 4
+    },
+    {
+     "at": "col",
+     "y": 0,
+     "nav": null,
+     "hist": 4
+    },
+    {
+     "at": "yums",
+     "y": 0,
+     "nav": null,
+     "hist": 4
+    },
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "cookmode",
+    "y": 0,
+    "nav": null,
+    "hist": 4
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "a Yum that opens by itself",
+   "want": [
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "recipe",
+    "y": 0,
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "a Yum that opens by itself, with its menu opened by itself too",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "recipe + Recipe options",
+    "y": 0,
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "a timer that goes off on a Yum right after a Back press",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "home + alarm",
+     "y": 448,
+     "nav": null,
+     "hist": 3
+    }
+   ],
+   "before": {
+    "at": "recipe + alarm",
+    "y": 0,
+    "nav": null,
+    "hist": 3
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Android closed YumYum in the background on a Yum",
+   "want": [
+    "left"
+   ],
+   "got": [
+    {
+     "at": "no answer",
+     "why": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":136,\"scriptId\":\"7\",\"exception\":{\"type\":\"object\",\"subtyp",
+     "page": "http://localhost:8790/ loading YumYum 2 null"
+    }
+   ],
+   "before": {
+    "at": "home",
+    "y": 0,
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "a menu that opens by itself on a Yum right after a Back press",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [],
+   "ok": false,
+   "why": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":56,\"scriptId\":\"10\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read propert"
+  },
+  {
+   "kind": "fix",
+   "name": "Back gesture: the menu on a Yum",
+   "want": [
+    "recipe",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "home",
+     "y": 448,
+     "nav": null,
+     "hist": 2
+    }
+   ],
+   "before": {
+    "at": "recipe + Recipe options",
+    "y": 0,
+    "nav": null,
+    "hist": 2
+   },
+   "ok": false
+  },
+  {
+   "kind": "fix",
+   "name": "Back gesture: the places in the bar",
+   "want": [
+    "yums",
+    "home",
+    "left"
+   ],
+   "got": [
+    {
+     "at": "left"
+    }
+   ],
+   "before": {
+    "at": "list",
+    "y": 0,
+    "nav": null,
+    "hist": 1
+   },
+   "ok": false
   }
  ],
  "ok": false

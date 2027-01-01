@@ -4,32 +4,41 @@ install: tapped Install
 install: tapped Add to home screen
 PASS [stays] opens from the home screen as an app com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity
 the page on the screen {"k":2.625,"dx":-0.0000152587890625,"dy":128.00000381469727}
-PASS [stays] a Yum opened from Home: recipe -> home -> left
-PASS [stays] a Yum opened from the Yums page, scrolled down: recipe -> yums
-PASS [fix] the same, all the way out: recipe -> yums -> home -> left
-PASS [stays] the Back button on the screen, then the phone's: recipe -> home -> left
-PASS [fix] the menu on a Yum: recipe + Recipe options -> recipe -> home -> left
-PASS [fix] Print, opened from the menu: recipe + Print -> recipe -> home -> left
-PASS [fix] Delete this recipe?: recipe + question -> recipe -> home
-PASS [stays] the timers on a Yum: recipe + timers -> recipe -> home -> left
-PASS [stays] menus closed with their own buttons leave no empty press: recipe -> home -> left
-FAIL [stays] Search: words, a filter and the spot are kept: recipe -> search -> home   (wanted search -> home; Search came back as c| at 299)
-       {"at":"recipe","y":0,"nav":{"h":2,"d":2,"cw":false,"act":true},"hist":3} [{"at":"search","y":299,"q":"c|","nav":{"h":1,"d":1,"cw":false,"act":false},"hist":3},{"at":"home","y":0,"nav":{"h":0,"d":0,"cw":false,"act":false},"hist":3}]
+notifications: Allow
+FAIL [stays] a Yum opened from Home: ? ->    (wanted home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] a Yum opened from the Yums page, scrolled down: recipe -> home   (wanted yums)
+       {"at":"recipe","y":0,"nav":{"h":1,"d":1,"cw":false,"act":true},"hist":2} [{"at":"home","y":600,"nav":{"h":0,"d":0,"cw":false,"act":false},"hist":2}]
+FAIL [fix] the same, all the way out: recipe -> home   (wanted yums -> home -> left)
+       {"at":"recipe","y":0,"nav":{"h":1,"d":1,"cw":false,"act":true},"hist":2} [{"at":"home","y":371,"nav":{"h":0,"d":0,"cw":false,"act":false},"hist":2}]
+FAIL [stays] the Back button on the screen, then the phone's: ? ->    (wanted home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [fix] the menu on a Yum: ? ->    (wanted recipe -> home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [fix] Print, opened from the menu: ? ->    (wanted recipe -> home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [fix] Delete this recipe?: ? ->    (wanted recipe -> home; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] the timers on a Yum: ? ->    (wanted recipe -> home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] menus closed with their own buttons leave no empty press: ? ->    (wanted home -> left; Cannot read properties of null (reading '0'))
+        []
+FAIL [stays] Search: words, a filter and the spot are kept: ? ->    (wanted search -> home; Runtime.evaluate timed out)
+        []
 PASS [fix] the Filters sheet in Search: search + Filters -> search -> home -> left
-FAIL [fix] Save a recipe, empty: home + Save a recipe -> home + Save a recipe   (wanted home -> left)
-       {"at":"home + Save a recipe","y":0,"form":"","nav":{"h":1,"d":1,"cw":false,"act":true},"hist":2} [{"at":"home + Save a recipe","y":0,"form":"","nav":{"h":1,"d":1,"cw":false,"act":true},"hist":2}]
-FAIL [fix] Save a recipe, typing: the keyboard, then the form: home + Save a recipe -> home   (wanted home + Save a recipe -> home)
-       {"at":"home + Save a recipe","y":0,"form":"","nav":{"h":1,"d":1,"cw":false,"act":true},"hist":2} [{"at":"home","y":0,"nav":{"h":0,"d":0,"cw":false,"act":false},"hist":2}]
+PASS [fix] Save a recipe, empty: the keyboard it opens, then the form: home + Save a recipe -> home + Save a recipe -> home -> left
+PASS [fix] Save a recipe, typing: the keyboard, then the form: home + Save a recipe -> home + Save a recipe -> home
 PASS [fix] the places in the bar, one by one: list -> discover -> yums -> home -> left
 PASS [fix] an idea's preview in Discover: discover + Chicken Curry -> discover -> home -> left
 PASS [fix] Yums, Favorites, a Yum, cooking: cookmode -> recipe -> col -> yums -> home -> left
 PASS [fix] a Yum that opens by itself: recipe -> home -> left
-PASS [fix] a Yum that opens by itself, with its menu opened by itself too: recipe + Recipe options -> recipe -> home -> left
-FAIL [fix] a timer that goes off on a Yum right after a Back press: recipe + alarm -> recipe + alarm   (wanted recipe -> home -> left)
-       {"at":"recipe + alarm","y":0,"nav":{"h":1,"d":2,"cw":true,"act":false},"hist":3} [{"at":"recipe + alarm","y":0,"nav":{"h":1,"d":2,"cw":true,"act":false},"hist":3}]
-FAIL [fix] Android closed YumYum in the background on a Yum: home -> no answer: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":136,"scriptId":   (wanted left)
-       {"at":"home","y":0,"nav":{"h":0,"d":0,"cw":false,"act":false},"hist":3} [{"at":"no answer: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":136,\"scriptId\":"}]
+FAIL [fix] a Yum that opens by itself, with its menu opened by itself too: recipe -> recipe + Recipe options   (wanted recipe -> home -> left)
+       {"at":"recipe","y":0,"nav":{"h":0,"d":2,"cw":true,"act":false},"hist":1} [{"at":"recipe + Recipe options","y":0,"nav":{"h":0,"d":1,"cw":true,"act":false},"hist":1}]
+PASS [fix] a timer that goes off on a Yum right after a Back press: recipe + alarm -> recipe -> home -> left
+FAIL [fix] Android closed YumYum in the background on a Yum: home -> no answer   (wanted left)
+       {"at":"home","y":0,"nav":{"h":0,"d":0,"cw":false,"act":false},"hist":3} [{"at":"no answer","why":"{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":136,\"scriptId\":\"7\",\"exception\":{\"type\":\"object\",\"subtyp","page":"http://localhost:8790/ loading YumYum 3 {\"yb\":1}"}]
+PASS [fix] a menu that opens by itself on a Yum right after a Back press: recipe + Recipe options -> recipe -> home -> left
 PASS [fix] Back gesture: the menu on a Yum: recipe + Recipe options -> recipe -> home -> left
 PASS [fix] Back gesture: the places in the bar: list -> yums -> home -> left
 
-[fix] 12 passed, 4 failed · [stays] 6 passed, 1 failed -> NOT as it should be
+[fix] 11 passed, 6 failed · [stays] 1 passed, 6 failed -> NOT as it should be
