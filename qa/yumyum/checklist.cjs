@@ -53,6 +53,8 @@ Directions
 Thaw the ground turkey in the refrigerator.
 Put everything in the slow cooker and cook on low for 8 hours.
 Or cook it in the Instant Pot on high pressure for 15 minutes, then let the pressure release naturally.`;
+// long enough that both columns scroll on a tablet held either way
+const STEW = ['Test Turning Stew', 'Serves 4', 'Ingredients', ...Array.from({ length: 48 }, (_, i) => (i % 4 + 1) + ' cups ' + ['rice', 'black beans', 'corn', 'salsa', 'milk'][i % 5] + (i % 4 === 2 ? ', rinsed well and drained in a colander before it goes in the pot' : '')), 'Directions', ...Array.from({ length: 30 }, (_, i) => 'Stir the pot and taste it, round ' + (i + 1) + (i % 3 ? ', then add a little more salt if it needs it before you go on to the next one.' : '.'))].join('\n');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
 const GEM_RECIPE = { isRecipe: true, title: 'QA synthetic screenshot recipe', ingredients: ['1 cup rice'], steps: ['Rinse the rice.', 'Cook the rice.'], time: 20, servings: 2, guesses: [] };
 
@@ -150,6 +152,7 @@ const TESTS = {
   print: 'print at 2x: Standard and Large print',
   cards: 'three technique cards via recipe UI',
   layout: 'Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn\'t cheese, Yums is the one name (3.1)',
+  turn: 'Turned in the middle of a long recipe: the ingredient and the step being read each stay at the top, the open tab and the checkmarks stay, and it all comes back (3.1)',
   cooking: 'cooking mode, then landscape',
   rail: 'tablet: side rail',
   weight: 'Weight mode: exact, the recipe\'s own, and as written; grams and ounces; nothing saved changes (3.0)',
@@ -294,6 +297,20 @@ async function checklist(ctx) {
     await p.waitForTimeout(900); assert.ok(await p.locator('#sec-ing .ing input').nth(1).isChecked(), 'the checkmark was lost when it turned back');
     // the shopping list: Mexican Coke is itself, and not under Dairy
     await p.locator('.cta-bar [data-act="tolist"]').click(); await p.locator('[data-act="tladd"]').click(); await p.waitForTimeout(600); await tab(p, 'list'); const li = await p.evaluate(() => { const e = [...document.querySelectorAll('.gitem')].find(x => /coke/i.test(x.innerText)), s = e && e.closest('.gsec'); return { row: e ? e.innerText.replace(/\s+/g, ' ') : 'not on the list', sec: s ? s.querySelector('h2').innerText : '' }; }); assert.ok(/Mexican coke/i.test(li.row) && !/dairy/i.test(li.sec), 'Mexican Coke on the list: ' + JSON.stringify(li));
+  }, ['preview']);
+  if (ctx.only31 && ctx.turn) await R('turn', async () => {
+    await paste(p, STEW, 'Test Turning Stew'); await p.waitForFunction(() => !document.querySelector('#toast.show'), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
+    // what's at the top of the ingredient column and of the directions (two columns), or under the tabs (one column)
+    const at = () => p.evaluate(() => { const L = document.querySelector('[data-sy]'), li = [...document.querySelectorAll('#sec-ing .ing li')], st = [...document.querySelectorAll('.step')], t = document.querySelector('.rsegw,.rtabs').getBoundingClientRect().bottom, top = (a, y) => { const e = a.find(x => { const r = x.getBoundingClientRect(); return r.height && r.bottom > y + 2; }); return !e ? 'none' : e.classList.contains('step') ? 'step ' + (+e.dataset.step + 1) : 'ingredient ' + (li.indexOf(e) + 1); };
+      const tab = document.querySelector('.rseg .on'); return { w: innerWidth, h: innerHeight, cols: document.querySelector('.dbody').dataset.cols, ing: L ? top(li, L.getBoundingClientRect().top) : '', dir: top(L ? st : li.concat(st), t), tab: tab ? tab.dataset.k : '', checks: li.map((e, i) => e.querySelector('input') && e.querySelector('input').checked ? i + 1 : 0).filter(Boolean).join() + ' / ' + st.filter(e => e.classList.contains('done')).map(e => +e.dataset.step + 1).join() }; });
+    await p.locator('#sec-ing .ing label').nth(1).click(); await p.locator('.step').nth(1).click(); await p.waitForTimeout(300);
+    const two = await p.evaluate(() => !!document.querySelector('[data-sy]'));
+    for (let i = 0; i < 2; i++) { await p.evaluate(() => window.scrollBy(0, document.querySelector('.step[data-step="7"]').getBoundingClientRect().top - document.querySelector('.rsegw,.rtabs').getBoundingClientRect().bottom + 3)); await p.waitForTimeout(400); }
+    if (two) { await p.evaluate(() => { const L = document.querySelector('[data-sy]'); L.scrollTop += document.querySelectorAll('#sec-ing .ing li')[13].getBoundingClientRect().top - L.getBoundingClientRect().top + 3; }); await p.waitForTimeout(400); }
+    const same = (x, when) => { (ctx.notes = ctx.notes || []).push(dev + ': ' + when + ' ' + JSON.stringify(x)); assert.equal(x.dir, 'step 8', when + ': the step at the top changed: ' + JSON.stringify(x)); if (x.cols) assert.equal(x.ing, 'ingredient 14', when + ': the ingredient at the top changed: ' + JSON.stringify(x)); assert.equal(x.checks, '2 / 2', when + ': the checkmarks changed: ' + JSON.stringify(x)); if (x.cols) assert.equal(x.tab, 'steps', when + ': the open tab changed'); };
+    const a = await at(); same(a, 'mid-recipe');
+    await ctx.turn(p, async () => { await p.waitForTimeout(900); const t = await at(); await H.shot(p, path.join(out, dev + '-turned.png'), false); assert.ok(t.w !== a.w, 'it didn\'t turn: ' + JSON.stringify(t)); same(t, 'turned mid-recipe'); });
+    await p.waitForTimeout(900); same(await at(), 'turned back');
   }, ['preview']);
   await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');

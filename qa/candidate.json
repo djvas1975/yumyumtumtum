@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.1.0.3",
-  "commit": "685ddbb751ac7f53cac12439a0496efb31686923",
-  "tree": "e446f6ce78ef01e88c34573492847f14673a6873",
-  "indexSha256": "6875e186babe9efcbbf5a37cb9667997cd600bfc02389cdd306a242cd561fc26",
+  "version": "3.1.0.4",
+  "commit": "291c19020de8c9ac1408d872b560faffaee9b02e",
+  "tree": "aa49b1f0a47f00df9ba53254f0a599dca7f4092b",
+  "indexSha256": "35ad101696e1f9da40a0f355aad96d0cb792da505610a3ba4aab8f166ebf3828",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -22,6 +22,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "gemini",
@@ -42,6 +43,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "mefits",
@@ -61,6 +63,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "rail",
@@ -81,6 +84,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "mefits",
@@ -124,7 +128,9 @@
         "tablet-touch-landscape.png",
         "phone-zoom-130-touch.json",
         "phone-zoom-130-touch-overlap.png",
-        "phone-zoom-130-touch-landscape.png"
+        "phone-zoom-130-touch-landscape.png",
+        "tablet-turned.png",
+        "phone-light-turned.png"
       ],
       "advisoryDevices": {}
     },
@@ -144,6 +150,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "gemoff",
@@ -165,6 +172,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "keyboard",
@@ -185,6 +193,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "rail",
@@ -206,6 +215,7 @@
           "cookbook",
           "boxes",
           "layout",
+          "turn",
           "cards",
           "cooking",
           "keyboard",
@@ -272,7 +282,9 @@
         "emu-phone-zoom-130-keyboard-search.png",
         "emu-phone-zoom-130-keyboard-edit-recipe.png",
         "emu-phone-zoom-130-keyboard-cooking-note.png",
-        "emu-phone-zoom-130-keyboard-search-in-a-book.png"
+        "emu-phone-zoom-130-keyboard-search-in-a-book.png",
+        "emu-tablet-turned.png",
+        "emu-phone-light-turned.png"
       ]
     },
     "books": {
@@ -544,19 +556,17 @@
       }
     }
   },
-  "advisoryWhy": "YumYum 3.1, second build for review; not a release candidate and not approved for production. The width probe compares each finding with the live 3.0.0.10. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
+  "advisoryWhy": "YumYum 3.1, fourth build for review; not a release candidate and not approved for production. The width probe compares each finding with the live 3.0.0.10. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
   "notRunApproved": [],
   "selfcheck": {
-    "version": "3.0.0.10",
-    "commit": "80e9b5b18d46f4015feec0d140dd56a6137bd917",
-    "indexSha256": "40dcb82aa65cfa5761e283a6399bcf9643b92b26c97d65944bdc2b8c3ba68a73",
+    "version": "3.1.0.3",
+    "commit": "685ddbb751ac7f53cac12439a0496efb31686923",
+    "indexSha256": "6875e186babe9efcbbf5a37cb9667997cd600bfc02389cdd306a242cd561fc26",
     "devices": [
-      "phone-light",
-      "phone-dark",
       "tablet"
     ],
     "mustFail": [
-      "layout"
+      "turn"
     ]
   },
   "baseline": {
