@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.1.0.1",
-  "commit": "931e9c42d878b47b9e6beff1bc9e619f8148f991",
-  "tree": "ab57843c69f421691fb998ffe084efd52b4182bd",
-  "indexSha256": "6a8de69ea06effd7314705661b13f3c697c49ac6da47eb8e56cbad5b7a26642c",
+  "version": "3.1.0.2",
+  "commit": "aeb5ac2ef6b046bd2f4c9aa8bee99db92b75b1e1",
+  "tree": "5a6deef0c48557a8feeaffbbe86d5e6073da26c2",
+  "indexSha256": "2a198d6ccd0104e39e4cdb0a4417d3024d74894699fd5c9dd97d277640ec0b4e",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -544,7 +544,7 @@
       }
     }
   },
-  "advisoryWhy": "YumYum 3.1, first build for review; not a release candidate and not approved for production. The width probe compares each finding with the live 3.0.0.10. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
+  "advisoryWhy": "YumYum 3.1, second build for review; not a release candidate and not approved for production. The width probe compares each finding with the live 3.0.0.10. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
   "notRunApproved": [],
   "selfcheck": {
     "version": "3.0.0.10",
