@@ -31,7 +31,9 @@ jobs:
         if: matrix.b.browser == 'newest'
         run: |
           B=https://commondatastorage.googleapis.com/chromium-browser-snapshots
-          for d in AndroidDesktop_x64 Android_Arm64; do r=$(curl -sf "$B/$d/LAST_CHANGE") || continue; echo "$d $r"; curl -sf "$B/$d/$r/chrome-android.zip" -o c.zip && break; done
+          # the ordinary phone build comes only for ARM, and its pages crash in the emulator's translation; the build for big Android screens comes for x64
+          r=$(curl -sf "$B/AndroidDesktop_x64/LAST_CHANGE"); echo "AndroidDesktop_x64 $r"; curl -sf "$B/?prefix=AndroidDesktop_x64/$r/" | grep -oE "<Key>[^<]*</Key><Generation>[^<]*</Generation><MetaGeneration>[^<]*</MetaGeneration><LastModified>[^<]*</LastModified><ETag>[^<]*</ETag><Size>[0-9]+" | sed -E 's/<Key>([^<]*).*<Size>/\1 /' | tee keys.txt
+          k=$(grep -iE "android.*\.zip|\.apk" keys.txt | sort -k2 -n | tail -1 | cut -d' ' -f1); echo "using $k"; curl -sf "$B/$k" -o c.zip
           mkdir -p newest; unzip -l c.zip | grep -i apk; unzip -qjo c.zip '*ChromePublic.apk' -d newest || unzip -qjo c.zip '*.apk' -d newest; ls -la newest
       - name: Enable KVM
         run: |

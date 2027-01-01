@@ -1,6 +1,6 @@
 {
   "candidate": "YumYum 3.1.1.3 (branch yumyum-3.1.1): the phone's Back button on top of the approved 3.1.0.4, for review, not released",
-  "commit": "b7fb48354118c2e4bbd003bb9e182015f49e5272",
+  "commit": "1bd42c56bdbe9476dfb9ede1c8d03b56f344481b",
   "baseline": "3.0.0.10",
   "baselineCommit": "80e9b5b",
   "source": "Claude's own run, Jan 1, 2027: every tests/*.test.js on this commit; browser counts from local runs (null = only pass or fail is checked)",
