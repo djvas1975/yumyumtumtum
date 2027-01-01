@@ -1,0 +1,103 @@
+PASS Recipes has a Books side, empty at first
+PASS ten kinds of file added -> [["pdf","Sample Sunday Kitchen","Test Author",5],["epub","Sample Weeknight Book","Test Author",3],["epub","Sample Picture Book","Test Author",3],["mobi","Sample Pocket Suppers","Test Author",2],["cbz","sample-comic","",3],["cbr","sample-comic","",2],["docx","sample-notes","",2],["txt","sample-notes","",1],["html","Sample Saved Page","",1],["img","sample-photo","",1]]
+PASS titles, authors and page counts come from the books themselves
+PASS covers made on the device
+PASS protected, locked and unknown files are refused, each with the reason, and nothing is added
+PASS adding the same file again doesn't make a second book
+PASS search on the shelf
+PASS categories and favorites
+PASS sorting by title
+PASS the PDF opens on its cover, drawn in its own colors
+PASS a tap on the right turns the page
+PASS a tap in the middle hides the bars
+PASS a double tap zooms in (390 -> 936)
+PASS a pinch zooms -> 5.3
+PASS a swipe turns the page
+PASS bookmark kept
+PASS contents from the PDF -> Cover1 | Before you start2 | Orange Pork Carnitas3 | Orange Pork Carnitas3 | Sides4 | Quick Skillet Corn5
+PASS the contents jump to the page
+PASS search finds the words and their page
+PASS and marks the word on the page
+PASS Convert finds the recipe on the page
+PASS name, servings, time (20 min + 3 hr) and the photo from the page -> ["Orange Pork Carnitas","6","200",true]
+PASS ingredients: a line cut by the column is put back together, the sub-heading kept -> ["3 pounds boneless pork shoulder, cut into 2-inch chunks","1 tablespoon kosher salt","2 teaspoons ground cumin","1/2 cup orange juice","1 onion, quartered","## For the salsa","4 tomatillos, husked","2 garlic cloves"]
+PASS steps from the other column, in order -> ["Season the pork with the salt and cumin. Put it in a Dutch oven with the onion.","Pour in the orange juice. Cover and cook at 300°F for 3 hours, until tender.","Blend the tomatillos and garlic, and spoon over the pork."]
+PASS the form says which book and page, and offers to compare
+PASS Compare shows the page above the recipe on a phone
+PASS or the page's words
+PASS and side by side on a wide screen
+PASS the phone's Back closes only the comparison
+PASS saved with the book, author, file and page -> {"id":"myclnx50udcvaq","book":{"id":"1390b9abf7be509fefb6","t":"Sample Sunday Kitchen","a":"Test Author","fn":"sample-cookbook.pdf","s":2,"e":2,"l":"page 3"},"prep":20,"cook":180,"src":"Sample Sunday Kitchen"}
+PASS its recipe page says where it came from
+PASS Weight, servings and the rest work on it like any recipe
+PASS Original page opens the book there, with a way back to the YumYum version
+PASS and back
+PASS a scanned page says it's a picture, and offers this device first, then Gemini by choice
+PASS read on the device: Green Rice, 4 ingredients, flagged as read from a picture -> [{"t":"Green Rice","i":["1 cup long grain rice","2 cups chicken broth","1/2 cup chopped cilantro","1 teaspoon salt"],"s":3,"sv":4,"f":["ocr"]}]
+PASS lime juice is in the steps but not the list: said, not added -> [{"k":"food","t":"The directions mention lime, which isn't in the ingredients found."},{"k":"left","t":"One line on the page didn't fit anywhere. Choose where it goes."}]
+PASS not saved while two lines have no place (the page number is set aside by itself)
+PASS a line goes to the directions
+PASS and can be moved to the notes
+PASS nor before the list is checked
+PASS then it saves
+PASS the first chapter fills 7 screens
+PASS Next moves exactly one screen
+PASS bigger text makes more pages (7 -> 12), and Dark recolors it
+PASS the contents open the chapter
+PASS a chapter with two recipes offers both, with a raised-number fraction read right -> [{"t":"Smoky Bean Stew","i":["2 cans black beans, drained","1 onion, chopped","1 1/2 cups vegetable broth","1 teaspoon smoked paprika"],"s":["Cook the onion for 5 minutes.","Add the beans, broth and paprika. Simmer for 30 minutes."],"n":["It thickens overnight."],"sv":4,"tt":45},{"t":"Garlic Toast","i":["4 slices bread","2 tablespoons butter","1 clove garlic"],"s":["Mix the butter and garlic, spread on the bread, and broil for 2 minutes."],"n":[],"sv":2,"tt":0}]
+PASS with text selected, the button says so
+PASS only the highlighted recipe is converted -> Garlic Toast 3
+PASS scripts, forms, frames, handlers and outside addresses are gone; the frame can't run scripts -> {"tags":[],"on":false,"urls":null,"csp":true}
+PASS a javascript: link does nothing, no link keeps an address, and the page stays put
+PASS an outside link asks first, naming the site
+PASS a link inside the book works
+PASS closing keeps the place -> {"s":1,"f":0.6667,"p":0.5556,"at":1798784212902}
+PASS Home has Continue reading
+PASS after closing the app, it opens at the same place
+PASS MOBI opens
+PASS and converts -> Lime Shrimp 3
+PASS CBZ opens (3 pages in order, junk and escaping names left out)
+PASS CBR opens (2 pages in order, junk and escaping names left out)
+PASS a fixed-layout EPUB shows whole pages
+PASS docx opens and converts -> Skillet Cornbread 4
+PASS txt opens and converts -> LEMON WATER 2
+PASS html opens and converts -> Easy Rice 2
+PASS no script from any book ran
+PASS removing a book says its recipe stays
+PASS the book and its file are gone, the recipe is still here
+PASS a tablet on its side shows two pages, the cover alone
+PASS and two columns for an EPUB
+PASS turning it upright refits the page
+PASS without a client ID, OneDrive explains the one-time setup
+PASS a made-up ID is refused
+PASS sign-in: read-only permission, PKCE, no secret, and it asks which account
+PASS the code is taken out of the address -> http://localhost:8831/
+PASS folders show; files that aren't books don't
+PASS a big folder comes a page at a time, all 130 of it
+PASS search finds a book anywhere and says its folder
+PASS a late answer from another folder is thrown away
+PASS a folder can be the cookbook folder
+PASS adding books downloads nothing
+PASS each remembers its account, and a magazine is known by its name
+PASS a book on its way can be canceled
+PASS and nothing is left of it
+PASS it opens from OneDrive without keeping a copy, and learns its title and cover
+PASS the token never goes to the download address, and every request only reads
+PASS tokens and download addresses aren't in the synced settings, recipes or lasting storage (the refresh token only for this session)
+PASS an address that only looks like OneDrive is refused
+PASS Download keeps it for reading offline
+PASS and it opens with no connection
+PASS removing the download leaves the book on the shelf, and in OneDrive (nothing but reading was ever asked)
+PASS renamed and changed in OneDrive: it still opens, and says so
+PASS deleted in OneDrive: said, and the shelf keeps its place and bookmarks
+PASS four requests at once renew the token once
+PASS signing out while the token is renewing stays signed out -> stopped
+PASS signed out: it asks to sign in, and the shelf and bookmarks are untouched
+PASS another account: the saved cookbook folder isn't opened from it
+PASS nor is a book from the first one
+PASS permission taken away: said, and signed out here
+PASS OneDrive having a bad minute isn't a sign-out
+PASS a sign-in that ended asks again, plainly
+PASS nothing asked for anything outside -> []
+PASS no page errors -> []
+all 102 passed

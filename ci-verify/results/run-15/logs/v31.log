@@ -1,0 +1,144 @@
+PASS [fix] phone, my own recipe with notes: 6 whole ingredients on the first screen (5 or more)
+PASS [stays] phone, my own recipe with notes: nothing runs off the side
+PASS [fix] phone, a TikTok with its link and notes: 6 whole ingredients on the first screen (5 or more)
+PASS [stays] phone, a TikTok with its link and notes: nothing runs off the side
+PASS [fix] phone, a website recipe: 5 whole ingredients on the first screen (5 or more)
+PASS [stays] phone, a website recipe: nothing runs off the side
+PASS [fix] phone, with My kitchen filled in: 5 whole ingredients
+PASS [stays] phone: every control of the old page is still there, by name (31)
+PASS [stays] phone: everything on one page, in the same order -> Ingredients | Directions | Cookware & tips | Notes, tips & substitutions | Nutrition | My notes | About this recipe | Tags
+PASS [stays] phone: My notes goes to the notes
+PASS [stays] a recipe with no steps and no servings still opens
+PASS [fix] 753x1205, upright tablet: two columns
+PASS [stays] 753x1205: nothing runs off the side
+PASS [fix] 753x1205: 12 ingredients and 5 steps on the first screen (at least 8 and 4)
+PASS [now] 753x1205: everything tappable is 44 px tall
+PASS [now] 753x1205: no button's words are cut off
+PASS [fix] 800x1280, bigger upright tablet: two columns
+PASS [stays] 800x1280: nothing runs off the side
+PASS [fix] 800x1280: 12 ingredients and 5 steps on the first screen (at least 8 and 4)
+PASS [now] 800x1280: everything tappable is 44 px tall
+PASS [now] 800x1280: no button's words are cut off
+PASS [fix] 1205x753, sideways tablet: two columns
+PASS [stays] 1205x753: nothing runs off the side
+PASS [fix] 1205x753: 4 ingredients and 4 steps on the first screen (at least 4 and 3)
+PASS [now] 1205x753: everything tappable is 44 px tall
+PASS [now] 1205x753: no button's words are cut off
+PASS [fix] 1280x800, bigger sideways tablet: two columns
+PASS [stays] 1280x800: nothing runs off the side
+PASS [fix] 1280x800: 5 ingredients and 4 steps on the first screen (at least 5 and 3)
+PASS [now] 1280x800: everything tappable is 44 px tall
+PASS [now] 1280x800: no button's words are cut off
+PASS [fix] 927x579, sideways tablet at 130% text: two columns
+PASS [stays] 927x579: nothing runs off the side
+PASS [fix] 927x579: 1 ingredients and 3 steps on the first screen (at least 0 and 1)
+PASS [now] 927x579: everything tappable is 44 px tall
+PASS [now] 927x579: no button's words are cut off
+PASS [stays] 579x927, upright tablet at 130% text: one column
+PASS [stays] 579x927: nothing runs off the side
+PASS [fix] 579x927: 6 ingredients and 0 steps on the first screen (at least 4 and 0)
+PASS [fix] 985x615, bigger sideways tablet at 130% text: two columns
+PASS [stays] 985x615: nothing runs off the side
+PASS [fix] 985x615: 2 ingredients and 3 steps on the first screen (at least 0 and 1)
+PASS [now] 985x615: everything tappable is 44 px tall
+PASS [now] 985x615: no button's words are cut off
+PASS [stays] 615x985, bigger upright tablet at 130% text: one column
+PASS [stays] 615x985: nothing runs off the side
+PASS [fix] 615x985: 7 ingredients and 0 steps on the first screen (at least 4 and 0)
+PASS [stays] 844x390, a phone held sideways: one column
+PASS [stays] 844x390: nothing runs off the side
+PASS [fix] 753 px wide: the side menu is on -> {"rail":true,"all":8,"over":false,"pad":88}
+PASS [fix] 720 px wide: the side menu is on -> {"rail":true,"all":8,"over":false,"pad":88}
+PASS [stays] 719 px wide: the menu is at the bottom -> {"rail":false,"all":5,"over":false,"pad":0}
+PASS [stays] 390 px wide: the menu is at the bottom -> {"rail":false,"all":5,"over":false,"pad":0}
+PASS [now] tablet: three tabs, Notes marked when there are some -> Directions | Cookware & tips | Notes, you have notes
+PASS [now] Cookware & tips: safe temperatures, the recipe's own tips and nutrition are one tap away
+PASS [now] Notes: my notes, rating, I made this, collections and tags
+PASS [now] the ingredients stay beside them
+PASS [now] My notes under the name opens the Notes tab
+PASS [now] turned sideways: still on Notes, photo and name over the ingredients
+PASS [now] a recipe with no cookware has no empty tab
+PASS [now] no notes: no mark
+PASS [now] turned four times mid-recipe: step 7 stays at the top -> 6 1205x753:6 753x1205:6 579x927:6 753x1205:6 1280x800:6
+PASS [now] and the checkmarks stay
+PASS [now] a sync or a check doesn't move the ingredients back to the top
+PASS [now] the last of 26 ingredients can be reached above the bar
+PASS [now] text too big for two columns: one column instead
+PASS [stays] phone, as written: no warnings to read
+PASS [stays] phone, 2×: the warning about times, pans and fill limits is in view
+PASS [stays] phone, 2×: the original amount is under the line -> 4 lb pork shoulder, cut into 2-inch chunks Original: 2 lb pork shoulder, cut into 2-inch chunks
+PASS [stays] phone, 2×: a line it can't change is marked, with why -> 1 tsp salt and 1/2 tsp pepper, for the broth As written It has more than one amount, so it isn't changed. Use 2× each Swap
+PASS [now] phone, 2×: the warning shows with both buttons closed
+PASS [now] phone: everything under Serves is at least 44 by 44 and not cut off -> 61x44 61x44 61x44 61x44 44x44 44x44
+PASS [now] phone: everything under Units is at least 44 by 44 and not cut off -> 83x44 60x44 60x44 60x44
+PASS [stays] phone: Show original goes back
+PASS [stays] phone, us: its note is in view
+PASS [stays] phone, metric: its note is in view
+PASS [stays] phone, metric: the original stays -> 905 g pork shoulder, cut into 2-inch chunks Original: 2 lb pork shoulder, cut into 2-inch chunks
+PASS [stays] phone, weight: its note is in view
+PASS [stays] phone, weight: says when there's no weight -> 1 cup Mexican Coke Weight unavailable · as written
+PASS [stays] phone: where it came from and its link are under the name
+PASS [stays] phone: "Gemini read this… check the amounts" is above the ingredients
+PASS [stays] phone: "the caption was cut off" is with the ingredients
+PASS [stays] phone: "These steps are from a similar recipe" is above the steps
+PASS [stays] phone: "Edited on two devices" is above the ingredients and the steps
+PASS [stays] phone: what you have and need, one tap away
+PASS [stays] tablet, as written: no warnings to read
+PASS [stays] tablet, 2×: the warning about times, pans and fill limits is in view
+PASS [stays] tablet, 2×: the original amount is under the line -> 4 lb pork shoulder, cut into 2-inch chunks Original: 2 lb pork shoulder, cut into 2-inch chunks
+PASS [stays] tablet, 2×: a line it can't change is marked, with why -> 1 tsp salt and 1/2 tsp pepper, for the broth As written It has more than one amount, so it isn't changed. Use 2× each Swap
+PASS [now] tablet, 2×: the warning shows with both buttons closed
+PASS [now] tablet: everything under Serves is at least 44 by 44 and not cut off -> 55x44 55x44 55x44 55x44 44x44 44x44
+FAIL [now] tablet: everything under Units is at least 44 by 44 and not cut off -> 75x44 55x44 55x44 55x44
+PASS [stays] tablet: Show original goes back
+PASS [stays] tablet, us: its note is in view
+PASS [stays] tablet, metric: its note is in view
+PASS [stays] tablet, metric: the original stays -> 905 g pork shoulder, cut into 2-inch chunks Original: 2 lb pork shoulder, cut into 2-inch chunks
+PASS [stays] tablet, weight: its note is in view
+PASS [stays] tablet, weight: says when there's no weight -> 1 cup Mexican Coke Weight unavailable · as written
+PASS [stays] tablet: where it came from and its link are under the name
+PASS [stays] tablet: "Gemini read this… check the amounts" is above the ingredients
+PASS [stays] tablet: "the caption was cut off" is with the ingredients
+PASS [stays] tablet: "These steps are from a similar recipe" is above the steps
+PASS [stays] tablet: "Edited on two devices" is above the ingredients and the steps
+PASS [stays] tablet: what you have and need, one tap away
+PASS [fix] the page gets shorter when Android's keyboard opens, instead of hiding under it
+PASS [stays] Artistry's page is as it was
+PASS [now] phone, typing in the form: Yum it is above the keyboard, and so is the box -> {"in":true,"box":true,"id":"f-ing"}
+PASS [now] phone, the note after cooking: all of it above Done -> {"top":302,"bottom":398,"done":423,"h":508,"id":"cmnote"}
+PASS [now] small phone, typing in the form: Yum it is above the keyboard, and so is the box -> {"in":true,"box":true,"id":"f-ing"}
+PASS [now] small phone, the note after cooking: all of it above Done -> {"top":143,"bottom":239,"done":265,"h":350,"id":"cmnote"}
+PASS [now] upright tablet, typing in the form: Yum it is above the keyboard, and so is the box -> {"in":true,"box":true,"id":"f-ing"}
+PASS [now] upright tablet, the note after cooking: all of it above Done -> {"top":496,"bottom":592,"done":720,"h":805,"id":"cmnote"}
+PASS [now] sideways tablet, typing in the form: Yum it is above the keyboard, and so is the box -> {"in":true,"box":true,"id":"f-ing"}
+PASS [now] sideways tablet, the note after cooking: all of it above Done -> {"top":157,"bottom":253,"done":278,"h":363,"id":"cmnote"}
+PASS [now] phone with 130% text, typing in the form: Yum it is above the keyboard, and so is the box -> {"in":true,"box":true,"id":"f-ing"}
+PASS [now] phone with 130% text, the note after cooking: all of it above Done -> {"top":102,"bottom":198,"done":215,"h":300,"id":"cmnote"}
+PASS [now] 1205x753, typing on a recipe: the columns don't change, the bar steps aside, the cursor stays -> side/side
+PASS [now] 1205x753: all back when the keyboard closes
+PASS [now] 753x1205, typing on a recipe: the columns don't change, the bar steps aside, the cursor stays -> up/up
+PASS [now] 753x1205: all back when the keyboard closes
+PASS [now] 390x844, typing on a recipe: the columns don't change, the bar steps aside, the cursor stays -> /
+PASS [now] 390x844: all back when the keyboard closes
+PASS [now] phone: the bottom menu is out of the way while typing on the list
+PASS [now] and back after
+PASS [fix] light: every heart stands out from what's behind it, 3 to 1 or more (67 hearts)
+PASS [stays] dark: every heart stands out from what's behind it, 3 to 1 or more (67 hearts)
+PASS [fix] what's saved is called Yums on all 17 screens, screen-reader words included
+PASS [fix] the tab, its heading, Home's title, the counts and the search box
+PASS [stays] the recipe itself is still a recipe
+PASS [stays] Edit recipe, Delete recipe
+PASS [stays] nothing underneath is renamed: the database, its version and its parts -> 1:collections,meta,photos,recipes
+PASS [fix] the phone's button bar and the opening screen are the dark app's color -> #0F0C0A, #0F0C0A
+PASS [stays] same app, same Share menu, same shortcuts
+PASS [fix] each tip shows once in a recipe -> pressure-cooker-burn
+PASS [fix] Before you start: cutting into chunks and quartering
+PASS [stays] and mincing, as before
+PASS [stays] 753x1205 dark: no screen is too wide
+PASS [stays] 753x1205 light: no screen is too wide
+PASS [stays] 720x1100 dark: no screen is too wide
+PASS [stays] 1205x753 light: no screen is too wide
+PASS [stays] no page errors 
+
+fix: 27 passed, 0 failed · stays: 65 passed, 0 failed · now: 48 passed, 1 failed
+1 failed
