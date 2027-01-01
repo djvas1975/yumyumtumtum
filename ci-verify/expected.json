@@ -1,6 +1,6 @@
 {
-  "candidate": "YumYum 3.1.0.2 (branch yumyum-3.1): second build for review, not a release candidate",
-  "commit": "aeb5ac2ef6b046bd2f4c9aa8bee99db92b75b1e1",
+  "candidate": "YumYum 3.1.0.3 (branch yumyum-3.1): third build for review, not a release candidate",
+  "commit": "685ddbb751ac7f53cac12439a0496efb31686923",
   "baseline": "3.0.0.10",
   "baselineCommit": "80e9b5b",
   "source": "Claude's own run, Dec 31, 2026: every tests/*.test.js on this commit; browser counts from local runs (null = only pass or fail is checked)",
@@ -79,6 +79,6 @@
     "library-hostile": 53,
     "library-cover": 19,
     "library-pages": 36,
-    "v31": 141
+    "v31": 145
   }
 }

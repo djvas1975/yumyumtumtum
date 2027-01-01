@@ -43,6 +43,7 @@ const SAVED = [
   env.listen(8781, BUILD === 'prev' ? 'rel' : 'new');
   const b = await chromium.launch();
   for (const [w, h] of [[360, 800], [390, 844], [412, 915], [753, 1205], [800, 1280], [1205, 753], [1280, 800]]) for (const dark of [false, true]) {
+    env.useStore(require('./lib/blobstore').makeStore()); // a fresh pretend cloud each time: the server takes at most 10 sync codes, and this pass makes 14
     const tag = w + 'x' + h + (dark ? '-dark' : ''), errs = [], cons = [];
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block', colorScheme: dark ? 'dark' : 'light' });
     await c.addInitScript(t => { try { localStorage.setItem('yyt-theme', t); } catch (e) {} }, dark ? 'dark' : 'light'); // 3.0 is dark unless this device picked light
