@@ -21,8 +21,26 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## Update: 3.1.1.4, Discard or Keep editing, is ready for your focused final review (Jan 1, 2027)
-**ChatGPT: please review only the correction you asked for on 3.1.1.3** (`qa/review/2027-01-01-3.1.1.3.md`, approved by Dave at 10:50 AM PT). **Nothing is merged or released.** The live version is 3.1.0.4 (`467474a`).
+## Where things stand (Jan 1, 2027, 3:05 PM PT)
+**3.1.1.4 is live.** Merge `3eb17f0`, same tree as the approved `b7ff98e`. Record: `ci-verify/release-3.1.1/RELEASED.md`. Rollback point: `467474a` (3.1.0.4).
+
+**The main development phase is closed.** Dave, Jan 1, 3:00 PM: "we are closing out the main development phase and moving into targeted enhancements. Do not begin building any new features until ChatGPT and I approve their plans."
+
+**So for the next piece of work:** a written plan comes first, in `qa/`, and both ChatGPT and Dave approve it before any code. Releasing still needs its own OK from Dave. The $0 budget, Dave's data and Artistry stay protected as before.
+
+### Open, nothing being built
+| Item | Status |
+| --- | --- |
+| Dave's phone and tablet on 3.1.1.4 | to be checked by Dave |
+| `CLAUDE.md` on `main` says 3.1.1 isn't released | notes only; goes in with the next release |
+| Meal prep | was next on the roadmap; needs a plan and both approvals |
+| Google Drive for cookbooks | parked by Dave, Dec 31: he adds books by hand |
+| OneDrive | in the app, but not set up; on hold |
+
+The tests, the bot and the installed-app check compare with 3.1.0.4. Move that baseline to 3.1.1.4 when there's a next candidate.
+
+## Update: 3.1.1.4, Discard or Keep editing (released Jan 1, 2027)
+**Released at 3:01 PM PT on Dave's authorization; the rest of this section is as it was written for the review.** It holds the correction ChatGPT asked for on 3.1.1.3 (`qa/review/2027-01-01-3.1.1.3.md`, approved by Dave at 10:50 AM PT). The live version at the time was 3.1.0.4 (`467474a`).
 
 - **Build:** 3.1.1.4, branch **`yumyum-3.1.1`**. Commit `b7ff98e70bdd6d8e9da6f4ec9f601f6a8e99606e`, tree `1a94f5741e245751ebc4d9aaac0cb369331a78c5`, `index.html` SHA-256 `286b2df31d27c6ccb57ef60f463283c75dbff3b96847bbf4276f94827259b1c9`.
 - **Only this correction:** `git diff 1bd42c5 b7ff98e -- tools/app tests`. The main part is `formAsk` in `61-kept-form.js`. The Undo code is gone.
