@@ -214,7 +214,7 @@ function renderFCols(){
 }
 function addTag(){ const el = $('#f-tag'); if (!el || !F) return; const v = el.value.replace(/[#,]/g, '').trim().toLowerCase(); if (v && F.tags.indexOf(v) < 0 && F.tags.length < 20) { F.tags.push(v); renderTags(); } el.value = ''; }
 function fAddCol(){ const el = $('#f-newcol'); const name = el.value.trim(); if (!name) { el.focus(); return; } const c = newCol(name); F.cols.add(c.id); el.value = ''; F.showNew = false; renderFCols(); }
-async function handlePhoto(file){
+async function handlePhoto(file, o){ // o.asis: already the right size and quality (a picture cut from a book)
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(file.name || '')) { toast("That file isn't a photo."); return; }
   const f = F; f.busy = true; renderPrev();
   try {
@@ -224,7 +224,7 @@ async function handlePhoto(file){
       if (f.closed) { deleteAsset(up.id); return; }
       f.uploaded.push(up.id); f.photoId = up.id; f.preview = up.url; f.photoKey = null; f.photoData = null; f.photoUrl = null;
     } else if (onPhone()) {
-      const blob = await compress(file, 1400, 0.82);
+      const blob = o && o.asis ? file : await compress(file, 1400, 0.82);
       const key = 'p-' + uid();
       await IDB.put('photos', blob, key);
       if (f.closed) { delPhotoKey(key); return; }
@@ -308,11 +308,13 @@ function saveEditor(){
     createdAt: base ? base.createdAt : now(),
     sample: false
   });
+  // 3.2: a photo taken off on purpose stays off (none is looked up for it); a new photo ends that
+  if (hasOwnPhoto(r)) delete r.noPic; else if (F.noPic) r.noPic = true;
   // details that came with the link (byline, nutrition, jump spot) stay with that link
   const sameLink = base && base.url && d && normUrl(base.url) === normUrl(d.url);
   if (!sameLink) ['description', 'author', 'siteName', 'anchor', 'caption', 'captionCut', 'recipeUrl', 'nutrition', 'prepTime', 'cookTime', 'yieldText', 'importedAt', 'impSig', 'speech', 'speechChecked', 'similar', 'video', 'mediaUrl', 'videoCk'].forEach(k => { delete r[k]; });
   // 3.0: a recipe made from a book keeps where it came from, and the times and yield the book gave
-  if (F.book) { r.book = F.book.ref; ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (F.book[k]) r[k] = F.book[k]; }); if (!r.source) r.source = String(F.book.ref.t || '').slice(0, 80); }
+  if (F.book) { bookPicNote(F.book.ref); r.book = F.book.ref; ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (F.book[k]) r[k] = F.book[k]; }); if (!r.source) r.source = String(F.book.ref.t || '').slice(0, 80); }
   else if (r.book && base) { ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (base[k]) r[k] = base[k]; }); if (!d) r.source = base.source; }
   // steps from a similar recipe that were changed by hand are the person's own now
   if (base && base.stepsFrom && JSON.stringify(base.steps || []) !== JSON.stringify(r.steps)) delete r.stepsFrom;
@@ -358,5 +360,5 @@ function saveEditor(){
   if (!base) { go({name:'recipe', id:r.id}); toast('Saved to your Yums'); }
   else toast('Changes saved');
 }
-function editorCleanup(){ if (!F) return; vfCancel(); F.closed = true; if (!F.saved) { F.uploaded.forEach(deleteAsset); F.uploadedLocal.forEach(delPhotoKey); } F = null; draftClear(); }
+function editorCleanup(){ if (!F) return; vfCancel(); F.closed = true; if (F.book) picsDrop(F.book.pics); if (!F.saved) { F.uploaded.forEach(deleteAsset); F.uploadedLocal.forEach(delPhotoKey); } F = null; draftClear(); }
 

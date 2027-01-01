@@ -455,9 +455,11 @@ function photoSrc(r){
   if (r.platform === 'youtube') { const d = detect(r.url); if (d && d.ytId) return 'https://i.ytimg.com/vi/' + d.ytId + '/hqdefault.jpg'; }
   return null;
 }
-function imgHTML(r){ const s = photoSrc(r); return s ? '<img data-ph src="' + esc(s) + '" alt="" loading="lazy" decoding="async">' : ''; }
+// 3.2: with no photo of its own, a picture from the food collection (69b), and after that the drawing. big: the recipe page
+function imgHTML(r, big){ const s = photoSrc(r), f = s ? (r.photoKey || r.photoRef ? '' : stockUrl(stockKey(r), big)) : stockSrc(r, big); return s || f ? '<img data-ph' + (s ? (f ? ' data-fb="' + esc(f) + '"' : '') : ' data-stock') + ' src="' + esc(s || f) + '" alt="" loading="lazy" decoding="async">' + (big && !s ? STOCKB : '') : ''; }
+const STOCKB = '<span class="stockb">Stock photo</span>';
 function media(r, cls){
-  return '<div class="media' + (cls ? ' ' + cls : '') + '">' + artHTML(artFor(r)) + imgHTML(r)
+  return '<div class="media' + (cls ? ' ' + cls : '') + '">' + artHTML(artFor(r)) + imgHTML(r, cls === 'hero-media')
     + (isVideo(r) ? '<span class="vbadge">' + icon('play') + esc(plat(r).name) + '</span>' : '')
     + (r.sample ? '<span class="ex">Example</span>' : '') + '</div>';
 }

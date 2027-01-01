@@ -102,7 +102,8 @@ async function cropDish(piece, box){
 async function addDishPhoto(job, r){
   const piece = r && r.photo && job && job.sent && job.sent[r.photo.pic - 1];
   if (!piece || formHasPhoto()) return false;
-  const f = job.f, file = await cropDish(piece, r.photo.box);
+  const f = job.f; if (F.book) { let x = null; try { x = await bookDish(job, r); } catch (e) {} if (F !== f || formHasPhoto()) return false; if (x && F.book.pics) { F.book.pics.list = [x]; try { x.u = URL.createObjectURL(await jpegOf(await bookOpen(F.book).crop(x.p, x.box, 360, x.d), 0.8)); await bookPicUse(0); } catch (e) {} if (F === f && F.photoKey) return true; if (F === f) { F.book.pics.list = []; bookPicsNow(); } } }
+  const file = await cropDish(piece, r.photo.box);
   if (!file || F !== f || formHasPhoto()) return false;
   await handlePhoto(file);
   return !!(F === f && (F.photoKey || F.photoId || F.photoData));

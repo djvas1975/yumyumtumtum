@@ -1390,6 +1390,10 @@ html[data-preview]{--pv:22px}
 .cmp-b .miss{background:var(--saffron-soft,rgba(255,190,60,.2));box-shadow:inset 3px 0 0 var(--saffron);padding:4px 10px;border-radius:6px}
 .cmp-pg{position:relative;overflow:hidden;background:#fff;margin:6px 0 10px}.cmp-pg iframe{border:0}
 @media (min-width:700px),(orientation:landscape){.cmp-b{grid-template:1fr/1fr 1fr}.cmp-b>section+section{border-top:0;border-left:2px solid var(--edge)}}
+.bkpics{border:1px solid var(--edge);border-radius:14px;padding:4px 14px 12px;margin:0 0 18px;background:var(--surface)}.bkpl{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.bkpi{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;padding:0;background:var(--sunk);border:2px solid var(--edge)}.bkpi img{width:100%;height:100%;object-fit:cover;display:block}.bkpi.on{border-color:var(--chili);box-shadow:0 0 0 2px var(--chili)}.bkpi .ic{position:absolute;right:5px;bottom:5px;width:24px;height:24px;padding:3px;border-radius:50%;background:var(--fill);color:#fff;box-sizing:border-box}
+.bkpb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.crop-b{flex:1;min-height:0;overflow:auto;padding:10px 16px}.crop-f{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.stockb{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:999px;background:rgba(15,12,10,.72);color:#fff;font:700 12px/1.4 var(--body)}
 .bkfrom ul{list-style:disc;padding-left:20px;display:grid;gap:5px;font-size:15px}
 .bkfrom summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--chili);font-weight:700}
 .bkfrom pre{white-space:pre-wrap;font:14px/1.5 var(--body);max-height:260px;overflow:auto;background:var(--sunk);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
@@ -1920,9 +1924,11 @@ function photoSrc(r){
   if (r.platform === 'youtube') { const d = detect(r.url); if (d && d.ytId) return 'https://i.ytimg.com/vi/' + d.ytId + '/hqdefault.jpg'; }
   return null;
 }
-function imgHTML(r){ const s = photoSrc(r); return s ? '<img data-ph src="' + esc(s) + '" alt="" loading="lazy" decoding="async">' : ''; }
+// 3.2: with no photo of its own, a picture from the food collection (69b), and after that the drawing. big: the recipe page
+function imgHTML(r, big){ const s = photoSrc(r), f = s ? (r.photoKey || r.photoRef ? '' : stockUrl(stockKey(r), big)) : stockSrc(r, big); return s || f ? '<img data-ph' + (s ? (f ? ' data-fb="' + esc(f) + '"' : '') : ' data-stock') + ' src="' + esc(s || f) + '" alt="" loading="lazy" decoding="async">' + (big && !s ? STOCKB : '') : ''; }
+const STOCKB = '<span class="stockb">Stock photo</span>';
 function media(r, cls){
-  return '<div class="media' + (cls ? ' ' + cls : '') + '">' + artHTML(artFor(r)) + imgHTML(r)
+  return '<div class="media' + (cls ? ' ' + cls : '') + '">' + artHTML(artFor(r)) + imgHTML(r, cls === 'hero-media')
     + (isVideo(r) ? '<span class="vbadge">' + icon('play') + esc(plat(r).name) + '</span>' : '')
     + (r.sample ? '<span class="ex">Example</span>' : '') + '</div>';
 }
@@ -2168,6 +2174,7 @@ V.recipe = (rt) => {
   }
   // website recipes saved before the reader looked for videos in the article: check once, quietly
   if (!wantsMore && !reading && needsVideoCheck(r)) setTimeout(() => videoCheck(r.id), 0);
+  if (r.book && noPhoto(r) && !picTried()[r.id]) setTimeout(() => bookPicLate(r.id), 1500);
   if (r.caption && (nIng || nSteps)) h += '<details class="block capbox"><summary>Full caption<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.caption) + '</p></details>';
   if (r.speech && nSteps) h += '<details class="block capbox"><summary>What they said in the video<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.speech) + '</p></details>';
   if (r.recipeUrl && r.platform !== 'web') h += '<div class="block"><a class="addrow" href="' + esc(r.recipeUrl.replace(/#.*$/, '') + (r.anchor ? '#' + encodeURIComponent(r.anchor) : '')) + '" target="_blank" rel="noopener noreferrer">' + icon('ext') + 'Full recipe on ' + esc(hostOf(r.recipeUrl)) + '</a></div>';
@@ -10173,6 +10180,247 @@ const YBook = (function () {
 })();
 /* ---- end books ---- */
 
+/* ---- pictures: which picture goes with which recipe, and the food collection ---- */
+const YPic = (function () {
+  const clean = t => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const sq = t => clean(t).replace(/[^\p{L}\p{N}]+/gu, '');
+
+  /* ---------- pictures on a PDF page ---------- */
+  const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  const rect = (t, x0, y0, x1, y1) => { const P = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(p => [t[0] * p[0] + t[2] * p[1] + t[4], t[1] * p[0] + t[3] * p[1] + t[5]]), X = P.map(p => p[0]), Y = P.map(p => p[1]); return [Math.min.apply(null, X), Math.min.apply(null, Y), Math.max.apply(null, X), Math.max.apply(null, Y)]; };
+  const cut = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+  // every picture drawn on the page, as what's really seen of it (a picture can be cut off by its frame or the page's edge).
+  // fn, args, O: pdf.js's list of drawing steps and their names; view: page units to points from the top left corner
+  function boxes(fn, args, O, view, W, H) {
+    let m = [1, 0, 0, 1, 0, 0], clip = [0, 0, W, H], pend = false; const st = [], out = [];
+    const save = () => st.push([m, clip]), back = () => { const s = st.pop(); if (s) { m = s[0]; clip = s[1]; } };
+    for (let i = 0; i < fn.length; i++) {
+      const f = fn[i], a = args[i] || [];
+      if (f === O.save) save(); else if (f === O.restore) back();
+      else if (f === O.transform) m = mul(m, a);
+      else if (f === O.paintFormXObjectBegin) { save(); if (a[0]) m = mul(m, a[0]); if (a[1]) clip = cut(clip, rect(mul(view, m), a[1][0], a[1][1], a[1][2], a[1][3])); }
+      else if (f === O.paintFormXObjectEnd) back();
+      else if (f === O.clip || f === O.eoClip) pend = true;
+      else if (f === O.constructPath) { const b = a[2]; if (pend && b && b.length >= 4 && isFinite(b[0])) clip = cut(clip, rect(mul(view, m), b[0], b[1], b[2], b[3])); pend = false; }
+      else if (f === O.paintImageXObject || f === O.paintInlineImageXObject) {
+        const t = mul(view, m), r = cut(rect(t, 0, 0, 1, 1), clip), iw = f === O.paintImageXObject ? +a[1] : +(a[0] && a[0].width), w = r[2] - r[0], h = r[3] - r[1];
+        if (w > 1 && h > 1) out.push({ x: r[0], y: r[1], w: w, h: h, d: iw > 0 ? iw / Math.max(1, Math.hypot(t[0], t[1])) : 0 });
+      }
+    }
+    return sift(join(out), W, H);
+  }
+  // some programs cut one photo into thin strips: strips that touch are one picture again. Two whole photos that touch stay two
+  function join(l) {
+    l = l.slice(); const thin = b => Math.min(b.w, b.h) < Math.max(b.w, b.h) * 0.3, near = (a, b, e) => Math.abs(a - b) <= e;
+    for (let go = true; go;) { go = false;
+      for (let i = 0; i < l.length && !go; i++) for (let j = 0; j < l.length; j++) { if (i === j) continue; const a = l[i], b = l[j]; if (!thin(a) && !thin(b)) continue;
+        const up = near(a.x, b.x, 2) && near(a.w, b.w, 3) && near(a.y + a.h, b.y, 2), side = near(a.y, b.y, 2) && near(a.h, b.h, 3) && near(a.x + a.w, b.x, 2); if (!up && !side) continue;
+        l[i] = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x), h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y), d: Math.max(a.d, b.d) }; l.splice(j, 1); go = true; break; } }
+    return l;
+  }
+  const share = (a, b) => { const c = cut([a.x, a.y, a.x + a.w, a.y + a.h], [b.x, b.y, b.x + b.w, b.y + b.h]); return c[2] > c[0] && c[3] > c[1] ? (c[2] - c[0]) * (c[3] - c[1]) : 0; };
+  // what could be a photo of a dish: not a logo, a rule or an ornament, and the same place only once. full: it covers the whole page
+  function sift(l, W, H) {
+    const out = [];
+    l.map(b => Object.assign(b, { a: b.w * b.h / (W * H) })).filter(b => b.a >= 0.025 && Math.min(b.w, b.h) >= W * 0.085 && Math.max(b.w, b.h) <= Math.min(b.w, b.h) * 4).sort((a, b) => b.a - a.a)
+      .forEach(b => { const s = out.find(o => share(o, b) > 0.9 * Math.max(o.w * o.h, b.w * b.h)); if (s) { s.d = Math.max(s.d, b.d); return; } b.full = b.a > 0.85; out.push(b); });
+    return out;
+  }
+
+  /* ---------- photos on a scanned page ---------- */
+  // px: the page drawn small (RGBA, about 420 wide). text: boxes of words if they're known, in the same pixels. Returns boxes in those pixels.
+  // A photo is a block where the paper doesn't show through. Print on paper always lets it through.
+  function areas(px, w, h, text) {
+    const C = 6, gw = Math.floor(w / C), gh = Math.floor(h / C), hist = new Map(); let n = 0;
+    for (let i = 0; i < px.length; i += 16) { const r = px[i], g = px[i + 1], b = px[i + 2]; n++; if (r + g + b < 420) continue; const k = (r >> 4) << 8 | (g >> 4) << 4 | b >> 4, e = hist.get(k); if (e) { e[0]++; e[1] += r; e[2] += g; e[3] += b; } else hist.set(k, [1, r, g, b]); }
+    let top = null; hist.forEach(e => { if (!top || e[0] > top[0]) top = e; }); if (!top || top[0] < n * 0.08) return [];
+    const P = [top[1] / top[0], top[2] / top[0], top[3] / top[0]], ink = i => Math.max(Math.abs(px[i] - P[0]), Math.abs(px[i + 1] - P[1]), Math.abs(px[i + 2] - P[2])) > 30 ? 1 : 0;
+    let G = new Uint8Array(gw * gh);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let c = 0; for (let j = 0; j < C; j++) for (let k = 0; k < C; k++) c += ink(((y * C + j) * w + x * C + k) * 4); G[y * gw + x] = c > C * C * 0.62 ? 1 : 0; }
+    (text || []).forEach(t => { for (let y = Math.max(0, Math.floor(t.y / C)); y <= Math.min(gh - 1, Math.floor((t.y + t.h) / C)); y++) for (let x = Math.max(0, Math.floor(t.x / C)); x <= Math.min(gw - 1, Math.floor((t.x + t.w) / C)); x++) G[y * gw + x] = 0; });
+    const grow = (g, v) => { const o = new Uint8Array(g.length); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let hit = v ? 0 : 1; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const yy = y + j, xx = x + k, q = yy < 0 || xx < 0 || yy >= gh || xx >= gw ? (v ? 0 : 1) : g[yy * gw + xx]; if (v ? q : !q) hit = v ? 1 : 0; } o[y * gw + x] = hit; } return o; };
+    G = grow(grow(grow(grow(G, 1), 0), 0), 1); // small gaps closed, then thin things (rules, big letters) taken out
+    const seen = new Uint8Array(G.length), out = [];
+    for (let s = 0; s < G.length; s++) { if (!G[s] || seen[s]) continue; const q = [s]; seen[s] = 1; let x0 = gw, y0 = gh, x1 = 0, y1 = 0, c = 0;
+      while (q.length) { const p = q.pop(), x = p % gw, y = (p - x) / gw; c++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(z => { if (z[0] < 0 || z[1] < 0 || z[0] >= gw || z[1] >= gh) return; const k = z[1] * gw + z[0]; if (G[k] && !seen[k]) { seen[k] = 1; q.push(k); } }); }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (c < bw * bh * 0.55) continue;
+      // the edge to the pixel: each side moves until the paper shows along most of it
+      const R = [x0 * C, y0 * C, Math.min(w, (x1 + 1) * C), Math.min(h, (y1 + 1) * C)], col = x => { let k = 0; for (let y = R[1]; y < R[3]; y += 2) k += ink((y * w + x) * 4); return k > (R[3] - R[1]) / 2 * 0.5; }, row = y => { let k = 0; for (let x = R[0]; x < R[2]; x += 2) k += ink((y * w + x) * 4); return k > (R[2] - R[0]) / 2 * 0.5; };
+      for (let k = 0; k < C && R[0] > 0 && col(R[0] - 1); k++) R[0]--; for (let k = 0; k < C && !col(R[0]); k++) R[0]++; for (let k = 0; k < C && R[2] < w && col(R[2]); k++) R[2]++; for (let k = 0; k < C && !col(R[2] - 1); k++) R[2]--;
+      for (let k = 0; k < C && R[1] > 0 && row(R[1] - 1); k++) R[1]--; for (let k = 0; k < C && !row(R[1]); k++) R[1]++; for (let k = 0; k < C && R[3] < h && row(R[3]); k++) R[3]++; for (let k = 0; k < C && !row(R[3] - 1); k++) R[3]--;
+      const b = { x: R[0], y: R[1], w: R[2] - R[0], h: R[3] - R[1], d: 0 }, words = (text || []).filter(t => share(t, b) > t.w * t.h * 0.6).length; if (words > 3 || flat(px, w, b)) continue; // a tinted box of text, or plain color
+      out.push(b); }
+    return sift(out, w, h).filter(b => !b.full);
+  }
+  // a photo that fills the page, not a page of print: no one light shade (the paper) takes up much of it
+  function fullPhoto(px, w, h) { const hist = new Map(); let n = 0, most = 0; for (let i = 0; i < px.length; i += 16) { n++; if (px[i] + px[i + 1] + px[i + 2] < 420) continue; const k = (px[i] >> 5) << 6 | (px[i + 1] >> 5) << 3 | px[i + 2] >> 5, c = (hist.get(k) || 0) + 1; hist.set(k, c); if (c > most) most = c; } return most < n * 0.3 && !flat(px, w); }
+  // plain color or a soft pattern, not a photo: one shade fills most of it, or it hardly changes
+  function flat(px, w, b) {
+    b = b || { x: 0, y: 0, w: w, h: px.length / 4 / w }; const hist = new Map(); let n = 0, s = 0, ss = 0;
+    for (let y = Math.floor(b.y); y < b.y + b.h - 1; y += 2) for (let x = Math.floor(b.x); x < b.x + b.w - 1; x += 2) { const i = (y * w + x) * 4, l = (px[i] * 3 + px[i + 1] * 6 + px[i + 2]) / 10, k = (px[i] >> 4) << 8 | (px[i + 1] >> 4) << 4 | px[i + 2] >> 4; n++; s += l; ss += l * l; hist.set(k, (hist.get(k) || 0) + 1); }
+    if (!n) return true; let most = 0; hist.forEach(v => { if (v > most) most = v; }); return Math.sqrt(Math.max(0, ss / n - s / n * (s / n))) < 9 || most > n * 0.72;
+  }
+
+  /* ---------- whose words are whose ---------- */
+  // words on a page put into lines: [{t, x, y, w, h}], y from the top of the letters
+  function lines(items) {
+    const L = []; items.filter(i => i.s && i.s.trim() && !i.r).slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach(i => {
+      const l = L.slice(-14).reverse().find(l => Math.abs(l.b - i.y) < Math.max(i.h, l.h) * 0.4 && i.x >= l.x + l.w - 3 && i.x - (l.x + l.w) < Math.max(i.h, l.h) * 0.9);
+      if (l) { l.t += (i.x - (l.x + l.w) > i.h * 0.12 ? ' ' : '') + i.s; l.w = Math.max(l.w, i.x + i.w - l.x); l.h = Math.max(l.h, i.h); } else L.push({ t: i.s, x: i.x, b: i.y, w: i.w, h: i.h }); });
+    return L.map(l => ({ t: l.t.replace(/\s+/g, ' ').trim(), x: l.x, y: l.b - l.h, w: l.w, h: l.h * 1.2 }));
+  }
+  const inkOf = r => ({ title: sq(r.title), text: [(r.ingredients || []), (r.steps || []), (r.notes || []).concat((r.left || []).map(x => x.t || x))].map(l => l.map(x => sq(String(x).replace(/^## /, ''))).join('')).join('|') });
+  // for each line: the one recipe it belongs to (-1: none, or more than one has it), and whether it's that recipe's name
+  function owners(texts, recipes) {
+    const R = recipes.map(inkOf);
+    return texts.map(t => { const q = sq(t), q2 = q.replace(/^\d{1,2}(?=\p{L})/u, ''); if (q.length < 4) return { r: -1 };
+      const named = R.map((r, i) => r.title && (r.title === q || (q.length >= 5 && r.title.indexOf(q) >= 0 && q.length > r.title.length * 0.3) || (r.title.length >= 6 && q.indexOf(r.title) === 0 && q.length < r.title.length * 1.6)) ? i : -1).filter(i => i >= 0);
+      if (named.length === 1) return { r: named[0], title: true };
+      const hit = R.map((r, i) => r.text.indexOf(q) >= 0 || (q2.length >= 5 && r.text.indexOf(q2) >= 0) ? i : -1).filter(i => i >= 0); return { r: hit.length === 1 ? hit[0] : -1 }; });
+  }
+  const FILL = /^(?:the|and|with|for|from|recipe|recipes|best|easy|homemade|classic|style|your|our|quick|simple|perfect|page|opposite|photo|photograph|picture)$/;
+  // words printed near a picture (or kept with it) that name the dish
+  function names(text, title) { const have = new Set(clean(text).split(/[^\p{L}\p{N}]+/u)), w = clean(title).split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 2 && !FILL.test(x)); return w.length > 0 && w.every(x => have.has(x)); }
+
+  /* ---------- pictures to recipes on one page ---------- */
+  const gap = (p, l) => { const dx = Math.max(0, l.x - (p.x + p.w), p.x - (l.x + l.w)), dy = Math.max(0, l.y - (p.y + p.h), p.y - (l.y + l.h)); return !dx ? dy : !dy ? dx * 1.25 : (dx + dy) * 1.5 + 24; };
+  // pics: boxes in points; text: lines() of the page; recipes: everything Convert found there. For each recipe: {pick (index or -1), sure}
+  function match(pics, text, recipes, W, H) {
+    const own = owners(text.map(l => l.t), recipes), n = recipes.length, res = recipes.map(() => ({ pick: -1, sure: false }));
+    const mine = recipes.map((r, i) => text.filter((l, k) => own[k].r === i).map(l => l)), name = recipes.map((r, i) => text.filter((l, k) => own[k].r === i && own[k].title)), other = text.filter((l, k) => own[k].r < 0 && l.t.length > 12);
+    // a picture with a lot of words on it is a background, and one that fills the page isn't the picture of one recipe here
+    const P = pics.map((p, i) => Object.assign({ i: i }, p)).filter(p => !p.full && text.filter(l => share(l, p) > l.w * l.h * 0.6).length <= 4).sort((a, b) => b.a - a.a).slice(0, 9).sort((a, b) => a.y - b.y || a.x - b.x);
+    if (!P.length || !n) return res;
+    const all = mine.map(l => l.length ? { x0: Math.min.apply(null, l.map(z => z.x)), y0: Math.min.apply(null, l.map(z => z.y)), x1: Math.max.apply(null, l.map(z => z.x + z.w)), y1: Math.max.apply(null, l.map(z => z.y + z.h)) } : null), big = Math.max.apply(null, P.map(p => p.a));
+    const cost = P.map(p => mine.map((l, r) => { if (!l.length) return Infinity; let d = Math.min(Math.min.apply(null, l.map(z => gap(p, z))), name[r].length ? Math.min.apply(null, name[r].map(z => gap(p, z))) * 0.8 : Infinity); const b = all[r], cx = p.x + p.w / 2, cy = p.y + p.h / 2; if (cx > b.x0 && cx < b.x1 && cy > b.y0 && cy < b.y1) d *= 0.4; return d + (1 - p.a / big) * H * (n === 1 ? 0.12 : 0.03); }));
+    // a caption under or beside it that names one of the dishes settles it
+    P.forEach((p, k) => { const cap = text.filter((l, j) => own[j].r < 0 && gap(p, l) < H * 0.05).map(l => l.t).join(' '), hit = cap ? recipes.map((r, i) => names(cap, r.title) ? i : -1).filter(i => i >= 0) : []; if (hit.length === 1) { cost[k] = cost[k].map((c, r) => r === hit[0] ? 0 : c + H * 0.3); p.cap = hit[0]; } });
+    const U = H * 0.3, K = recipes.map((r, i) => i).filter(i => mine[i].length || P.some(p => p.cap === i)).slice(0, 9);
+    if (!K.length) { if (n === 1) res[0] = { pick: P.slice().sort((a, b) => b.a - a.a)[0].i, sure: false }; return res; }
+    const solve = (fp, fr) => { let best = { c: Infinity, o: null }; const go = (k, used, c, o) => { if (c >= best.c) return; if (k === P.length) { const t = c + U * (K.length - o.filter(x => x >= 0).length); if (t < best.c) best = { c: t, o: o.slice() }; return; } for (const r of k === fp ? [fr] : K) { if (used >> r & 1 || !(cost[k][r] < Infinity) || (k !== fp && cost[k][r] > U)) continue; o.push(r); go(k + 1, used | 1 << r, c + cost[k][r], o); o.pop(); } if (k !== fp) { o.push(-1); go(k + 1, used, c, o); o.pop(); } }; go(0, 0, 0, []); return best; };
+    const B = solve(-1, -1); if (!B.o) return res;
+    B.o.forEach((r, k) => { if (r < 0) return; const p = P[k], alt = Math.min.apply(null, [Infinity].concat(K.filter(x => x !== r).map(x => solve(k, x).c)));
+      // words that aren't any recipe's and sit closer than the recipe does: maybe another recipe, or an article
+      const near = gap2(p, mine[r]), strange = other.filter(l => gap(p, l) < near - 2).length;
+      res[r] = { pick: p.i, sure: p.cap === r || (alt - B.c > H * 0.03 && cost[k][r] < H * 0.2 && strange < 4) }; });
+    // recipes left without one still get the closest picture offered
+    const taken = res.filter(x => x.sure).map(x => x.pick);
+    K.forEach(r => { if (res[r].pick < 0) { const k = P.map((p, i) => i).filter(i => taken.indexOf(P[i].i) < 0).sort((a, b) => cost[a][r] - cost[b][r])[0]; if (k != null && cost[k][r] < U) res[r].pick = P[k].i; } });
+    return res;
+  }
+  const gap2 = (p, l) => l.length ? Math.min.apply(null, l.map(z => gap(p, z))) : Infinity;
+
+  /* ---------- a photo on a page of its own, across from the recipe ---------- */
+  // before, after: {photo, names} for the pages next to the recipe; num: the page number printed on the recipe's first page (0: none).
+  // In a printed book even numbers are on the left and odd ones on the right, so the page across is known
+  function facing(o) {
+    const b = o.before || {}, a = o.after || {}; if (b.photo && b.names && !(a.photo && a.names)) return { side: 'before', sure: true }; if (a.photo && a.names && !(b.photo && b.names)) return { side: 'after', sure: true };
+    const across = o.num ? (o.num % 2 ? 'before' : 'after') : ''; if (across && (o[across] || {}).photo && !(across === 'after' && o.long)) return { side: across, sure: !o.several };
+    if (a.photo !== b.photo && (a.photo || b.photo)) return { side: a.photo ? 'after' : 'before', sure: false }; return a.photo ? { side: 'before', sure: false } : null;
+  }
+  // the number printed at the top or bottom of a page, when the pages around it count the same way. get(i): items and size of page i
+  const edgeNum = (items, H) => { const l = (items || []).filter(i => /^\s*\d{1,4}\s*$/.test(i.s) && (i.y < H * 0.1 || i.y > H * 0.9)).map(i => +i.s); return l.length === 1 ? l[0] : 0; };
+  const printed = (me, around) => me && around.some(x => x.n && x.n - me === x.d) ? me : 0;
+
+  /* ---------- pictures to recipes in an e-book: by reading order ---------- */
+  // tokens: [{s: words} or {pic: index, alt, area}], each with path: the boxes of the page it sits in. For each recipe {pick, sure}
+  function inOrder(tokens, recipes) {
+    const own = owners(tokens.map(t => t.s || ''), recipes), res = recipes.map(() => ({ pick: -1, sure: false })), pos = recipes.map(() => null);
+    own.forEach((o, i) => { if (o.r < 0) return; const p = pos[o.r]; if (!p) pos[o.r] = { a: i, b: i }; else if (i - p.b < 60) p.b = i; });
+    const len = [0]; tokens.forEach((t, i) => { len[i + 1] = len[i] + (t.s ? t.s.length : 0); });
+    const depth = (x, y) => { const a = tokens[x].path || [], b = tokens[y].path || []; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+    const P = tokens.map((t, i) => t.pic != null ? { i: i, pic: t.pic, alt: t.alt || '', area: t.area || 0 } : null).filter(Boolean), K = pos.map((p, r) => p ? Object.assign({ r: r }, p) : null).filter(Boolean).sort((a, b) => a.a - b.a); if (!P.length || !K.length) return res;
+    const big = Math.max.apply(null, P.map(p => p.area).concat(1)), named = P.map(p => { const h = p.alt ? K.map((k, j) => names(p.alt, recipes[k.r].title) ? j : -1).filter(j => j >= 0) : []; return h.length === 1 ? h[0] : -1; });
+    const C = P.map((p, x) => K.map((k, j) => { if (named[x] === j) return 0; let c = p.i > k.a && p.i < k.b ? 0 : p.i < k.a ? (len[k.a] - len[p.i]) / 24 + 0.5 : (len[p.i] - len[k.b + 1]) / 24 + 0.5;
+      if (!(p.i > k.a && p.i < k.b)) { const o = K[p.i < k.a ? j - 1 : j + 1]; if (o) { const me = depth(p.i, p.i < k.a ? k.a : k.b), you = depth(p.i, p.i < k.a ? o.b : o.a); if (me < you) c += 8; } } // the other recipe shares its box on the page
+      if (named[x] >= 0) c += 20; return c + (p.area ? (1 - p.area / big) * 1.5 : 0); }));
+    const U = 20, n = P.length, m = K.length, F = [], B = [];
+    for (let x = 0; x <= n; x++) { F.push([]); for (let j = 0; j <= m; j++) F[x][j] = !x || !j ? j * U : Math.min(F[x - 1][j], F[x][j - 1] + U, F[x - 1][j - 1] + C[x - 1][j - 1]); }
+    for (let x = n; x >= 0; x--) { B[x] = []; for (let j = m; j >= 0; j--) B[x][j] = x === n || j === m ? (m - j) * U : Math.min(B[x + 1][j], B[x][j + 1] + U, B[x + 1][j + 1] + C[x][j]); }
+    const T = F[n][m], via = (x, j) => F[x][j] + C[x][j] + B[x + 1][j + 1];
+    K.forEach((k, j) => { const l = P.map((p, x) => x).filter(x => C[x][j] < U && via(x, j) <= T + 1e-6).sort((a, b) => C[a][j] - C[b][j])[0]; if (l == null) { const c = P.map((p, x) => x).sort((a, b) => C[a][j] - C[b][j])[0]; if (C[c][j] < U) res[k.r].pick = P[c].pic; return; }
+      const alt = Math.min.apply(null, [Infinity].concat(K.map((q, z) => z === j ? Infinity : via(l, z)))); res[k.r] = { pick: P[l].pic, sure: named[l] === j || (alt - T > 2.5 && C[l][j] < 12) }; });
+    return res;
+  }
+
+  /* ---------- the food collection: which picture fits a Yum with none ---------- */
+  // [name, what it shows, the closest one when this one isn't there, what it looks for in a Yum's name]
+  const FOOD = [
+    ['tacos', 'meat tacos', 'dinner', /tacos?|taquitos?|flautas?|fajitas?|tostadas?|gorditas?|sopes|taquizas?/],
+    ['enchiladas', 'red enchiladas', 'casserole', /enchiladas?|enfrijoladas|enmoladas|chile rellenos?|chiles? rellenos?|tamales?/],
+    ['soup', 'chicken and vegetable soup', 'stew', /soups?|sopas?|caldos?|bisque|chowder|minestrone|albondigas|consomme|broth|borscht/],
+    ['chili', 'thick chili with beans', 'stew', /chili(?! (?:powder|flakes|oil|lime|crisp|sauce|garlic|verde))|chilli|chili verde|chile (?:verde|colorado)|con carne/],
+    ['pasta-red', 'spaghetti with red sauce', 'pasta-creamy', /spaghetti|pasta|penne|rigatoni|ziti|ravioli|bolognese|marinara|goulash|linguine|manicotti|stuffed shells|lasagna|lasagne|gnocchi|tortellini|orzo/],
+    ['pasta-creamy', 'fettuccine in a creamy sauce', 'pasta-red', /alfredo|fettuccine|carbonara|stroganoff|cacio e pepe|(?:creamy|garlic|parmesan|chicken|cajun|boursin|shrimp|scampi|lemon|salmon|tuscan) (?:\w+ )?(?:pasta|penne|linguine|gnocchi|tortellini|orzo)|tetrazzini/],
+    ['casserole', 'a golden baked casserole', 'dinner', /casseroles?|pot pies?|shepherd'?s pie|cottage pie|tamale pie|gratin|stuffed peppers|bake/],
+    ['chicken', 'golden baked chicken', 'chicken-skillet', /chicken|pollo|turkey|pavo|cornish hens?|drumsticks|thighs/],
+    ['beef', 'sliced steak', 'dinner', /steaks?|beef|brisket|pot roast|roast|meatloaf|carne asada|barbacoa|birria|short ribs|bistec|milanesa/],
+    ['pork', 'tender pulled pork', 'dinner', /pork|carnitas|puerco|ham|al pastor|pibil|tenderloin|sausages?|chorizo|bratwurst/],
+    ['fish', 'a cooked salmon fillet', 'dinner', /salmon|fish|cod|tilapia|tuna|halibut|trout|mahi mahi|catfish|pescado|crab cakes?|fish cakes?|salmon cakes?|lobster|crab/],
+    ['burger', 'a cheeseburger', 'sandwich', /burgers?|cheeseburgers?|hamburgers?|sloppy joes?|patty melts?|smash ?burgers?/],
+    ['salad', 'a green salad', 'vegetables', /salads?|ensaladas?/],
+    ['cake', 'a frosted cake', 'cookies', /cakes?|cupcakes?|cheesecakes?|tres leches|pastel|trifle|tiramisu|shortcake|bundt|roll cake/],
+    ['cookies', 'a pile of cookies', 'brownies', /cookies?|snickerdoodles?|biscotti|shortbread|macarons?|macaroons?|galletas?|biscochos/],
+    ['dinner', 'a home-cooked dinner plate', '', null],
+    ['stew', 'beef stew', 'soup', /stews?|guisado|guiso|gumbo|jambalaya|ragout|goulash soup|etouffee|dumplings/],
+    ['fried-chicken', 'crispy fried chicken', 'chicken', /fried chicken|chicken (?:tenders|strips|nuggets|fingers)|crispy chicken|chicken fried (?:steak|chicken)|popcorn chicken|karaage|katsu/],
+    ['chicken-skillet', 'chicken in a pan with sauce', 'chicken', /skillet chicken|chicken (?:skillet|marsala|piccata|cacciatore|adobo|scampi)|smothered chicken|marry me chicken|creamy (?:\w+ ){0,2}chicken|tuscan chicken|butter chicken/],
+    ['shrimp', 'shrimp with garlic and herbs', 'fish', /shrimps?|prawns?|camarones|camaron|scampi|scallops?/],
+    ['pizza', 'a whole pizza', '', /pizzas?|calzones?|stromboli|flatbread pizza/],
+    ['sandwich', 'a stacked sandwich', 'burger', /sandwich(?:es)?|grilled cheese|paninis?|subs?|tortas?|blt|sliders?|philly cheesesteaks?|cheesesteaks?|hot dogs?|melts?|wraps?|gyros?/],
+    ['stir-fry', 'meat and vegetable stir fry', 'rice', /stir[- ]?fry|stir[- ]?fried|beef and broccoli|chicken and broccoli|kung pao|bulgogi|teriyaki|sweet and sour|general tso'?s|orange chicken|sesame chicken|mongolian beef/],
+    ['rice', 'seasoned rice', 'dinner', /rice|arroz|risotto|pilaf|paella|biryani|burrito bowls?|bibimbap/],
+    ['beans', 'cooked pinto beans', 'chili', /beans|frijoles|lentils?|chickpeas|black[- ]eyed peas|refried/],
+    ['potatoes', 'roasted potatoes', 'vegetables', /potatoes|potato|fries|papas|hash ?browns?|tater tots?|latkes/],
+    ['vegetables', 'roasted vegetables', 'salad', /vegetables?|veggies?|broccoli|asparagus|brussels sprouts|cauliflower|zucchini|squash|green beans|carrots|corn|elotes?|cabbage|spinach|mushrooms?|eggplant|greens|nopales|calabacitas|okra/],
+    ['eggs', 'a breakfast plate of eggs', '', /eggs?|omelets?|omelettes?|frittatas?|quiches?|huevos|migas|chilaquiles|breakfast (?:\w+ )?(?:burritos?|tacos?|casserole|skillet|sandwich(?:es)?)|benedict/],
+    ['pancakes', 'pancakes with syrup', '', /pancakes?|waffles?|french toast|crepes?|hotcakes/],
+    ['bread', 'a sliced homemade loaf', '', /breads?|loaf|rolls|buns|biscuits|cornbread|focaccia|bagels?|pretzels?|naan|tortillas|baguettes?|brioche|conchas?|pan dulce|donuts?|doughnuts?|cinnamon rolls?|croissants?|dough/],
+    ['pie', 'a fruit pie', 'cake', /pies?|tarts?|cobblers?|crisp|crumble|galettes?|turnovers?|pecan pie|empanadas de|strudel/],
+    ['sauce', 'a bowl of sauce', '', /sauces?|salsas?|marinades?|dressings?|gravy|rubs?|seasoning|pesto|chimichurri|vinaigrette|brines?|glaze|jams?|syrup|mole|adobo|aioli|chutney/],
+    ['burrito', 'a burrito cut in half', 'tacos', /burritos?|chimichangas?|quesadillas?|crunch ?wraps?|mulitas/],
+    ['pozole', 'red pozole', 'soup', /pozole|posole|menudo|birria consomme/],
+    ['curry', 'curry with rice', 'stew', /curry|curries|tikka masala|korma|vindaloo|masala|dal|dahl/],
+    ['noodles', 'a bowl of noodles', 'stir-fry', /noodles?|ramen|lo mein|chow mein|pad thai|udon|yakisoba|pho|soba|japchae|pancit|drunken noodles/],
+    ['wings', 'saucy chicken wings', 'fried-chicken', /wings|buffalo chicken bites|drumettes/],
+    ['dip', 'guacamole with chips', 'bites', /dips?|guacamole|queso|hummus|nachos|pico de gallo|bean dip|salsa verde|ceviche/],
+    ['bites', 'small party appetizers', '', /bites|poppers|egg rolls?|spring rolls?|potstickers|wontons?|empanadas?|pinwheels?|skewers|kabobs?|kebabs?|deviled eggs|bruschetta|crostini|stuffed mushrooms|lumpia|samosas?|appetizers?|cheese balls?|pigs in a blanket|dumplings? rolls/],
+    ['meatballs', 'meatballs in sauce', 'pasta-red', /meatballs?/],
+    ['ribs', 'glazed barbecue ribs', 'pork', /ribs|bbq|barbecue|burnt ends/],
+    ['mac-cheese', 'macaroni and cheese', 'pasta-creamy', /mac(?:aroni)?(?: and| &| n| 'n'?)? cheese|chili mac|macaroni/],
+    ['pasta-salad', 'cold pasta salad', 'salad', /(?:pasta|macaroni|potato|tuna|egg|chicken|orzo|tortellini) salad|coleslaw|slaw/],
+    ['drink', 'a cold fruit drink', '', /drinks?|smoothies?|lemonade|limeade|agua fresca|aguas frescas|punch|juice|margaritas?|cocktails?|mocktails?|sangria|iced tea|sweet tea|milkshakes?|shakes?|micheladas?|horchata|slush(?:ies|y)?|spritzers?/],
+    ['hot-drink', 'a mug of hot chocolate', 'drink', /hot chocolate|hot cocoa|lattes?|coffee|champurrado|atole|cider|chai|cappuccino|tea/],
+    ['brownies', 'a stack of brownies', 'cookies', /brownies?|blondies?|fudge|bars|truffles?|rice krispies? treats?/],
+    ['muffins', 'muffins', 'bread', /muffins?|scones?/],
+    ['frozen', 'ice cream', 'cake', /ice creams?|sorbets?|popsicles?|paletas?|gelato|puddings?|flan|mousse|custard|panna cotta|parfaits?|frozen yogurt|sundaes?|jello|creme brulee|arroz con leche/]
+  ];
+  const BY = {}; FOOD.forEach(f => { BY[f[0]] = { label: f[1], next: f[2], re: f[3] ? new RegExp('(?:^|[^\\p{L}\\p{N}])(' + f[3].source + ')(?=$|[^\\p{L}\\p{N}])', 'gu') : null }; });
+  // foods that are often only part of the dish: "Steak and Eggs" is a steak, "Chicken and Rice" is chicken
+  const WEAK = new Set(['chicken', 'beef', 'pork', 'fish', 'shrimp', 'beans', 'vegetables', 'potatoes', 'eggs', 'rice', 'sauce']);
+  const find = t => { const hits = []; FOOD.forEach(f => { const re = BY[f[0]].re; if (!re) return; re.lastIndex = 0; let m; while ((m = re.exec(t))) { const b = m.index + m[0].length; hits.push({ k: f[0], a: b - m[1].length, b: b }); re.lastIndex = b; } }); return hits; };
+  // the dish is the last dish word before "with", "in", "de"\u2026: Chicken Tortilla Soup is a soup, Tacos with Salsa are tacos, Taco Sauce is a sauce
+  function dish(title) {
+    const t = clean(title).replace(/[\u2018\u2019]/g, '\'').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(/arroz con leche/g, 'rice pudding').replace(/chil[ei] con carne/g, 'chili'), head = t.split(/,| (?:with|w\/|in|over|on|topped|served|for|con|de|del|a la|al|from|using)(?= )/)[0];
+    for (const s of head !== t ? [head, t] : [t]) {
+      const h = find(s).filter((x, i, l) => !l.some(y => y !== x && y.a <= x.a && y.b >= x.b && y.b - y.a > x.b - x.a)).sort((x, y) => y.b - x.b || (y.b - y.a) - (x.b - x.a)); if (!h.length) continue;
+      if (WEAK.has(h[0].k)) { const i = Math.max(s.lastIndexOf(' and ', h[0].a), s.lastIndexOf(' & ', h[0].a)), p = i > 0 && h.find(x => x.b <= i); if (p) return p.k; }
+      return h[0].k;
+    }
+    return '';
+  }
+  const CAT = { marinades: 'sauce', soups: 'soup', salads: 'salad', breakfast: 'eggs', desserts: 'cake', bread: 'bread', baking: 'bread', drinks: 'drink', apps: 'bites', sides: 'vegetables' };
+  const MEAT = [[/^(?:chicken|turkey|ground turkey|ground chicken|rotisserie chicken)$/, 'chicken'], [/^(?:shrimp)$/, 'shrimp'], [/^(?:salmon|fish|tuna|cod|tilapia|crab)$/, 'fish'], [/beef|steak/, 'beef'], [/^(?:pork|ham|bacon|sausage|chorizo|carnitas)$/, 'pork']];
+  // r: {title, cats: YumYum's categories, foods: foods in its list, most important first}. '' when there's nothing to go by: the drawing stays
+  function food(r) { const d = dish(r.title); if (d) return d; if (/\b(?:oats|oatmeal|granola|porridge|cereal)\b/.test(clean(r.title))) return ''; const c = r.cats || [], k = ['marinades', 'soups', 'salads', 'desserts', 'drinks', 'breakfast', 'apps', 'bread', 'baking', 'sides'].find(x => c.indexOf(x) >= 0); if (k) return CAT[k]; for (const f of r.foods || []) { const m = MEAT.find(x => x[0].test(f)); if (m) return m[1]; } return c.indexOf('main') >= 0 ? 'dinner' : ''; }
+  // the picture that's there: this one, or the closest one that is
+  function near(k, have) { for (let i = 0, s = new Set(); k && !s.has(k) && i < 12; i++, k = (BY[k] || {}).next) { if (have.indexOf(k) >= 0) return k; s.add(k); } return ''; }
+  const HAVE = ['tacos', 'enchiladas', 'soup', 'chili', 'pasta-red', 'pasta-creamy', 'casserole', 'chicken', 'beef', 'pork', 'fish', 'burger', 'salad', 'cake', 'cookies', 'dinner']; // pictures in vendor/r2/food, written by tools/make_food.py
+
+  return { boxes, join, sift, areas, flat, fullPhoto, lines, owners, names, match, facing, edgeNum, printed, inOrder, FOOD: FOOD.map(f => ({ k: f[0], t: f[1] })), dish, food, near, HAVE };
+})();
+/* ---- end pictures ---- */
+
 /* ---------- add / edit ---------- */
 let F = null;
 const CUISINES = ['American','Asian','BBQ','Cajun','Caribbean','Chinese','Cuban','Filipino','French','German','Greek','Hawaiian','Indian','Italian','Japanese','Korean','Mediterranean','Mexican','Middle Eastern','Puerto Rican','Salvadoran','Southern','Spanish','Tex-Mex','Thai','Vietnamese'];
@@ -10389,7 +10637,7 @@ function renderFCols(){
 }
 function addTag(){ const el = $('#f-tag'); if (!el || !F) return; const v = el.value.replace(/[#,]/g, '').trim().toLowerCase(); if (v && F.tags.indexOf(v) < 0 && F.tags.length < 20) { F.tags.push(v); renderTags(); } el.value = ''; }
 function fAddCol(){ const el = $('#f-newcol'); const name = el.value.trim(); if (!name) { el.focus(); return; } const c = newCol(name); F.cols.add(c.id); el.value = ''; F.showNew = false; renderFCols(); }
-async function handlePhoto(file){
+async function handlePhoto(file, o){ // o.asis: already the right size and quality (a picture cut from a book)
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(file.name || '')) { toast("That file isn't a photo."); return; }
   const f = F; f.busy = true; renderPrev();
   try {
@@ -10399,7 +10647,7 @@ async function handlePhoto(file){
       if (f.closed) { deleteAsset(up.id); return; }
       f.uploaded.push(up.id); f.photoId = up.id; f.preview = up.url; f.photoKey = null; f.photoData = null; f.photoUrl = null;
     } else if (onPhone()) {
-      const blob = await compress(file, 1400, 0.82);
+      const blob = o && o.asis ? file : await compress(file, 1400, 0.82);
       const key = 'p-' + uid();
       await IDB.put('photos', blob, key);
       if (f.closed) { delPhotoKey(key); return; }
@@ -10483,11 +10731,13 @@ function saveEditor(){
     createdAt: base ? base.createdAt : now(),
     sample: false
   });
+  // 3.2: a photo taken off on purpose stays off (none is looked up for it); a new photo ends that
+  if (hasOwnPhoto(r)) delete r.noPic; else if (F.noPic) r.noPic = true;
   // details that came with the link (byline, nutrition, jump spot) stay with that link
   const sameLink = base && base.url && d && normUrl(base.url) === normUrl(d.url);
   if (!sameLink) ['description', 'author', 'siteName', 'anchor', 'caption', 'captionCut', 'recipeUrl', 'nutrition', 'prepTime', 'cookTime', 'yieldText', 'importedAt', 'impSig', 'speech', 'speechChecked', 'similar', 'video', 'mediaUrl', 'videoCk'].forEach(k => { delete r[k]; });
   // 3.0: a recipe made from a book keeps where it came from, and the times and yield the book gave
-  if (F.book) { r.book = F.book.ref; ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (F.book[k]) r[k] = F.book[k]; }); if (!r.source) r.source = String(F.book.ref.t || '').slice(0, 80); }
+  if (F.book) { bookPicNote(F.book.ref); r.book = F.book.ref; ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (F.book[k]) r[k] = F.book[k]; }); if (!r.source) r.source = String(F.book.ref.t || '').slice(0, 80); }
   else if (r.book && base) { ['prepTime', 'cookTime', 'yieldText'].forEach(k => { if (base[k]) r[k] = base[k]; }); if (!d) r.source = base.source; }
   // steps from a similar recipe that were changed by hand are the person's own now
   if (base && base.stepsFrom && JSON.stringify(base.steps || []) !== JSON.stringify(r.steps)) delete r.stepsFrom;
@@ -10533,7 +10783,7 @@ function saveEditor(){
   if (!base) { go({name:'recipe', id:r.id}); toast('Saved to your Yums'); }
   else toast('Changes saved');
 }
-function editorCleanup(){ if (!F) return; vfCancel(); F.closed = true; if (!F.saved) { F.uploaded.forEach(deleteAsset); F.uploadedLocal.forEach(delPhotoKey); } F = null; draftClear(); }
+function editorCleanup(){ if (!F) return; vfCancel(); F.closed = true; if (F.book) picsDrop(F.book.pics); if (!F.saved) { F.uploaded.forEach(deleteAsset); F.uploadedLocal.forEach(delPhotoKey); } F = null; draftClear(); }
 
 /* ---------- v2.4.1: keep an unsaved Save/Edit form when Dave leaves YumYum (Instagram, the gallery, Share > YumYum) ----------
    Android can close a web app in the background, and Share > YumYum reloads it, so the form is kept in localStorage when
@@ -10550,7 +10800,7 @@ function draftSave(){
       : imp ? {lastReadUrl:F.lastReadUrl, readState:'done', imp:imp} : {};
     localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.assign({at:Date.now(), id:F.id, v:v, titleAuto:F.titleAuto, fromShare:F.fromShare,
       meal:Array.from(F.meal), tags:F.tags.slice(), cols:Array.from(F.cols), photoKey:F.photoKey || null, photoUrl:F.photoUrl || null,
-      uploadedLocal:F.uploadedLocal.slice(), ai:F.ai || null, filled:F.filled || null, igAt:F.igAt || 0, book:F.book || null, clip:F.clip || null}, read)));
+      uploadedLocal:F.uploadedLocal.slice(), ai:F.ai || null, filled:F.filled || null, igAt:F.igAt || 0, book:F.book ? Object.assign({}, F.book, {pics:null}) : null, clip:F.clip || null, noPic:!!F.noPic}, read)));
   } catch (e) {}
 }
 function draftClear(){ try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
@@ -10570,7 +10820,7 @@ function resumeDraft(pre){
   openEditor(r, {resume:true});
   Object.entries(d.v).forEach(([s, val]) => { const el = $(s); if (el) el.value = val || ''; });
   Object.assign(F, {titleAuto:!!d.titleAuto, fromShare:!!d.fromShare, meal:new Set(d.meal || []), tags:d.tags || [], cols:new Set(d.cols || []),
-    ai:d.ai || null, filled:d.filled || null, igAt:d.igAt || 0, igBack:!!d.igAt, uploadedLocal:d.uploadedLocal || [], clip:d.clip || null, book:d.book || null});
+    ai:d.ai || null, filled:d.filled || null, igAt:d.igAt || 0, igBack:!!d.igAt, uploadedLocal:d.uploadedLocal || [], clip:d.clip || null, book:d.book || null, noPic:!!d.noPic});
   if (F.book) bookFormCard();
   F.url = (d.v['#f-url'] || '').trim(); F.det = F.url ? detect(F.url) : null;
   if (d.photoKey) { F.photoKey = d.photoKey; if (IDB.db) IDB.get('photos', d.photoKey).then(b => { if (b && F && F.photoKey === d.photoKey) { const u = URL.createObjectURL(b); PHOTO_URLS.set(d.photoKey, u); F.preview = u; renderPrev(); } }).catch(() => {}); }
@@ -10976,7 +11226,8 @@ async function cropDish(piece, box){
 async function addDishPhoto(job, r){
   const piece = r && r.photo && job && job.sent && job.sent[r.photo.pic - 1];
   if (!piece || formHasPhoto()) return false;
-  const f = job.f, file = await cropDish(piece, r.photo.box);
+  const f = job.f; if (F.book) { let x = null; try { x = await bookDish(job, r); } catch (e) {} if (F !== f || formHasPhoto()) return false; if (x && F.book.pics) { F.book.pics.list = [x]; try { x.u = URL.createObjectURL(await jpegOf(await bookOpen(F.book).crop(x.p, x.box, 360, x.d), 0.8)); await bookPicUse(0); } catch (e) {} if (F === f && F.photoKey) return true; if (F === f) { F.book.pics.list = []; bookPicsNow(); } } }
+  const file = await cropDish(piece, r.photo.box);
   if (!file || F !== f || formHasPhoto()) return false;
   await handlePhoto(file);
   return !!(F === f && (F.photoKey || F.photoId || F.photoData));
@@ -11100,7 +11351,7 @@ function gemAskHTML(){
 function geminiPanel(){
   return '<section class="panel gempanel"><h2>Gemini and your shares</h2><p>' + esc(GEM_WHY) + '</p>'
     + '<label class="gemsw"><input type="checkbox" data-gemauto' + (gemAuto() ? ' checked' : '') + '><span>Read shared screenshots and videos automatically</span></label>'
-    + '<p class="hint">' + (gemAuto() ? 'On: they’re read in your Inbox as soon as they come in.' : 'Off: they wait in your Inbox (or the form) until you tap Read with Gemini.') + ' This phone only. Fill in from a screenshot or a video in Save a recipe reads only what you pick there.</p></section>';
+    + '<p class="hint">' + (gemAuto() ? 'On: they’re read in your Inbox as soon as they come in.' : 'Off: they wait in your Inbox (or the form) until you tap Read with Gemini.') + ' This phone only. Fill in from a screenshot or a video in Save a recipe reads only what you pick there.</p>' + gemStockHTML() + '</section>';
 }
 
 const ibKey = (id, i) => new URL('./inbox-' + id + '-' + i, location.href).href;
@@ -12308,9 +12559,10 @@ async function safePage(doc, res, link, flow){
   return {html:await cleanHTML(body.innerHTML), css:css, cls:cls.replace(/[^\w\s-]/g, ''), id:id.replace(/[^\w-]/g, '')};
 }
 // the words of a page, a block to a line, headings marked "# ", so recipes() can read it
+const BLOCK = /^(?:p|div|li|h[1-6]|section|article|header|footer|blockquote|tr|table|ul|ol|dl|dt|dd|figure|figcaption|aside|pre|hr|body|main|nav)$/;
 function blockText(root){
   const out = []; let cur = '';
-  const BLOCK = /^(?:p|div|li|h[1-6]|section|article|header|footer|blockquote|tr|table|ul|ol|dl|dt|dd|figure|figcaption|aside|pre|hr|body|main|nav)$/, flush = () => { const t = cur.replace(/\s+/g, ' ').trim(); cur = ''; if (t) out.push(t); };
+  const flush = () => { const t = cur.replace(/\s+/g, ' ').trim(); cur = ''; if (t) out.push(t); };
   const walk = (n, pre) => {
     if (n.nodeType === 3) { cur += n.nodeValue; return; }
     if (n.nodeType !== 1) return; const t = n.localName;
@@ -12381,7 +12633,7 @@ async function openEpub(file){
   if (B.spine.every(s => s.fixed)) { // pages laid out like the printed book: shown whole, one or two at a time
     const cache = new Map(), pg = i => { if (!cache.has(i)) cache.set(i, page(i)); return cache.get(i); };
     return {mode:'pages', n:B.spine.length, rtl:B.rtl, title:B.title, author:B.author, toc:toc.map(t => ({t:t.t, s:t.s, d:t.d})), cover:cover, close:close,
-      size:async i => (await pg(i)).fixed, text:async i => { const b = document.implementation.createHTMLDocument('').body; b.innerHTML = (await pg(i)).html; return blockText(b); },
+      size:async i => (await pg(i)).fixed, html:async i => (await pg(i)).html, text:async i => { const b = document.implementation.createHTMLDocument('').body; b.innerHTML = (await pg(i)).html; return blockText(b); },
       draw:async (i, sc) => { const p = await pg(i), f = safeFrame(); f.style.cssText = 'width:' + p.fixed.w + 'px;height:' + p.fixed.h + 'px;transform:scale(' + sc + ');transform-origin:0 0'; f.onload = () => stayPut(f); f.srcdoc = frameDoc(p, 'html,body{margin:0;overflow:hidden}'); return f; }};
   }
   return {mode:'flow', n:B.spine.length, rtl:B.rtl, title:B.title, author:B.author, toc:toc, page:page, cover:cover, close:close};
@@ -12422,7 +12674,7 @@ async function openComic(k, file){
 function picsBook(get, o){
   const cache = new Map();
   const pic = i => { if (!cache.has(i)) cache.set(i, (async () => { const b = await get[i](); if (b.size > 1.2e8 || !await YBook.picFits(b)) throw new Error('This picture is too big to open.'); let w = 0, h = 0; try { const m = await createImageBitmap(b); w = m.width; h = m.height; m.close(); } catch (e) { throw new Error('One of the pictures couldn\'t be opened.'); } return {b:b, w:w, h:h, u:URL.createObjectURL(b)}; })()); if (cache.size > 12) { const k = Array.from(cache.keys()).find(x => Math.abs(x - i) > 5); if (k != null) { cache.get(k).then(p => URL.revokeObjectURL(p.u)).catch(() => {}); cache.delete(k); } } return cache.get(i); };
-  return {mode:'pages', pics:true, n:get.length, title:'', author:'', toc:[], size:async i => { const p = await pic(i); return {w:p.w, h:p.h}; }, text:async () => '', bitmap:async i => (await pic(i)).b, cover:async () => (await pic(0)).b,
+  return {mode:'pages', pics:true, n:get.length, title:'', author:'', toc:[], size:async i => { const p = await pic(i); return {w:p.w, h:p.h}; }, text:async () => '', bitmap:async i => (await pic(i)).b, crop:async (i, b, long) => { const m = await createImageBitmap((await pic(i)).b), k = Math.min(1, long / Math.max(b.w, b.h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.w * k)); c.height = Math.max(1, Math.round(b.h * k)); c.getContext('2d').drawImage(m, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); m.close(); return c; }, cover:async () => (await pic(0)).b,
     draw:async (i, sc) => { const p = await pic(i), im = new Image(); im.src = p.u; im.alt = 'Page ' + (i + 1); im.style.cssText = 'width:' + p.w * sc + 'px;height:' + p.h * sc + 'px;display:block'; im.draggable = false; return im; }, close(){ cache.forEach(c => c.then(p => URL.revokeObjectURL(p.u)).catch(() => {})); if (o.close) o.close(); }};
 }
 async function openPdf(file){
@@ -12440,15 +12692,9 @@ async function openPdf(file){
     size:async i => { const v = await box(i); return {w:v.width, h:v.height}; }, canvas:canvasOf, cover:async () => { const v = await box(0); return canvasOf(0, 360 / v.width); },
     toc:async () => { if (toc) return toc; toc = []; const walk = async (l, dp) => { for (const x of l || []) { if (toc.length > 1500) return; let i = -1; try { const ds = typeof x.dest === 'string' ? await d.getDestination(x.dest) : x.dest; if (ds && ds[0] != null) i = typeof ds[0] === 'object' ? await d.getPageIndex(ds[0]) : ds[0]; } catch (e) {} if (i >= 0) toc.push({t:x.title, s:i, d:dp}); await walk(x.items, dp + 1); } }; try { await walk(await d.getOutline(), 0); } catch (e) {} return toc; },
     items:async i => { const p = await pg(i), v = p.getViewport({scale:1}), t = await p.getTextContent(); return t.items.filter(x => x.str).map(x => { const m = L.Util.transform(v.transform, x.transform), h = Math.hypot(m[2], m[3]); return {s:x.str, x:m[4], y:m[5], w:x.width, h:h, r:Math.abs(m[1]) > Math.abs(m[0]) * 0.3}; }); }, text:async function(i){ return YBook.pageText(await this.items(i)); },
-    // the biggest picture on the page that isn't the whole page
-    photo:async i => {
-      const p = await pg(i), ops = await p.getOperatorList(), O = L.OPS, v = p.getViewport({scale:1}), st = []; let m = [1, 0, 0, 1, 0, 0], best = null;
-      ops.fnArray.forEach((f, j) => { const a = ops.argsArray[j];
-        if (f === O.save) st.push(m); else if (f === O.restore) m = st.pop() || [1, 0, 0, 1, 0, 0]; else if (f === O.transform) m = L.Util.transform(m, a); else if (f === O.paintFormXObjectBegin) { st.push(m); if (a[0]) m = L.Util.transform(m, a[0]); } else if (f === O.paintFormXObjectEnd) m = st.pop() || m;
-        else if (f === O.paintImageXObject || f === O.paintInlineImageXObject) { const t = L.Util.transform(v.transform, m), xs = [t[4], t[4] + t[0], t[4] + t[2], t[4] + t[0] + t[2]], ys = [t[5], t[5] + t[1], t[5] + t[3], t[5] + t[1] + t[3]], b = {x:Math.max(0, Math.min.apply(null, xs)), y:Math.max(0, Math.min.apply(null, ys))}; b.w = Math.min(v.width, Math.max.apply(null, xs)) - b.x; b.h = Math.min(v.height, Math.max.apply(null, ys)) - b.y; const s = b.w * b.h / (v.width * v.height); if (s > 0.04 && s < 0.85 && b.w > 60 && b.h > 60 && (!best || s > best.a)) best = Object.assign(b, {a:s}); } });
-      if (!best) return null;
-      const sc = Math.min(3, 1200 / best.w), c = await canvasOf(i, sc), o = document.createElement('canvas'); o.width = Math.round(best.w * sc); o.height = Math.round(best.h * sc); o.getContext('2d').drawImage(c, best.x * sc, best.y * sc, o.width, o.height, 0, 0, o.width, o.height); return new Promise(r => o.toBlob(r, 'image/jpeg', 0.88));
-    },
+    // 3.2: where the pictures are on a page, and a piece of a page drawn at the picture's own sharpness (d: its dots per point)
+    boxes:async i => { const p = await pg(i), ops = await p.getOperatorList(), v = p.getViewport({scale:1}); return YPic.boxes(ops.fnArray, ops.argsArray, L.OPS, v.transform, v.width, v.height); },
+    crop:async (i, b, long, d) => { const p = await pg(i), sc = Math.min(long / Math.max(b.w, b.h), Math.max(d || 300 / 72, 1)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.w * sc)); c.height = Math.max(1, Math.round(b.h * sc)); await p.render({canvas:c, canvasContext:c.getContext('2d', {alpha:false}), viewport:p.getViewport({scale:sc, offsetX:-b.x * sc, offsetY:-b.y * sc}), annotationMode:0}).promise; return c; },
     draw:async (i, sc) => {
       const w = document.createElement('div'), v = (await pg(i)).getViewport({scale:sc}), dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(1.4e7 / (v.width * v.height)));
       const c = await canvasOf(i, sc * dpr); c.style.cssText = 'width:100%;height:100%;display:block'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Page ' + (i + 1)); w.style.cssText = 'position:relative;width:' + v.width + 'px;height:' + v.height + 'px;--total-scale-factor:' + sc + ';--scale-round-x:1px;--scale-round-y:1px'; w.appendChild(c);
@@ -12667,14 +12913,20 @@ function partHTML(c){ const n = (c.boxes || []).length, p = c.pp == null ? c.R.s
 async function partDraw(){
   const c = CV, e = $('#cvpic'); if (!c || !e || c.how !== 'part') return; const p = c.pp == null ? c.R.s : c.pp, z = await c.R.b.size(p), H = Math.max(260, Math.round(innerHeight * 0.52)), W = Math.min(e.clientWidth || 320, H * z.w / z.h);
   if (!c.pcv || c.pcv.p !== p) { const cv = await c.R.b.canvas(p, W * Math.min(2, window.devicePixelRatio || 1) / z.w); c.pcv = {p:p, cv:cv}; } if (CV !== c || !e.isConnected || (c.pp == null ? c.R.s : c.pp) !== p) return;
-  const k = W / z.w, w = document.createElement('div'); w.className = 'cvpg'; w.style.cssText = 'width:' + W + 'px;height:' + z.h * k + 'px'; c.pcv.cv.style.cssText = 'width:100%;height:100%;display:block'; w.appendChild(c.pcv.cv);
+  c.pcv.cv.style.cssText = 'width:100%;height:100%;display:block';
+  e.replaceChildren(boxPage(c.pcv.cv, z, W, p, () => c.boxes || [], i => i + 1, b => { (c.boxes || (c.boxes = [])).push(b); convertRead(); }));
+}
+// a page with boxes drawn on it by finger. have(): the boxes there now; say(i): what box i is called; add(b): a new one, in the page's own units
+function boxPage(cv, z, W, p, have, say, add){
+  const k = W / z.w, w = document.createElement('div'); w.className = 'cvpg'; w.style.cssText = 'width:' + W + 'px;height:' + z.h * k + 'px'; w.appendChild(cv);
   const put = (b, n) => { const d = document.createElement('div'); d.className = 'cvbox'; d.style.cssText = 'left:' + b.x * k + 'px;top:' + b.y * k + 'px;width:' + b.w * k + 'px;height:' + b.h * k + 'px'; d.innerHTML = '<span>' + n + '</span>'; w.appendChild(d); return d; };
-  (c.boxes || []).forEach((b, i) => { if (b.p === p) put(b, i + 1); }); e.replaceChildren(w); let t0 = null, el = null;
+  have().forEach((b, i) => { if (b.p === p) put(b, say(i)); }); let t0 = null, el = null;
   const at = ev => { const r = w.getBoundingClientRect(); return {x:Math.max(0, Math.min(z.w, (ev.clientX - r.left) / k)), y:Math.max(0, Math.min(z.h, (ev.clientY - r.top) / k))}; }, box = (a, b) => ({p:p, x:Math.min(a.x, b.x), y:Math.min(a.y, b.y), w:Math.abs(a.x - b.x), h:Math.abs(a.y - b.y)});
   w.addEventListener('pointerdown', ev => { ev.preventDefault(); if (ev.isPrimary === false) { t0 = null; if (el) el.remove(); el = null; return; } // a second finger isn't a box
     t0 = at(ev); try { w.setPointerCapture(ev.pointerId); } catch (x) {} });
-  w.addEventListener('pointermove', ev => { if (!t0 || ev.isPrimary === false) return; if (el) el.remove(); el = put(box(t0, at(ev)), (c.boxes || []).length + 1); });
-  const up = ev => { if (!t0) return; const b = box(t0, at(ev)); t0 = null; if (el) el.remove(); el = null; if (ev.type === 'pointercancel' || b.w * k < 24 || b.h * k < 14) return; (c.boxes || (c.boxes = [])).push(b); convertRead(); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+  w.addEventListener('pointermove', ev => { if (!t0 || ev.isPrimary === false) return; if (el) el.remove(); el = put(box(t0, at(ev)), say(have().length)); });
+  const up = ev => { if (!t0) return; const b = box(t0, at(ev)); t0 = null; if (el) el.remove(); el = null; if (ev.type === 'pointercancel' || b.w * k < 24 || b.h * k < 14) return; add(b); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+  return w;
 }
 // boxes may overlap: a word inside two of them is read once, with the first one drawn (YBook.inBoxes)
 const partText = async c => (await YBook.inBoxes(c.boxes, p => c.R.b.items(p))).t;
@@ -12698,9 +12950,10 @@ async function convertOcr(){
   const c = CV; if (!c) return; const my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; c.busy = 'Getting the reader ready…'; convertNow();
   try {
     if (!OCRW) { const T = await vscript('ocr/tesseract.min.js', 'Tesseract'); OCRW = T.createWorker('eng', 1, {workerPath:vurl('ocr/worker.min.js'), corePath:vurl('ocr/tesseract-core-simd-lstm.wasm.js'), langPath:vurl('ocr').replace(/\/$/, ''), gzip:true, workerBlobURL:false, cacheMethod:'none'}).catch(e => { OCRW = null; throw new Error('The page reader didn\'t load. Connect to the internet once and try again.'); }); }
-    const w = await OCRW; let t = '';
+    const w = await OCRW; let t = ''; c.oi = new Map();
     for (let i = c.s; i <= c.e; i++) { if (!live()) return; c.busy = 'Reading page ' + (i + 1) + '… this can take a minute'; convertNow(); const cv = await pageCanvas(c.R.b, i, 1900); if (!cv) throw new Error('These pages can\'t be read as pictures.'); const r = await w.recognize(cv, {}, {text:true, blocks:true}), H = [];
       ((r.data && r.data.blocks) || []).forEach(b => b.paragraphs.forEach(p => p.lines.forEach(l => { const x = l.bbox; if (l.text.trim()) H.push({s:l.text.replace(/\n/g, ' '), x:x.x0, y:x.y1, w:x.x1 - x.x0, h:Math.max(8, x.y1 - x.y0)}); })));
+      { const k = (await c.R.b.size(i)).w / cv.width; c.oi.set(i, H.map(x => ({s:x.s, x:x.x * k, y:x.y * k, w:x.w * k, h:x.h * k}))); }
       t += (t ? '\f' : '') + (H.length ? YBook.pageText(H) : r.data.text || ''); }
     if (!live()) return; c.text = t; c.ocr = true; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {ocr:true, split:c.split}); c.err = c.found.length ? '' : 'YumYum read the page but couldn\'t find a recipe in it.';
   } catch (e) { if (!live()) return; c.found = []; c.err = (e && e.message) || 'That didn\'t work.'; }
@@ -12711,20 +12964,17 @@ const bookPlace = (b, s) => { const t = chapterOf(b, s), own = (Array.isArray(b.
 const bookRef = (c, r) => { const b = c.R.b, m = bookOf(c.id) || c.R.meta, pages = b.mode === 'pages', x = {id:c.id, t:m.t, a:m.a || '', fn:m.fn || '', s:c.s, e:c.e}; if (pages) x.l = c.e > c.s ? 'pages ' + (c.s + 1) + '–' + (c.e + 1) : 'page ' + (c.s + 1); else { x.l = bookPlace(b, c.s).slice(0, 120); x.f = +c.R.f.toFixed(4); if (r && r.title) x.q = r.title.slice(0, 80); } return x; };
 async function convertUse(i){
   const c = CV, r = c && c.found && c.found[i]; if (!r) return;
-  // narrow the place to the page the recipe starts on, and find its picture when it's the only recipe there
-  let ref = bookRef(c, r), photo = null; const b = c.R.b, one = c.found.length === 1;
-  try {
-    if (b.mode === 'pages' && c.e > c.s && c.how !== 'sel' && r.title && !c.ocr) for (let k = c.s; k <= c.e; k++) if ((await b.text(k)).replace(/\s+/g, ' ').indexOf(r.title.split(' ').slice(0, 3).join(' ')) >= 0) { ref = bookRef(Object.assign({}, c, {s:k}), r); break; }
-    if (one && b.photo) for (let k = ref.s; k <= ref.e && !photo; k++) photo = await b.photo(k);
-    else if (one && b.mode === 'flow' && c.s === c.e && c.s === c.R.s && c.R.frame) { const im = Array.from(c.R.frame.contentDocument.images).filter(x => x.naturalWidth >= 240 && x.naturalHeight >= 180).sort((x, y) => y.naturalWidth * y.naturalHeight - x.naturalWidth * x.naturalHeight)[0]; if (im) photo = await (await fetch(im.src)).blob(); }
-  } catch (e) { photo = null; }
-  if (CV !== c) return; const text = c.text; const off = offOf(c); closeSheet(); setTimeout(() => bookForm(r, ref, text, photo, off), 320);
+  // narrow the place to the page the recipe starts on, and find the picture that goes with this recipe (69b)
+  let ref = bookRef(c, r), pics = null; const b = c.R.b, my = c.gen; if (c.using) return; c.using = true;
+  try { if (b.mode === 'pages' && c.e > c.s && c.how !== 'sel' && r.title && !c.ocr) for (let k = c.s; k <= c.e; k++) if ((await b.text(k)).replace(/\s+/g, ' ').indexOf(r.title.split(' ').slice(0, 3).join(' ')) >= 0) { ref = bookRef(Object.assign({}, c, {s:k}), r); break; } } catch (e) {}
+  { const t = setTimeout(() => { if (CV === c) { c.busy = 'Looking for its picture\u2026'; convertNow(); } }, 500); try { pics = await bookPics(Object.assign({}, c), i); } catch (e) { pics = null; } clearTimeout(t); c.using = false; if (c.gen === my) c.busy = ''; }
+  if (CV !== c || c.gen !== my) { picsDrop(pics); return; } const text = c.text; const off = offOf(c); closeSheet(); setTimeout(() => bookForm(r, ref, text, pics, off), 320);
 }
-function bookForm(r, ref, text, photo, off){
+function bookForm(r, ref, text, pics, off){
   openEditor(null, {resume:true}); F.titleAuto = true; if ((r.times || []).length && r.times.some(x => /\d\s*(?:to|-|\u2013)\s*\d/.test(x))) ref.tm = r.times.join(', ').slice(0, 200);
   F.book = {ref:ref, flags:r.flags.filter(x => x.k !== 'left').map(x => x.t), left:(r.left || []).map(x => ({t:x.t, w:x.why, to:x.why === 'page' ? 'skip' : x.why === 'intro' ? 'notes' : ''})), ok:false, off:off || [], text:String(text || '').replace(/\f/g, '\n').replace(/\t/g, '   ').slice(0, 40000)};
   fillFormFromImport({title:titleCaseBook(r.title), kind:'recipe', totalTime:r.totalTime || (r.prepTime && r.cookTime ? r.prepTime + r.cookTime : 0), servings:r.servings, ingredients:r.ingredients, steps:r.steps, notes:(r.left || []).filter(x => x.why === 'intro').map(x => x.t).concat(r.notes), equipment:r.equipment, meals:[]});
-  Object.assign(F.book, {prepTime:r.prepTime, cookTime:r.cookTime, yieldText:r.yieldText}); bookFormCard(); if (photo) handlePhoto(new File([photo], 'book.jpg', {type:photo.type || 'image/jpeg'}));
+  Object.assign(F.book, {prepTime:r.prepTime, cookTime:r.cookTime, yieldText:r.yieldText}); F.book.pics = pics || {list:[], pick:-1, sure:false}; bookFormCard(); if (F.book.pics.sure) bookPicUse(F.book.pics.pick);
 }
 const titleCaseBook = t => /[a-z]/.test(t || '') ? t || '' : String(t || '').toLowerCase().replace(/(^|[\s(\-"\u201c])([a-z\u00e0-\u00ff])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (And|Or|The|Of|With|In|On|For|To|A|An|De|La|Con|Y)(?= )/g, m => m.toLowerCase());
 const BK_PUT = [['steps', 'Directions'], ['ing', 'Ingredients'], ['notes', 'Notes'], ['skip', 'Leave out']], BK_BOX = {steps:'#f-steps', ing:'#f-ing', notes:'#f-srcnotes'};
@@ -12737,7 +12987,7 @@ function bookFormCard(){
     + '<button type="button" class="btn ghost" data-act="bkcmp">' + icon('yums') + 'Compare with the book</button>'
     + (left.length ? '<p class="gsub">' + (open ? plural(open, 'line') + ' to place' : 'Every line has a place') + '</p><p class="hint">' + (left.length === 1 ? 'This line is' : 'These lines are') + ' in the book, but ' + (open ? 'YumYum couldn\'t tell where ' + (left.length === 1 ? 'it goes' : 'they go') : 'not in the list or the directions. Change where ' + (left.length === 1 ? 'it goes' : 'they go') + ' if YumYum got it wrong') + '.</p>' + left.map((x, i) => '<div class="bkl' + (x.to ? '' : ' open') + '"><p>' + esc(x.t) + '</p>' + (BK_WHY[x.w] ? '<small>' + BK_WHY[x.w] + '</small>' : '') + '<div class="wrapchips" role="group" aria-label="Where it goes">' + BK_PUT.map(p => '<button type="button" class="chip' + (x.to === p[0] ? ' on' : '') + '" data-act="bkput" data-i="' + i + '" data-k="' + p[0] + '" aria-pressed="' + (x.to === p[0]) + '">' + p[1] + '</button>').join('') + '</div></div>').join('') + (open > 1 ? '<button type="button" class="linkbtn" data-act="bkputall">Put the rest in the notes</button>' : '') : '')
     + (fl.length ? '<p class="gsub">Check before you save</p><ul>' + fl.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><label class="bkok"><input type="checkbox" id="f-bkok"' + (k.ok ? ' checked' : '') + '><span>I checked ' + (fl.length === 1 ? 'this' : 'these') + ' against the book</span></label>' : '')
-    + offHTML(k.off || []) + '</div>';
+    + offHTML(k.off || []) + '</div>' + bookPicsHTML(k);
   const c = $('#f-bkok'); if (c) c.addEventListener('change', () => { k.ok = c.checked; });
 }
 function bookPut(i, to){
@@ -12769,13 +13019,13 @@ async function compareOpen(){
   document.body.appendChild(e); navSync(); const x = $('[data-act="cmpclose"]', e); x.focus();
   if (pages) { const p = $('#cmp-p', e), R = RD; for (let i = k.ref.s; i <= Math.min(k.ref.e, k.ref.s + 5); i++) { try { const z = await R.b.size(i), W = p.clientWidth || 360, n = await R.b.draw(i, W / z.w); if (!e.isConnected) return; const w = document.createElement('div'); w.className = 'cmp-pg'; w.style.height = Math.round(z.h * W / z.w) + 'px'; w.appendChild(n); p.appendChild(w); } catch (er) {} } }
 }
-function compareClose(){ const e = $('#cmp'); if (!e) return false; e.remove(); navSync(); return true; }
+function compareClose(){ const e = $('#cmp'); if (!e) return false; e.remove(); CROP = null; navSync(); return true; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cmp')) { e.preventDefault(); e.stopImmediatePropagation(); compareClose(); } }, true);
 async function convertGemini(){
   const c = CV; if (!c) return; const b = c.R.b, files = [], ref = bookRef(c, null); c.busy = 'Getting the page ready…'; convertNow();
   try { for (let i = c.s; i <= c.e; i++) { const cv = await pageCanvas(b, i, 1080); if (!cv) throw new Error('This page can\'t be sent as a picture.'); files.push(new File([await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82))], 'page-' + (i + 1) + '.jpg', {type:'image/jpeg'})); } }
   catch (e) { c.busy = ''; c.err = e.message; convertNow(); return; }
-  if (CV !== c) return; closeSheet(); setTimeout(() => { openEditor(null, {resume:true}); F.book = {ref:ref, flags:['Gemini read this from a picture of the page. Compare every amount, time and temperature with the book.'], left:[], ok:false, text:''}; bookFormCard(); vfStart({images:files}); }, 320);
+  if (CV !== c) return; closeSheet(); setTimeout(() => { openEditor(null, {resume:true}); F.book = {ref:ref, flags:['Gemini read this from a picture of the page. Compare every amount, time and temperature with the book.'], left:[], ok:false, text:'', pics:{list:[], pick:-1, sure:false}}; bookFormCard(); vfStart({images:files}); }, 320);
 }
 // on a recipe that came from a book
 function bookLineHTML(r){
@@ -12802,6 +13052,180 @@ Object.assign(B3_ACTS, {
   cvuse: t => convertUse(+t.dataset.i), cvocr: () => convertOcr(), cvgem: () => convertGemini(),
   bkorig: t => { const r = Store.recipes.get(t.dataset.id); if (r && r.book) openBook(r.book.id, {s:r.book.s, f:r.book.f || 0, find:r.book.q || '', from:r.id}); }
 });
+
+/* ---------- recipe pictures (3.2): the picture that goes with a book's recipe, pictures for Yums that have none, and the food collection ---------- */
+// In this order: a picture the person added, the book's own picture, the link's own picture, then one from YumYum's food
+// collection. The first three are real photos, kept and synced like any photo. The last is only shown: nothing is saved
+// on the recipe, so sync, backups and older versions never see it. A photo that's there is never replaced by any of this.
+const PIC_LONG = 2000, PIC_Q = 0.86; // a book's picture is kept big enough to print about 6.5 inches wide
+const jpegOf = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q || PIC_Q));
+const picsDrop = p => { if (p) p.list.forEach(x => { if (x.u) URL.revokeObjectURL(x.u); x.u = ''; }); };
+const canCrop = b => !!(b && b.crop);
+
+/* ---------- finding them ---------- */
+// one page: its words with their places, and its pictures. A page that is itself a picture (a scan) is looked at for photos
+async function pagePics(b, p, items){
+  const z = await b.size(p), it = items || (b.items ? await b.items(p) : []), text = YPic.lines(it); let pics = b.boxes ? await b.boxes(p) : [], photo = false; const full = pics.find(x => x.full), words = text.reduce((n, l) => n + l.t.split(' ').length, 0);
+  if (full || !b.boxes) {
+    const cv = await pageCanvas(b, p, 420), k = cv.width / z.w, px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, a = YPic.areas(px, cv.width, cv.height, text.map(l => ({x:l.x * k, y:l.y * k, w:l.w * k, h:l.h * k})));
+    a.forEach(x => { const o = {x:x.x / k, y:x.y / k, w:x.w / k, h:x.h / k, a:x.a, d:full ? full.d : 1, scan:true}; if (!pics.some(q => !q.full && q.x < o.x + o.w * 0.5 && q.x + q.w > o.x + o.w * 0.5 && q.y < o.y + o.h * 0.5 && q.y + q.h > o.y + o.h * 0.5)) pics.push(o); });
+    photo = !a.length && words < 40 && YPic.fullPhoto(px, cv.width, cv.height);
+  }
+  const big = pics.filter(x => !x.full)[0]; if (!photo && big && big.a > 0.45 && words < 40) photo = true;
+  return {p:p, W:z.w, H:z.h, text:text, pics:pics, photo:photo, full:full && photo ? full : !big && photo ? {x:0, y:0, w:z.w, h:z.h, d:1, a:1} : null, n:YPic.edgeNum(it, z.h), all:text.map(l => l.t).join(' ')};
+}
+// c: what Convert read ({R:{b}, s, e, found, oi}); i: the recipe picked. {list: [{p, box, d} or {s, src}], pick, sure}
+async function bookPics(c, i){
+  const b = c.R.b, r = c.found[i], out = []; let pick = null, sure = false;
+  if (canCrop(b)) {
+    const G = new Map(), page = async p => { if (p < 0 || p >= b.n) return null; if (!G.has(p)) { let g = null; try { g = await pagePics(b, p, c.oi && c.oi.get(p)); } catch (e) {} G.set(p, g); } return G.get(p); };
+    const pages = []; for (let p = c.s; p <= Math.min(c.e, c.s + 11); p++) { const g = await page(p); if (!g) continue; const own = YPic.owners(g.text.map(l => l.t), c.found); pages.push({g:g, mine:own.some(o => o.r === i), many:new Set(own.filter(o => o.r >= 0).map(o => o.r)).size}); }
+    const here = pages.filter(x => x.mine), use = here.length ? here : pages;
+    use.forEach(x => { const m = YPic.match(x.g.pics, x.g.text, c.found, x.g.W, x.g.H)[i]; x.g.pics.forEach((q, k) => { if (!q.full) out.push({p:x.g.p, box:q, d:q.d, a:q.a, near:m.pick === k, sure:m.pick === k && m.sure && !!here.length}); }); });
+    pick = out.filter(x => x.sure).sort((x, y) => y.a - x.a)[0] || null; sure = !!pick;
+    if (!pick && use.length) { // a photo on a page of its own, next to the recipe
+      const a = use[0].g, z = use[use.length - 1].g, B = await page(a.p - 1), A = await page(z.p + 1), side = g => g ? {photo:g.photo && !g.text.some(l => /^(?:ingredients|directions|method)\b/i.test(l.t)), names:g.photo && YPic.names(g.all, r.title)} : null, num = a.n ? YPic.printed(a.n, [B, A, await page(a.p - 2), await page(a.p + 2)].filter(Boolean).map(g => ({n:g.n, d:g.p - a.p}))) : 0;
+      const f = a.W > a.H * 1.15 ? null : YPic.facing({before:side(B), after:side(A), num:num, long:z.p > a.p, several:use[0].many > 1});
+      [B, A].forEach((g, k) => { if (!g || !g.photo) return; const q = g.pics.filter(x => !x.full)[0] || g.full; if (!q) return; const x = {p:g.p, box:q, d:q.d, a:q.a, near:!!f && f.side === (k ? 'after' : 'before')}; out.push(x); if (x.near && f.sure) { pick = x; sure = true; } });
+    }
+  } else if (b.mode === 'flow' || b.html) {
+    const T = []; let n = 0; for (let s = Math.max(0, c.s); s <= Math.min(c.e, c.s + 11, b.n - 1); s++) n = await flowTokens(b, s, T, out, n, c.s === c.e ? '' : 's' + s);
+    await flowSizes(T, out); const ok = new Set(out.map((x, k) => x.bad ? -1 : k)), m = YPic.inOrder(T.filter(t => t.pic == null || ok.has(t.pic)), c.found)[i];
+    if (m.pick >= 0) { pick = out[m.pick]; pick.near = true; sure = m.sure; } const at = T.findIndex(t => t.pic != null && out[t.pic] === pick);
+    out.forEach((x, k) => { x.far = at < 0 ? 0 : Math.abs(T.findIndex(t => t.pic === k) - at); });
+    if (c.s === c.e && !out.some(x => !x.bad)) for (const s of [c.s - 1, c.s + 1]) { if (s < 0 || s >= b.n) continue; const t2 = [], o2 = []; try { await flowTokens(b, s, t2, o2, 0, ''); await flowSizes(t2, o2); } catch (e) { continue; } const g = o2.filter(x => !x.bad); if (g.length !== 1 || t2.reduce((q, t) => q + (t.s ? t.s.length : 0), 0) > 240) continue; out.push(g[0]); if (!sure && YPic.names(t2.map(t => t.s || t.alt).join(' '), r.title)) { pick = g[0]; sure = true; } }
+  }
+  const list = out.filter(x => !x.bad).sort((x, y) => (y === pick) - (x === pick) || !!y.near - !!x.near || (x.far || 0) - (y.far || 0) || (y.a || 0) - (x.a || 0)).slice(0, 6), keep = [];
+  for (const x of list) { try { if (await picThumb(b, x)) keep.push(x); } catch (e) {} }
+  const k = keep.indexOf(pick); return {list:keep, pick:sure ? k : -1, sure:sure && k >= 0};
+}
+// the small copy shown in the form. A plain or faded block isn't a photo and is left out
+async function picThumb(b, x){
+  let c; if (x.src) { const im = await loadImg(x.src), k = Math.min(1, 360 / Math.max(im.naturalWidth, im.naturalHeight)); c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); }
+  else c = await b.crop(x.p, x.box, 360, x.d);
+  if (YPic.flat(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width)) return false; x.u = URL.createObjectURL(await jpegOf(c, 0.8)); return true;
+}
+// an e-book's page in reading order: its words and its pictures, each with the boxes it sits in
+async function flowTokens(b, s, T, out, n, root){
+  const d = document.implementation.createHTMLDocument('').body; d.innerHTML = b.html ? await b.html(s) : (await b.page(s)).html; const ids = new Map(), id = e => { if (!ids.has(e)) ids.set(e, root + '#' + ids.size); return ids.get(e); }; let cur = '', at = [];
+  const flush = () => { const t = cur.replace(/\s+/g, ' ').trim(); if (t) T.push({s:t, path:at}); cur = ''; };
+  const walk = (e, path) => { for (const k of Array.from(e.childNodes)) { if (k.nodeType === 3) { if (!cur.trim()) at = path; cur += k.nodeValue; continue; } if (k.nodeType !== 1) continue; const t = k.localName; if (t === 'br') { cur += ' '; continue; }
+    if (t === 'img') { const u = k.getAttribute('src') || ''; if (/^blob:/.test(u)) { const f = k.closest('figure'); flush(); T.push({pic:n, alt:(k.getAttribute('alt') || '') + ' ' + (f ? f.textContent.slice(0, 200) : ''), path:path}); out.push({s:s, src:u, n:n}); n++; } continue; }
+    const bl = BLOCK.test(t) || /^h[1-6]$/.test(t); if (bl) flush(); walk(k, bl ? path.concat(id(k)) : path); if (bl) flush(); } };
+  walk(d, [root]); flush(); return n;
+}
+async function flowSizes(T, out){ // small pictures are ornaments; a very long or tall one isn't a photo of a dish
+  for (let i = 0; i < out.length; i += 12) await Promise.all(out.slice(i, i + 12).map(async x => { try { const m = await loadImg(x.src), w = m.naturalWidth, h = m.naturalHeight; x.bad = w < 240 || h < 180 || Math.max(w, h) > Math.min(w, h) * 4; x.a = w * h / 1e6; } catch (e) { x.bad = true; } })); T.forEach(t => { if (t.pic != null) t.area = out[t.pic].a || 0; });
+}
+
+/* ---------- on the form ---------- */
+const bookOpen = k => RD && RD.b && k && RD.id === k.ref.id ? RD.b : null; // the book is still open behind the form
+function bookPicsHTML(k){
+  const P = k.pics, crop = canCrop(bookOpen(k)); if (!P || (!P.list.length && !crop)) return ''; const n = P.list.length, on = P.pick >= 0 && F.photoKey && k.pk && k.pk.key === F.photoKey;
+  return '<div class="bkpics" id="f-bkpics"><p class="gsub">Picture</p><p class="hint">' + (on ? (P.sure && P.pick === P.first ? 'YumYum found this picture with the recipe.' : 'This picture will be the recipe\u2019s photo.') : n ? (P.none ? 'No picture from the book.' : n > 1 ? 'Which picture goes with this recipe? YumYum wasn\u2019t sure, so it didn\u2019t add one.' : 'Is this the picture of this recipe? YumYum wasn\u2019t sure, so it didn\u2019t add it.') : 'YumYum didn\u2019t find a picture with this recipe.') + '</p>'
+    + (n ? '<div class="bkpl" role="group" aria-label="Pictures from the book">' + P.list.map((x, i) => '<button type="button" class="bkpi' + (on && i === P.pick ? ' on' : '') + '" data-act="bkpic" data-i="' + i + '" aria-pressed="' + !!(on && i === P.pick) + '" aria-label="Picture ' + (i + 1) + (x.p != null ? ', page ' + (x.p + 1) : '') + '"><img src="' + esc(x.u) + '" alt="">' + (on && i === P.pick ? icon('check') : '') + '</button>').join('') + '</div>' : '')
+    + '<div class="bkpb">' + (crop ? '<button type="button" class="btn ghost" data-act="bkcrop">' + icon('image') + 'Crop it from the page</button>' : '') + (on ? '<button type="button" class="btn plain" data-act="bkpic" data-i="-1">No picture</button>' : '') + '</div></div>';
+}
+function bookPicsNow(){ const e = $('#f-bkpics'); if (e && F && F.book) { const t = document.createElement('div'); t.innerHTML = bookPicsHTML(F.book); e.replaceWith(t.firstChild || document.createTextNode('')); } }
+// the picture tapped (or found) becomes the recipe's photo, cut from the book at its own sharpness
+async function bookPicUse(i){
+  const f = F, k = f && f.book, P = k && k.pics; if (!P) return;
+  if (i < 0) { if (k.pk && f.photoKey === k.pk.key) B3_ACTS.f_nophoto(); P.pick = -1; P.none = true; bookPicsNow(); return; }
+  if (P.first == null) P.first = P.sure ? i : -1; const x = P.list[i], b = bookOpen(k); if (!x || k.taking) return; k.taking = true;
+  try {
+    let blob; if (x.src) { const o = await (await fetch(x.src)).blob(); blob = o.size < 1.5e6 && /^image\/jpeg$/.test(o.type) && await fits(o) ? o : await compress(o, PIC_LONG, PIC_Q); } else { if (!b) throw new Error('The book isn\'t open anymore.'); blob = await jpegOf(await b.crop(x.p, x.box, PIC_LONG, x.d)); }
+    if (F === f) { await handlePhoto(new File([blob], 'book.jpg', {type:'image/jpeg'}), {asis:true}); if (F === f && f.photoKey) { k.pk = {key:f.photoKey, at:x.src ? {s:x.s, n:x.n} : {p:x.p, b:[x.box.x, x.box.y, x.box.w, x.box.h].map(v => Math.round(v * 10) / 10)}}; P.pick = i; P.none = false; } }
+  } catch (e) { if (F === f) toast('That picture couldn\u2019t be taken from the book. You can still add a photo yourself.'); }
+  k.taking = false; if (F === f) bookPicsNow();
+}
+const fits = async o => { const m = await createImageBitmap(o), ok = Math.max(m.width, m.height) <= PIC_LONG; m.close(); return ok; };
+// where the picture came from stays with the recipe, so it can be taken again later in any size
+function bookPicNote(ref){ const k = F && F.book; delete ref.pic; if (k && k.pk && F.photoKey && k.pk.key === F.photoKey) ref.pic = k.pk.at; }
+/* Crop it from the page: drag a box around the picture. Drag again to change it. */
+let CROP = null;
+async function cropOpen(){
+  const k = F && F.book, b = bookOpen(k); if (!canCrop(b)) return; compareClose(); const P = k.pics || (k.pics = {list:[], pick:-1, sure:false}), x = P.list[Math.max(0, P.pick)];
+  CROP = {b:b, p:x && x.p != null ? x.p : k.ref.s, box:null, d:0}; const e = document.createElement('div'); e.id = 'cmp'; e.className = 'crop'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', 'Crop the picture from the page');
+  e.innerHTML = '<header class="cmp-h"><b>Crop the picture</b><button class="iconbtn" data-act="cmpclose" aria-label="Close">' + icon('x') + '</button></header><div class="crop-b"><p class="hint">Drag a box around the picture. Drag again to change it.</p><div class="cvpn"><button class="iconbtn" data-act="crpp" data-d="-1" aria-label="Page before">' + icon('back') + '</button><b id="crp-n"></b><button class="iconbtn" data-act="crpp" data-d="1" aria-label="Page after">' + icon('back', 'flip') + '</button></div><div class="cvpic" id="crp-p"></div></div><footer class="crop-f"><button class="btn primary wide" data-act="crpuse" id="crp-u" disabled>Use this picture</button></footer>';
+  document.body.appendChild(e); navSync(); $('[data-act="cmpclose"]', e).focus(); cropDraw().catch(() => {});
+}
+async function cropDraw(){
+  const c = CROP, e = $('#crp-p'); if (!c || !e) return; const p = c.p, z = await c.b.size(p), H = Math.max(200, e.parentNode.clientHeight - 120), W = Math.min(e.clientWidth || 320, H * z.w / z.h); $('#crp-n').textContent = 'Page ' + (p + 1); $$('[data-act="crpp"]').forEach(t => { t.disabled = p + +t.dataset.d < 0 || p + +t.dataset.d >= c.b.n; });
+  const cv = await pageCanvas(c.b, p, W * Math.min(2, window.devicePixelRatio || 1)); if (CROP !== c || c.p !== p || !e.isConnected) return; cv.style.cssText = 'width:100%;height:100%;display:block';
+  const draw = () => { e.replaceChildren(boxPage(cv, z, W, p, () => c.box ? [c.box] : [], () => '\u2713', b => { c.box = b; draw(); })); $('#crp-u').disabled = !c.box; }; draw();
+}
+async function cropUse(){
+  const c = CROP, P = F && F.book && F.book.pics; if (!c || !c.box || !P) return; const box = {x:c.box.x, y:c.box.y, w:c.box.w, h:c.box.h}, x = {p:c.p, box:box, d:0, own:true};
+  try { const g = c.b.boxes ? await c.b.boxes(c.p) : []; x.d = g.filter(q => q.x < box.x + box.w && q.x + q.w > box.x && q.y < box.y + box.h && q.y + q.h > box.y).reduce((m, q) => Math.max(m, q.d), 0); x.u = URL.createObjectURL(await jpegOf(await c.b.crop(c.p, box, 360, x.d), 0.8)); } catch (e) { toast('That part couldn\u2019t be cropped. Try again.'); return; }
+  compareClose(); P.list = P.list.filter(q => !q.own); P.list.unshift(x); P.first = -1; await bookPicUse(0);
+}
+Object.assign(B3_ACTS, {
+  bkpic: t => bookPicUse(+t.dataset.i), bkcrop: () => cropOpen(), crpuse: () => cropUse(), crpp: t => { const c = CROP; if (!c) return; c.p = Math.max(0, Math.min(c.b.n - 1, c.p + +t.dataset.d)); c.box = null; $('#crp-u').disabled = true; cropDraw().catch(() => {}); },
+  f_nophoto: () => { if (!F) return; F.photoId = null; F.photoKey = null; F.photoData = null; F.preview = null; F.photoUrl = (F.det && F.det.ytId) ? 'https://i.ytimg.com/vi/' + F.det.ytId + '/hqdefault.jpg' : null; F.noPic = true; renderPrev(); bookPicsNow(); }
+});
+// Gemini read the page from a copy 1080 wide: the dish it pointed to is cut from the page itself instead
+async function bookDish(job, r){
+  const k = F && F.book, b = bookOpen(k), n = k ? k.ref.e - k.ref.s + 1 : 0; if (!canCrop(b) || !job.sent || job.sent.length !== n) return null; const p = k.ref.s + r.photo.pic - 1, z = await b.size(p), q = r.photo.box, box = {x:q[1] / 1000 * z.w, y:q[0] / 1000 * z.h, w:(q[3] - q[1]) / 1000 * z.w, h:(q[2] - q[0]) / 1000 * z.h};
+  if (Math.min(box.w, box.h) < z.w * 0.1 || Math.max(box.w, box.h) > Math.min(box.w, box.h) * 4) return null; const g = b.boxes ? await b.boxes(p) : [], d = g.reduce((m, x) => Math.max(m, x.d), 0), hit = g.find(x => !x.full && near4(x, box));
+  return {p:p, box:hit || box, d:d};
+}
+const near4 = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y), i = w > 0 && h > 0 ? w * h : 0; return i > 0.6 * (a.w * a.h + b.w * b.h - i); };
+
+/* ---------- Yums that already exist and have no picture ---------- */
+// Only a photo is added, only when there's still none, and nothing else on the recipe changes. What was tried is remembered
+// on this device, so a page with no picture isn't asked about again for two weeks. "Remove photo" is an answer: it stays off.
+const PICTRY = 'yyt-pictry', PIC_WAIT = 14 * 864e5, PICS_A_VISIT = 6;
+const picTried = () => readLS(PICTRY) || {};
+function picTry(id){ const t = picTried(), now = Date.now(); Object.keys(t).forEach(k => { if (now - t[k] > PIC_WAIT) delete t[k]; }); t[id] = now; writeLS(PICTRY, t); }
+const noPhoto = r => !!r && !r.sample && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+async function picAdd(id, ph, more){ // the last look before it's kept: a photo added meanwhile wins
+  const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, ph, more || {})); return true;
+}
+let PICB = false;
+// saved from a book that's on this device: look once, and add it only when it's certain
+async function bookPicLate(id){
+  const r = Store.recipes.get(id), m = r && r.book && bookOf(r.book.id); if (PICB || !onPhone() || !noPhoto(r) || !m || !bookHere(m) || picTried()[id] || F || RD) return; PICB = true; picTry(id); let b = null, got = null;
+  try {
+    b = await openEngine(m.k, await bookFile(m)); const s = Math.max(0, Math.min(b.n - 1, r.book.s)), e = Math.min(b.n - 1, r.book.e == null ? s : r.book.e); let t = ''; for (let p = s; p <= e; p++) t += (t ? '\f' : '') + (b.mode === 'pages' ? await b.text(p) : blockText(htmlBody((await b.page(p)).html)));
+    const same = x => YBook.squash(x.title) === YBook.squash(r.title), found = YBook.recipes(t, {flow:b.mode === 'flow'}); let i = found.findIndex(same); if (i < 0 && found.length === 1) i = 0; if (i < 0) { found.push({title:r.title, ingredients:r.ingredients || [], steps:r.steps || [], notes:[], left:[]}); i = found.length - 1; }
+    got = await bookPics({R:{b:b}, s:s, e:e, found:found}, i);
+    if (got.sure) { const x = got.list[got.pick], blob = x.src ? await compress(await (await fetch(x.src)).blob(), PIC_LONG, PIC_Q) : await jpegOf(await b.crop(x.p, x.box, PIC_LONG, x.d)), key = 'p-' + uid(); await IDB.put('photos', blob, key); PHOTO_URLS.set(key, URL.createObjectURL(blob)); await picAdd(id, {photoKey:key, photoId:null, photoData:null, photoUrl:null}); }
+  } catch (e) {} finally { picsDrop(got); if (b) try { b.close(); } catch (e) {} PICB = false; }
+}
+const htmlBody = h => { const d = document.implementation.createHTMLDocument('').body; d.innerHTML = h; return d; };
+// saved from a link: the same reader is asked again, quietly, one at a time, a few each time YumYum opens
+let PIC_N = 0;
+const picQuiet = () => document.visibilityState === 'visible' && navigator.onLine !== false && !F && !RD && !['busy', 'hold', 'pend', 'setup', 'fail'].includes(syncStatus().k); // not while the other device may have something newer
+async function picPump(){
+  if (!onPhone() || !canRead() || PIC_N >= PICS_A_VISIT) return; const T = picTried(), r = list().filter(x => noPhoto(x) && x.url && /^(?:web|pinterest|tiktok|instagram|facebook)$/.test(x.platform) && !x.igLocked && !T[x.id] && !READING.has(x.id)).sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))[0]; if (!r) return;
+  if (!picQuiet()) { setTimeout(picPump, 60000); return; } PIC_N++;
+  try { const j = await readLink(r.url); picTry(r.id); if (j && j.image && noPhoto(Store.recipes.get(r.id))) await picAdd(r.id, await savePhotoFromUrl(j.image)); } catch (e) { if (navigator.onLine !== false && !/Couldn't reach/.test(e && e.message || '')) picTry(r.id); }
+  setTimeout(picPump, 8000);
+}
+
+/* ---------- the food collection ---------- */
+// Which picture a Yum gets is worked out when it's shown. Gemini's choice, when it's on and has answered, comes before
+// YumYum's own match; either way a missing file falls back to the next closest picture and then to the drawing
+const STOCK_AI = 'yyt-stock-ai', STOCK_ON = 'yyt-stock-gem'; let STOCK_PICK = null; const STOCK_M = new Map();
+const stockSig = r => (r.title || '') + '|' + catsOf(r).join(',') + '|' + (r.ingredients || []).length;
+function stockKey(r){
+  if (!YPic.HAVE.length || r.sample) return ''; const s = stockSig(r), a = (STOCK_PICK || (STOCK_PICK = readLS(STOCK_AI) || {}))[r.id], m = STOCK_M.get(r.id); if (a && a.s === s && a.k && gemStock()) { const k = YPic.near(a.k, YPic.HAVE); if (k) return k; }
+  if (m && m.s === s) return m.k; const k = YPic.near(YPic.food({title:r.title, cats:catsOf(r), foods:(r.ingredients || []).filter(x => !isHead(x)).slice(0, 12).map(x => foodsIn(x)[0]).filter(Boolean)}), YPic.HAVE); STOCK_M.set(r.id, {s:s, k:k}); return k;
+}
+const stockUrl = (k, big) => k ? 'vendor/r2/food/' + k + (big ? '' : '-s') + '.webp' : '';
+const stockSrc = (r, big) => r.photoKey || r.photoRef || photoSrc(r) ? '' : stockUrl(stockKey(r), big);
+const gemStock = () => { try { return localStorage.getItem(STOCK_ON) === '1'; } catch (e) { return false; } };
+function gemStockSet(on){ try { localStorage.setItem(STOCK_ON, on ? '1' : '0'); } catch (e) {} refresh(); if (on) stockAsk(); }
+function gemStockHTML(){ return YPic.HAVE.length ? '<label class="gemsw"><input type="checkbox" data-gemstock' + (gemStock() ? ' checked' : '') + '><span>Let Gemini pick stock photos for Yums with no picture</span></label><p class="hint">' + (gemStock() ? 'On: the names and main ingredients of those Yums are sent to Google, nothing else.' : 'Off: YumYum picks them itself, on this phone.') + ' The recipe page says \u201cStock photo\u201d either way.</p>' : ''; }
+let STOCK_BUSY = false;
+async function stockAsk(){
+  if (STOCK_BUSY || !gemStock() || !YPic.HAVE.length || !canRead() || navigator.onLine === false) return; const have = readLS(STOCK_AI) || {}, l = list().filter(r => !r.sample && !r.photoKey && !r.photoRef && !photoSrc(r) && (!have[r.id] || have[r.id].s !== stockSig(r))).slice(0, 30); if (!l.length) return; STOCK_BUSY = true;
+  try {
+    const q = l.map(r => ({t:String(r.title || '').slice(0, 120), i:(r.ingredients || []).filter(x => !isHead(x)).slice(0, 8).map(x => String(x).slice(0, 60))})), res = await fetch(READER + '/api/video?op=pick', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items:q, have:YPic.HAVE})}), j = await res.json();
+    if (j && j.ok && Array.isArray(j.picks)) { const now = readLS(STOCK_AI) || {}; Object.keys(now).forEach(k => { if (!Store.recipes.has(k)) delete now[k]; }); l.forEach((r, n) => { now[r.id] = {s:stockSig(r), k:YPic.HAVE.indexOf(j.picks[n]) >= 0 ? j.picks[n] : ''}; }); writeLS(STOCK_AI, now); STOCK_PICK = now; refresh(); }
+  } catch (e) {} STOCK_BUSY = false;
+}
+function picsStart(){ setTimeout(() => { picPump().catch(() => {}); stockAsk().catch(() => {}); }, 12000); }
 
 /* ---------- backup ---------- */
 async function exportBackup(){
@@ -12843,7 +13267,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.1.1.4', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.2.0.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -14002,7 +14426,7 @@ const A = {
   colmore: t => openColMore(t.dataset.id),
   renamecol: t => openRename(t.dataset.id),
   deletecol: t => deleteCol(t.dataset.id),
-  rmphoto: () => { if (!F) return; F.photoId = null; F.photoKey = null; F.photoData = null; F.preview = null; F.photoUrl = (F.det && F.det.ytId) ? 'https://i.ytimg.com/vi/' + F.det.ytId + '/hqdefault.jpg' : null; renderPrev(); },
+  rmphoto: () => B3_ACTS.f_nophoto(),
   install: () => installApp(),
   listen: t => listenVideo(t.dataset.id || cur().id),
   timers: () => openTimers(),
@@ -14170,13 +14594,15 @@ document.addEventListener('change', e => {
   else if (t.matches('input[data-prep]')) prepChanged(t);
   else if (t.matches('input[data-pvib]')) pvInboxFiles(t);
   else if (t.matches('input[data-gemauto]')) gemSet(t.checked ? 'auto' : 'ask');
+  else if (t.matches('input[data-gemstock]')) gemStockSet(t.checked);
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }
 });
 document.addEventListener('error', e => {
   const t = e.target; if (!t || t.tagName !== 'IMG') return;
-  if (t.hasAttribute('data-ph')) { t.remove(); return; }
+  // 3.2: a photo that won't load gives way to the food collection's picture, and that to the drawing
+  if (t.hasAttribute('data-ph')) { const f = t.getAttribute('data-fb'); if (f) { t.removeAttribute('data-fb'); t.setAttribute('data-stock', ''); t.src = f; if (t.closest('.hero-media')) t.insertAdjacentHTML('afterend', STOCKB); } else { const b = t.parentNode && $('.stockb', t.parentNode); if (b) b.remove(); t.remove(); } return; }
   // recipe-site photos that won't load straight onto the phone go through the reader instead
   if (t.hasAttribute('data-dimg')) { if (!t.dataset.tried && canRead()) { t.dataset.tried = '1'; t.src = READER + '/api/image?url=' + encodeURIComponent(t.getAttribute('src')); } else t.remove(); }
 }, true);
@@ -14283,7 +14709,7 @@ async function bootUp(){
   bootEnd();
 }
 function bootEnd(){
-  setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500);
+  setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500); picsStart();
   if ('serviceWorker' in navigator && PREVIEW) previewCleanup();
   else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

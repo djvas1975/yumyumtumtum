@@ -52,9 +52,10 @@ async function safePage(doc, res, link, flow){
   return {html:await cleanHTML(body.innerHTML), css:css, cls:cls.replace(/[^\w\s-]/g, ''), id:id.replace(/[^\w-]/g, '')};
 }
 // the words of a page, a block to a line, headings marked "# ", so recipes() can read it
+const BLOCK = /^(?:p|div|li|h[1-6]|section|article|header|footer|blockquote|tr|table|ul|ol|dl|dt|dd|figure|figcaption|aside|pre|hr|body|main|nav)$/;
 function blockText(root){
   const out = []; let cur = '';
-  const BLOCK = /^(?:p|div|li|h[1-6]|section|article|header|footer|blockquote|tr|table|ul|ol|dl|dt|dd|figure|figcaption|aside|pre|hr|body|main|nav)$/, flush = () => { const t = cur.replace(/\s+/g, ' ').trim(); cur = ''; if (t) out.push(t); };
+  const flush = () => { const t = cur.replace(/\s+/g, ' ').trim(); cur = ''; if (t) out.push(t); };
   const walk = (n, pre) => {
     if (n.nodeType === 3) { cur += n.nodeValue; return; }
     if (n.nodeType !== 1) return; const t = n.localName;
@@ -125,7 +126,7 @@ async function openEpub(file){
   if (B.spine.every(s => s.fixed)) { // pages laid out like the printed book: shown whole, one or two at a time
     const cache = new Map(), pg = i => { if (!cache.has(i)) cache.set(i, page(i)); return cache.get(i); };
     return {mode:'pages', n:B.spine.length, rtl:B.rtl, title:B.title, author:B.author, toc:toc.map(t => ({t:t.t, s:t.s, d:t.d})), cover:cover, close:close,
-      size:async i => (await pg(i)).fixed, text:async i => { const b = document.implementation.createHTMLDocument('').body; b.innerHTML = (await pg(i)).html; return blockText(b); },
+      size:async i => (await pg(i)).fixed, html:async i => (await pg(i)).html, text:async i => { const b = document.implementation.createHTMLDocument('').body; b.innerHTML = (await pg(i)).html; return blockText(b); },
       draw:async (i, sc) => { const p = await pg(i), f = safeFrame(); f.style.cssText = 'width:' + p.fixed.w + 'px;height:' + p.fixed.h + 'px;transform:scale(' + sc + ');transform-origin:0 0'; f.onload = () => stayPut(f); f.srcdoc = frameDoc(p, 'html,body{margin:0;overflow:hidden}'); return f; }};
   }
   return {mode:'flow', n:B.spine.length, rtl:B.rtl, title:B.title, author:B.author, toc:toc, page:page, cover:cover, close:close};
@@ -166,7 +167,7 @@ async function openComic(k, file){
 function picsBook(get, o){
   const cache = new Map();
   const pic = i => { if (!cache.has(i)) cache.set(i, (async () => { const b = await get[i](); if (b.size > 1.2e8 || !await YBook.picFits(b)) throw new Error('This picture is too big to open.'); let w = 0, h = 0; try { const m = await createImageBitmap(b); w = m.width; h = m.height; m.close(); } catch (e) { throw new Error('One of the pictures couldn\'t be opened.'); } return {b:b, w:w, h:h, u:URL.createObjectURL(b)}; })()); if (cache.size > 12) { const k = Array.from(cache.keys()).find(x => Math.abs(x - i) > 5); if (k != null) { cache.get(k).then(p => URL.revokeObjectURL(p.u)).catch(() => {}); cache.delete(k); } } return cache.get(i); };
-  return {mode:'pages', pics:true, n:get.length, title:'', author:'', toc:[], size:async i => { const p = await pic(i); return {w:p.w, h:p.h}; }, text:async () => '', bitmap:async i => (await pic(i)).b, cover:async () => (await pic(0)).b,
+  return {mode:'pages', pics:true, n:get.length, title:'', author:'', toc:[], size:async i => { const p = await pic(i); return {w:p.w, h:p.h}; }, text:async () => '', bitmap:async i => (await pic(i)).b, crop:async (i, b, long) => { const m = await createImageBitmap((await pic(i)).b), k = Math.min(1, long / Math.max(b.w, b.h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.w * k)); c.height = Math.max(1, Math.round(b.h * k)); c.getContext('2d').drawImage(m, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); m.close(); return c; }, cover:async () => (await pic(0)).b,
     draw:async (i, sc) => { const p = await pic(i), im = new Image(); im.src = p.u; im.alt = 'Page ' + (i + 1); im.style.cssText = 'width:' + p.w * sc + 'px;height:' + p.h * sc + 'px;display:block'; im.draggable = false; return im; }, close(){ cache.forEach(c => c.then(p => URL.revokeObjectURL(p.u)).catch(() => {})); if (o.close) o.close(); }};
 }
 async function openPdf(file){
@@ -184,15 +185,9 @@ async function openPdf(file){
     size:async i => { const v = await box(i); return {w:v.width, h:v.height}; }, canvas:canvasOf, cover:async () => { const v = await box(0); return canvasOf(0, 360 / v.width); },
     toc:async () => { if (toc) return toc; toc = []; const walk = async (l, dp) => { for (const x of l || []) { if (toc.length > 1500) return; let i = -1; try { const ds = typeof x.dest === 'string' ? await d.getDestination(x.dest) : x.dest; if (ds && ds[0] != null) i = typeof ds[0] === 'object' ? await d.getPageIndex(ds[0]) : ds[0]; } catch (e) {} if (i >= 0) toc.push({t:x.title, s:i, d:dp}); await walk(x.items, dp + 1); } }; try { await walk(await d.getOutline(), 0); } catch (e) {} return toc; },
     items:async i => { const p = await pg(i), v = p.getViewport({scale:1}), t = await p.getTextContent(); return t.items.filter(x => x.str).map(x => { const m = L.Util.transform(v.transform, x.transform), h = Math.hypot(m[2], m[3]); return {s:x.str, x:m[4], y:m[5], w:x.width, h:h, r:Math.abs(m[1]) > Math.abs(m[0]) * 0.3}; }); }, text:async function(i){ return YBook.pageText(await this.items(i)); },
-    // the biggest picture on the page that isn't the whole page
-    photo:async i => {
-      const p = await pg(i), ops = await p.getOperatorList(), O = L.OPS, v = p.getViewport({scale:1}), st = []; let m = [1, 0, 0, 1, 0, 0], best = null;
-      ops.fnArray.forEach((f, j) => { const a = ops.argsArray[j];
-        if (f === O.save) st.push(m); else if (f === O.restore) m = st.pop() || [1, 0, 0, 1, 0, 0]; else if (f === O.transform) m = L.Util.transform(m, a); else if (f === O.paintFormXObjectBegin) { st.push(m); if (a[0]) m = L.Util.transform(m, a[0]); } else if (f === O.paintFormXObjectEnd) m = st.pop() || m;
-        else if (f === O.paintImageXObject || f === O.paintInlineImageXObject) { const t = L.Util.transform(v.transform, m), xs = [t[4], t[4] + t[0], t[4] + t[2], t[4] + t[0] + t[2]], ys = [t[5], t[5] + t[1], t[5] + t[3], t[5] + t[1] + t[3]], b = {x:Math.max(0, Math.min.apply(null, xs)), y:Math.max(0, Math.min.apply(null, ys))}; b.w = Math.min(v.width, Math.max.apply(null, xs)) - b.x; b.h = Math.min(v.height, Math.max.apply(null, ys)) - b.y; const s = b.w * b.h / (v.width * v.height); if (s > 0.04 && s < 0.85 && b.w > 60 && b.h > 60 && (!best || s > best.a)) best = Object.assign(b, {a:s}); } });
-      if (!best) return null;
-      const sc = Math.min(3, 1200 / best.w), c = await canvasOf(i, sc), o = document.createElement('canvas'); o.width = Math.round(best.w * sc); o.height = Math.round(best.h * sc); o.getContext('2d').drawImage(c, best.x * sc, best.y * sc, o.width, o.height, 0, 0, o.width, o.height); return new Promise(r => o.toBlob(r, 'image/jpeg', 0.88));
-    },
+    // 3.2: where the pictures are on a page, and a piece of a page drawn at the picture's own sharpness (d: its dots per point)
+    boxes:async i => { const p = await pg(i), ops = await p.getOperatorList(), v = p.getViewport({scale:1}); return YPic.boxes(ops.fnArray, ops.argsArray, L.OPS, v.transform, v.width, v.height); },
+    crop:async (i, b, long, d) => { const p = await pg(i), sc = Math.min(long / Math.max(b.w, b.h), Math.max(d || 300 / 72, 1)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.w * sc)); c.height = Math.max(1, Math.round(b.h * sc)); await p.render({canvas:c, canvasContext:c.getContext('2d', {alpha:false}), viewport:p.getViewport({scale:sc, offsetX:-b.x * sc, offsetY:-b.y * sc}), annotationMode:0}).promise; return c; },
     draw:async (i, sc) => {
       const w = document.createElement('div'), v = (await pg(i)).getViewport({scale:sc}), dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(1.4e7 / (v.width * v.height)));
       const c = await canvasOf(i, sc * dpr); c.style.cssText = 'width:100%;height:100%;display:block'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Page ' + (i + 1)); w.style.cssText = 'position:relative;width:' + v.width + 'px;height:' + v.height + 'px;--total-scale-factor:' + sc + ';--scale-round-x:1px;--scale-round-y:1px'; w.appendChild(c);
@@ -411,14 +406,20 @@ function partHTML(c){ const n = (c.boxes || []).length, p = c.pp == null ? c.R.s
 async function partDraw(){
   const c = CV, e = $('#cvpic'); if (!c || !e || c.how !== 'part') return; const p = c.pp == null ? c.R.s : c.pp, z = await c.R.b.size(p), H = Math.max(260, Math.round(innerHeight * 0.52)), W = Math.min(e.clientWidth || 320, H * z.w / z.h);
   if (!c.pcv || c.pcv.p !== p) { const cv = await c.R.b.canvas(p, W * Math.min(2, window.devicePixelRatio || 1) / z.w); c.pcv = {p:p, cv:cv}; } if (CV !== c || !e.isConnected || (c.pp == null ? c.R.s : c.pp) !== p) return;
-  const k = W / z.w, w = document.createElement('div'); w.className = 'cvpg'; w.style.cssText = 'width:' + W + 'px;height:' + z.h * k + 'px'; c.pcv.cv.style.cssText = 'width:100%;height:100%;display:block'; w.appendChild(c.pcv.cv);
+  c.pcv.cv.style.cssText = 'width:100%;height:100%;display:block';
+  e.replaceChildren(boxPage(c.pcv.cv, z, W, p, () => c.boxes || [], i => i + 1, b => { (c.boxes || (c.boxes = [])).push(b); convertRead(); }));
+}
+// a page with boxes drawn on it by finger. have(): the boxes there now; say(i): what box i is called; add(b): a new one, in the page's own units
+function boxPage(cv, z, W, p, have, say, add){
+  const k = W / z.w, w = document.createElement('div'); w.className = 'cvpg'; w.style.cssText = 'width:' + W + 'px;height:' + z.h * k + 'px'; w.appendChild(cv);
   const put = (b, n) => { const d = document.createElement('div'); d.className = 'cvbox'; d.style.cssText = 'left:' + b.x * k + 'px;top:' + b.y * k + 'px;width:' + b.w * k + 'px;height:' + b.h * k + 'px'; d.innerHTML = '<span>' + n + '</span>'; w.appendChild(d); return d; };
-  (c.boxes || []).forEach((b, i) => { if (b.p === p) put(b, i + 1); }); e.replaceChildren(w); let t0 = null, el = null;
+  have().forEach((b, i) => { if (b.p === p) put(b, say(i)); }); let t0 = null, el = null;
   const at = ev => { const r = w.getBoundingClientRect(); return {x:Math.max(0, Math.min(z.w, (ev.clientX - r.left) / k)), y:Math.max(0, Math.min(z.h, (ev.clientY - r.top) / k))}; }, box = (a, b) => ({p:p, x:Math.min(a.x, b.x), y:Math.min(a.y, b.y), w:Math.abs(a.x - b.x), h:Math.abs(a.y - b.y)});
   w.addEventListener('pointerdown', ev => { ev.preventDefault(); if (ev.isPrimary === false) { t0 = null; if (el) el.remove(); el = null; return; } // a second finger isn't a box
     t0 = at(ev); try { w.setPointerCapture(ev.pointerId); } catch (x) {} });
-  w.addEventListener('pointermove', ev => { if (!t0 || ev.isPrimary === false) return; if (el) el.remove(); el = put(box(t0, at(ev)), (c.boxes || []).length + 1); });
-  const up = ev => { if (!t0) return; const b = box(t0, at(ev)); t0 = null; if (el) el.remove(); el = null; if (ev.type === 'pointercancel' || b.w * k < 24 || b.h * k < 14) return; (c.boxes || (c.boxes = [])).push(b); convertRead(); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+  w.addEventListener('pointermove', ev => { if (!t0 || ev.isPrimary === false) return; if (el) el.remove(); el = put(box(t0, at(ev)), say(have().length)); });
+  const up = ev => { if (!t0) return; const b = box(t0, at(ev)); t0 = null; if (el) el.remove(); el = null; if (ev.type === 'pointercancel' || b.w * k < 24 || b.h * k < 14) return; add(b); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+  return w;
 }
 // boxes may overlap: a word inside two of them is read once, with the first one drawn (YBook.inBoxes)
 const partText = async c => (await YBook.inBoxes(c.boxes, p => c.R.b.items(p))).t;
@@ -442,9 +443,10 @@ async function convertOcr(){
   const c = CV; if (!c) return; const my = (c.gen = (c.gen || 0) + 1), live = () => CV === c && c.gen === my; c.busy = 'Getting the reader ready…'; convertNow();
   try {
     if (!OCRW) { const T = await vscript('ocr/tesseract.min.js', 'Tesseract'); OCRW = T.createWorker('eng', 1, {workerPath:vurl('ocr/worker.min.js'), corePath:vurl('ocr/tesseract-core-simd-lstm.wasm.js'), langPath:vurl('ocr').replace(/\/$/, ''), gzip:true, workerBlobURL:false, cacheMethod:'none'}).catch(e => { OCRW = null; throw new Error('The page reader didn\'t load. Connect to the internet once and try again.'); }); }
-    const w = await OCRW; let t = '';
+    const w = await OCRW; let t = ''; c.oi = new Map();
     for (let i = c.s; i <= c.e; i++) { if (!live()) return; c.busy = 'Reading page ' + (i + 1) + '… this can take a minute'; convertNow(); const cv = await pageCanvas(c.R.b, i, 1900); if (!cv) throw new Error('These pages can\'t be read as pictures.'); const r = await w.recognize(cv, {}, {text:true, blocks:true}), H = [];
       ((r.data && r.data.blocks) || []).forEach(b => b.paragraphs.forEach(p => p.lines.forEach(l => { const x = l.bbox; if (l.text.trim()) H.push({s:l.text.replace(/\n/g, ' '), x:x.x0, y:x.y1, w:x.x1 - x.x0, h:Math.max(8, x.y1 - x.y0)}); })));
+      { const k = (await c.R.b.size(i)).w / cv.width; c.oi.set(i, H.map(x => ({s:x.s, x:x.x * k, y:x.y * k, w:x.w * k, h:x.h * k}))); }
       t += (t ? '\f' : '') + (H.length ? YBook.pageText(H) : r.data.text || ''); }
     if (!live()) return; c.text = t; c.ocr = true; c.noText = t.replace(/\s/g, '').length < 25; c.found = YBook.recipes(t, {ocr:true, split:c.split}); c.err = c.found.length ? '' : 'YumYum read the page but couldn\'t find a recipe in it.';
   } catch (e) { if (!live()) return; c.found = []; c.err = (e && e.message) || 'That didn\'t work.'; }
@@ -455,20 +457,17 @@ const bookPlace = (b, s) => { const t = chapterOf(b, s), own = (Array.isArray(b.
 const bookRef = (c, r) => { const b = c.R.b, m = bookOf(c.id) || c.R.meta, pages = b.mode === 'pages', x = {id:c.id, t:m.t, a:m.a || '', fn:m.fn || '', s:c.s, e:c.e}; if (pages) x.l = c.e > c.s ? 'pages ' + (c.s + 1) + '–' + (c.e + 1) : 'page ' + (c.s + 1); else { x.l = bookPlace(b, c.s).slice(0, 120); x.f = +c.R.f.toFixed(4); if (r && r.title) x.q = r.title.slice(0, 80); } return x; };
 async function convertUse(i){
   const c = CV, r = c && c.found && c.found[i]; if (!r) return;
-  // narrow the place to the page the recipe starts on, and find its picture when it's the only recipe there
-  let ref = bookRef(c, r), photo = null; const b = c.R.b, one = c.found.length === 1;
-  try {
-    if (b.mode === 'pages' && c.e > c.s && c.how !== 'sel' && r.title && !c.ocr) for (let k = c.s; k <= c.e; k++) if ((await b.text(k)).replace(/\s+/g, ' ').indexOf(r.title.split(' ').slice(0, 3).join(' ')) >= 0) { ref = bookRef(Object.assign({}, c, {s:k}), r); break; }
-    if (one && b.photo) for (let k = ref.s; k <= ref.e && !photo; k++) photo = await b.photo(k);
-    else if (one && b.mode === 'flow' && c.s === c.e && c.s === c.R.s && c.R.frame) { const im = Array.from(c.R.frame.contentDocument.images).filter(x => x.naturalWidth >= 240 && x.naturalHeight >= 180).sort((x, y) => y.naturalWidth * y.naturalHeight - x.naturalWidth * x.naturalHeight)[0]; if (im) photo = await (await fetch(im.src)).blob(); }
-  } catch (e) { photo = null; }
-  if (CV !== c) return; const text = c.text; const off = offOf(c); closeSheet(); setTimeout(() => bookForm(r, ref, text, photo, off), 320);
+  // narrow the place to the page the recipe starts on, and find the picture that goes with this recipe (69b)
+  let ref = bookRef(c, r), pics = null; const b = c.R.b, my = c.gen; if (c.using) return; c.using = true;
+  try { if (b.mode === 'pages' && c.e > c.s && c.how !== 'sel' && r.title && !c.ocr) for (let k = c.s; k <= c.e; k++) if ((await b.text(k)).replace(/\s+/g, ' ').indexOf(r.title.split(' ').slice(0, 3).join(' ')) >= 0) { ref = bookRef(Object.assign({}, c, {s:k}), r); break; } } catch (e) {}
+  { const t = setTimeout(() => { if (CV === c) { c.busy = 'Looking for its picture\u2026'; convertNow(); } }, 500); try { pics = await bookPics(Object.assign({}, c), i); } catch (e) { pics = null; } clearTimeout(t); c.using = false; if (c.gen === my) c.busy = ''; }
+  if (CV !== c || c.gen !== my) { picsDrop(pics); return; } const text = c.text; const off = offOf(c); closeSheet(); setTimeout(() => bookForm(r, ref, text, pics, off), 320);
 }
-function bookForm(r, ref, text, photo, off){
+function bookForm(r, ref, text, pics, off){
   openEditor(null, {resume:true}); F.titleAuto = true; if ((r.times || []).length && r.times.some(x => /\d\s*(?:to|-|\u2013)\s*\d/.test(x))) ref.tm = r.times.join(', ').slice(0, 200);
   F.book = {ref:ref, flags:r.flags.filter(x => x.k !== 'left').map(x => x.t), left:(r.left || []).map(x => ({t:x.t, w:x.why, to:x.why === 'page' ? 'skip' : x.why === 'intro' ? 'notes' : ''})), ok:false, off:off || [], text:String(text || '').replace(/\f/g, '\n').replace(/\t/g, '   ').slice(0, 40000)};
   fillFormFromImport({title:titleCaseBook(r.title), kind:'recipe', totalTime:r.totalTime || (r.prepTime && r.cookTime ? r.prepTime + r.cookTime : 0), servings:r.servings, ingredients:r.ingredients, steps:r.steps, notes:(r.left || []).filter(x => x.why === 'intro').map(x => x.t).concat(r.notes), equipment:r.equipment, meals:[]});
-  Object.assign(F.book, {prepTime:r.prepTime, cookTime:r.cookTime, yieldText:r.yieldText}); bookFormCard(); if (photo) handlePhoto(new File([photo], 'book.jpg', {type:photo.type || 'image/jpeg'}));
+  Object.assign(F.book, {prepTime:r.prepTime, cookTime:r.cookTime, yieldText:r.yieldText}); F.book.pics = pics || {list:[], pick:-1, sure:false}; bookFormCard(); if (F.book.pics.sure) bookPicUse(F.book.pics.pick);
 }
 const titleCaseBook = t => /[a-z]/.test(t || '') ? t || '' : String(t || '').toLowerCase().replace(/(^|[\s(\-"\u201c])([a-z\u00e0-\u00ff])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (And|Or|The|Of|With|In|On|For|To|A|An|De|La|Con|Y)(?= )/g, m => m.toLowerCase());
 const BK_PUT = [['steps', 'Directions'], ['ing', 'Ingredients'], ['notes', 'Notes'], ['skip', 'Leave out']], BK_BOX = {steps:'#f-steps', ing:'#f-ing', notes:'#f-srcnotes'};
@@ -481,7 +480,7 @@ function bookFormCard(){
     + '<button type="button" class="btn ghost" data-act="bkcmp">' + icon('yums') + 'Compare with the book</button>'
     + (left.length ? '<p class="gsub">' + (open ? plural(open, 'line') + ' to place' : 'Every line has a place') + '</p><p class="hint">' + (left.length === 1 ? 'This line is' : 'These lines are') + ' in the book, but ' + (open ? 'YumYum couldn\'t tell where ' + (left.length === 1 ? 'it goes' : 'they go') : 'not in the list or the directions. Change where ' + (left.length === 1 ? 'it goes' : 'they go') + ' if YumYum got it wrong') + '.</p>' + left.map((x, i) => '<div class="bkl' + (x.to ? '' : ' open') + '"><p>' + esc(x.t) + '</p>' + (BK_WHY[x.w] ? '<small>' + BK_WHY[x.w] + '</small>' : '') + '<div class="wrapchips" role="group" aria-label="Where it goes">' + BK_PUT.map(p => '<button type="button" class="chip' + (x.to === p[0] ? ' on' : '') + '" data-act="bkput" data-i="' + i + '" data-k="' + p[0] + '" aria-pressed="' + (x.to === p[0]) + '">' + p[1] + '</button>').join('') + '</div></div>').join('') + (open > 1 ? '<button type="button" class="linkbtn" data-act="bkputall">Put the rest in the notes</button>' : '') : '')
     + (fl.length ? '<p class="gsub">Check before you save</p><ul>' + fl.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><label class="bkok"><input type="checkbox" id="f-bkok"' + (k.ok ? ' checked' : '') + '><span>I checked ' + (fl.length === 1 ? 'this' : 'these') + ' against the book</span></label>' : '')
-    + offHTML(k.off || []) + '</div>';
+    + offHTML(k.off || []) + '</div>' + bookPicsHTML(k);
   const c = $('#f-bkok'); if (c) c.addEventListener('change', () => { k.ok = c.checked; });
 }
 function bookPut(i, to){
@@ -513,13 +512,13 @@ async function compareOpen(){
   document.body.appendChild(e); navSync(); const x = $('[data-act="cmpclose"]', e); x.focus();
   if (pages) { const p = $('#cmp-p', e), R = RD; for (let i = k.ref.s; i <= Math.min(k.ref.e, k.ref.s + 5); i++) { try { const z = await R.b.size(i), W = p.clientWidth || 360, n = await R.b.draw(i, W / z.w); if (!e.isConnected) return; const w = document.createElement('div'); w.className = 'cmp-pg'; w.style.height = Math.round(z.h * W / z.w) + 'px'; w.appendChild(n); p.appendChild(w); } catch (er) {} } }
 }
-function compareClose(){ const e = $('#cmp'); if (!e) return false; e.remove(); navSync(); return true; }
+function compareClose(){ const e = $('#cmp'); if (!e) return false; e.remove(); CROP = null; navSync(); return true; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cmp')) { e.preventDefault(); e.stopImmediatePropagation(); compareClose(); } }, true);
 async function convertGemini(){
   const c = CV; if (!c) return; const b = c.R.b, files = [], ref = bookRef(c, null); c.busy = 'Getting the page ready…'; convertNow();
   try { for (let i = c.s; i <= c.e; i++) { const cv = await pageCanvas(b, i, 1080); if (!cv) throw new Error('This page can\'t be sent as a picture.'); files.push(new File([await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82))], 'page-' + (i + 1) + '.jpg', {type:'image/jpeg'})); } }
   catch (e) { c.busy = ''; c.err = e.message; convertNow(); return; }
-  if (CV !== c) return; closeSheet(); setTimeout(() => { openEditor(null, {resume:true}); F.book = {ref:ref, flags:['Gemini read this from a picture of the page. Compare every amount, time and temperature with the book.'], left:[], ok:false, text:''}; bookFormCard(); vfStart({images:files}); }, 320);
+  if (CV !== c) return; closeSheet(); setTimeout(() => { openEditor(null, {resume:true}); F.book = {ref:ref, flags:['Gemini read this from a picture of the page. Compare every amount, time and temperature with the book.'], left:[], ok:false, text:'', pics:{list:[], pick:-1, sure:false}}; bookFormCard(); vfStart({images:files}); }, 320);
 }
 // on a recipe that came from a book
 function bookLineHTML(r){

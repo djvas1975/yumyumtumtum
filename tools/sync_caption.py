@@ -46,6 +46,7 @@ dupes = block('dupes.js', '/* ---- duplicates: same link, or looks like one you 
 cookm = block('cookmode.js', '/* ---- cook mode: prep list and step ingredients ---- */', '/* ---- end cook mode ---- */')
 tech = block('techniques.js', '/* ---- techniques: cooking technique and troubleshooting cards ---- */', '/* ---- end techniques ---- */')
 books = block('books.js', '/* ---- books: files, page text and recipes in books ---- */', '/* ---- end books ---- */')
+pics = block('pictures.js', '/* ---- pictures: which picture goes with which recipe, and the food collection ---- */', '/* ---- end pictures ---- */')
 qual = block('quality.js', '/* ---- quality: what Discover may show ---- */', '/* ---- end quality ---- */')
 
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -55,6 +56,6 @@ start = '/* the same text reader the recipe reader uses, for pasted recipe text 
 end = '/* ---------- add / edit ---------- */'
 a = app.index(start) + len(start)
 b = app.index(end)
-app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + foryou + '\n' + qty + '\n' + conv + '\n' + dupes + '\n' + cookm + '\n' + tech + '\n' + qual + '\n' + books + '\n' + app[b:]
+app = app[:a] + caption + '\n/* the same ingredient reader the tests use, for "What can I cook?" */\n' + pantry + '\n' + kitchen + '\n' + holidays + '\n' + syncer + '\n' + printer + '\n' + foryou + '\n' + qty + '\n' + conv + '\n' + dupes + '\n' + cookm + '\n' + tech + '\n' + qual + '\n' + books + '\n' + pics + '\n' + app[b:]
 app_parts.save(app)  # back into the parts (50-56 are these copies), and tools/app.html
 print('Caption reader, ingredient matcher, kitchen help, holidays, the sync engine, print, Just for You lanes and the Batch 3 libs (amounts, units, duplicates, cooking, tips) copied into tools/app/ (and tools/app.html)')

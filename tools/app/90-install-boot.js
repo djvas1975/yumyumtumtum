@@ -100,7 +100,7 @@ async function bootUp(){
   bootEnd();
 }
 function bootEnd(){
-  setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500);
+  setTimeout(() => { try { inboxPump(); } catch (e) {} }, 1500); picsStart();
   if ('serviceWorker' in navigator && PREVIEW) previewCleanup();
   else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

@@ -13,7 +13,7 @@ function draftSave(){
       : imp ? {lastReadUrl:F.lastReadUrl, readState:'done', imp:imp} : {};
     localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.assign({at:Date.now(), id:F.id, v:v, titleAuto:F.titleAuto, fromShare:F.fromShare,
       meal:Array.from(F.meal), tags:F.tags.slice(), cols:Array.from(F.cols), photoKey:F.photoKey || null, photoUrl:F.photoUrl || null,
-      uploadedLocal:F.uploadedLocal.slice(), ai:F.ai || null, filled:F.filled || null, igAt:F.igAt || 0, book:F.book || null, clip:F.clip || null}, read)));
+      uploadedLocal:F.uploadedLocal.slice(), ai:F.ai || null, filled:F.filled || null, igAt:F.igAt || 0, book:F.book ? Object.assign({}, F.book, {pics:null}) : null, clip:F.clip || null, noPic:!!F.noPic}, read)));
   } catch (e) {}
 }
 function draftClear(){ try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
@@ -33,7 +33,7 @@ function resumeDraft(pre){
   openEditor(r, {resume:true});
   Object.entries(d.v).forEach(([s, val]) => { const el = $(s); if (el) el.value = val || ''; });
   Object.assign(F, {titleAuto:!!d.titleAuto, fromShare:!!d.fromShare, meal:new Set(d.meal || []), tags:d.tags || [], cols:new Set(d.cols || []),
-    ai:d.ai || null, filled:d.filled || null, igAt:d.igAt || 0, igBack:!!d.igAt, uploadedLocal:d.uploadedLocal || [], clip:d.clip || null, book:d.book || null});
+    ai:d.ai || null, filled:d.filled || null, igAt:d.igAt || 0, igBack:!!d.igAt, uploadedLocal:d.uploadedLocal || [], clip:d.clip || null, book:d.book || null, noPic:!!d.noPic});
   if (F.book) bookFormCard();
   F.url = (d.v['#f-url'] || '').trim(); F.det = F.url ? detect(F.url) : null;
   if (d.photoKey) { F.photoKey = d.photoKey; if (IDB.db) IDB.get('photos', d.photoKey).then(b => { if (b && F && F.photoKey === d.photoKey) { const u = URL.createObjectURL(b); PHOTO_URLS.set(d.photoKey, u); F.preview = u; renderPrev(); } }).catch(() => {}); }

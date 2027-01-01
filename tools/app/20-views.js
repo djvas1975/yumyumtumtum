@@ -207,6 +207,7 @@ V.recipe = (rt) => {
   }
   // website recipes saved before the reader looked for videos in the article: check once, quietly
   if (!wantsMore && !reading && needsVideoCheck(r)) setTimeout(() => videoCheck(r.id), 0);
+  if (r.book && noPhoto(r) && !picTried()[r.id]) setTimeout(() => bookPicLate(r.id), 1500);
   if (r.caption && (nIng || nSteps)) h += '<details class="block capbox"><summary>Full caption<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.caption) + '</p></details>';
   if (r.speech && nSteps) h += '<details class="block capbox"><summary>What they said in the video<span class="more">Show</span><span class="less">Hide</span></summary><p class="caption">' + esc(r.speech) + '</p></details>';
   if (r.recipeUrl && r.platform !== 'web') h += '<div class="block"><a class="addrow" href="' + esc(r.recipeUrl.replace(/#.*$/, '') + (r.anchor ? '#' + encodeURIComponent(r.anchor) : '')) + '" target="_blank" rel="noopener noreferrer">' + icon('ext') + 'Full recipe on ' + esc(hostOf(r.recipeUrl)) + '</a></div>';

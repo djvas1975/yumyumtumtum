@@ -30,7 +30,7 @@ const A = {
   colmore: t => openColMore(t.dataset.id),
   renamecol: t => openRename(t.dataset.id),
   deletecol: t => deleteCol(t.dataset.id),
-  rmphoto: () => { if (!F) return; F.photoId = null; F.photoKey = null; F.photoData = null; F.preview = null; F.photoUrl = (F.det && F.det.ytId) ? 'https://i.ytimg.com/vi/' + F.det.ytId + '/hqdefault.jpg' : null; renderPrev(); },
+  rmphoto: () => B3_ACTS.f_nophoto(),
   install: () => installApp(),
   listen: t => listenVideo(t.dataset.id || cur().id),
   timers: () => openTimers(),
@@ -198,13 +198,15 @@ document.addEventListener('change', e => {
   else if (t.matches('input[data-prep]')) prepChanged(t);
   else if (t.matches('input[data-pvib]')) pvInboxFiles(t);
   else if (t.matches('input[data-gemauto]')) gemSet(t.checked ? 'auto' : 'ask');
+  else if (t.matches('input[data-gemstock]')) gemStockSet(t.checked);
   else if (t.id === 'myname') { const v = t.value.trim().slice(0, 40); if (v !== (Store.settings.name || '')) { putSettings({name:v}); toast('Name saved'); } }
   else if (t.id === 'restore') { const f = t.files && t.files[0]; t.value = ''; if (f) restoreBackup(f); }
   else if (t.id === 'hfile') { const f = t.files && t.files[0]; t.value = ''; if (f) healthFile(f); }
 });
 document.addEventListener('error', e => {
   const t = e.target; if (!t || t.tagName !== 'IMG') return;
-  if (t.hasAttribute('data-ph')) { t.remove(); return; }
+  // 3.2: a photo that won't load gives way to the food collection's picture, and that to the drawing
+  if (t.hasAttribute('data-ph')) { const f = t.getAttribute('data-fb'); if (f) { t.removeAttribute('data-fb'); t.setAttribute('data-stock', ''); t.src = f; if (t.closest('.hero-media')) t.insertAdjacentHTML('afterend', STOCKB); } else { const b = t.parentNode && $('.stockb', t.parentNode); if (b) b.remove(); t.remove(); } return; }
   // recipe-site photos that won't load straight onto the phone go through the reader instead
   if (t.hasAttribute('data-dimg')) { if (!t.dataset.tried && canRead()) { t.dataset.tried = '1'; t.src = READER + '/api/image?url=' + encodeURIComponent(t.getAttribute('src')); } else t.remove(); }
 }, true);
