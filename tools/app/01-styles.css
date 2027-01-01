@@ -1173,6 +1173,7 @@ html[data-preview]{--pv:22px}
 .svfold{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 15px;border:1px solid var(--edge);border-radius:999px;color:var(--ink-2);font-size:15px;font-weight:500}
 .svfold b{color:var(--ink);font-weight:700}.svfold .ic{width:16px;height:16px;color:var(--ink)}
 .svfold.on{border-color:var(--chili);background:var(--chili-soft)}.svfold.open .ic.down,.khrow[aria-expanded="true"] .ic.down{transform:rotate(90deg)}
+.r2up .svr [aria-label="Units"]{display:grid;grid-template-columns:1fr 1fr}.r2up .svr [aria-label="Units"] button:nth-child(3){border-left:0}.r2up .svr [aria-label="Units"] button:nth-child(n+3){border-top:1px solid var(--line)}
 .r2up .svr{grid-template-columns:minmax(0,1fr);gap:6px}.r2up .svr.svrow{grid-template-columns:minmax(0,1fr) auto auto auto}.r2up .svrow .svt{grid-column:1/-1;grid-row:2}
 .svnotes .svnote{padding:8px 11px;font-size:13px;line-height:1.35;gap:8px}
 #sec-ing .svcard{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
