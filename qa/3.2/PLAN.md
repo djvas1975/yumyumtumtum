@@ -41,7 +41,7 @@ For a Yum with a link and no picture, the existing reader is asked again in the 
 - Files: `vendor/r2/food/`, two sizes each. That folder is already kept for offline use by the service worker, so it needs no change.
 - **Nothing is written to the recipe.** Which picture to show is worked out when it's shown. Sync, backups and a rollback never see it.
 - Local matching reads the dish from the name ("Chicken Tortilla Soup" is a soup, "Tacos with Salsa" are tacos), then the main food, then the category.
-- Gemini: only for Yums the local rules can't place, up to 30 in one request, remembered on that device. It's a small addition to the existing `api/video.js`; there's no new service or key. It sends names and a few ingredients, so it's **a switch in Me that starts off**, next to the one for shares.
+- Gemini picks from the collection for Yums with no picture, up to 30 in one request, and the answer is remembered on that device. The local match shows right away and stays when Gemini is off, busy or offline. It's a small addition to the existing `api/video.js`; there's no new service or key. It sends names and a few ingredients to Google, so it's **a switch in Me that starts off**, next to the one for shares.
 - The recipe page marks these as **Stock photo**. They never print as if they were the dish.
 - Missing files never break anything: the next best picture is used, then today's drawing.
 
