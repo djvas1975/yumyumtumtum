@@ -22,9 +22,13 @@
 - Artistry opens.
 - No server errors in the 40 minutes after release.
 
+## Dave's phone, from his screenshot, 10:45 AM
+- "Synced today at 10:45 AM, 68 Yums". It was 68 recipes after the 3.0 release, so nothing is missing. The word Yums shows it runs 3.1.
+- He downloaded a backup file (12.85 MB). He wasn't asked to do that before this release, unlike for 3.0.
+- The phone's button bar is still orange. 3.1 makes it dark, but that comes from the installed app's own settings, which Chrome updates later by itself.
+
 ## Not confirmed
-- Dave's own phone and tablet on the live 3.1.0.4. No sync from his devices showed in the server log between 9:07 and 10:41 AM.
-- Dave was not asked to download a backup file before this release, unlike for 3.0. The cloud copy and its day copies were in place, and no sync code changed.
+- Dave's tablet on the live 3.1.0.4.
 
 ## Not done yet
 - `CLAUDE.md` on `main` still says 3.1 isn't released. It's a notes-only fix that goes in with the next release, because any push to `main` makes a new production deployment.
