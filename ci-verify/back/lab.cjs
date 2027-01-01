@@ -21,10 +21,11 @@ const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.st
     if (dlg) log('dialog', us.filter(u => /chrome/.test(u.pkg) && u.id).map(u => u.id.split('/')[1] + '=' + u.text).slice(-14));
     if (!b) { await sleep(5000); if (i > 7) break; continue; } log('tap', b.text || b.desc, b.pkg, b.id); tapXY(b.x, b.y); await sleep(dlg ? 20000 : 5000);
   }
-  log('shortcuts', shq('dumpsys shortcut | grep -i -B3 -A14 yumyum | head -80')); log('webapk', shq('pm list packages -3')); log('chrome log', shq('logcat -d | grep -iE "webapk|webapp|addtohome|shortcut|InstallDelegate" | tail -25'));
-  sh('input keyevent 3'); await sleep(2500); shot(path.join(out, '3-home.png')); us = ui(); log('launcher', us.map(u => u.text || u.desc).filter(Boolean)); let ic = find(us, /^YumYum/); log('icon', ic || 'not on the home screen');
-  sh('am force-stop com.android.chrome'); await sleep(1000); if (!ic) { log('NO ICON'); srv.close(); return; }
-  const open = async () => { sh('input keyevent 3'); sh('am force-stop com.android.chrome'); await sleep(1200); tapXY(ic.x, ic.y); const q = await A.page(45000); await sleep(2500); return q; };
+  log('installed as', shq('dumpsys shortcut | grep -oE "webapp_(display_mode|url|scope)=[^,}]*"').replace(/\n/g, ' '));
+  // the app's icon on the phone's home screen: on the first page, or the one after it
+  const icon = async () => { sh('input keyevent 3'); await sleep(1500); for (let i = 0; i < 3; i++) { const ic = find(ui(), /^YumYum$/); if (ic) return ic; sh('input swipe 900 1100 150 1100 200'); await sleep(1500); } return null; };
+  const ic0 = await icon(); shot(path.join(out, '3-home.png')); log('icon', ic0 || 'not on the home screen'); if (!ic0) { srv.close(); process.exit(0); }
+  const open = async () => { sh('am force-stop com.android.chrome'); await sleep(1000); const ic = await icon(); tapXY(ic.x, ic.y); const q = await A.page(45000); await sleep(2500); return q; };
   p = await open(); log('opened', top(), await p.ev(() => ({ sa: matchMedia('(display-mode: standalone)').matches, w: innerWidth, h: innerHeight, oh: outerHeight, dpr: devicePixelRatio, url: location.href, hist: history.length }))); shot(path.join(out, '4-app.png'));
   // where the page sits on the screen: one real tap on a sheet of glass
   const cal = async () => { await p.ev(() => { const d = document.createElement('div'); d.id = 'glass'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647'; d.addEventListener('pointerdown', e => { window.__g = [e.clientX, e.clientY]; }); d.addEventListener('click', e => { e.stopPropagation(); }); document.body.appendChild(d); }); tapXY(500, 1200); await sleep(700); const g = await p.ev(() => { document.querySelector('#glass').remove(); return window.__g; }), k = await p.ev(() => devicePixelRatio); return { k, dy: 1200 - g[1] * k, dx: 500 - g[0] * k }; };
