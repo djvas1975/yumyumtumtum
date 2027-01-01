@@ -253,7 +253,7 @@ function recipeTabsNow(){
   if (innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && window.scrollY > 0 && document.getElementById(b[b.length - 1].dataset.jump).getBoundingClientRect().top < innerHeight) on = b[b.length - 1];
   b.forEach(x => { x.classList.toggle('on', x === on); if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
 }
-window.addEventListener('scroll', () => { if (cur().name === 'recipe') { recipeTabsNow(); recipePlace(); } }, {passive:true});
+window.addEventListener('scroll', e => { if (cur().name !== 'recipe') return; if (e.target === document) recipeTabsNow(); else if (!(e.target.matches && e.target.matches('[data-sy]'))) return; recipePlace(); }, {passive:true, capture:true}); // the page, or the ingredients beside the directions
 // two columns: show one of the parts on the right, from its start
 function recipePane(k, keep){
   const d = $('.dbody.r2'); if (!d || !$('[data-pane="' + k + '"]', d)) return false;
@@ -261,27 +261,46 @@ function recipePane(k, keep){
   $$('.rpane', d).forEach(x => { x.hidden = x.dataset.pane !== k; });
   $$('.rseg [role="tab"]', d).forEach(x => { const on = x.dataset.k === k; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
   if (!keep) { const m = $('.rmain', d).getBoundingClientRect().top, t = barBottom(); if (m < t) window.scrollTo(0, window.scrollY + m - t - 8); }
-  recipePlace(); return true;
+  recipePlace(true); return true;
 }
 const barBottom = () => { const b = $('.rbar'); return b ? b.getBoundingClientRect().bottom : 0; };
-const placeTop = () => { const t = $('.rtabs,.rsegw'); return barBottom() + (t ? t.offsetHeight : 0) + 4; }; // under the bar and the tabs, once they're at the top
-// where you are on a recipe (the first step, ingredient or part under the bar), so turning the tablet keeps it
-let RPOS = null, RHOLD = false;
-function recipePlace(){
-  if (RHOLD) return; const d = $('.dbody'); if (!d) { RPOS = null; return; }
-  if (window.scrollY < 24) { RPOS = {top:true}; return; }
-  const y = placeTop();
-  const el = $$(d.classList.contains('r2') ? '.rmain .step,.rmain .block[id]:not(#sec-steps)' : '#sec-ing .ing li,.step,.block[id]:not(#sec-ing):not(#sec-steps)', d).find(e => { const b = e.getBoundingClientRect(); return b.height && b.bottom > y; });
-  if (!el) return;
-  RPOS = {css:el.id ? '#' + el.id : el.dataset.step != null ? '.step[data-step="' + el.dataset.step + '"]' : '#sec-ing .ing li:nth-child(' + (Array.prototype.indexOf.call(el.parentNode.children, el) + 1) + ')', up:Math.max(0, Math.min(1, (y - el.getBoundingClientRect().top) / el.offsetHeight))}; // how much of it is above the bar
+const placeTop = () => { const t = $('.rtabs,.rsegw') || $('.rbar'); return t ? (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight + 4 : 0; }; // under the bar and the tabs once they're at the top: from their styles, because they let go while a sheet or the timers are open
+// Where you are on a recipe, so turning the tablet keeps it. In two columns the directions and the ingredients scroll by
+// themselves, so each has a place of its own (dir, ing); in one column there's one (one), and those two are kept for turning
+// back. A place is what's at the top, never how far it's scrolled: the layouts aren't the same length. It's read again only when
+// something has moved, so a place that one layout can't reach (the end of the list) is still right after turning back.
+let RPL = {}, RHOLD = false; // the places, and hands off while the screen is turning
+const RTOP = {top:true}, ingRows = () => $$('#sec-ing .ing li');
+function placeAt(els, y){
+  const el = els.find(e => { const b = e.getBoundingClientRect(); return b.height && b.bottom > y + 1; }) || els.filter(e => e.offsetHeight).pop(); if (!el) return null;
+  const b = el.getBoundingClientRect(), d = y - b.top; // above the edge: a share of it, as rows change height; below it: pixels
+  return {li:ingRows().indexOf(el), css:el.id ? '#' + el.id : '.step[data-step="' + el.dataset.step + '"]', up:d > 0 ? d / b.height : 0, off:d < 0 ? -d : 0};
 }
-function recipePlaceBack(a){
-  if (!a) return; if (a.top) { window.scrollTo(0, 0); return; }
-  const el = $(a.css); if (!el) return;
-  const pn = el.closest('.rpane'); if (pn && pn.hidden) recipePane(pn.dataset.pane, true);
-  const L = el.closest('[data-sy]');
-  if (L) { L.scrollTop += el.getBoundingClientRect().top - L.getBoundingClientRect().top - 8; const o = L.getBoundingClientRect().top - barBottom() - 8; if (o > 0) window.scrollBy(0, o); return; }
-  window.scrollBy(0, el.getBoundingClientRect().top - placeTop() + a.up * el.offsetHeight);
+const placeEl = a => a.li >= 0 ? ingRows()[a.li] : $(a.css), placeBy = (a, el, y) => { const b = el.getBoundingClientRect(); return b.top - y + a.up * b.height - a.off; }; // how far to scroll
+const placeBegun = a => !!a && !a.top && !(a.off && (a.li === 0 || a.css === '.step[data-step="0"]')); // past its start
+function placeKept(d){ const L = $('[data-sy]', d); Object.assign(RPL, {cols:d.dataset.cols, wy:window.scrollY, wh:document.documentElement.scrollHeight, ly:L ? L.scrollTop : 0, lh:L ? L.scrollHeight : 0}); }
+function recipePlace(tab){
+  if (RHOLD) return; const d = $('.dbody'); if (!d) return;
+  const L = $('[data-sy]', d), fresh = RPL.cols !== d.dataset.cols, moved = (a, b) => a == null || Math.abs(a - b) > 1;
+  const w = fresh || tab || moved(RPL.wy, window.scrollY) || RPL.wh !== document.documentElement.scrollHeight, top = window.scrollY < 24;
+  if (L) {
+    if (w) RPL.dir = top ? RTOP : placeAt($$('.rmain .step,.rmain .block[id]:not(#sec-steps)', d), placeTop()) || RPL.dir;
+    if (fresh || moved(RPL.ly, L.scrollTop) || RPL.lh !== L.scrollHeight) RPL.ing = L.scrollTop < 24 ? RTOP : placeAt(ingRows(), L.getBoundingClientRect().top) || RPL.ing;
+  } else if (w) { RPL.one = top ? RTOP : placeAt($$('#sec-ing .ing li,.step,.block[id]:not(#sec-ing):not(#sec-steps)', d), placeTop()) || RPL.one; RPL.auto = false; }
+  placeKept(d);
+}
+function recipePlaceBack(){
+  const d = $('.dbody'); if (!d) return; const L = $('[data-sy]', d), o = RPL.one, hold = RHOLD; RHOLD = true;
+  const win = a => { const el = !a.top && placeEl(a); if (!el) { if (a.top) window.scrollTo(0, 0); return; } const pn = el.closest('.rpane'); if (pn && pn.hidden) recipePane(pn.dataset.pane, true); window.scrollBy(0, placeBy(a, el, placeTop())); };
+  if (L) {
+    if (o && !RPL.auto) { if (o.top) RPL.dir = RPL.ing = RTOP; else if (o.li >= 0) RPL.ing = o; else RPL.dir = o; } // moved while it was one column
+    RPL.one = null; win(RPL.dir || RTOP);
+    const a = RPL.ing || RTOP, el = !a.top && placeEl(a); if (a.top) L.scrollTop = 0; else if (el) L.scrollTop += placeBy(a, el, L.getBoundingClientRect().top);
+  } else {
+    if (!o) { RPL.one = [RPL.dir, RPL.ing].find(placeBegun) || RTOP; RPL.auto = true; } // the directions if they were scrolled, else the ingredients
+    win(RPL.one);
+  }
+  RHOLD = hold; placeKept(d);
 }
 const ME_PARTS = [['look', 'Appearance'], ['sync', 'Your data'], ['cook', 'Your cooking'], ['app', 'Sharing']];
 V.me = () => {
@@ -338,11 +357,11 @@ function roomCols(id){
   return ROOM.w > ROOM.h ? 'side' : 'up';
 }
 function roomSettled(){
-  RHOLD = false; roomNow();
+  const turned = RHOLD; RHOLD = false; roomNow();
   const d = cur().name === 'recipe' && $('.dbody'); if (!d) return;
-  const a = RPOS, r = Store.recipes.get(cur().id), want = r && countItems(r.ingredients || []) ? roomCols(r.id) : '';
-  if (d.dataset.cols === want) { recipePlaceBack(a); return; }
-  RHOLD = true; refresh(); requestAnimationFrame(() => { RHOLD = false; recipePlaceBack(a); recipePlace(); });
+  const r = Store.recipes.get(cur().id), want = r && countItems(r.ingredients || []) ? roomCols(r.id) : '';
+  if (d.dataset.cols === want) { if (turned) recipePlaceBack(); return; }
+  RHOLD = true; refresh(); requestAnimationFrame(() => { RHOLD = false; }); // refresh puts both places back when the columns have changed
 }
 // the box being typed in stays in view: not under the bar at the bottom (Yum it, or Done after cooking), and all of it when it fits
 function boxInView(){
@@ -354,7 +373,7 @@ roomNow();
 window.addEventListener('resize', () => {
   const w0 = ROOM.w; roomNow();
   if (ROOM.w === w0 && ROOM.kb) { setTimeout(boxInView, 60); return; }
-  RHOLD = cur().name === 'recipe'; clearTimeout(ROOM.t); ROOM.t = setTimeout(roomSettled, 140); });
+  if (ROOM.w !== w0) RHOLD = cur().name === 'recipe'; clearTimeout(ROOM.t); ROOM.t = setTimeout(roomSettled, 140); });
 document.addEventListener('focusout', () => setTimeout(() => { if (ROOM.kb && !typingNow()) { ROOM.kb = false; document.documentElement.classList.remove('kb'); } }, 400));
 // after a recipe is drawn: if the columns are too narrow for the words, it goes back to one column for this width
 function recipeFits(r){

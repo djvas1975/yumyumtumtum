@@ -269,8 +269,11 @@ Cut from 3.0.0.10. Plan: `qa/3.1/PROPOSAL.md` on `ci-verify` (revision 2), revie
   what's missing, spices and swaps. Swap is an icon (its name is still read out).
 - **Two columns** (`roomCols(id)`): 640 px left after the side menu and 500 px tall, by room, not device. `'up'` = photo and name across the top, `'side'` = photo and name over the
   ingredients. Same parts, same order: `.rside` (head, ingredients) and `.rmain` with `.rpane` steps / equip / notes behind three tabs (`recipePane`, the route's `rp`); in one column all three
-  are `display:contents`. The ingredients scroll by themselves (`[data-sy]`). Text that doesn't fit -> one column for that width (`recipeFits`, `NOFIT`). Turning keeps the step you're on
-  (`recipePlace`, `recipePlaceBack`) and the checkmarks. No ingredients = always one column.
+  are `display:contents`. The ingredients scroll by themselves (`[data-sy]`). Text that doesn't fit -> one column for that width (`recipeFits`, `NOFIT`). No ingredients = always one column.
+- **Turning keeps both places (3.1.0.4, ChatGPT's review of 3.1.0.3):** the ingredient at the top of its column and the step at the top on the right, each on its own (`RPL` = {dir, ing, one}; `recipePlace` reads them,
+  `recipePlaceBack` puts them back), with the open tab and the checkmarks. A place is the item and how much of it is off the top, **never a scroll number**: upright scrolls `#sec-ing`, sideways scrolls `.rside` with the photo
+  and name in it, so the same number is a different ingredient. Read again only once something has moved. One column has one place and keeps the other two for turning back. Same after cooking mode, the timers or a sheet
+  (`scrollRestoration` is manual on a recipe). A change of height alone (the browser's address bar) puts nothing back. tests/rotate.playwright.js: [fix] checks fail on 3.1.0.3.
 - **Side menu from 720 px** (was 768; `RAIL_AT` and every `min-width:720px` rule).
 - **Keyboard:** `interactive-widget=resizes-content` in tools/build.py (not in crafts/): Android makes the page shorter instead of covering Yum it. `ROOM` remembers the height from before the
   keyboard, so the columns don't change; `html.kb` hides the bars at the bottom; the book reader doesn't redraw for it. iPhones ignore it, so they stay as they were. `boxInView` keeps the box being typed in above Yum it, or Done after cooking (the bot found that one on Android's real keyboard, run 29).
@@ -281,7 +284,7 @@ Cut from 3.0.0.10. Plan: `qa/3.1/PROPOSAL.md` on `ci-verify` (revision 2), revie
 - Also: hearts you can see in light mode (`--heart`, `--heart-on`), manifest colors #0F0C0A (the phone's button bar; shows up after Chrome updates the installed app), each tip once per
   recipe, "cut into chunks" and "quartered" on the prep list.
 - **Books are added by hand** (Dave, Dec 31, 9:13 PM: "I rarely will add but like the function"). The Google Drive connection is parked until he adds books more often. Next after 3.1: meal prep.
-- **Tests:** tests/v31.playwright.js (checks marked [fix] fail on 3.0.0.10, [stays] pass on both: `YYT_INDEX=<its index.html>`), tests/cheese.test.js. Browser tests open Serves or Units first
+- **Tests:** tests/rotate.playwright.js (turning the tablet), tests/v31.playwright.js (checks marked [fix] fail on 3.0.0.10, [stays] pass on both: `YYT_INDEX=<its index.html>`), tests/cheese.test.js. Browser tests open Serves or Units first
   with `fold(p, selector)` from tests/lib/devices.js. tests/foryou.playwright.js now runs on a fixed day (its small pool depended on the month).
 
 ## YumYum 3.0: the interface rebuild (branch `yumyum-3.0`, started Dec 26, 2026; released Dec 29, 2026 as 3.0.0.10)

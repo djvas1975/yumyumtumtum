@@ -4,7 +4,7 @@ let stack = [{name:'home'}];
 let pushed = 0;
 const cur = () => stack[stack.length - 1];
 function go(route){
-  const c = cur(); c.scroll = window.scrollY; const sl = $('[data-sy]'); c.ls = sl ? sl.scrollTop : 0;
+  const c = cur(); c.scroll = window.scrollY; const sl = $('[data-sy]'); c.ls = sl ? sl.scrollTop : 0; if (c.name === 'recipe') c.pl = Object.assign({w:window.innerWidth}, RPL);
   if (!$('#sheet').hidden) closeSheet();
   if (TABS.indexOf(route.name) >= 0 || route.tab) stack = [route];
   else {
@@ -25,6 +25,7 @@ window.addEventListener('popstate', () => { if (pushed > 0) pushed--; if (TM_OPE
 function show(forward){
   const r = cur();
   document.body.setAttribute('data-route', r.name);
+  try { history.scrollRestoration = r.name === 'recipe' ? 'manual' : 'auto'; } catch (e) {} // a recipe is put back by place (below); the browser would put back pixels
   try { stopForYou(r); } catch (e) {}
   try { svPrune(); } catch (e) {}
   try { cookRoute(r); } catch (e) {}
@@ -36,7 +37,7 @@ function show(forward){
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   window.scrollTo(0, forward ? 0 : (r.scroll || 0));
   if (!forward && r.ls && $('[data-sy]')) $('[data-sy]').scrollTop = r.ls;
-  if (r.name === 'recipe') recipePlace();
+  if (r.name === 'recipe') { RPL = forward ? {} : Object.assign({}, r.pl); if (!forward && r.pl && r.pl.w !== window.innerWidth) recipePlaceBack(); else recipePlace(); } // turned on another screen: by place, not by pixels
 }
 function mountView(r){
   if (r.name === 'recipe') { recipeTabsNow(); recipeFits(r); return; }
@@ -70,6 +71,7 @@ function refresh(){
       $$('[data-sx]').forEach(el => { if (sx[el.dataset.sx]) el.scrollLeft = sx[el.dataset.sx]; });
       if (sy && $('[data-sy]')) $('[data-sy]').scrollTop = sy;
       window.scrollTo(0, y);
+      if (r.name === 'recipe' && $('.dbody')) { if (RPL.cols != null && RPL.cols !== $('.dbody').dataset.cols) recipePlaceBack(); else recipePlace(); }
     }
     updateNav();
     if (sheetRefresh) sheetRefresh();
