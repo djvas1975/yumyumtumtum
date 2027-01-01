@@ -19,12 +19,14 @@ const OUT = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 
 const BUILD = process.argv[3] === 'prev' ? 'prev' : 'new';
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
 const env = setup({ sp: path.join(OUT, 'work'), rel: BUILD === 'prev' });
-const BASE = '2.8.1';
+// since the 3.1 candidate the baseline is the live 3.0.0.10 (80e9b5b), written over the harness's older one
+const BASE = '3.0.0.10', BASE_COMMIT = '80e9b5b';
+if (BUILD === 'prev') { const dv = fs.readFileSync(path.join(__dirname, 'lib/devices.js'), 'utf8'), hook = dv.match(/const HOOK_NEW = '([\s\S]*?)';\nconst HOOK_OLD/)[1].replace(/\\'/g, "'"), html = require('child_process').execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', BASE_COMMIT + ':index.html'], { encoding: 'utf8', maxBuffer: 1 << 27 }); fs.writeFileSync(path.join(OUT, 'work', 'rel', 'index.html'), require('./lib/devices').testCopy(html, hook, true)); }
 let fails = 0, checks = 0; const findings = [];
 const ok = (c, m) => { checks++; console.log((c ? 'PASS ' : BUILD === 'prev' ? 'NOTE ' : 'FAIL ') + m); if (!c) fails++; };
 
 // 3.0 shows an idea only from an approved site whose own page publishes 4.5 stars from 50 ratings, so the pretend ideas say so
-const YQ = (() => { try { return require('../lib/quality.js').SITES; } catch (e) { return null; } })(), V3 = BUILD === 'new' && !!YQ;
+const YQ = (() => { try { return require('../lib/quality.js').SITES; } catch (e) { return null; } })(), V3 = !!YQ;
 const SITES = V3 ? YQ.slice(0, 30) : Array.from({ length: 30 }, (_, i) => 'site' + (i + 1) + '.com');
 const it = (title, i) => ({ title, url: 'https://' + SITES[i % 30] + '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/', source: SITES[i % 30], sourceName: 'Site ' + (i % 30 + 1), image: '', rating: { value: 4.8, best: 5, count: 210, at: new Date(2026, 11, 24, 9).toISOString() } });
 const MIX = ['Chicken Tikka Masala', 'Lasagna Roll Ups', 'Beef Stir Fry', 'Easy Fried Rice', '30-Minute Chicken Fajitas', 'Instant Pot Pot Roast', '20 Minute Shrimp Tacos', 'Instant Pot Chili',
@@ -40,9 +42,10 @@ const SAVED = [
 (async () => {
   env.listen(8781, BUILD === 'prev' ? 'rel' : 'new');
   const b = await chromium.launch();
-  for (const [w, h] of [[360, 800], [390, 844], [412, 915], [800, 1280], [1280, 800]]) for (const dark of [false, true]) {
+  for (const [w, h] of [[360, 800], [390, 844], [412, 915], [753, 1205], [800, 1280], [1205, 753], [1280, 800]]) for (const dark of [false, true]) {
     const tag = w + 'x' + h + (dark ? '-dark' : ''), errs = [], cons = [];
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block', colorScheme: dark ? 'dark' : 'light' });
+    await c.addInitScript(t => { try { localStorage.setItem('yyt-theme', t); } catch (e) {} }, dark ? 'dark' : 'light'); // 3.0 is dark unless this device picked light
     const p = await c.newPage();
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) cons.push(m.text().slice(0, 200)); });
@@ -57,6 +60,7 @@ const SAVED = [
     const go = async (route, wait) => { await T(r => window.__t.go(r), route); await p.waitForTimeout(wait || 700); };
     const sheetOpen = () => T(() => !!document.querySelector('#sheet.open'));
     const close = async () => { await T(() => { const x = document.querySelector('#sheet [data-act="closesheet"]'); if (x) x.click(); }); await p.waitForTimeout(450); };
+    const fold = async sel => { const f = await p.$('.svfold[data-k="' + (/units|wt/.test(sel) ? 'units' : 'sv') + '"]'); if (f && !(await p.$(sel))) { await f.click(); await p.waitForTimeout(350); } }; // 3.1: Serves and Units are two buttons
     const click = async (sel, wait) => { const e = await p.$(sel); if (!e) return false; await e.click(); await p.waitForTimeout(wait || 500); return true; };
 
     // the checks on what is on screen now
@@ -157,16 +161,17 @@ const SAVED = [
     await step('yums', async () => { await go({ name: 'yums' }, 800); await look('25b-yums'); });
     if (BUILD === 'new') {
       // Batch 3 (run 2 on): the tablet rail stays on a recipe page (M4), servings and units, My kitchen, cooking mode, the Inbox
-      await step('b3-rail', async () => { await go({ name: 'recipe', id: 'r-print' }, 800); if (w >= 768) ok(await T(() => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return !!r && getComputedStyle(t).display !== 'none' && r.width > 40 && r.height > innerHeight - 2; }), tag + ' the side rail shows on a recipe page (M4)'); });
+      await step('b3-rail', async () => { await go({ name: 'recipe', id: 'r-print' }, 800); if (w >= 720) ok(await T(() => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return !!r && getComputedStyle(t).display !== 'none' && r.width > 40 && r.height > innerHeight - 2; }), tag + ' the side rail shows on a recipe page (M4)'); });
       await step('b3-servings', async () => {
         await go({ name: 'recipe', id: 'r-print' }, 800);
         await T(() => { const e = document.querySelector('.svcard'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(200);
-        if (!await click('[data-act="svset"][data-sv="2"]', 500)) throw new Error('no 2x servings chip');
-        await T(() => { const e = document.querySelector('.svcard'); if (e) e.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(200);
+        await fold('[data-sv="2"]'); await look('26a-serves-open', 'Serves, open'); if (!await click('[data-act="svset"][data-sv="2"]', 500)) throw new Error('no 2x servings chip');
+        await T(() => { const e = document.querySelector('.svbar'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(200);
         await look('26-recipe-2x', 'servings 2x');
-        if (!await click('[data-act="svunits"][data-units="metric"]', 500)) throw new Error('no Metric button');
+        await fold('[data-units="metric"]'); await look('27a-units-open', 'Units, open'); if (!await click('[data-act="svunits"][data-units="metric"]', 500)) throw new Error('no Metric button');
         await look('27-recipe-metric', 'Units: Metric');
-        await click('[data-act="svunits"][data-units="asis"]', 400); await click('[data-act="svset"][data-sv="1"]', 400);
+        await fold('[data-units="asis"]'); await click('[data-act="svunits"][data-units="asis"]', 400); await fold('[data-sv="1"]'); await click('[data-act="svset"][data-sv="1"]', 400);
+        for (const k of ['equip', 'notes']) if (await click('#rp-' + k, 400)) await look('27b-' + k, 'two columns: ' + k);
       });
       await step('b3-kitchen', async () => { await go({ name: 'kitchen' }, 700); await look('28-kitchen', 'Me > My kitchen'); await bottom(); await look('29-kitchen-bottom'); await top(); });
       await step('b3-cook', async () => {
@@ -175,7 +180,7 @@ const SAVED = [
         await look('30-cook-prep', 'Before you start'); await bottom(); await look('31-cook-prep-bottom'); await top();
         if (!await click('.cm-foot .btn.primary', 700)) throw new Error('no Next on Before you start');
         await look('32-cook-step', 'a step');
-        if (w < 768) { if (!await click('[data-act="cookall"]', 600)) throw new Error('no Show all ingredients'); await look('33-cook-all-sheet'); await close(); }
+        if (w < 720) { if (!await click('[data-act="cookall"]', 600)) throw new Error('no Show all ingredients'); await look('33-cook-all-sheet'); await close(); }
         await click('[data-act="cookleave"]', 600);
         await go({ name: 'home' }, 900); await look('34-home-continue', 'Continue cooking');
         await click('[data-act="cookend"]', 500);

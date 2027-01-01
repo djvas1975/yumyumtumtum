@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.0.0.10",
-  "commit": "334c3b33f545db33fe00b0e035701600cec080d8",
-  "tree": "66a957ba6df873ae30fde4fb370ef98c0012a949",
-  "indexSha256": "40dcb82aa65cfa5761e283a6399bcf9643b92b26c97d65944bdc2b8c3ba68a73",
+  "version": "3.1.0.1",
+  "commit": "931e9c42d878b47b9e6beff1bc9e619f8148f991",
+  "tree": "ab57843c69f421691fb998ffe084efd52b4182bd",
+  "indexSha256": "6a8de69ea06effd7314705661b13f3c697c49ac6da47eb8e56cbad5b7a26642c",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -21,6 +21,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "gemini",
@@ -40,6 +41,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "mefits",
@@ -58,6 +60,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "rail",
@@ -77,6 +80,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "mefits",
@@ -139,6 +143,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "gemoff",
@@ -159,6 +164,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "keyboard",
@@ -178,6 +184,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "rail",
@@ -198,6 +205,7 @@
           "library",
           "cookbook",
           "boxes",
+          "layout",
           "cards",
           "cooking",
           "keyboard",
@@ -240,7 +248,31 @@
         "emu-tablet-keyboard-back.png",
         "emu-phone-zoom-130-keyboard.json",
         "emu-phone-zoom-130-keyboard-open-save.png",
-        "emu-phone-zoom-130-keyboard-back.png"
+        "emu-phone-zoom-130-keyboard-back.png",
+        "emu-phone-light-layout.png",
+        "emu-phone-light-layout-turned.png",
+        "emu-phone-light-keyboard-search.png",
+        "emu-phone-light-keyboard-edit-recipe.png",
+        "emu-phone-light-keyboard-cooking-note.png",
+        "emu-phone-light-keyboard-search-in-a-book.png",
+        "emu-phone-dark-layout.png",
+        "emu-phone-dark-layout-turned.png",
+        "emu-phone-dark-keyboard-search.png",
+        "emu-phone-dark-keyboard-edit-recipe.png",
+        "emu-phone-dark-keyboard-cooking-note.png",
+        "emu-phone-dark-keyboard-search-in-a-book.png",
+        "emu-tablet-layout.png",
+        "emu-tablet-layout-turned.png",
+        "emu-tablet-keyboard-search.png",
+        "emu-tablet-keyboard-edit-recipe.png",
+        "emu-tablet-keyboard-cooking-note.png",
+        "emu-tablet-keyboard-search-in-a-book.png",
+        "emu-phone-zoom-130-layout.png",
+        "emu-phone-zoom-130-layout-turned.png",
+        "emu-phone-zoom-130-keyboard-search.png",
+        "emu-phone-zoom-130-keyboard-edit-recipe.png",
+        "emu-phone-zoom-130-keyboard-cooking-note.png",
+        "emu-phone-zoom-130-keyboard-search-in-a-book.png"
       ]
     },
     "books": {
@@ -512,32 +544,30 @@
       }
     }
   },
-  "advisoryWhy": "YumYum 3.0 release candidate (frozen); not approved for production. Both 130% zoom phones, simulated and emulator, are required from this build on (the emulator one was advisory until 3.0.0.7). The width probe compares each finding with the live 2.9.3. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
+  "advisoryWhy": "YumYum 3.1, first build for review; not a release candidate and not approved for production. The width probe compares each finding with the live 3.0.0.10. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
   "notRunApproved": [],
   "selfcheck": {
-    "version": "2.9.2",
-    "commit": "75bc22809696deedc7073527dd019f5c9f9d8ba4",
-    "indexSha256": "aeb34542de2d8d4c4a8975b452235c8ab6ed30e34c27d201fd6a499a7ccd7919",
+    "version": "3.0.0.10",
+    "commit": "80e9b5b18d46f4015feec0d140dd56a6137bd917",
+    "indexSha256": "40dcb82aa65cfa5761e283a6399bcf9643b92b26c97d65944bdc2b8c3ba68a73",
     "devices": [
       "phone-light",
       "phone-dark",
       "tablet"
     ],
     "mustFail": [
-      "scale",
-      "print",
-      "cards"
+      "layout"
     ]
   },
   "baseline": {
-    "version": "2.9.3",
-    "commit": "89176c069782431bf9efde7ae89941e62145f76f",
-    "indexSha256": "cc9963a873bcb2af953d75ac146fe046ef08a3260ec09a1bdc3bf2216a1230e9"
+    "version": "3.0.0.10",
+    "commit": "80e9b5b18d46f4015feec0d140dd56a6137bd917",
+    "indexSha256": "40dcb82aa65cfa5761e283a6399bcf9643b92b26c97d65944bdc2b8c3ba68a73"
   },
   "reused": [],
   "physicalOnly": [
     "Share > YumYum from TikTok, Instagram, Chrome and the gallery (the installed app's share target; previews are not installable on purpose)",
-    "The installed app updating itself from 2.9.3 to 3.0 with your real recipes, photos and sync",
+    "The installed app updating itself from 3.0.0.10 to 3.1 with your real recipes, photos and sync",
     "Samsung's own print screen and Save as PDF from the installed app",
     "Real Gemini reading a real screenshot (tests use a pretend answer)",
     "Choosing a book from the phone's own file picker, and whether the OneDrive app shows up in it",

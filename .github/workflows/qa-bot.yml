@@ -112,7 +112,7 @@ jobs:
         if: always()
         run: |
           mkdir -p prev && git -C candidate show "${{ needs.prep.outputs.prev_commit }}:index.html" > prev/index.html
-          EXPECTED_INDEX_SHA256= EXPECT_VERSION=${{ needs.prep.outputs.prev_version }} QA_DEVICES=phone-light,phone-dark,tablet node qa/run-sim.cjs prev qa-evidence/selfcheck || true
+          EXPECTED_INDEX_SHA256= EXPECT_VERSION=${{ needs.prep.outputs.prev_version }} QA_LAYOUT=1 QA_DEVICES=phone-light,phone-dark,tablet node qa/run-sim.cjs prev qa-evidence/selfcheck || true
           test -s qa-evidence/selfcheck/results.json
       - name: Narrow screens, candidate vs the live baseline
         if: always()

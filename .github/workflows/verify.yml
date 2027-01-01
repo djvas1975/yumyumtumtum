@@ -52,8 +52,8 @@ jobs:
             echo "--- app_parts check (the parts join to tools/app.html)"; python3 tools/app_parts.py check 2>&1 | tail -3
             echo "--- rebuild from the sources in a copy (expect only sw.js VERSION to differ)"
             rm -rf /tmp/rebuild && cp -r . /tmp/rebuild && (cd /tmp/rebuild && python3 tools/build.py https://djvas1975.github.io/yumyumtumtum/ > /dev/null && git status --short && git diff --stat | tail -1)
-            echo "--- changed since the live 2.8.1 (96613b6; run 1 compared with 2.7.1, 616b986) outside app, lib, notes and tests"
-            git diff --stat 96613b6 HEAD -- api crafts manifest.webmanifest package.json package-lock.json vercel.json | tail -1; echo "(blank line above = nothing)"
+            echo "--- changed since the live 3.0.0.10 (80e9b5b) outside app, lib, notes and tests"
+            git diff --stat 80e9b5b HEAD -- api crafts vendor lib/sync.js icons manifest.webmanifest package.json package-lock.json vercel.json | tail -1; echo "(blank line above = nothing)"
             echo "node $(node -v)"; echo "runner $(. /etc/os-release; echo $PRETTY_NAME)"
           } > ../out/offline/integrity.txt 2>&1
           cat ../out/offline/integrity.txt
@@ -81,7 +81,7 @@ jobs:
                 app-preview, sw-preview, home, foryou, foryou-filters, holidays, holidays-hub, holiday-tags,
                 search-switch, print, print-app, video, tablet-bars, servings, kitchen-gear, cookmode, inbox, dupes,
                 tips, batch3-compat, inbox-safety, step-amounts,
-                v3, library, library-sync, library-hostile, library-cover, library-pages, layout-new, layout-prev]
+                v3, library, library-sync, library-hostile, library-cover, library-pages, v31, layout-new, layout-prev]
     steps:
       - uses: actions/checkout@v4
         with: { path: ci }

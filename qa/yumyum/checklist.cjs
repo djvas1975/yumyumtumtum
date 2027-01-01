@@ -24,6 +24,27 @@ Melt 1 tbsp butter. Stir in 2 tbsp almond butter, then add 1 cup flour (125 g) a
 Fold in 1 cup butter beans.
 Bake at 350°F for 20 minutes.
 Freeze at -18°C until firm, then refrigerate at 40°F.`;
+// 3.1: a dozen ingredients, one of them a food that used to be read as cheese
+const CARNITAS = `Test Pot Carnitas
+Serves 4
+Ingredients
+2 lb pork shoulder, cut into 2-inch chunks
+1 cup Mexican Coke
+2 tbsp lard
+3 cloves garlic, minced
+1 white onion, quartered
+1 tbsp kosher salt
+2 tsp dried oregano
+1 tsp ground cumin
+2 bay leaves
+1/2 cup orange juice
+12 corn tortillas
+Directions
+1. Season the pork with the salt, oregano and cumin.
+2. Melt the lard and brown the pork, about 8 minutes.
+3. Add the garlic, onion, bay leaves, orange juice and Coke.
+4. Cook on High Pressure for 35 minutes.
+5. Shred the pork.`;
 const CHILI = `Test Slow Cooker Chili
 Ingredients
 1 lb ground turkey
@@ -112,8 +133,11 @@ async function paste(p, fixture, name) {
   await clear(p, p.locator('button[form="edform"]'), 'Yum it');
   await p.locator('#sec-ing').waitFor();
 }
-const unit = (p, u) => p.locator('[data-act="svunits"][data-units="' + u + '"]').click();
-const scale = (p, f) => p.locator('[data-act="svset"][data-sv="' + f + '"]').click();
+// 3.1: Serves and Units are two buttons that open their controls; open the right one first if it's closed (older builds have no such buttons)
+async function pick(p, sel, k) { const f = p.locator('.svfold[data-k="' + k + '"]'); if (await f.count() && !(await p.locator(sel).count())) { await f.click(); await p.locator(sel).waitFor(); } await p.locator(sel).click(); await p.waitForTimeout(300); } // the page redraws after each tap, and a choice closes its controls
+const unit = (p, u) => pick(p, '[data-act="svunits"][data-units="' + u + '"]', 'units');
+const scale = (p, f) => pick(p, '[data-act="svset"][data-sv="' + f + '"]', 'sv');
+const grams = (p, u) => pick(p, '[data-act="svwt"][data-wt="' + u + '"]', 'units');
 
 // The tests by stable id (the report requires these ids per device, from the candidate file). Names are for people.
 const TESTS = {
@@ -125,6 +149,7 @@ const TESTS = {
   temps: 'signed/cold temperature and paired units',
   print: 'print at 2x: Standard and Large print',
   cards: 'three technique cards via recipe UI',
+  layout: 'Recipe page: ingredients first on a phone, two columns on a tablet held either way, warnings in view, Mexican Coke isn\'t cheese, Yums is the one name (3.1)',
   cooking: 'cooking mode, then landscape',
   rail: 'tablet: side rail',
   weight: 'Weight mode: exact, the recipe\'s own, and as written; grams and ounces; nothing saved changes (3.0)',
@@ -142,6 +167,7 @@ const TESTS = {
 // ctx: {page, dev, run, mark, out, w, h, version, print(p, dev, layout) -> checks the print output, rotate(p) -> turns
 // to landscape and back, gemini: true to run the consent checks (needs https), st}
 async function checklist(ctx) {
+  ctx.only31 = /^3\.(?:[1-9]|\d\d)/.test(ctx.version) || !!process.env.QA_LAYOUT; // QA_LAYOUT=1: the self-check runs the 3.1 check on 3.0.0.10, where it has to fail
   ctx.only3 = /^3\./.test(ctx.version); // checks for screens that exist from 3.0 on
   const { page: p, dev, run, out, w } = ctx; OUT = out; DEV = dev; MARK = ctx.mark || null;
   // after a failure, close any open sheet or cooking screen so the next test starts clean
@@ -200,8 +226,8 @@ async function checklist(ctx) {
     await H.match(p, '#sec-ing', /1\/32 tsp cayenne\s*Weight unavailable · as written/); await H.match(p, '#sec-ing', /½ cup sugar plus 2 tbsp cornstarch\s*As written · more than one amount/);
     await H.match(p, 'body', /Bake at 350°F for 20 minutes/); await H.noOverflow(p);
     await H.shot(p, path.join(out, dev + '-weight.png'), ctx.fullShots !== false);
-    await p.locator('[data-act="svwt"][data-wt="oz"]').click(); await scale(p, 2); await H.match(p, '#sec-ing', /8\.8 oz flour/);
-    await p.locator('[data-act="svwt"][data-wt="g"]').click(); await scale(p, 1); await unit(p, 'asis'); await H.match(p, '#sec-ing', /1 cup flour \(125 g\)/);
+    await grams(p, 'oz'); await scale(p, 2); await H.match(p, '#sec-ing', /8\.8 oz flour/);
+    await grams(p, 'g'); await scale(p, 1); await unit(p, 'asis'); await H.match(p, '#sec-ing', /1 cup flour \(125 g\)/);
     assert.ok(!/Original:|about /.test(await p.locator('#sec-ing .ing').innerText()), 'As written still shows a changed amount');
   }, ['paste']);
   if (ctx.only3) await R('discover', async () => {
@@ -252,6 +278,23 @@ async function checklist(ctx) {
     });
     await tab(p, 'home');
   }, ['library']);
+  if (ctx.only31) await R('layout', async () => {
+    await tab(p, 'home'); await H.match(p, '#view', /Your Yums/); await H.match(p, '#tabs', /Yums/); assert.ok(!/cookbook|\brecipes\b/i.test(await p.locator('#tabs').innerText()), 'the menu still says recipes');
+    await paste(p, CARNITAS, 'Test Pot Carnitas'); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(500);
+    // whole rows between the top bar and the bottom bar, with nothing over them
+    const look = () => p.evaluate(() => { const bar = document.querySelector('.cta-bar').getBoundingClientRect().top, t = document.querySelector('.rbar').getBoundingClientRect().bottom, whole = s => [...document.querySelectorAll(s)].filter(e => { const r = e.getBoundingClientRect(), m = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height && r.top >= t - 1 && r.bottom <= bar + 1 && e.contains(m); }).length, a = document.querySelector('#sec-ing .ing').getBoundingClientRect(), s = document.querySelector('.step').getBoundingClientRect(); return { ing: whole('#sec-ing .ing li:not(.ihead)'), steps: whole('.step'), two: s.width > 0 && s.left >= a.right - 1, w: innerWidth, h: innerHeight, over: document.documentElement.scrollWidth - innerWidth }; });
+    const a = await look(), room = a.w - (a.w >= 720 ? 88 : 0) >= 640 && a.h >= 500; (ctx.notes = ctx.notes || []).push(dev + ': first screen ' + JSON.stringify(a)); assert.ok(a.over <= 1, 'runs off the side: ' + JSON.stringify(a)); assert.equal(a.two, room, 'two columns only where there is room: ' + JSON.stringify(a));
+    if (room) assert.ok(a.ing >= (a.w > a.h ? 3 : 8) && a.steps >= 3, 'ingredients and steps on the first screen: ' + JSON.stringify(a)); else if (a.w >= 340 && a.h >= 690) assert.ok(a.ing >= (a.h >= 800 ? 5 : 3), 'too few whole ingredients on the first screen: ' + JSON.stringify(a)); else assert.ok(a.ing >= 1, 'no ingredient on the first screen: ' + JSON.stringify(a));
+    await H.shot(p, path.join(out, dev + '-layout.png'), false);
+    // the warning stays when the controls are closed; the original amount is under the line
+    await scale(p, 2); assert.equal(await p.locator('.svcard').count(), 0, 'the controls closed after a choice'); await H.match(p, '#sec-ing', /Cook times, pan sizes and pressure-cooker times don't scale/); await H.match(p, '#sec-ing', /4 lb pork shoulder[\s\S]*Original: 2 lb pork shoulder/); await p.locator('[data-act="svorig"]').click(); await p.waitForTimeout(300); assert.ok(!/Original:/.test(await p.locator('#sec-ing').innerText()), 'Show original goes back');
+    if (room) { await p.locator('#rp-notes').click(); await H.match(p, '.rmain', /My notes[\s\S]*About this recipe/); await p.locator('#rp-steps').click(); }
+    // turned in the middle of the recipe: the checked ingredient stays checked, nothing runs off the side
+    await p.locator('#sec-ing .ing label').nth(1).click(); if (ctx.turn) await ctx.turn(p, async () => { await p.waitForTimeout(900); const t = await look(), r2 = t.w - (t.w >= 720 ? 88 : 0) >= 640 && t.h >= 500; ctx.notes.push(dev + ': turned ' + JSON.stringify(t)); assert.ok(t.over <= 1, 'turned, it runs off the side: ' + JSON.stringify(t)); assert.equal(t.two, r2, 'turned: ' + JSON.stringify(t)); assert.ok(await p.locator('#sec-ing .ing input').nth(1).isChecked(), 'the checkmark was lost when it turned'); await H.shot(p, path.join(out, dev + '-layout-turned.png'), false); });
+    await p.waitForTimeout(900); assert.ok(await p.locator('#sec-ing .ing input').nth(1).isChecked(), 'the checkmark was lost when it turned back');
+    // the shopping list: Mexican Coke is itself, and not under Dairy
+    await p.locator('.cta-bar [data-act="tolist"]').click(); await p.locator('[data-act="tladd"]').click(); await p.waitForTimeout(600); await tab(p, 'list'); const li = await p.evaluate(() => { const e = [...document.querySelectorAll('.gitem')].find(x => /coke/i.test(x.innerText)), s = e && e.closest('.gsec'); return { row: e ? e.innerText.replace(/\s+/g, ' ') : 'not on the list', sec: s ? s.querySelector('h2').innerText : '' }; }); assert.ok(/Mexican coke/i.test(li.row) && !/dairy/i.test(li.sec), 'Mexican Coke on the list: ' + JSON.stringify(li));
+  }, ['preview']);
   await R('cards', async () => {
     await paste(p, CHILI, 'Test Slow Cooker Chili');
     const cards = [['Thawing meat and poultry safely', /^(?=[\s\S]*40°F \(4°C\) or below)(?=[\s\S]*one exception is a slow cooker)/i], ['Slow cooker food safety', /165°F[\s\S]*140°F/], ['Instant Pot says', /fully depressurized/i]];

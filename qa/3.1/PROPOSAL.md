@@ -1,27 +1,26 @@
 # YumYum app review and next-version proposal
 
-Revision 2, Dec 31, 2026. Written by Claude for Dave and ChatGPT, after ChatGPT's planning review of `a8327dd`. **Nothing here is built. Each phase needs Dave's own OK.**
+Revision 3, Dec 31, 2026 (evening). Written by Claude for Dave and ChatGPT. **3.1 is approved and built on its own branch; it is not released. The Google Drive connection is parked. Each phase still needs Dave's own OK.**
 
 ## Bottom line
 
-**3.1 is ready for Dave to approve.** ChatGPT recommends it with the adjustments worked in below. It changes how the app looks and reads, and nothing Dave has saved.
+**3.1 is built on branch `yumyum-3.1` and waits for ChatGPT's review.** It changes how the app looks and reads, and nothing Dave has saved.
 
 - **3.1, polish:** ingredients-first recipe page, two-column tablet layout both ways, the keyboard fix, two bug fixes and "Yums" as the one name.
-- **3.2, Google Drive books:** needs a small test before anything is built. The test can run while 3.1 is in progress, if Dave OKs it.
-- **3.3, meal prep:** batch cooking with portions in the fridge and freezer. No meal planner.
-- **Cost:** $0 for all three. One thing could get in the way: Google's setup page says to check that billing is turned on. The test finds out if it works without a card. No card gets added unless Dave says so.
+- **Google Drive books: parked.** Dave adds books by hand with the file picker YumYum already has.
+- **Next, meal prep:** batch cooking with portions in the fridge and freezer. No meal planner.
+- **Cost:** $0 for both. With Google Drive parked, the open billing question goes away too.
 
 ## Decisions
 
 | Decision | Who | Status |
 | --- | --- | --- |
-| Build 3.1 | Dave | **Needs his OK** |
-| Run the Google Drive test: made-up files, separate from the real app, about 15 minutes of setup from Dave (estimate) | Dave | **Needs his OK** |
-| Build 3.2 | Dave | After the test passes and ChatGPT reviews it |
-| Build 3.3 | Dave | After 3.1 is released |
+| Build 3.1 | Dave | **Approved** Dec 31, 8:42 PM PT |
+| Google Drive connection and its test | Dave | **Parked** Dec 31, 9:13 PM PT. He rarely adds books and is fine adding them by hand. Comes back if that changes |
+| Build meal prep | Dave | After 3.1 is released |
 | Release any version | Dave | Asked separately each time |
 
-Settled by Dave on Dec 29: meal prep instead of a meal planner, Google Drive replaces OneDrive, and Yums is the word everywhere.
+Settled by Dave on Dec 29: meal prep instead of a meal planner, and Yums is the word everywhere. His Dec 29 choice to replace OneDrive with Google Drive waits with the connection, so the OneDrive button stays as it is for now.
 
 ## Version 3.1: polish
 
@@ -113,7 +112,9 @@ Dave's part is about six quick checks: three on the phone and three on the table
 
 Home and Collections changes, Discover card text, and phones held sideways. They're in the design review further down and can wait.
 
-## Version 3.2: Google Drive books
+## Google Drive books (parked; was version 3.2)
+
+**Parked by Dave on Dec 31, 2026. Kept here as the plan to start from if adding books by hand gets old. Nothing below is being built or tested.**
 
 New books in Dave's Cookbooks folder show up on the shelf by themselves. **Test first, then build.**
 
@@ -186,7 +187,7 @@ It uses its own Vercel project, its own Google project and made-up books. The re
 
 Dave's part is one time: make a free Google project, paste in a setup script or follow my steps, and share a test folder. Claude does the rest and brings the results to ChatGPT.
 
-## Version 3.3: meal prep
+## Next: meal prep (was version 3.3)
 
 Cook several Yums in one session, then keep track of what's in the fridge and freezer. The first version tracks **cooked portions**. Ingredients chopped or marinated ahead can come later if Dave wants them.
 

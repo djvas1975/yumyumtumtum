@@ -1,9 +1,9 @@
 {
-  "candidate": "YumYum 3.0.0.10 (branch yumyum-3.0): a preview, not a release candidate",
-  "commit": "334c3b33f545db33fe00b0e035701600cec080d8",
-  "baseline": "2.8.1",
-  "baselineCommit": "96613b6",
-  "source": "Claude's own run, Dec 28, 2026: every tests/*.test.js on this commit; browser counts from local runs (null = not run locally on this code, so only pass or fail is checked)",
+  "candidate": "YumYum 3.1.0.1 (branch yumyum-3.1): first build for review, not a release candidate",
+  "commit": "931e9c42d878b47b9e6beff1bc9e619f8148f991",
+  "baseline": "3.0.0.10",
+  "baselineCommit": "80e9b5b",
+  "source": "Claude's own run, Dec 31, 2026: every tests/*.test.js on this commit; browser counts from local runs (null = only pass or fail is checked)",
   "offline": {
     "backup.contract": 33,
     "backup": 38,
@@ -11,7 +11,7 @@
     "captions": 63,
     "convert": 210,
     "cook": 77,
-    "cookmode": 34,
+    "cookmode": 47,
     "crafts": 40,
     "discover-lanes": 41,
     "discover": 17,
@@ -38,7 +38,8 @@
     "techniques": 69,
     "timers": 17,
     "video": 68,
-    "weight": 242
+    "weight": 242,
+    "cheese": 94
   },
   "browser": {
     "servings": 96,
@@ -77,6 +78,7 @@
     "library-sync": 9,
     "library-hostile": 53,
     "library-cover": 19,
-    "library-pages": 36
+    "library-pages": 36,
+    "v31": 131
   }
 }
