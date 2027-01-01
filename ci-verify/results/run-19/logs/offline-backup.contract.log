@@ -1,0 +1,35 @@
+PASS Artistry session: identical store calls, 2.6 vs branch (20 calls)
+PASS Artistry session: identical answers, 2.6 vs branch (11 requests)
+PASS Artistry: an unchecked save over its own copy still works (branch)
+PASS FIXED E2: two first saves at once: one is saved, the other gets a conflict with the new etag; nothing is overwritten
+PASS FIXED E1: the save goes straight to storage with ifMatch (no pre-check); a stale one is refused and told the current etag
+PASS FIXED E1: a storage error answers "unknown", never ok
+PASS fail closed: a failed write whose result can't be read back answers "unknown"
+PASS storage says "changed" but reads back the same etag: conflict with etag "" (the device pulls fresh, never saves unchecked)
+PASS FIXED E3: an old app's save with no check is refused with a readable message; the newer copy stays
+PASS FIXED E3: the new app can't save without "if" either (400)
+PASS FIXED E5: the day's first copy is never overwritten, even when a check can't be read
+PASS FIXED E5: a device with a wrong clock can't name the day: the server's date is used
+PASS FIXED E4: two people starting at once are both on the family list
+PASS SDK retry: answered as a conflict (not ok) and the landed copy carries the device's write id
+PASS server time on every answer, the write id echoed
+PASS the new app's save must carry its sync details (syncv 3 and a write id)
+PASS old app before the move: pull and checked saves work (ifMatch, no pre-check)
+PASS the new app pulling a copy the old app wrote is told the person hasn't moved yet (it holds)
+PASS while holding, an unchanged copy (nothing downloaded) still says whether the person moved
+PASS after the move: an old app is refused (pull, save, photo, info, restore) with "needs to update", and nothing is written
+PASS the new app keeps working, and its pull and info say the person has moved
+PASS a holding device's next check learns the person moved, with nothing downloaded
+PASS fail closed: when the move marker can't be read, an old app gets "try again later", not a save
+PASS a person's first copy from the new app also writes the move marker; an old app is refused
+PASS photos: create-only; the same bytes again count as there (same sha256); different bytes under the same name are refused, the original kept
+PASS photos: same size but different bytes is NOT counted as there (content hash, not size)
+PASS photos: a send whose answer was lost is confirmed by its content
+PASS photocheck: the hash of a photo in the cloud, or "missing"
+PASS photos: a failed send that can't be checked answers "unknown"
+PASS Artistry: no create-only writes, no move marker
+PASS harness: with atomic:false two writes on the same ETag both pass (used by 0.5b lost-write tests)
+PASS harness: with the documented (atomic) rules only one of them passes
+PASS harness: a put with no overwrite on an existing blob fails (documented default)
+33 passed, 0 failed
+All backup contract tests passed
