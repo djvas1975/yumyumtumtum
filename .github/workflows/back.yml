@@ -31,7 +31,7 @@ jobs:
         if: matrix.b.browser == 'newest'
         run: |
           B=https://commondatastorage.googleapis.com/chromium-browser-snapshots
-          for d in Android_Arm64 Android; do r=$(curl -sf "$B/$d/LAST_CHANGE") || continue; echo "$d $r"; curl -sf "$B/$d/$r/chrome-android.zip" -o c.zip && break; done
+          for d in AndroidDesktop_x64 Android_Arm64; do r=$(curl -sf "$B/$d/LAST_CHANGE") || continue; echo "$d $r"; curl -sf "$B/$d/$r/chrome-android.zip" -o c.zip && break; done
           mkdir -p newest; unzip -l c.zip | grep -i apk; unzip -qjo c.zip '*ChromePublic.apk' -d newest || unzip -qjo c.zip '*.apk' -d newest; ls -la newest
       - name: Enable KVM
         run: |
