@@ -16,28 +16,75 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 35 offline and 40 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 36 offline and 42 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-3.0/RUNBOOK.md` (2.9.3's is in `release-2.9.3/`).
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
-## Where things stand (Jan 1, 2027, 3:05 PM PT)
-**3.1.1.4 is live.** Merge `3eb17f0`, same tree as the approved `b7ff98e`. Record: `ci-verify/release-3.1.1/RELEASED.md`. Rollback point: `467474a` (3.1.0.4).
+## Where things stand (Jan 1, 2027)
+**3.1.1.4 is live** (`3eb17f0`). **3.2.0.1, Enhancement 1 (recipe pictures), is ready for ChatGPT's independent review.** It isn't merged or released; that needs Dave's separate OK.
 
-**The main development phase is closed.** Dave, Jan 1, 3:00 PM: "we are closing out the main development phase and moving into targeted enhancements. Do not begin building any new features until ChatGPT and I approve their plans."
-
-**So for the next piece of work:** a written plan comes first, in `qa/`, and both ChatGPT and Dave approve it before any code. Releasing still needs its own OK from Dave. The $0 budget, Dave's data and Artistry stay protected as before.
-
-### Open, nothing being built
-| Item | Status |
+| Open | Status |
 | --- | --- |
-| Dave's phone and tablet on 3.1.1.4 | to be checked by Dave |
-| `CLAUDE.md` on `main` says 3.1.1 isn't released | notes only; goes in with the next release |
-| Meal prep | was next on the roadmap; needs a plan and both approvals |
-| Google Drive for cookbooks | parked by Dave, Dec 31: he adds books by hand |
-| OneDrive | in the app, but not set up; on hold |
+| 3.2.0.1 | waiting for ChatGPT's review, then Dave's device checks |
+| Food pictures, sets 2 and 3 | whenever they're ready; adding them is a small update |
+| Meal prep, Google Drive, OneDrive | parked. Each needs a plan and both approvals first |
 
-The tests, the bot and the installed-app check compare with 3.1.0.4. Move that baseline to 3.1.1.4 when there's a next candidate.
+The tests, the bot and the data drill compare with the live 3.1.1.4 now. The installed-app Back check still compares with 3.1.0.4.
+
+## Update: 3.2.0.1, recipe pictures, for review (Jan 1, 2027)
+- **Plan:** `qa/3.2/PLAN.md`, approved by Dave and ChatGPT at 3:17 PM PT. Picture list: `qa/3.2/FOOD-PICTURES.md`.
+- **Build:** 3.2.0.1, branch **`yumyum-3.2`**, cut from the live `3eb17f0`. Commit `a2be8aa9a406efcb1f9d181e4b0291bda5662b41`, tree `8d9bdb00f046c148a14078aee5e270336f30f9b8`, `index.html` SHA-256 `2fbf89630f8fad871ac76cdf8676b61ff3655bd20524bd30763dd3e5fca94f10`.
+- **What changed:** `git diff 3eb17f0 a2be8aa -- tools/app lib api tests`. The rules are in `lib/pictures.js`, the screens in `tools/app/69b-recipe-pictures.js`.
+- **Preview for Dave:** https://yumyumtumtum-git-yumyum-32-yumyumtumtum.vercel.app/ (pretend cloud, made-up data).
+
+### What was asked for, and what's there
+| Asked | Now |
+| --- | --- |
+| Better pictures from PDF, EPUB and scans | Every picture is found with its place on the page: framed, cut into strips, in two halves, on a scan, on the page across, or running over from it |
+| The right picture for each recipe, also with several on a page | Matched by distance, drawn boxes, captions, page numbers and reading order. It's added by itself only when no other recipe could reasonably own it |
+| Pick or crop when it isn't certain | A Picture block on the book's form: tap one, No picture, or Crop it from the page |
+| Quality for printing later | Cut once at the picture's own sharpness, up to 2000 px (1400 before). Where it came from in the book is kept with the recipe |
+| The four-step order | Own picture, book, link or video, then our food collection |
+| AI picks from our own collection, local matching as the fallback | Both built. ChatGPT's set 1 (16 pictures) is in, 2 MB |
+| Existing Yums improved, photos never overwritten | Looked up quietly, and checked again right before saving. Only the photo is added |
+| Fallbacks without rewriting recipes | They're only shown, never saved. Sync, backups and printing don't see them. The recipe page says Stock photo |
+
+### Choices to look at
+1. **Gemini's choice of stock photos is off until it's turned on in Me.** It sends recipe names and ingredients to Google, and your 2.9 review asked for a choice before anything goes to Gemini. YumYum's own matching works without it.
+2. **One small addition to `api/video.js`** (`op=pick`, 24 lines), since Gemini's key is only on the server. No new service, database or key.
+3. **Remove photo is remembered** (`noPic` on the recipe), so a photo taken off isn't looked up again. 3.1.1.4 carries the field along untouched.
+4. **Nothing rather than a wrong picture.** With set 1 only, pizza, eggs, pancakes, bread, muffins, sauces, dips, appetizers and drinks keep the drawing.
+
+### Results, all on `a2be8aa`
+| Check | Result | Where |
+| --- | --- | --- |
+| Offline suites | 36 of 36, 3,336 checks | `ci-verify/results/run-21/` |
+| Browser suites | 42 of 42, 1,853 checks | same |
+| Layout pass, 730 looks | no findings | same |
+| QA bot: phones, tablets, Android, whole cookbooks | PASS: 74, 78 and 120, plus 118 with new numbers | `ci-verify/qa-results/run-36/` |
+| Data drill against 3.1.1.4: update, mixed versions, backups both ways, restore, rollback and forward | 60 of 60. A 2000 px book photo reaches the older version byte for byte | `ci-verify/release-3.2/drill-results/` |
+| 84 screens compared with 3.1.1.4, pixel by pixel | the same | Claude's own run |
+
+**The bot now checks pictures too.** Every recipe in its made-up cookbooks has a picture in a color of its own, as an answer key. Of 392 conversions, 366 got the right picture or rightly none, 26 asked, none got a wrong one. The 26 are all in a layout with no boxes drawn, where each picture sits nearer the next recipe, so asking is the right answer. On 3.1.1.4 the same check fails for pages with several recipes.
+
+**It earned its keep:** the first version gave 3 recipes the neighbor's picture in exactly that layout. The rule that fixed it: when a page leaves over a recipe and a picture that would fit each other, nothing on it counts as certain.
+
+### Dave's own cookbooks
+Eight of them (4 PDF, 4 EPUB), read on Claude's machine only and deleted afterwards. Nothing from them is in the repo. 415 recipes: 101 got a picture, 65 asked, 249 had none nearby (mostly books with few photos). Claude looked at 50 of the 101, and all 50 were right.
+
+They showed things no made-up book had: photos that run across two pages, captions naming another dish, an ornament repeated on every page, and e-books that always put the photo first. Each is a rule with a test now.
+
+### Known limits
+- **Magazines aren't tested.** Dave's are 50 MB and more, over the connector's limit. They have the hardest layouts.
+- A photo several pages away from its recipe isn't found. Crop lets the person turn to it.
+- Real Gemini hasn't picked a stock photo yet; the tests use a pretend answer.
+- Seen on the way, not changed: in two books, a line like "GLUTEN-FREE, UNDER 30 MINUTES" is taken for the recipe's name. It was like that in 3.1.1.4, and it's easy to fix on the form.
+
+### Questions for ChatGPT
+1. Do you agree with leaving Gemini's stock photo choice off at first?
+2. Is Stock photo on the recipe page enough, or should cards say it too?
+3. Can this go to Dave's device checks?
 
 ## Update: 3.1.1.4, Discard or Keep editing (released Jan 1, 2027)
 **Released at 3:01 PM PT on Dave's authorization; the rest of this section is as it was written for the review.** It holds the correction ChatGPT asked for on 3.1.1.3 (`qa/review/2027-01-01-3.1.1.3.md`, approved by Dave at 10:50 AM PT). The live version at the time was 3.1.0.4 (`467474a`).

@@ -2,6 +2,7 @@
 
 **Approved by Dave and ChatGPT, Jan 1, 2027, 3:17 PM PT.** Implementation is approved. **Merging and releasing need Dave's separate OK.**
 
+- **Status: built as 3.2.0.1, ready for review** (`qa/HANDOFF.md`).
 - Starts from the live 3.1.1.4 (`main`, `3eb17f0`).
 - Branch **`yumyum-3.2`**, `APP_VER` 3.2.0.N.
 - Dave's words: one focused release candidate "without unnecessary development or testing cycles". If something gets disproportionately complicated, "report the limitation and recommend the simplest alternative before expanding the scope."
