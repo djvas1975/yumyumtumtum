@@ -8,41 +8,63 @@ const picsDrop = p => { if (p) p.list.forEach(x => { if (x.u) URL.revokeObjectUR
 const canCrop = b => !!(b && b.crop);
 
 /* ---------- finding them ---------- */
-// one page: its words with their places, and its pictures. A page that is itself a picture (a scan) is looked at for photos
-async function pagePics(b, p, items){
+// one page: its words with their places, and its pictures. A page that is itself a picture (a scan) is looked at for photos.
+// typed: the recipe's own page has real words in it, so this isn't a scanned book, and a page that is only a picture is a photo
+async function pagePics(b, p, items, typed){
   const z = await b.size(p), it = items || (b.items ? await b.items(p) : []), text = YPic.lines(it); let pics = b.boxes ? await b.boxes(p) : [], photo = false; const full = pics.find(x => x.full), words = text.reduce((n, l) => n + l.t.split(' ').length, 0);
-  if (full || !b.boxes) {
-    const cv = await pageCanvas(b, p, 420), k = cv.width / z.w, px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, a = YPic.areas(px, cv.width, cv.height, text.map(l => ({x:l.x * k, y:l.y * k, w:l.w * k, h:l.h * k})));
+  if (full && typed && words < 40) photo = true;
+  else if (full || !b.boxes) {
+    const cv = await pageCanvas(b, p, 420), k = cv.width / z.w, px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, whole = words < 40 && YPic.fullPhoto(px, cv.width, cv.height), a = whole ? [] : YPic.areas(px, cv.width, cv.height, text.map(l => ({x:l.x * k, y:l.y * k, w:l.w * k, h:l.h * k})));
     a.forEach(x => { const o = {x:x.x / k, y:x.y / k, w:x.w / k, h:x.h / k, a:x.a, d:full ? full.d : 1, scan:true}; if (!pics.some(q => !q.full && q.x < o.x + o.w * 0.5 && q.x + q.w > o.x + o.w * 0.5 && q.y < o.y + o.h * 0.5 && q.y + q.h > o.y + o.h * 0.5)) pics.push(o); });
-    photo = !a.length && words < 40 && YPic.fullPhoto(px, cv.width, cv.height);
+    photo = whole;
   }
-  const big = pics.filter(x => !x.full)[0]; if (!photo && big && big.a > 0.45 && words < 40) photo = true;
-  return {p:p, W:z.w, H:z.h, text:text, pics:pics, photo:photo, full:full && photo ? full : !big && photo ? {x:0, y:0, w:z.w, h:z.h, d:1, a:1} : null, n:YPic.edgeNum(it, z.h), all:text.map(l => l.t).join(' ')};
+  const frames = pics.frames || []; pics = pics.filter(x => x.full || !YPic.under(x, text)); const big = pics.filter(x => !x.full)[0]; if (!photo && big && big.a > 0.45 && words < 40) photo = true;
+  return {p:p, W:z.w, H:z.h, text:text, pics:pics, frames:frames, photo:photo, typed:text.length > 5 && !full, full:full && photo ? full : !big && photo ? {x:0, y:0, w:z.w, h:z.h, d:1, a:1} : null, n:YPic.edgeNum(text, z.h), all:text.map(l => l.t).join(' ')};
+}
+// the same picture at the same height on a page nearby is the chapter's ornament, not a photo of this dish
+async function ornament(b, x, page){
+  const look = async (p, q) => { const c = await b.crop(p, q, 24, 24 / Math.max(q.w, q.h)); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, near = (a, c) => Math.abs(a.w - c.w) < 3 && Math.abs(a.h - c.h) < 3 && Math.abs(a.y - c.y) < 4; let me = null;
+  for (const d of [1, -1, 2, -2, 3, -3]) { const g = await page(x.p + d), t = g && g.pics.find(q => !q.full && near(q, x.box)); if (!t) continue; if (!me) me = await look(x.p, x.box); const o = await look(x.p + d, t); let s = 0; const n = Math.min(me.length, o.length); for (let i = 0; i < n; i++) s += Math.abs(me[i] - o[i]); if (s / n < 9) return true; }
+  return false;
 }
 // c: what Convert read ({R:{b}, s, e, found, oi}); i: the recipe picked. {list: [{p, box, d} or {s, src}], pick, sure}
 async function bookPics(c, i){
   const b = c.R.b, r = c.found[i], out = []; let pick = null, sure = false;
   if (canCrop(b)) {
-    const G = new Map(), page = async p => { if (p < 0 || p >= b.n) return null; if (!G.has(p)) { let g = null; try { g = await pagePics(b, p, c.oi && c.oi.get(p)); } catch (e) {} G.set(p, g); } return G.get(p); };
+    const G = new Map(); let typed = false; const page = async p => { if (p < 0 || p >= b.n) return null; if (!G.has(p)) { let g = null; try { g = await pagePics(b, p, c.oi && c.oi.get(p), typed); } catch (e) {} G.set(p, g); } return G.get(p); };
     const pages = []; for (let p = c.s; p <= Math.min(c.e, c.s + 11); p++) { const g = await page(p); if (!g) continue; const own = YPic.owners(g.text.map(l => l.t), c.found); pages.push({g:g, mine:own.some(o => o.r === i), many:new Set(own.filter(o => o.r >= 0).map(o => o.r)).size}); }
-    const here = pages.filter(x => x.mine), use = here.length ? here : pages;
-    use.forEach(x => { const m = YPic.match(x.g.pics, x.g.text, c.found, x.g.W, x.g.H)[i]; x.g.pics.forEach((q, k) => { if (!q.full) out.push({p:x.g.p, box:q, d:q.d, a:q.a, near:m.pick === k, sure:m.pick === k && m.sure && !!here.length}); }); });
+    const here = pages.filter(x => x.mine), use = here.length ? here : pages; typed = use.length > 0 && use.every(x => x.g.typed);
+    for (const x of use) if (b.boxes) { const keep = []; for (const q of x.g.pics) if (q.full || q.a > 0.3 || !await ornament(b, {p:x.g.p, box:q}, page)) keep.push(q); x.g.pics = keep; }
+    use.forEach(x => { const m = YPic.match(x.g.pics, x.g.text, c.found, x.g.W, x.g.H, x.g.frames)[i]; x.g.pics.forEach((q, k) => { if (!q.full) out.push({p:x.g.p, box:q, d:q.d, a:q.a, near:m.pick === k, sure:m.pick === k && m.sure && !!here.length}); }); });
     pick = out.filter(x => x.sure).sort((x, y) => y.a - x.a)[0] || null; sure = !!pick;
+    if (pick) { const g = G.get(pick.p), d = YPic.bleed(pick.box, g.W, g.H), o = d && await page(pick.p + (d === 'after' ? 1 : -1)); if (o && o.photo) { const q = o.pics.filter(x => !x.full)[0] || o.full; if (q) { pick = {p:o.p, box:q, d:q.d, a:q.a, near:true}; out.push(pick); } } } // the rest of that photo is on the page next to it
     if (!pick && use.length) { // a photo on a page of its own, next to the recipe
-      const a = use[0].g, z = use[use.length - 1].g, B = await page(a.p - 1), A = await page(z.p + 1), side = g => g ? {photo:g.photo && !g.text.some(l => /^(?:ingredients|directions|method)\b/i.test(l.t)), names:g.photo && YPic.names(g.all, r.title)} : null, num = a.n ? YPic.printed(a.n, [B, A, await page(a.p - 2), await page(a.p + 2)].filter(Boolean).map(g => ({n:g.n, d:g.p - a.p}))) : 0;
-      const f = a.W > a.H * 1.15 ? null : YPic.facing({before:side(B), after:side(A), num:num, long:z.p > a.p, several:use[0].many > 1});
-      [B, A].forEach((g, k) => { if (!g || !g.photo) return; const q = g.pics.filter(x => !x.full)[0] || g.full; if (!q) return; const x = {p:g.p, box:q, d:q.d, a:q.a, near:!!f && f.side === (k ? 'after' : 'before')}; out.push(x); if (x.near && f.sure) { pick = x; sure = true; } });
+      const a = use[0].g, z = use[use.length - 1].g, B = await page(a.p - 1), A = await page(z.p + 1), own = use.map(x => x.g.all).join(' '), lone = use[0].many < 2, whole = g => g.pics.filter(x => !x.full)[0] || g.full, take = (g, near) => { const q = whole(g), x = {p:g.p, box:q, d:q.d, a:q.a, near:near}; out.push(x); return x; };
+      const isPhoto = g => !!g && g.photo && !!whole(g) && !g.text.some(l => /^(?:ingredients|directions|method)\b/i.test(l.t)), cap = g => YPic.caption(g.all, r.title, lone ? own : ''), side = g => isPhoto(g) ? {photo:cap(g) !== 'no', names:cap(g) === 'yes'} : null, num = a.n ? YPic.printed(a.n, [B, A, await page(a.p - 2), await page(a.p + 2)].filter(Boolean).map(g => ({n:g.n, d:g.p - a.p}))) : 0;
+      const f = a.W > a.H * 1.15 ? null : YPic.facing({before:side(B), after:side(A), num:num, long:z.p > a.p, several:!lone});
+      [B, A].forEach((g, k) => { const q = side(g); if (!q || !q.photo) return; const x = take(g, !!f && f.side === (k ? 'after' : 'before')); if (x.near && f.sure) { pick = x; sure = true; } });
+      if (!pick) for (const d of [-2, 2]) { const g = await page(d < 0 ? a.p + d : z.p + d); if (isPhoto(g) && cap(g) === 'yes') { pick = take(g, true); sure = true; break; } } // one page further, when its words name the dish
     }
   } else if (b.mode === 'flow' || b.html) {
     const T = []; let n = 0; for (let s = Math.max(0, c.s); s <= Math.min(c.e, c.s + 11, b.n - 1); s++) n = await flowTokens(b, s, T, out, n, c.s === c.e ? '' : 's' + s);
     await flowSizes(T, out); const ok = new Set(out.map((x, k) => x.bad ? -1 : k)), m = YPic.inOrder(T.filter(t => t.pic == null || ok.has(t.pic)), c.found)[i];
     if (m.pick >= 0) { pick = out[m.pick]; pick.near = true; sure = m.sure; } const at = T.findIndex(t => t.pic != null && out[t.pic] === pick);
     out.forEach((x, k) => { x.far = at < 0 ? 0 : Math.abs(T.findIndex(t => t.pic === k) - at); });
-    if (c.s === c.e && !out.some(x => !x.bad)) for (const s of [c.s - 1, c.s + 1]) { if (s < 0 || s >= b.n) continue; const t2 = [], o2 = []; try { await flowTokens(b, s, t2, o2, 0, ''); await flowSizes(t2, o2); } catch (e) { continue; } const g = o2.filter(x => !x.bad); if (g.length !== 1 || t2.reduce((q, t) => q + (t.s ? t.s.length : 0), 0) > 240) continue; out.push(g[0]); if (!sure && YPic.names(t2.map(t => t.s || t.alt).join(' '), r.title)) { pick = g[0]; sure = true; } }
+    if (c.s === c.e && !out.some(x => !x.bad)) { // a picture on a page of its own, next to the recipe
+      const own = T.map(t => t.s || '').join(' '), lone = c.found.length === 1, by = {};
+      for (const side of ['before', 'after']) { const s = c.s + (side === 'before' ? -1 : 1); if (s < 0 || s >= b.n) continue; const t2 = [], o2 = []; try { await flowTokens(b, s, t2, o2, 0, ''); await flowSizes(t2, o2); } catch (e) { continue; } const g = o2.filter(x => !x.bad), w = t2.map(t => t.s || '').join(' ').trim(), alt = t2.map(t => t.alt || '').join(' '); if (g.length !== 1 || w.length > 240) continue; const say = YPic.caption(alt, r.title) === 'yes' ? 'yes' : YPic.caption(w, r.title, lone ? own : ''); // a description like "missing image file" says nothing against it
+        if (say === 'no') continue; out.push(g[0]); by[side] = g[0]; if (!sure && say === 'yes') { pick = g[0]; sure = true; } }
+      if (!sure && lone && (by.before || by.after)) { const h = await bookHabit(b, c.s); if (h && by[h]) { pick = by[h]; sure = true; } }
+    }
   }
   const list = out.filter(x => !x.bad).sort((x, y) => (y === pick) - (x === pick) || !!y.near - !!x.near || (x.far || 0) - (y.far || 0) || (y.a || 0) - (x.a || 0)).slice(0, 6), keep = [];
   for (const x of list) { try { if (await picThumb(b, x)) keep.push(x); } catch (e) {} }
   const k = keep.indexOf(pick); return {list:keep, pick:sure ? k : -1, sure:sure && k >= 0};
+}
+// where this e-book puts its photo pages, from the 120 parts around this one (looked at once per book)
+async function bookHabit(b, s){
+  if (b.habit != null) return b.habit; const K = []; for (let i = Math.max(0, s - 60); i < Math.min(b.n, s + 60); i++) { let k = ''; try { const d = htmlBody((await b.page(i)).html), t = blockText(d), n = d.querySelectorAll('img[src^="blob:"]').length; k = n === 1 && t.length < 240 ? 'P' : !n && YBook.recipes(t, {flow:true}).length ? 'R' : ''; } catch (e) {} K.push(k); }
+  return b.habit = YPic.habit(K);
 }
 // the small copy shown in the form. A plain or faded block isn't a photo and is left out
 async function picThumb(b, x){

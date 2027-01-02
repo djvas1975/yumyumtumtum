@@ -12,6 +12,7 @@ let bad = 0, n = 0; const ok = (c, m, x) => { n++; if (!c) bad++; console.log((c
   eq(run([['save'], ['clip'], ['constructPath', 28, [], [100, 400, 400, 600]], ['transform', 612, 0, 0, 792, 0, 0], ['paintImageXObject', 'i', 1224, 10], ['restore']]), [[100, 192, 300, 200, false, 2]], 'a picture cut off by its frame: only what shows');
   eq(run([['paintFormXObjectBegin', [1, 0, 0, 1, 50, 100], [0, 0, 200, 150]], ['transform', 300, 0, 0, 300, 0, 0], ['paintImageXObject', 'i', 600, 10], ['paintFormXObjectEnd']]), [[50, 542, 200, 150, false, 2]], 'a picture inside a form, moved and framed');
   eq(run([].concat.apply([], [0, 1, 2, 3, 4, 5].map(i => img(60, 100 + i * 40, 300, 40)))), [[60, 100, 300, 240, false, 4]], 'one photo cut into six strips is one picture');
+  eq(run([].concat(img(0, 0, 612, 470), img(0, 470, 612, 322))), [[0, 0, 612, 792, true, 4]], 'a full-page photo in two halves is one');
   eq(run([].concat(img(40, 100, 200, 160), img(240, 100, 200, 160))).length, 2, 'two photos that touch stay two');
   eq(run([].concat(img(40, 100, 200, 160, 200), img(40, 100, 200, 160, 1600))), [[40, 100, 200, 160, false, 8]], 'the same place twice is one picture, at its best sharpness');
   eq(run(img(0, 0, 612, 792)), [[0, 0, 612, 792, true, 4]], 'a picture that fills the page is marked'); }
@@ -19,7 +20,7 @@ let bad = 0, n = 0; const ok = (c, m, x) => { n++; if (!c) bad++; console.log((c
 // ---- photos to recipes on one page
 const R = (t, k) => ({ title: t, ingredients: ['2 cups ' + k + ' pieces', '1 tablespoon ' + k + ' oil', '3 cloves ' + k + ' garlic'], steps: ['Heat the ' + k + ' pan slowly.', 'Stir the ' + k + ' mixture until done.'], notes: [], left: [] });
 const block = (r, x, y) => [{ s: r.title, x: x, y: y, w: r.title.length * 8, h: 16 }].concat(r.ingredients.concat(r.steps).map((s, i) => ({ s: s, x: x, y: y + 22 + i * 14, w: s.length * 5, h: 10 }))); // 92 high
-const pic = (x, y, w, h) => ({ x, y, w, h, a: w * h / (612 * 792), d: 4 }), go = (pics, items, rs) => P.match(pics, P.lines(items), rs, 612, 792).map(m => [m.pick, m.sure]);
+const pic = (x, y, w, h) => ({ x, y, w, h, a: w * h / (612 * 792), d: 4 }), go = (pics, items, rs, fr) => P.match(pics, P.lines(items), rs, 612, 792, fr).map(m => [m.pick, m.sure]);
 const A = R('Almond Chicken', 'almond'), B = R('Barley Soup', 'barley'), C = R('Cherry Pie', 'cherry'), D = R('Date Cake', 'date');
 eq(go([pic(40, 40, 250, 160), pic(320, 40, 250, 160), pic(40, 420, 250, 160), pic(320, 420, 250, 160)], [].concat(block(A, 40, 225), block(B, 320, 225), block(C, 40, 605), block(D, 320, 605)), [A, B, C, D]), [[0, true], [1, true], [2, true], [3, true]], 'four recipes in a grid, each under its picture');
 eq(go([pic(40, 40, 200, 90), pic(40, 260, 200, 90), pic(40, 480, 200, 90)], [].concat(block(A, 40, 150), block(B, 40, 370), block(C, 40, 590)), [A, B, C]), [[0, true], [1, true], [2, true]], 'one column, each picture over its recipe');
@@ -31,17 +32,24 @@ eq(go([pic(40, 152, 200, 90)], [].concat(block(A, 40, 40), [{ s: 'Our Barley Sou
 eq(go([pic(330, 200, 90, 70), pic(40, 40, 520, 260)], block(A, 40, 330), [A]), [[1, true]], 'one recipe with a big photo and a small one: the big one');
 eq(go([pic(40, 40, 520, 200)], [].concat(block(A, 40, 265), block(B, 320, 265)), [A, B]).map(x => x[1]), [false, false], 'one wide picture over two recipes: not certain');
 { const story = Array.from({ length: 9 }, (_, i) => ({ s: 'A long story about a market in another town, part ' + i, x: 330, y: 270 + i * 14, w: 240, h: 10 })); eq(go([pic(330, 90, 240, 160)], block(A, 40, 90).concat(story), [A])[0][1], false, 'a picture that sits with an article, not the recipe: not certain'); }
+{ const ps = [pic(440, 250, 97, 65), pic(440, 590, 97, 65)], t = [].concat(block(A, 40, 60), block(B, 40, 385), [{ s: B.ingredients[0] + ' and more', x: 300, y: 408, w: 260, h: 10 }]); B.notes = [B.ingredients[0] + ' and more'];
+  eq(go(ps, t, [A, B]).map(x => x[1]), [false, false], 'small pictures nearer the next recipe than their own: not certain, never the wrong one');
+  eq(go(ps, t, [A, B], [{ x: 20, y: 30, w: 570, h: 300 }, { x: 20, y: 355, w: 570, h: 310 }]), [[0, true], [1, true]], 'a box drawn around each recipe and its picture settles it');
+  eq(go(ps, t, [A, B], [{ x: 20, y: 30, w: 570, h: 700 }]).map(x => x[1]), [false, false], 'one box around both says nothing'); B.notes = []; }
 { const full = Object.assign(pic(0, 0, 612, 792), { full: true }); eq(go([full], block(A, 40, 90), [A]), [[-1, false]], 'a background behind the whole page is never the picture'); }
 { const over = block(A, 50, 110).concat(block(B, 320, 110)); eq(go([pic(30, 80, 560, 160)], over, [A, B]).map(x => x[1]), [false, false], 'a picture with the recipes printed on it is a background'); }
 { const s = P.lines([{ s: '2', x: 40, y: 100, w: 6, h: 10 }, { s: 'cups', x: 49, y: 100, w: 20, h: 10 }, { s: 'rice', x: 72, y: 100, w: 18, h: 10 }, { s: 'Stir', x: 320, y: 100, w: 20, h: 10 }]).map(l => l.t); eq(s, ['2 cups rice', 'Stir'], 'words make lines, and two columns stay two lines'); }
 
 // ---- the page across
+eq([P.caption('Barley Soup with Herbs, page 41', 'Barley Soup'), P.caption('Mushroom Tarts', 'GLUTEN-FREE', 'Serves 4 Mushroom Tarts 1 cup flour'), P.caption('Minestrone with Cheese Toasts', 'Breakfast Clafoutis', 'Breakfast Clafoutis 2 eggs'), P.caption('40', 'Barley Soup'), P.caption('A bowl of soup', 'Barley Soup')], ['yes', 'yes', 'no', '', ''], 'the words on a photo\'s page name this dish, another one, or say nothing');
 eq([P.facing({ num: 41, before: { photo: true }, after: {} }), P.facing({ num: 40, before: { photo: true }, after: { photo: true } })], [{ side: 'before', sure: true }, { side: 'after', sure: true }], 'an odd page has its photo on the left, an even one on the right');
 eq(P.facing({ num: 0, before: { photo: true }, after: { photo: true } }).sure, false, 'photos on both sides and no page number: not certain');
 eq(P.facing({ num: 0, before: { photo: true }, after: {} }).sure, false, 'a photo page on one side and no page number: offered, not certain');
 eq(P.facing({ num: 0, before: { photo: true }, after: { photo: true, names: true } }), { side: 'after', sure: true }, 'the photo page that names the dish');
 eq(P.facing({ num: 41, several: true, before: { photo: true } }).sure, false, 'two recipes on the page: the photo across could be either');
 eq(P.facing({ num: 40, before: { photo: true }, after: {} }).sure, false, 'the photo on the back of the page isn\'t across from it: not certain');
+eq([P.edgeNum(P.lines([{ s: 'Soups and Stews', x: 300, y: 770, w: 80, h: 8 }, { s: '27', x: 384, y: 770, w: 10, h: 8 }]), 792), P.edgeNum(P.lines([{ s: '28 Soups', x: 40, y: 770, w: 60, h: 8 }]), 792), P.edgeNum(P.lines([{ s: '2 cups', x: 40, y: 400, w: 60, h: 8 }, { s: 'Made in 2014 by us', x: 40, y: 770, w: 90, h: 8 }]), 792)], [27, 28, 0], 'a page number on its own, or next to the chapter\'s name');
+eq([P.bleed({ x: 0, y: 0, w: 210, h: 792 }, 612, 792), P.bleed({ x: 400, y: 0, w: 212, h: 792 }, 612, 792), P.bleed({ x: 0, y: 0, w: 210, h: 400 }, 612, 792), P.bleed({ x: 0, y: 0, w: 612, h: 792 }, 612, 792)], ['before', 'after', '', ''], 'a strip down one side is the edge of the photo on the page next to it');
 eq(P.facing({ num: 12 }), null, 'no photo pages: nothing'); eq([P.printed(40, [{ n: 41, d: 1 }]), P.printed(40, [{ n: 0, d: 1 }, { n: 350, d: -1 }])], [40, 0], 'a page number counts only when the pages around it count the same way');
 
 // ---- an e-book in reading order
@@ -52,6 +60,8 @@ eq(P.facing({ num: 12 }), null, 'no photo pages: nothing'); eq([P.printed(40, [{
   eq(F([].concat(x(A, ['r']), i(0), x(B, ['r'])), [A, B]).map(m => m[1]), [false, false], 'e-book: one picture between two recipes isn\'t certain');
   eq(F([].concat(x(A, ['r', 'a']), i(0, ['r', 'b']), x(B, ['r', 'b'])), [A, B]), [[0, false], [0, true]], 'e-book: unless it\'s in the same box as one of them');
   eq(F([].concat(x(A, ['r']), i(0, ['r'], 'Barley soup in a blue bowl'), x(B, ['r'])), [A, B])[1], [0, true], 'e-book: or its description names one'); }
+
+{ const h = s => P.habit(s.split('').map(c => c === '-' ? '' : c)); eq([h('-PRPRPR-PRPR-PR'), h('-RPRPRP-RP-RPRP-'), h('-PRPR-RPRP-PR'), h('RPRPRPRPR'), h('-PRPR-')], ['before', 'after', '', '', ''], 'where a book puts its photo pages: settled only when three or more say the same and none says otherwise'); }
 
 // ---- photos on a scanned page
 { const W = 420, H = 544, paper = [244, 238, 226], page = () => { const p = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) { const k = ((i * 7919) % 13) - 6; p[i * 4] = paper[0] + k; p[i * 4 + 1] = paper[1] + k; p[i * 4 + 2] = paper[2] + k; p[i * 4 + 3] = 255; } return p; };

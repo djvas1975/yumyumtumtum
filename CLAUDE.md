@@ -6,7 +6,9 @@ people see changed: the web addresses, the GitHub repo, the Vercel project, the 
 name on purpose, so nothing on other accounts had to change and old backups still restore. It saves recipes and cooking videos from TikTok,
 Instagram, YouTube, Facebook, Pinterest, and any recipe website, organizes them, and opens
 the original when it's time to cook. Built with Claude, step by step, starting Sept 26, 2026.
-**Live is 3.1.0.4** (`main`, `467474a`, Jan 1, 2027; tree the same as `291c190`, branch `yumyum-3.1`); read "YumYum 3.1" below first. **Branch `yumyum-3.1.1` (from 3.1.0.4, not merged or released) adds the phone's Back button; read "3.1.1: the phone's Back button".**
+**Live is 3.1.1.4** (`main`, `3eb17f0`, Jan 1, 2027, 3:01 PM PT; rollback point `467474a` = 3.1.0.4); read "3.1.1: the phone's Back button" and "YumYum 3.1" below.
+**Branch `yumyum-3.2` (from 3.1.1.4, not merged or released): Enhancement 1, pictures for recipes; read "YumYum 3.2: recipe pictures" first.** Since 3.1.1.4 the main development phase is closed: new features need a plan
+approved by Dave and ChatGPT first.
 Before it: 3.0.0.10 (Dec 29, 2026, `80e9b5b`). Before that: 2.9.3 (Dec 25, 2026). Before that: **2.8.1** (live until then, `main`, Dec 24, 2026, 7:04 PM PT): Batch 2 (Design A+, Just for You lanes and filters,
 Holidays & seasons, Search switch, printing, the T-W2 sync fix); see "Release of Batch 2" below. Before it: 2.7.1 (the new
 sync, Milestone 0.5b, Dec 23). Branch `batch-3` (not merged or released) holds the Batch 3 candidate, **2.9.3**, on top of
@@ -214,6 +216,7 @@ backup" below). A new chat still can't see them. Before big changes, Dave can ta
 | `api/cook.js` | What can I cook: `GET /api/cook?q=chicken|chicken rice&have=chicken,rice&b=salt,…&x=mexican` (up to 8 searches split on `|`; `have` picks which recipes to read and sorts the answer; `x` adds cuisine sites; `n` default 44, max 48; `debug=1` shows each site, page, and how each recipe matched). Returns `{title,url,image,source,sourceName,ingredients,category,cuisine,totalTime,servings}`. |
 | `lib/pantry.js` | Ingredient reader and kitchen matcher (about 210 foods, longest match wins, families like "beans" or "broth", spices kept apart), `splitFoods` for typed lists, `recipeCats` (recipe categories), `AISLES`/`aisleOf` (grocery store sections), and `foodName` (a list item uses the recipe's words: "Potato starch", not "Cornstarch"). |
 | `lib/sync.js` | (0.5b branch) The sync engine, no network: hybrid clock (`hlcNow`, `hlcSeen`, `clockFix`), stamps (`stampEdit`, `stampOf`, `_y.at`/`_y.b` for 2.6 edits), three-way merge (`mergeRecord`, `mergeBox`, `mergeSettings`, `mergeItems`), Made it log (`madeAdd`, `madeUndo`, `mergeMade`), review answers (`dismissAlt`), lineage (`nextChain`, `hasWid`, `lostWrite`), `shrinkCheck`, `boxSig`, `health`. Copied into app.html by tools/sync_caption.py (as `YSync`). Tests: tests/sync-engine.test.js. |
+| `lib/pictures.js` | (3.2) Which picture goes with which recipe, photos on scanned pages, and the food collection's list and matching (`YPic`). |
 | `lib/holidays.js` | Food holidays and seasons (v2.6): `HOLIDAYS` (date rule, days, emoji, colors, food words `kw`, `courses` = [key, label, category, searches]), `HOL_SEASONS`, `holNext`, `holSeason`, `holUpcoming`, `holWhen`, `holMatch`, `holQueries`. Copied into app.html by tools/sync_caption.py. |
 | `lib/kitchen.js` | Ingredient swaps (`SWAPS`, `swapFor(line)`, `swapHave(option, pantry)`), cookware tips (`TOOLS`, `TEMPS`, `toolsFor(recipe)`), and the What you'll need list (`GEAR`, `GEAR_LIKELY`, `gearFor(recipe)`, `gearHeard(text)`). Sources are listed at the top of the file. |
 | `api/similar.js` | Steps from a similar recipe: `GET /api/similar?q=<dish>&ing=<food ids>&skip=<url|url>` (`debug=1` for each site and score). Searches the Discover sites, reads the closest 6 recipe cards (`readRecipe` from api/recipe.js), returns up to 3 with steps. |
@@ -247,7 +250,7 @@ Claude's WebFetch checks) still work. It refuses private or internal addresses.
    `tests/sync.playwright.js` is the new two-device test (58 checks), `tests/legacy-harness.playwright.js` the old-app
    move and rollback drill (37), `tests/compat-matrix.playwright.js` app {2.6, 0.5b} x server {2.6, 0.5b} x cloud copy
    {old, new} (8 cases); they share `tests/lib/devices.js`.
-5. App changes: bump the version text (`APP_VER`, `3.1.0.4` live, `3.1.1.N` on `yumyum-3.1.1`; Me shows it at the bottom).
+5. App changes: bump the version text (`APP_VER`, `3.1.1.4` live, `3.2.0.N` on `yumyum-3.2`; Me shows it at the bottom).
    Reader or Discover changes: also bump `READER_V` in app.html. Vercel caches reader answers
    for a day, and the `&v=` value makes phones get fresh ones.
 6. Commit as `djvas1975 <djvas1975@users.noreply.github.com>` and push to `main`.
@@ -260,7 +263,26 @@ for live checks. WebFetch drops query params named `src` or `t` and long base64-
 values. Playwright's Chromium works for screenshots of the app. Make a test copy with
 `location.protocol === 'https:'` replaced by `true`, because the reader features need https.
 
-## 3.1.1: the phone's Back button (branch `yumyum-3.1.1`, Jan 1, 2027; NOT merged, NOT released)
+## YumYum 3.2: recipe pictures (branch `yumyum-3.2`, Jan 1, 2027; NOT merged, NOT released)
+Plan approved by Dave and ChatGPT Jan 1, 2027, 3:17 PM PT: `qa/3.2/PLAN.md` on `ci-verify`. Cut from the live `3eb17f0`. Sync engine, backup service, database, printing, Artistry and the approved screens are unchanged
+(84 screens with photos compared pixel by pixel with 3.1.1.4: the same). `api/video.js` got one small new op (`pick`).
+- **The order:** a picture the person added, the book's own, the link's own, then YumYum's food collection. The first three are real photos (`photoKey`, synced and backed up as before). **The collection is only shown, never saved.**
+- **lib/pictures.js** (`YPic`, part 59d; tests/pictures.test.js) has the rules, no screen: `boxes` (pictures on a PDF page as they're seen: frames, strips, halves; also boxes drawn on the page), `areas` and `fullPhoto` (photos on a scan), `match`
+  (pictures to recipes on a page), `caption`, `facing`, `bleed` (a strip that is the edge of the photo on the next page), `inOrder` and `habit` (e-books), `dish`/`food`/`near` (the collection). **Careful one way: "sure" only when no other
+  recipe could reasonably own it; else it's offered and the person picks.** A page that doesn't add up (a recipe and a picture left over that would fit each other) is never sure.
+- **69b-recipe-pictures.js:** `bookPics` finds them, `bookPicsHTML` is the Picture block on a book's form (tap one, No picture, Crop it from the page = `cropOpen`, in the same `#cmp` layer as Compare so Back and Escape work). Cut once, at the picture's own
+  sharpness, up to 2000 px (`PIC_LONG`; was 1400 and compressed twice). `r.book.pic` = {p, b:[x, y, w, h] in points} or {s, n}: where it came from, for printing later. `boxPage` (69-reader.js) is the shared drag-a-box.
+- **Yums that have no picture:** `bookPicLate` (from a book on this device, once, when the Yum is opened, only when sure) and `picPump` (from the link, one at a time, at most 6 a visit, not while sync has something waiting, again after 14 days; localStorage
+  `yyt-pictry`). `picAdd` looks once more right before saving, so a photo added meanwhile wins. **Remove photo** sets `r.noPic`, and nothing is looked up for it again.
+- **The collection:** `vendor/r2/food/<name>.webp` and `-s.webp`, made by `python3 tools/make_food.py <folder>` (names and what they show: `FOOD` in lib/pictures.js, `qa/3.2/FOOD-PICTURES.md`). Set 1 (16, by ChatGPT, Jan 1) is in; sets 2 and 3 later. Worked out when
+  shown (`stockKey`), marked **Stock photo** on the recipe page, never printed, never in `hasOwnPhoto`. A missing file: the next closest, then the drawing. Files never change under one address (use `vendor/r3` for a new version).
+- **Gemini picks** from the collection only when the switch in Me is on (`yyt-stock-gem`, off at first): names and main ingredients, 30 a request, remembered in `yyt-stock-ai` on the phone. Otherwise, and until it answers, YumYum's own match.
+- **Tested on seven of Dave's own cookbooks** (read only, through his Google Drive connector, 10 MB limit; nothing from them is in the repo). What they taught: photos that run across two pages, page numbers beside a chapter's name, captions that name another
+  dish, an ornament repeated on every page, text boxes with a picture behind them, e-books that always put the photo first. Not tested: his magazines (50 MB and more).
+- **Tests:** tests/pictures.test.js, tests/book-pictures.playwright.js, tests/food-pictures.playwright.js (both need a network that isn't cut off, or the browser counts as offline), tests/video.test.js (pick); the bot's made-up cookbooks carry a picture per
+  recipe with an answer key (`pictures` check).
+
+## 3.1.1: the phone's Back button (branch `yumyum-3.1.1`; released Jan 1, 2027 as 3.1.1.4)
 Dave, Jan 1, 2027 (1:10 AM PT), approving 3.1.0.4 after his device checks: "When viewing a Yum, pressing my Samsung phone's system Back button currently closes the app. I want it to return to
 the previous screen instead… consistent Back button behavior throughout the app, including closing the keyboard, menus and pop-ups before leaving the current screen. Preserve search results, filters and
 scroll positions… Keep this change separate from the approved 3.1.0.4 build." Cut from `291c190`. No screen looks different (84 screens compared pixel by pixel with 3.1.0.4).
