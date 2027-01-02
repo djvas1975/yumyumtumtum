@@ -1,0 +1,33 @@
+PASS 16 pictures, every file there in both sizes
+PASS and small enough for a phone
+PASS a soup with no photo shows the soup picture, marked Stock photo
+PASS tacos show tacos
+PASS a smoothie has no fitting picture yet: today's drawing, not a wrong one
+PASS a Yum with its own photo shows that, with no mark
+PASS a photo still coming from the other device isn't covered up
+PASS the examples stay as they were
+PASS a photo link that stopped working gives way to the stock picture
+PASS lists use the small copies
+PASS and aren't cluttered with the mark
+PASS looking at them changed nothing on any Yum
+PASS and put nothing in the photo storage
+PASS the backup file has only the real photo
+PASS a stock picture never prints as if it were the dish
+PASS and the form still says Add photo
+PASS a picture that doesn't load: the drawing, and no mark left behind
+PASS Gemini isn't asked until it's turned on
+PASS the switch in Me starts off
+PASS and says, before it's on, what would be sent to Google
+PASS turned on: one request for all of them
+PASS only Yums with no picture, by name
+PASS and nothing but names, ingredients and the list to choose from
+PASS its choices are used, and an answer that isn't a picture leaves YumYum's own match
+PASS still nothing written
+PASS what was answered isn't asked again
+PASS a new name drops the old choice
+PASS turned off: back to YumYum's own match
+PASS on a tablet too
+PASS nothing too wide
+PASS no errors
+
+all passed

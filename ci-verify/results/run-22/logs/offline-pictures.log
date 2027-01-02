@@ -1,0 +1,84 @@
+PASS a picture's place and how sharp it is
+PASS a logo and a banner aren't photos
+PASS a picture cut off by its frame: only what shows
+PASS a picture inside a form, moved and framed
+PASS one photo cut into six strips is one picture
+PASS a full-page photo in two halves is one
+PASS two photos that touch stay two
+PASS the same place twice is one picture, at its best sharpness
+PASS a picture that fills the page is marked
+PASS four recipes in a grid, each under its picture
+PASS one column, each picture over its recipe
+PASS one column, each picture under its recipe
+PASS pictures beside their recipes
+PASS one picture right between two recipes: not certain for either
+PASS it's still offered to both
+PASS a caption with the dish's name settles it
+PASS a picture between a name and its list belongs to that recipe
+PASS one recipe with a big photo and a small one: the big one
+PASS one wide picture over two recipes: not certain
+PASS a picture that sits with an article, not the recipe: not certain
+PASS small pictures nearer the next recipe than their own: not certain, never the wrong one
+PASS a box drawn around each recipe and its picture settles it
+PASS one box around both says nothing
+PASS a background behind the whole page is never the picture
+PASS a picture with the recipes printed on it is a background
+PASS words make lines, and two columns stay two lines
+PASS the words on a photo's page name this dish, another one, or say nothing
+PASS an odd page has its photo on the left, an even one on the right
+PASS photos on both sides and no page number: not certain
+PASS a photo page on one side and no page number: offered, not certain
+PASS the photo page that names the dish
+PASS two recipes on the page: the photo across could be either
+PASS the photo on the back of the page isn't across from it: not certain
+PASS a page number on its own, or next to the chapter's name
+PASS a strip down one side is the edge of the photo on the page next to it
+PASS no photo pages: nothing
+PASS a page number counts only when the pages around it count the same way
+PASS e-book: a picture before each recipe
+PASS e-book: a picture after each recipe
+PASS e-book: a picture under each name
+PASS e-book: one picture between two recipes isn't certain
+PASS e-book: unless it's in the same box as one of them
+PASS e-book: or its description names one
+PASS e-book: one recipe (Chicken Soup) and one picture described as Chocolate Layer Cake: offered, not picked
+PASS the same with the picture after the recipe
+PASS the same words again under the picture don't count as "on the recipe's page"
+PASS a caption that is only a line under the picture counts too
+PASS sharing a word isn't enough: Chicken Pot Pie isn't Chicken Soup
+PASS no description, its own name, or one that says nothing: picked as before
+PASS a name Convert got wrong doesn't count against a picture the recipe's own words name
+PASS two recipes: only the one whose picture says something else is asked about
+PASS PDF: a caption under the picture that names another dish: offered, not picked
+PASS PDF: no caption, its own name, or words that name no dish: picked as before
+PASS the rule itself
+PASS where a book puts its photo pages: settled only when three or more say the same and none says otherwise
+PASS a scanned page of print has no photos
+PASS two photos on a scanned page, to within a few dots
+PASS a tinted box with words isn't a photo
+PASS a photo that fills the page
+PASS a page of print isn't one
+PASS tacos: Tacos with Salsa, Salmon Tacos, Birria Tacos, Tacos de Carne Asada
+PASS soup: Chicken Tortilla Soup, Caldo de Res
+PASS casserole: Taco Casserole, Chicken Pot Pie, Green Bean Casserole
+PASS pasta-salad: Deviled Egg Macaroni Salad
+PASS pork: Instant Pot Carnitas, Pork Chops in Gravy, Adobo Pork
+PASS sauce: Lisa's Favorite Carne Asada Marinade, Taco Sauce
+PASS rice: Chicken Fried Rice, Arroz con Pollo
+PASS frozen: Arroz con Leche
+PASS chicken: Sweet Tea Brined Chicken, BBQ Chicken, Chicken and Rice
+PASS beef: Steak and Eggs, Hamburger Steak and Gravy
+PASS fish: Crab Cakes, Teriyaki Salmon
+PASS pozole: Easy Pozole Rojo
+PASS chili: Turkey Chili, Chile con Carne
+PASS mac-cheese: Mac & Cheese
+PASS pie: Pumpkin Pie, Peach Cobbler
+PASS cake: Coffee Cake
+PASS nothing: Grandma's Secret, Overnight Oats
+PASS no dish in the name: the category, then the main food, then nothing
+PASS the closest picture that's there, and nothing rather than a wrong one
+PASS 48 pictures, each name once
+PASS set 1 alone: nothing for these rather than a wrong picture
+PASS the pictures listed as there are all in the collection
+
+all 82 passed

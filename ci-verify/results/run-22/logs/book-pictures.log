@@ -1,0 +1,71 @@
+PASS four recipes on a page: Red Pepper Stew gets the red picture
+PASS four recipes on a page: Green Bean Salad gets the green picture
+PASS and the form says so
+PASS with the page's other pictures one tap away
+PASS four recipes on a page: Corn Pudding gets the yellow picture
+PASS four recipes on a page: Plum Cake gets the purple picture
+PASS one picture between two recipes: none is added, and the form asks
+PASS a tap adds it
+PASS and No picture takes it off
+PASS saved with the picture and where it is in the book
+PASS and it's that picture
+PASS a recipe with a big photo and a small one gets the big one, at its full 1800 dots
+PASS in a file that's easy to keep (444 KB)
+PASS the person's own photo takes its place
+PASS and is the one that's saved
+PASS an odd page number: the full-page photo on its left is added
+PASS the whole photo
+PASS a photo cut into strips comes out whole
+PASS a photo cut off by its frame: only what the page shows
+PASS no picture on the page: said, with the crop still there
+PASS Crop opens on the page, with nothing chosen yet
+PASS the page can be turned
+PASS a second box takes the place of the first
+PASS the button is in view and nothing is too wide
+PASS the crop is cut at the picture's own sharpness
+PASS and is the recipe's picture now
+PASS the phone's Back closes only the crop
+PASS saved
+PASS a plain colored block isn't taken for a photo
+PASS a scanned page is read
+PASS and its photo is found on the page and cut out
+PASS a page Gemini read: the dish is cut from the full-size page
+PASS one page was sent, once
+PASS and the Picture block shows it
+PASS e-book, a picture before each recipe: Red Pepper Stew
+PASS the book's own file, every dot of it
+PASS and the second one, not the ornament after it: Green Bean Salad
+PASS e-book, a picture under each name: Corn Pudding
+PASS and the second one: Plum Cake
+PASS e-book, one picture between two recipes: asked: Kale Soup
+PASS the picture is offered
+PASS e-book, the picture's own description names the dish: Kale Soup
+PASS Chicken Soup with a picture called Chocolate Layer Cake (its description): not added, and the form asks
+PASS a tap still adds it
+PASS Chicken Soup with a picture called Chocolate Layer Cake (the caption under it): not added, and the form asks
+PASS a tap still adds it
+PASS a Yum saved from a book without its picture gets it, and nothing else changes
+PASS one that isn't certain is left alone
+PASS and one whose picture was taken off stays without
+PASS a Yum from a website gets the site's own photo, and nothing else changes
+PASS one with a photo isn't touched
+PASS only Yums with no photo are asked about, not ones taken off or still coming from sync
+PASS and each one once
+PASS both are marked as found by YumYum, so sync prefers one picked by hand
+PASS a saved Yum doesn't get a picture that says it's another dish either
+PASS no photo found 13 days ago: not asked again yet
+PASS 15 days ago: asked again
+PASS and the next two weeks start now
+PASS so not twice
+PASS a date from a clock that was wrong (in the future) doesn't block it either
+PASS from a book, 13 days ago: not yet
+PASS 15 days ago: looked at again, and found
+PASS a photo added meanwhile is kept
+PASS Remove photo is remembered
+PASS so the site isn't asked for it again
+PASS and Get it, which fills in what's missing, leaves the photo off too
+PASS nor does it cover a photo still on its way from the other device
+PASS a photo taken off on an older version stays off too
+PASS no errors
+
+all passed

@@ -1,0 +1,28 @@
+PASS the photo picked by hand wins over a later automatic one, whichever device syncs first
+PASS and over an earlier one
+PASS also with no last synced copy to compare with
+PASS and it isn't marked as found by YumYum
+PASS whole box, the phone first: both end on the picked photo, with nothing left to send or ask
+PASS whole box, the tablet first: both end on the picked photo, with nothing left to send or ask
+PASS "no photo" on one device beats a later automatic photo on the other
+PASS and an earlier one
+PASS also with no last synced copy
+PASS either way round
+PASS taking off an automatic photo that had synced holds while the other device edits something else
+PASS two answers by hand: the later one counts (taken off last)
+PASS two answers by hand: the later one counts (picked last), and "no photo" doesn't stay behind
+PASS an automatic photo next to "no photo" on both (left by 3.1.1.4) is cleaned up
+PASS two photos picked by hand: the later one, as before
+PASS a photo changed on one device only
+PASS two automatic ones: both devices settle on the same one, still marked
+PASS an automatic photo on one device reaches the other
+PASS the mark counts only for the photo it names
+PASS a picked photo in place of an automatic one goes to both
+PASS a photo replaced on purpose in the form is a choice like any other
+PASS a picked photo kept inside the recipe itself isn't lost to an automatic one
+PASS the phone on 3.1.1.4 keeps its picked photo when the tablet's automatic one is already in the cloud
+PASS and the tablet takes it
+PASS after that the tablet has the picked photo, not marked automatic
+PASS 600 random cases: the same on both devices, nothing chosen by hand lost, and no endless re-sending
+
+all 26 passed
