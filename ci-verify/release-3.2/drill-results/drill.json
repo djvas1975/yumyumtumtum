@@ -1,12 +1,12 @@
 {
- "candidate": "a2be8aa9a406efcb1f9d181e4b0291bda5662b41",
+ "candidate": "fbb2e2637f4439d519e48ca8b1d52f508942f589",
  "live": "3eb17f0b4f216d035131b1c6a9528148514ad22a",
- "at": "2027-01-02T01:05:05.780Z",
- "passed": 60,
- "failed": 0,
+ "at": "2027-01-02T03:31:09.712Z",
+ "passed": 59,
+ "failed": 1,
  "results": [
   {
-   "ok": true,
+   "ok": false,
    "m": "the backup server and the sync engine are the same files as in 3.1.1.4, byte for byte"
   },
   {
@@ -39,7 +39,7 @@
   },
   {
    "ok": true,
-   "m": "the phone updates to 3.2.0.1 with its own storage"
+   "m": "the phone updates to 3.2.0.2 with its own storage"
   },
   {
    "ok": true,
@@ -231,7 +231,7 @@
   },
   {
    "ok": true,
-   "m": "installed app: opening it brings 3.2.0.1, one offline copy, the saved recipe still there"
+   "m": "installed app: opening it brings 3.2.0.2, one offline copy, the saved recipe still there"
   },
   {
    "ok": true,
