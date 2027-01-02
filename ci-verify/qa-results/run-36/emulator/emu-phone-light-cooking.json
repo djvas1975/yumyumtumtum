@@ -1,0 +1,371 @@
+[
+ {
+  "title": "Weeknight Carrot Stew",
+  "expected": [
+   "Peel the carrots and slice them into coins.",
+   "Melt the butter in a large pot on medium heat.",
+   "Add the garlic and cook for thirty seconds until fragrant.",
+   "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+   "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+  ],
+  "run": 1,
+  "saved": {
+   "title": "Weeknight Carrot Stew",
+   "steps": [
+    "Peel the carrots and slice them into coins.",
+    "Melt the butter in a large pot on medium heat.",
+    "Add the garlic and cook for thirty seconds until fragrant.",
+    "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+    "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+   ]
+  },
+  "seen": [
+   "Peel the carrots and slice them into coins.",
+   "Melt the butter in a large pot on medium heat.",
+   "Add the garlic and cook for thirty seconds until fragrant.",
+   "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+   "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+  ],
+  "taps": [
+   {
+    "from": "prep",
+    "to": 0,
+    "want": 0,
+    "keptBefore": "prep",
+    "keptAfter": 0,
+    "taps": [
+     {
+      "t": 76486,
+      "label": "Start step 1"
+     }
+    ],
+    "before": 76113,
+    "after": 76551
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "want": 1,
+    "keptBefore": 0,
+    "keptAfter": 1,
+    "taps": [
+     {
+      "t": 76883,
+      "label": "Next step"
+     }
+    ],
+    "before": 76551,
+    "after": 76939
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "want": 2,
+    "keptBefore": 1,
+    "keptAfter": 2,
+    "taps": [
+     {
+      "t": 77019,
+      "label": "Next step"
+     }
+    ],
+    "before": 76939,
+    "after": 77030
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "want": 3,
+    "keptBefore": 2,
+    "keptAfter": 3,
+    "taps": [
+     {
+      "t": 77108,
+      "label": "Next step"
+     }
+    ],
+    "before": 77030,
+    "after": 77186
+   },
+   {
+    "from": 3,
+    "to": 4,
+    "want": 4,
+    "keptBefore": 3,
+    "keptAfter": 4,
+    "taps": [
+     {
+      "t": 77372,
+      "label": "Next step"
+     }
+    ],
+    "before": 77186,
+    "after": 77468
+   },
+   {
+    "from": 4,
+    "to": "done",
+    "want": "done",
+    "keptBefore": 4,
+    "keptAfter": "done",
+    "taps": [
+     {
+      "t": 77552,
+      "label": "Finish"
+     }
+    ],
+    "before": 77468,
+    "after": 77620
+   }
+  ],
+  "diff": "",
+  "id": "mydq4w7vfzr1ew",
+  "ok": true
+ },
+ {
+  "title": "Weeknight Carrot Stew",
+  "expected": [
+   "Peel the carrots and slice them into coins.",
+   "Melt the butter in a large pot on medium heat.",
+   "Add the garlic and cook for thirty seconds until fragrant.",
+   "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+   "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+  ],
+  "run": 2,
+  "saved": {
+   "title": "Weeknight Carrot Stew",
+   "steps": [
+    "Peel the carrots and slice them into coins.",
+    "Melt the butter in a large pot on medium heat.",
+    "Add the garlic and cook for thirty seconds until fragrant.",
+    "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+    "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+   ]
+  },
+  "seen": [
+   "Peel the carrots and slice them into coins.",
+   "Melt the butter in a large pot on medium heat.",
+   "Add the garlic and cook for thirty seconds until fragrant.",
+   "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+   "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+  ],
+  "taps": [
+   {
+    "from": "prep",
+    "to": 0,
+    "want": 0,
+    "keptBefore": "prep",
+    "keptAfter": 0,
+    "taps": [
+     {
+      "t": 79967,
+      "label": "Start step 1"
+     }
+    ],
+    "before": 79638,
+    "after": 80039
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "want": 1,
+    "keptBefore": 0,
+    "keptAfter": 1,
+    "taps": [
+     {
+      "t": 80305,
+      "label": "Next step"
+     }
+    ],
+    "before": 80039,
+    "after": 80355
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "want": 2,
+    "keptBefore": 1,
+    "keptAfter": 2,
+    "taps": [
+     {
+      "t": 80435,
+      "label": "Next step"
+     }
+    ],
+    "before": 80355,
+    "after": 80485
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "want": 3,
+    "keptBefore": 2,
+    "keptAfter": 3,
+    "taps": [
+     {
+      "t": 80567,
+      "label": "Next step"
+     }
+    ],
+    "before": 80485,
+    "after": 80619
+   },
+   {
+    "from": 3,
+    "to": 4,
+    "want": 4,
+    "keptBefore": 3,
+    "keptAfter": 4,
+    "taps": [
+     {
+      "t": 80700,
+      "label": "Next step"
+     }
+    ],
+    "before": 80619,
+    "after": 80719
+   },
+   {
+    "from": 4,
+    "to": "done",
+    "want": "done",
+    "keptBefore": 4,
+    "keptAfter": "done",
+    "taps": [
+     {
+      "t": 80792,
+      "label": "Finish"
+     }
+    ],
+    "before": 80719,
+    "after": 80893
+   }
+  ],
+  "diff": "",
+  "id": "mydq4w7vfzr1ew",
+  "ok": true
+ },
+ {
+  "title": "Weeknight Carrot Stew",
+  "expected": [
+   "Peel the carrots and slice them into coins.",
+   "Melt the butter in a large pot on medium heat.",
+   "Add the garlic and cook for thirty seconds until fragrant.",
+   "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+   "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+  ],
+  "run": 3,
+  "saved": {
+   "title": "Weeknight Carrot Stew",
+   "steps": [
+    "Peel the carrots and slice them into coins.",
+    "Melt the butter in a large pot on medium heat.",
+    "Add the garlic and cook for thirty seconds until fragrant.",
+    "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+    "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+   ]
+  },
+  "seen": [
+   "Peel the carrots and slice them into coins.",
+   "Melt the butter in a large pot on medium heat.",
+   "Add the garlic and cook for thirty seconds until fragrant.",
+   "Add the chicken, broth, salt and bay leaf. Simmer for 25 minutes.",
+   "Shred the chicken with two forks and stir it back in. Garnish with the parsley. Enjoy!"
+  ],
+  "taps": [
+   {
+    "from": "prep",
+    "to": 0,
+    "want": 0,
+    "keptBefore": "prep",
+    "keptAfter": 0,
+    "taps": [
+     {
+      "t": 83220,
+      "label": "Start step 1"
+     }
+    ],
+    "before": 82902,
+    "after": 83285
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "want": 1,
+    "keptBefore": 0,
+    "keptAfter": 1,
+    "taps": [
+     {
+      "t": 83561,
+      "label": "Next step"
+     }
+    ],
+    "before": 83285,
+    "after": 83634
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "want": 2,
+    "keptBefore": 1,
+    "keptAfter": 2,
+    "taps": [
+     {
+      "t": 83692,
+      "label": "Next step"
+     }
+    ],
+    "before": 83634,
+    "after": 83748
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "want": 3,
+    "keptBefore": 2,
+    "keptAfter": 3,
+    "taps": [
+     {
+      "t": 83804,
+      "label": "Next step"
+     }
+    ],
+    "before": 83748,
+    "after": 83823
+   },
+   {
+    "from": 3,
+    "to": 4,
+    "want": 4,
+    "keptBefore": 3,
+    "keptAfter": 4,
+    "taps": [
+     {
+      "t": 83908,
+      "label": "Next step"
+     }
+    ],
+    "before": 83823,
+    "after": 83971
+   },
+   {
+    "from": 4,
+    "to": "done",
+    "want": "done",
+    "keptBefore": 4,
+    "keptAfter": "done",
+    "taps": [
+     {
+      "t": 84052,
+      "label": "Finish"
+     }
+    ],
+    "before": 83971,
+    "after": 84149
+   }
+  ],
+  "diff": "",
+  "id": "mydq4w7vfzr1ew",
+  "ok": true
+ }
+]
