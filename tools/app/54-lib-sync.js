@@ -123,6 +123,9 @@
   const autoPhoto = r => !!(r && r.picAuto && r.picAuto === photoVal(r));
   // the stamp of a photo YumYum found by itself: older than any choice, so a device still on 3.1 prefers the person's too
   const AUTO = hlcStr(0, 0, 'auto');
+  // a person changed the photo here. Next to no photo, or to one YumYum found, that change was taking one off: 3.1 and older
+  // leave only this stamp, not noPic, and their merge puts an automatic photo beside it
+  const photoByHand = r => { const s = r && r._y && r._y.fs && r._y.fs.photo; return !!s && s !== AUTO; };
   function mergeRecord(b, l, r, ctx) {
     ctx = ctx || {};
     const rec = {}, reviews = [], logs = [];
@@ -193,7 +196,7 @@
     // (a picked photo that couldn't go in the photo storage is in the recipe itself, as photoData)
     const kept = (!lp && l.photoData) || (auto && !rp && r.photoData) || null;
     if (auto && kept) { photo = null; auto = false; }
-    else if (auto && (rec.noPic || l.noPic || r.noPic)) { photo = null; auto = false; rec.noPic = true; }
+    else if (auto && (rec.noPic || l.noPic || r.noPic || photoByHand(l) || photoByHand(r))) { photo = null; auto = false; rec.noPic = true; }
     else if (photo && rec.noPic) delete rec.noPic;
     if (auto) rec.picAuto = photo;
     if (photo) { if (photo === l.photoKey) rec.photoKey = photo; else rec.photoRef = photo; }
@@ -565,7 +568,7 @@
   }
 
   const api = { SYNCV, CHAIN, MASS_N, MASS_PCT, REVIEW, SETS, META, canon, same, unset, key, tms, hlcStr, hlcParse, hlcNow, hlcSeen, clockFix, legacyStamp, stampOf,
-    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, autoPhoto, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
+    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, autoPhoto, photoByHand, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);

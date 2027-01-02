@@ -9,7 +9,8 @@ const countItems = a => (a || []).filter(x => !isHead(x)).length;
 const joinList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 // 3.2: a photo YumYum finds by itself (the link's, or the book's) goes only on a recipe with none, with none on its way from
 // the other device, and with none taken off on purpose. picAuto marks it, so sync always prefers a photo picked by hand
-const photoOpen = r => !!r && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+// (an older version left only the stamp of the change, not noPic)
+const photoOpen = r => !!r && !r.noPic && !r.photoRef && !hasOwnPhoto(r) && !YSync.photoByHand(r);
 const foundPhoto = ph => ph && ph.photoKey ? Object.assign({}, ph, {picAuto:ph.photoKey}) : ph;
 const hasOwnPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
 function jumpUrl(r){ return (r.platform === 'web' && r.anchor) ? r.url.replace(/#.*$/, '') + '#' + encodeURIComponent(r.anchor) : r.url; }

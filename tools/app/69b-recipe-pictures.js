@@ -142,10 +142,9 @@ const near4 = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.
 // Only a photo is added, only when there's still none, and nothing else on the recipe changes. What was tried is remembered
 // on this device, so a page with no picture isn't asked about again for two weeks. "Remove photo" is an answer: it stays off.
 const PICTRY = 'yyt-pictry', PIC_WAIT = 14 * 864e5, PICS_A_VISIT = 6;
-const picTried = () => { const t = readLS(PICTRY) || {}, now = Date.now(); Object.keys(t).forEach(k => { if (!(Math.abs(now - t[k]) < PIC_WAIT)) delete t[k]; }); return t; }; // only those still inside their two weeks
+const picTried = () => { const t = readLS(PICTRY) || {}, now = Date.now(); Object.keys(t).forEach(k => { const d = now - t[k]; if (!(d >= 0 && d < PIC_WAIT)) delete t[k]; }); return t; }; // only those still inside their two weeks (a date in the future came from a clock that was wrong)
 function picTry(id){ const t = picTried(); t[id] = Date.now(); writeLS(PICTRY, t); }
-// a photo that changed to none (fs.photo with no photo) was taken off by hand, also on a version that didn't write noPic yet
-const noPhoto = r => photoOpen(r) && !r.sample && !(r._y && r._y.fs && r._y.fs.photo);
+const noPhoto = r => photoOpen(r) && !r.sample;
 async function picAdd(id, ph, more){ // the last look before it's kept: a photo added meanwhile wins
   const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, foundPhoto(ph), more || {})); return true;
 }

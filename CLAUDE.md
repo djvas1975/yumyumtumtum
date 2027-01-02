@@ -285,6 +285,10 @@ Plan approved by Dave and ChatGPT Jan 1, 2027, 3:17 PM PT: `qa/3.2/PLAN.md` on `
     **Anything that adds a photo by itself goes through `photoOpen(r)` (none there, none on its way as `photoRef`, none taken off) and `foundPhoto`**; that now includes Get it and the late photo after a save. A photo changed to none (`_y.fs.photo`) on an older version counts as taken off.
   - **A picture that says it's another dish is never picked by itself**, only offered: `caption()` says 'no' also when a short one names another kind of dish ("Chicken Pot Pie" for Chicken Soup); `inOrder` checks the description and the line under the picture, `match` (PDF) the caption next to it.
   - **The two weeks** are checked when a lookup is decided (`picTried`), not only when the next one is written down. And Me says what Gemini would be sent before the switch is on.
+- **3.2.0.3 (Jan 1, 2027), after ChatGPT's review of 3.2.0.2 (`qa/review/2027-01-01-3.2.0.2.md`):** a photo taken off on 3.1.1.4 leaves only a stamp (`_y.fs.photo`), and 3.1.1.4's own merge puts an automatic photo beside it. `YSync.photoByHand(r)` = that stamp isn't `AUTO`; in `mergeRecord`
+  an automatic photo loses to it on either side and becomes `noPic`, whichever device syncs first. `photoOpen` checks it too. A lookup date in the future, by any amount, no longer blocks a retry.
+- **Random thumbnails (Dave, Jan 1, 10:21 PM):** he wants a food picture also where the link's picture isn't the dish (a person, an empty pan), and every good picture left alone. Today only by hand: Edit, Remove photo, save. Doing it by itself needs something that looks at the pictures: plan in
+  `qa/3.2/RANDOM-THUMBNAILS.md` on `ci-verify`, **not approved, not built**.
 - **Tests:** tests/pictures.test.js, tests/photo-priority.test.js, tests/photo-priority.playwright.js (two devices, and one on 3.1.1.4), tests/book-pictures.playwright.js, tests/food-pictures.playwright.js (all three need a network that isn't cut off, or the browser counts as offline), tests/video.test.js (pick); the bot's made-up cookbooks carry a picture per
   recipe with an answer key (`pictures` check).
 

@@ -2856,7 +2856,8 @@ const countItems = a => (a || []).filter(x => !isHead(x)).length;
 const joinList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 // 3.2: a photo YumYum finds by itself (the link's, or the book's) goes only on a recipe with none, with none on its way from
 // the other device, and with none taken off on purpose. picAuto marks it, so sync always prefers a photo picked by hand
-const photoOpen = r => !!r && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+// (an older version left only the stamp of the change, not noPic)
+const photoOpen = r => !!r && !r.noPic && !r.photoRef && !hasOwnPhoto(r) && !YSync.photoByHand(r);
 const foundPhoto = ph => ph && ph.photoKey ? Object.assign({}, ph, {picAuto:ph.photoKey}) : ph;
 const hasOwnPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
 function jumpUrl(r){ return (r.platform === 'web' && r.anchor) ? r.url.replace(/#.*$/, '') + '#' + encodeURIComponent(r.anchor) : r.url; }
@@ -7048,6 +7049,9 @@ function holQueries(h, course){
   const autoPhoto = r => !!(r && r.picAuto && r.picAuto === photoVal(r));
   // the stamp of a photo YumYum found by itself: older than any choice, so a device still on 3.1 prefers the person's too
   const AUTO = hlcStr(0, 0, 'auto');
+  // a person changed the photo here. Next to no photo, or to one YumYum found, that change was taking one off: 3.1 and older
+  // leave only this stamp, not noPic, and their merge puts an automatic photo beside it
+  const photoByHand = r => { const s = r && r._y && r._y.fs && r._y.fs.photo; return !!s && s !== AUTO; };
   function mergeRecord(b, l, r, ctx) {
     ctx = ctx || {};
     const rec = {}, reviews = [], logs = [];
@@ -7118,7 +7122,7 @@ function holQueries(h, course){
     // (a picked photo that couldn't go in the photo storage is in the recipe itself, as photoData)
     const kept = (!lp && l.photoData) || (auto && !rp && r.photoData) || null;
     if (auto && kept) { photo = null; auto = false; }
-    else if (auto && (rec.noPic || l.noPic || r.noPic)) { photo = null; auto = false; rec.noPic = true; }
+    else if (auto && (rec.noPic || l.noPic || r.noPic || photoByHand(l) || photoByHand(r))) { photo = null; auto = false; rec.noPic = true; }
     else if (photo && rec.noPic) delete rec.noPic;
     if (auto) rec.picAuto = photo;
     if (photo) { if (photo === l.photoKey) rec.photoKey = photo; else rec.photoRef = photo; }
@@ -7490,7 +7494,7 @@ function holQueries(h, course){
   }
 
   const api = { SYNCV, CHAIN, MASS_N, MASS_PCT, REVIEW, SETS, META, canon, same, unset, key, tms, hlcStr, hlcParse, hlcNow, hlcSeen, clockFix, legacyStamp, stampOf,
-    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, autoPhoto, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
+    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, autoPhoto, photoByHand, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -13243,10 +13247,9 @@ const near4 = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.
 // Only a photo is added, only when there's still none, and nothing else on the recipe changes. What was tried is remembered
 // on this device, so a page with no picture isn't asked about again for two weeks. "Remove photo" is an answer: it stays off.
 const PICTRY = 'yyt-pictry', PIC_WAIT = 14 * 864e5, PICS_A_VISIT = 6;
-const picTried = () => { const t = readLS(PICTRY) || {}, now = Date.now(); Object.keys(t).forEach(k => { if (!(Math.abs(now - t[k]) < PIC_WAIT)) delete t[k]; }); return t; }; // only those still inside their two weeks
+const picTried = () => { const t = readLS(PICTRY) || {}, now = Date.now(); Object.keys(t).forEach(k => { const d = now - t[k]; if (!(d >= 0 && d < PIC_WAIT)) delete t[k]; }); return t; }; // only those still inside their two weeks (a date in the future came from a clock that was wrong)
 function picTry(id){ const t = picTried(); t[id] = Date.now(); writeLS(PICTRY, t); }
-// a photo that changed to none (fs.photo with no photo) was taken off by hand, also on a version that didn't write noPic yet
-const noPhoto = r => photoOpen(r) && !r.sample && !(r._y && r._y.fs && r._y.fs.photo);
+const noPhoto = r => photoOpen(r) && !r.sample;
 async function picAdd(id, ph, more){ // the last look before it's kept: a photo added meanwhile wins
   const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, foundPhoto(ph), more || {})); return true;
 }
@@ -13336,7 +13339,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.2.0.2', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.2.0.3', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
