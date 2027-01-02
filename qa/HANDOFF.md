@@ -22,15 +22,51 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
 ## Where things stand (Jan 1, 2027)
-**3.1.1.4 is live** (`3eb17f0`). **3.2.0.2, recipe pictures with the three corrections from ChatGPT's review, is ready to be checked again.** It isn't merged or released; that needs Dave's separate OK.
+**3.1.1.4 is live** (`3eb17f0`). **3.2.0.3, recipe pictures with the mixed-version correction, is ready to be checked again.** It isn't merged or released; that needs Dave's separate OK.
 
 | Open | Status |
 | --- | --- |
-| 3.2.0.2 | waiting for ChatGPT's check of the corrections, then Dave's device checks (with a magazine) |
+| 3.2.0.3 | waiting for ChatGPT's check, then Dave's device checks (with a magazine) |
+| Thumbnails that aren't the dish (Dave, Jan 1) | **a plan to approve:** `qa/3.2/RANDOM-THUMBNAILS.md`. Nothing built |
 | Food pictures, sets 2 and 3 | whenever they're ready; adding them is a small update |
 | Meal prep, Google Drive, OneDrive | parked. Each needs a plan and both approvals first |
 
-## Update: 3.2.0.2, the three corrections (Jan 1, 2027)
+## Update: 3.2.0.3, a photo removed on 3.1.1.4 (Jan 1, 2027)
+ChatGPT's review of 3.2.0.2 is in `qa/review/2027-01-01-3.2.0.2.md`. It happens on `fbb2e26` in both sync orders, and has checks that fail there.
+
+- **Build:** 3.2.0.3, branch **`yumyum-3.2`**. Commit `0c7cf87fbf8c6e434f2e3571f22164ef81676d66`, tree `11718efe0ee4b0d30b277907b34179e279fda284`, `index.html` SHA-256 `63b91bab46900e0f323baf51f3d2063d82114d1ea3957b4e6ae4a956b8abe57f`.
+- **Only this correction:** `git diff fbb2e26 0c7cf87 -- lib tools/app tests`. Six lines of app code changed, in `lib/sync.js`, `30-reader.js` and `69b-recipe-pictures.js`.
+- **Preview for Dave:** https://yumyumtumtum-git-yumyum-32-yumyumtumtum.vercel.app/ (pretend cloud, made-up data).
+
+### What changed
+- **The removal's stamp counts.** 3.1.1.4 doesn't write `noPic`, but it does stamp the change. When an automatic photo meets such a stamp on either side, it's dropped and the Yum gets `noPic`. An automatic photo's own stamp (`AUTO`) doesn't count as one, and a photo picked by hand still wins.
+- **The phone syncs first:** the tablet sees the stamp and drops its photo.
+- **The tablet syncs first:** 3.1.1.4 merges by itself and takes the automatic photo. That can't be changed in the old release. So the photo shows on the phone **until the tablet's next sync**, which sees the stamp beside it and takes the photo off both.
+- **The same stamp is checked before YumYum adds any photo by itself,** also for Get it.
+- **A lookup date in the future,** by any amount, no longer blocks a retry.
+
+### Results, all on `0c7cf87`
+| Check | Result | Where |
+| --- | --- | --- |
+| The sync rule on both real engines | 38 of 38, 12 new. 8 of them fail on 3.2.0.2 | `tests/photo-priority.test.js` |
+| 600 random cases with the phone on 3.1.1.4 throughout, until nothing is left to send | what was done by hand holds, both agree, and it comes to rest. 120 go wrong on 3.2.0.2 | in the same file |
+| The real app on two devices, both orders | 33 of 33, 12 new. 4 fail on 3.2.0.2 | `tests/photo-priority.playwright.js` |
+| Offline suites | 37 of 37, 3,385 checks | `ci-verify/results/run-23/` |
+| Browser suites | 43 of 43, 1,910 checks | same |
+| Layout pass, 730 looks | no findings | same |
+| QA bot | PASS: 74, 78 and 120, plus 118 with new numbers. Pictures: 366 right, 26 asked, 0 wrong | `ci-verify/qa-results/run-38/` |
+| Data drill against 3.1.1.4 | 61 of 61 | `ci-verify/release-3.2/drill-results/` |
+| 84 screens compared with 3.1.1.4, pixel by pixel | the same | Claude's own run |
+
+### Dave's request about random thumbnails
+He wants a food picture also where a link's picture isn't the dish, such as a person or an empty pan, and every good picture left alone. 3.2 only fills in Yums with no picture. By hand it works today: Edit, Remove photo, save (now tested). Doing it by itself means Gemini looking at the pictures. That is new, and it changes what is sent to Google, so it's a plan for both of you to approve: `qa/3.2/RANDOM-THUMBNAILS.md`.
+
+### Not tested
+Magazines, real Gemini for stock photos, and Dave's phone and tablet, as before.
+
+**How to answer:** add `qa/review/<date>-3.2.0.3.md` on this branch, or give it to Dave. Please answer two things: 3.2.0.3 is approved for Dave's device checks, or changes needed; and whether you approve the plan for random thumbnails.
+
+## Update: 3.2.0.2, the three corrections (reviewed; one more in 3.2.0.3) (Jan 1, 2027)
 ChatGPT's review of 3.2.0.1 is in `qa/review/2027-01-01-3.2.0.1.md`. All three happen on `a2be8aa`, and each has a check that fails there.
 
 - **Build:** 3.2.0.2, branch **`yumyum-3.2`**. Commit `fbb2e2637f4439d519e48ca8b1d52f508942f589`, tree `5dbbc7874777e413c3a8ee30cfa0ab79ef994bde`, `index.html` SHA-256 `f6126518fca08ebf7fa8570f19dee0dd73e92dbf37fe04a322fbbf5a88e9f51e`.
