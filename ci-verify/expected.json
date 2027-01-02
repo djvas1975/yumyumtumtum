@@ -1,6 +1,6 @@
 {
-  "candidate": "YumYum 3.2.0.1 (branch yumyum-3.2): recipe pictures on top of the live 3.1.1.4, for review, not released",
-  "commit": "a2be8aa9a406efcb1f9d181e4b0291bda5662b41",
+  "candidate": "YumYum 3.2.0.2 (branch yumyum-3.2): recipe pictures on top of the live 3.1.1.4, for review, not released",
+  "commit": "fbb2e2637f4439d519e48ca8b1d52f508942f589",
   "baseline": "3.1.1.4",
   "baselineCommit": "3eb17f0",
   "source": "Claude's own run, Jan 1, 2027: every tests/*.test.js on this commit; browser counts from local runs (null = only pass or fail is checked)",
@@ -40,7 +40,8 @@
     "video": 74,
     "weight": 242,
     "cheese": 94,
-    "pictures": 71
+    "pictures": 82,
+    "photo-priority": 26
   },
   "browser": {
     "servings": 96,
@@ -83,7 +84,8 @@
     "v31": 145,
     "rotate": 59,
     "back": 111,
-    "book-pictures": 50,
-    "food-pictures": 30
+    "book-pictures": 69,
+    "food-pictures": 31,
+    "photo-priority": 21
   }
 }
