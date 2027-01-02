@@ -1,7 +1,7 @@
 {
- "candidate": "fbb2e2637f4439d519e48ca8b1d52f508942f589",
+ "candidate": "0c7cf87fbf8c6e434f2e3571f22164ef81676d66",
  "live": "3eb17f0b4f216d035131b1c6a9528148514ad22a",
- "at": "2027-01-02T03:38:54.865Z",
+ "at": "2027-01-02T06:37:25.112Z",
  "passed": 61,
  "failed": 0,
  "results": [
@@ -43,7 +43,7 @@
   },
   {
    "ok": true,
-   "m": "the phone updates to 3.2.0.2 with its own storage"
+   "m": "the phone updates to 3.2.0.3 with its own storage"
   },
   {
    "ok": true,
