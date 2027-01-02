@@ -1,0 +1,24 @@
+     {"n":24,"chicken":6,"beef":2,"instantPot":2,"mexican":7,"under30":5,"chickenUnder30":["30-Minute Chicken Fajitas","Chicken Tacos"],"chickenOrBeef":8,"soups":4}
+PASS For you has a Filter button (found by its accessible name)
+PASS the sheet has Cuisine, Meal & course, Time, Method, Main ingredient
+PASS it says the filters only use what each idea says
+PASS Chicken: 6 ideas, the true count
+PASS Beef: 2
+PASS Instant Pot: 2
+PASS Mexican: 7 (from the name)
+PASS 30 min or less: 5 (time from the recipe card or the name only)
+PASS Soups & stews: 4
+PASS no chip with a count of 0
+PASS Chicken is picked
+PASS with Chicken picked, 30 min or less counts only chicken ideas: 2
+PASS the button says how many: Show 6 ideas
+PASS Chicken or Beef (same group): 8
+PASS Chicken + 30 min or less: exactly ["30-Minute Chicken Fajitas","Chicken Tacos"]
+PASS one grid instead of the lanes, "2 ideas match", button "Filter · 2"
+PASS the picked filters show above, each can be taken off: Remove 30 min or less, Remove Chicken
+PASS Time taken off: all 6 chicken ideas
+PASS Clear all: the lanes are back
+PASS nothing matches Air fryer + Beef: it says so
+PASS no page errors
+
+all passed

@@ -1,0 +1,35 @@
+PASS the phone and the tablet have the same Yum, without a photo
+PASS the person picks a photo on the phone
+PASS later, before hearing about it, the tablet finds the website's photo by itself
+PASS the phone syncs first: both show the photo the person picked
+PASS and both say Synced
+PASS again with another Yum
+PASS the tablet's automatic photo is in the cloud first: still the picked one on both
+PASS the phone finds a photo
+PASS and the person takes it off
+PASS the tablet finds the same one
+PASS after syncing it stays off on both
+PASS and neither looks for it again
+PASS with no choice made by hand
+PASS the found photo reaches the other device
+PASS and a photo picked later takes its place on both
+PASS the phone goes back to the released 3.1.1.4
+PASS which shows the same photos
+PASS the tablet on 3.2 finds one
+PASS the photo picked on 3.1.1.4 is kept on both
+PASS Bean Dip: picked on 3.1.1.4
+PASS and taken off again, which 3.1.1.4 doesn't mark
+PASS the tablet on 3.2 finds one
+PASS the phone syncs first: it stays off on both
+PASS and both say Synced
+PASS the tablet doesn't look again
+PASS Cabbage Slaw: picked on 3.1.1.4
+PASS and taken off again, which 3.1.1.4 doesn't mark
+PASS the tablet on 3.2 finds one
+PASS the tablet syncs first: it stays off on both
+PASS and both say Synced
+PASS the tablet doesn't look again
+PASS and after the phone updates again
+PASS no errors
+
+all passed

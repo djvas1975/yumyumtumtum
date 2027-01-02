@@ -1,0 +1,61 @@
+PASS grams or ounces is only asked in Weight
+PASS exact: 907 g pork shoulder | Original: 2 lb
+PASS no weight known: 1 cup Mexican Coke | Weight unavailable · as written
+PASS cited: about 26 g manteca (lard) | About, by USDA household weight: 205 g a cup · Original: 2 tbsp
+PASS cloves stay
+PASS the recipe's own weight wins: 120 g flour | The recipe's own weight · Original: 1 cup (120 g)
+PASS sugar is not flour
+PASS ounces of milk explained
+PASS mixed line kept
+PASS to taste: no note
+PASS ounces
+PASS 2x: 1814 g pork shoulder / 2 cups Mexican Coke / about 51 g manteca (lard) / 6 cloves garlic, minced / 240 g flour
+PASS the scaling warning stays
+PASS steps follow; heat, time and pan never change -> Add 2 cups Mexican Coke and cook at 325°F for 35 minutes in a 9 inch pan.
+PASS an amount tied to nothing is marked -> Mix about 400 g sugar with 1 cup wateras written.
+PASS print matches the page, with the recipe's own amounts beside it
+PASS the list matches -> 1814 g pork shoulder (4 lb) / 2 cups Mexican Coke (weight unavailable)
+PASS saved on the list as pork, with both amounts
+PASS cooking mode shows weights and the original
+PASS back to As written: every word of the recipe is the same
+PASS the saved recipe never changed
+PASS the choice is a setting, so it syncs
+PASS Directions: lit, and its heading is not under the bar
+PASS the original is linked under the name
+PASS every action is still in the menu
+PASS recipes that pass, and never one with 49 ratings, 4.49 stars, no rating, an unknown or switched-off site, or an old check -> 24
+PASS nothing made up is left
+PASS each says its stars, how many ratings, its site and the day it was checked -> Smoky Chicken Tacos4.8 · 620 ratingsSite iheartrecipes.com · checked Jan 2, 202745 minLike your Creator Tacos
+PASS the finder is told only what to search for and plain site names -> 12 searches, n=12&rated=1&mine=creator-kitchen.com,family-site.com&v=19
+PASS too few at first: the dishes cooked most are searched next
+PASS Show more
+PASS YouTube creators: only the website a saved video linked to
+PASS My sources: the sites saved recipes came from -> Skillet Beef Stew, Family Flan, Lasagna, Creator Birria
+PASS Trusted sites
+PASS filters work on this list -> Smoky Chicken Tacos, Skillet Chicken Tacos, Chicken Tacos
+PASS a higher bar: 1
+PASS Refresh brings the next ones
+PASS Not for me takes it off
+PASS and Undo brings it back
+PASS the sheet gives the rating as published
+PASS Hide this site hides all of it
+PASS and it can be shown again
+PASS Save saves the real recipe
+PASS the lanes are one tap away
+PASS Back returns to the tab
+PASS no connection: says so, and shows nothing made up
+PASS 360x780 dark: nothing too wide, every main button 44 px
+PASS ...in dark
+PASS 390x844 light: nothing too wide, every main button 44 px
+PASS ...in light
+PASS 317x700 dark: nothing too wide, every main button 44 px
+PASS ...in dark
+PASS 844x390 dark: nothing too wide, every main button 44 px
+PASS ...in dark
+PASS 800x1280 dark: nothing too wide, every main button 44 px
+PASS ...in dark
+PASS 1280x800 light: nothing too wide, every main button 44 px
+PASS ...in light
+PASS no page errors 
+
+all passed
