@@ -1,0 +1,62 @@
+0s PASS the backup server and the sync engine are the same files as in 3.1.1.4, byte for byte
+0s PASS the recipes' storage keeps its version number, so either version opens it: no one-way change
+10s PASS set-up: 66 recipes and 64 different photos on 3.1.1.4
+11s PASS set-up: both devices run the live 3.1.1.4
+11s PASS set-up, tablet: all 66 recipes, every field
+11s PASS set-up, tablet: all 64 photos, byte for byte
+11s PASS set-up: both say Synced
+11s PASS Download backup on 3.1.1.4: one file with 66 recipes and 64 photos (224 KB)
+16s PASS the phone updates to 3.2.0.1 with its own storage
+16s PASS after the update: all 66 recipes, every field
+16s PASS after the update: all 64 photos, byte for byte
+16s PASS after the update: every setting (kitchen, list, units, gear, taste) as it was
+16s PASS after the update: collections as they were
+16s PASS after the update: what stays on this phone is there too (a waiting Inbox item, the cooking place, the Gemini choice, the sync code)
+16s PASS it says Synced, with nothing waiting, held or to review
+16s PASS and the update by itself rewrote nothing in the cloud
+17s PASS edits, a delete on each side and Made it on both at once: both devices end the same
+17s PASS nobody's change was lost, and Made it counts both
+17s PASS a recipe from a cookbook keeps its book and pages on 3.1.1.4
+17s PASS and through an edit there
+18s PASS the Yum with no photo opens
+18s PASS a print-size photo from a book (418 KB) reaches the 3.1.1.4 tablet, byte for byte
+18s PASS 3.1.1.4 carries where it came from, and the photo taken off on purpose
+18s PASS and through edits made there
+18s PASS the cloud has one photo more, and nothing about the food collection
+18s PASS 3.1.1.4 keeps the weight and bookshelf settings made on 3.2
+19s PASS and still shows that one with its own amounts
+19s PASS the same note changed on both: one shows, the other waits in Review
+19s PASS both say Synced, Review empty
+22s PASS a new phone on 3.2 reads the 3.1.1.4 file: 66 aren't on this device0 are here but different8 are the same as here
+22s PASS 3.1.1.4 file restored on 3.2: all 66 recipes, every field
+22s PASS 3.1.1.4 file restored on 3.2: all 64 photos, byte for byte
+22s PASS with its shopping list and collections
+25s PASS and Replace everything puts a changed recipe back: all 66 recipes, every field
+25s PASS and Replace everything puts a changed recipe back: all 64 photos, byte for byte
+27s PASS 3.2 file restored on 3.1.1.4: all 68 recipes, every field
+27s PASS 3.2 file restored on 3.1.1.4: all 63 photos, byte for byte
+30s PASS a new phone on 3.2 with only the code: all 68 recipes, every field
+30s PASS a new phone on 3.2 with only the code: all 63 photos, byte for byte
+30s PASS and it says Synced
+31s PASS the cloud also has a day copy to go back to
+32s PASS with no connection 3.2 doesn't claim Synced
+36s PASS rolled back: the phone runs 3.1.1.4 again
+36s PASS after the rollback: all 69 recipes, every field
+36s PASS after the rollback: all 63 photos, byte for byte
+37s PASS and its unsent changes reached the tablet: all 69 recipes, every field
+37s PASS both say Synced after the rollback
+45s PASS forward again: what was written on 3.1.1.4 is there, and so is the cookbook page
+45s PASS forward again, tablet on 3.2 too: all 69 recipes, every field
+45s PASS forward again, tablet on 3.2 too: all 63 photos, byte for byte
+45s PASS with weight and the bookshelf back in use
+45s PASS both say Synced
+50s PASS the cloud's day copy brings back two deleted recipes with their photos and changes nothing else (tablet)
+50s PASS the cloud's day copy brings back two deleted recipes with their photos and changes nothing else (phone)
+51s PASS no page errors on either version
+55s PASS installed app: 3.1.1.4 runs with its offline copy
+62s PASS installed app: opening it brings 3.2.0.1, one offline copy, the saved recipe still there
+65s PASS and 3.2 opens with no connection
+73s PASS rolled back: opening it brings 3.1.1.4 back, with the recipe
+73s PASS no page errors
+
+all 60 passed

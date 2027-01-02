@@ -1,0 +1,249 @@
+{
+ "candidate": "a2be8aa9a406efcb1f9d181e4b0291bda5662b41",
+ "live": "3eb17f0b4f216d035131b1c6a9528148514ad22a",
+ "at": "2027-01-02T01:05:05.780Z",
+ "passed": 60,
+ "failed": 0,
+ "results": [
+  {
+   "ok": true,
+   "m": "the backup server and the sync engine are the same files as in 3.1.1.4, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "the recipes' storage keeps its version number, so either version opens it: no one-way change"
+  },
+  {
+   "ok": true,
+   "m": "set-up: 66 recipes and 64 different photos on 3.1.1.4"
+  },
+  {
+   "ok": true,
+   "m": "set-up: both devices run the live 3.1.1.4"
+  },
+  {
+   "ok": true,
+   "m": "set-up, tablet: all 66 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "set-up, tablet: all 64 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "set-up: both say Synced"
+  },
+  {
+   "ok": true,
+   "m": "Download backup on 3.1.1.4: one file with 66 recipes and 64 photos (224 KB)"
+  },
+  {
+   "ok": true,
+   "m": "the phone updates to 3.2.0.1 with its own storage"
+  },
+  {
+   "ok": true,
+   "m": "after the update: all 66 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "after the update: all 64 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "after the update: every setting (kitchen, list, units, gear, taste) as it was"
+  },
+  {
+   "ok": true,
+   "m": "after the update: collections as they were"
+  },
+  {
+   "ok": true,
+   "m": "after the update: what stays on this phone is there too (a waiting Inbox item, the cooking place, the Gemini choice, the sync code)"
+  },
+  {
+   "ok": true,
+   "m": "it says Synced, with nothing waiting, held or to review"
+  },
+  {
+   "ok": true,
+   "m": "and the update by itself rewrote nothing in the cloud"
+  },
+  {
+   "ok": true,
+   "m": "edits, a delete on each side and Made it on both at once: both devices end the same"
+  },
+  {
+   "ok": true,
+   "m": "nobody's change was lost, and Made it counts both"
+  },
+  {
+   "ok": true,
+   "m": "a recipe from a cookbook keeps its book and pages on 3.1.1.4"
+  },
+  {
+   "ok": true,
+   "m": "and through an edit there"
+  },
+  {
+   "ok": true,
+   "m": "the Yum with no photo opens"
+  },
+  {
+   "ok": true,
+   "m": "a print-size photo from a book (418 KB) reaches the 3.1.1.4 tablet, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "3.1.1.4 carries where it came from, and the photo taken off on purpose"
+  },
+  {
+   "ok": true,
+   "m": "and through edits made there"
+  },
+  {
+   "ok": true,
+   "m": "the cloud has one photo more, and nothing about the food collection"
+  },
+  {
+   "ok": true,
+   "m": "3.1.1.4 keeps the weight and bookshelf settings made on 3.2"
+  },
+  {
+   "ok": true,
+   "m": "and still shows that one with its own amounts"
+  },
+  {
+   "ok": true,
+   "m": "the same note changed on both: one shows, the other waits in Review"
+  },
+  {
+   "ok": true,
+   "m": "both say Synced, Review empty"
+  },
+  {
+   "ok": true,
+   "m": "a new phone on 3.2 reads the 3.1.1.4 file: 66 aren't on this device0 are here but different8 are the same as here"
+  },
+  {
+   "ok": true,
+   "m": "3.1.1.4 file restored on 3.2: all 66 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "3.1.1.4 file restored on 3.2: all 64 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "with its shopping list and collections"
+  },
+  {
+   "ok": true,
+   "m": "and Replace everything puts a changed recipe back: all 66 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "and Replace everything puts a changed recipe back: all 64 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "3.2 file restored on 3.1.1.4: all 68 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "3.2 file restored on 3.1.1.4: all 63 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "a new phone on 3.2 with only the code: all 68 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "a new phone on 3.2 with only the code: all 63 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "and it says Synced"
+  },
+  {
+   "ok": true,
+   "m": "the cloud also has a day copy to go back to"
+  },
+  {
+   "ok": true,
+   "m": "with no connection 3.2 doesn't claim Synced"
+  },
+  {
+   "ok": true,
+   "m": "rolled back: the phone runs 3.1.1.4 again"
+  },
+  {
+   "ok": true,
+   "m": "after the rollback: all 69 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "after the rollback: all 63 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "and its unsent changes reached the tablet: all 69 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "both say Synced after the rollback"
+  },
+  {
+   "ok": true,
+   "m": "forward again: what was written on 3.1.1.4 is there, and so is the cookbook page"
+  },
+  {
+   "ok": true,
+   "m": "forward again, tablet on 3.2 too: all 69 recipes, every field"
+  },
+  {
+   "ok": true,
+   "m": "forward again, tablet on 3.2 too: all 63 photos, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "with weight and the bookshelf back in use"
+  },
+  {
+   "ok": true,
+   "m": "both say Synced"
+  },
+  {
+   "ok": true,
+   "m": "the cloud's day copy brings back two deleted recipes with their photos and changes nothing else (tablet)"
+  },
+  {
+   "ok": true,
+   "m": "the cloud's day copy brings back two deleted recipes with their photos and changes nothing else (phone)"
+  },
+  {
+   "ok": true,
+   "m": "no page errors on either version"
+  },
+  {
+   "ok": true,
+   "m": "installed app: 3.1.1.4 runs with its offline copy"
+  },
+  {
+   "ok": true,
+   "m": "installed app: opening it brings 3.2.0.1, one offline copy, the saved recipe still there"
+  },
+  {
+   "ok": true,
+   "m": "and 3.2 opens with no connection"
+  },
+  {
+   "ok": true,
+   "m": "rolled back: opening it brings 3.1.1.4 back, with the recipe"
+  },
+  {
+   "ok": true,
+   "m": "no page errors"
+  }
+ ]
+}
