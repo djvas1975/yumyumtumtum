@@ -127,7 +127,7 @@ async function startRead(url){
       else if (ph.photoKey) delPhotoKey(ph.photoKey);
     } else if (f.saved && f.savedId) {
       const r = Store.recipes.get(f.savedId);
-      if (r && !hasOwnPhoto(r)) putRecipe(Object.assign({}, r, ph)); else if (ph.photoKey) delPhotoKey(ph.photoKey);
+      if (photoOpen(r)) putRecipe(Object.assign({}, r, foundPhoto(ph))); else if (ph.photoKey) delPhotoKey(ph.photoKey);
     } else if (ph.photoKey) delPhotoKey(ph.photoKey);
   }
 }
@@ -310,6 +310,7 @@ function saveEditor(){
   });
   // 3.2: a photo taken off on purpose stays off (none is looked up for it); a new photo ends that
   if (hasOwnPhoto(r)) delete r.noPic; else if (F.noPic) r.noPic = true;
+  if (r.picAuto && r.picAuto !== r.photoKey) delete r.picAuto;
   // details that came with the link (byline, nutrition, jump spot) stay with that link
   const sameLink = base && base.url && d && normUrl(base.url) === normUrl(d.url);
   if (!sameLink) ['description', 'author', 'siteName', 'anchor', 'caption', 'captionCut', 'recipeUrl', 'nutrition', 'prepTime', 'cookTime', 'yieldText', 'importedAt', 'impSig', 'speech', 'speechChecked', 'similar', 'video', 'mediaUrl', 'videoCk'].forEach(k => { delete r[k]; });

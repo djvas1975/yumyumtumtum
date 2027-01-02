@@ -2854,6 +2854,10 @@ const canRead = () => window.top === window && location.protocol === 'https:' &&
 const isHead = s => /^##\s/.test(s || '');
 const countItems = a => (a || []).filter(x => !isHead(x)).length;
 const joinList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+// 3.2: a photo YumYum finds by itself (the link's, or the book's) goes only on a recipe with none, with none on its way from
+// the other device, and with none taken off on purpose. picAuto marks it, so sync always prefers a photo picked by hand
+const photoOpen = r => !!r && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+const foundPhoto = ph => ph && ph.photoKey ? Object.assign({}, ph, {picAuto:ph.photoKey}) : ph;
 const hasOwnPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
 function jumpUrl(r){ return (r.platform === 'web' && r.anchor) ? r.url.replace(/#.*$/, '') + '#' + encodeURIComponent(r.anchor) : r.url; }
 async function readLink(url){
@@ -2985,12 +2989,12 @@ function fromLastRead(r){
 async function enrichRecipe(id, j){
   const r0 = Store.recipes.get(id); if (!r0) return null;
   let photo = null;
-  if (!hasOwnPhoto(r0) && j.image) { try { photo = await savePhotoFromUrl(j.image); } catch (e) {} }
+  if (photoOpen(r0) && j.image) { try { photo = await savePhotoFromUrl(j.image); } catch (e) {} }
   const r = Store.recipes.get(id);
   if (!r) { if (photo && photo.photoKey) delPhotoKey(photo.photoKey); return null; }
   const u = importFields(r, j);
-  if (photo && hasOwnPhoto(r)) { if (photo.photoKey) delPhotoKey(photo.photoKey); photo = null; }
-  putRecipe(Object.assign({}, r, u, photo || {}));
+  if (photo && !photoOpen(r)) { if (photo.photoKey) delPhotoKey(photo.photoKey); photo = null; }
+  putRecipe(Object.assign({}, r, u, foundPhoto(photo) || {}));
   return {u:u, photo:!!photo};
 }
 function foundList(u, photo){
@@ -4067,7 +4071,7 @@ async function saveDiscovered(id){
     let ph = null;
     try { ph = await savePhotoFromUrl(img); } catch (e) {}
     const cur0 = Store.recipes.get(r.id);
-    if (cur0 && !hasOwnPhoto(cur0)) putRecipe(Object.assign({}, cur0, ph || {photoUrl:img}));
+    if (photoOpen(cur0)) putRecipe(Object.assign({}, cur0, foundPhoto(ph) || {photoUrl:img}));
     else if (ph && ph.photoKey) delPhotoKey(ph.photoKey);
   }
   if (!st.j) { try { const j = await readLink(it.url); DISC.read.set(normUrl(it.url), {j:j}); await enrichRecipe(r.id, j); } catch (e) {} }
@@ -6938,8 +6942,9 @@ function holQueries(h, course){
   const REVIEW = ['title', 'ingredients', 'steps', 'notes', 'srcNotes', 'description', 'servings', 'time', 'totalTime', 'prepTime', 'cookTime', 'url', 'source', 'equipment', 'yieldText'];
   // lists merged as sets (added on either side stays, taken off on either side stays off): never a conflict
   const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols', 'holsOff', 'notDup']; // holsOff: holidays taken off by hand (Batch 2); notDup: recipes this one isn't a duplicate of (Batch 3)
-  // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key)
-  const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData'];
+  // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key).
+  // picAuto (3.2) names the photo YumYum found by itself. A photo with any other name was picked by the person
+  const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData', 'picAuto'];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const tms = v => typeof v === 'number' ? v : (Date.parse(v || '') || 0);
   function canon(v) {
@@ -7040,6 +7045,9 @@ function holQueries(h, course){
   // ctx: { hlc, lastPull (2.6's last pull time, for records with no base), who: { here, there } }
   // Returns { rec, reviews: [{field, kept, other, keptStamp, otherStamp}], logs: [text], changed (rec differs from R) }
   function photoVal(r) { return r ? (r.photoKey || r.photoRef || null) : null; }
+  const autoPhoto = r => !!(r && r.picAuto && r.picAuto === photoVal(r));
+  // the stamp of a photo YumYum found by itself: older than any choice, so a device still on 3.1 prefers the person's too
+  const AUTO = hlcStr(0, 0, 'auto');
   function mergeRecord(b, l, r, ctx) {
     ctx = ctx || {};
     const rec = {}, reviews = [], logs = [];
@@ -7100,9 +7108,21 @@ function holQueries(h, course){
     }
     // photo: three-way on the photo's name; this device's key is kept when it's the same picture
     const lp = photoVal(l), rp = photoVal(r), bp = b ? photoVal(b) : null;
-    let photo = lp === rp ? lp : b ? (lp === bp ? rp : rp === bp ? lp : (stampOf(l, 'photo') > stampOf(r, 'photo') ? lp : rp)) : (tms(l.updatedAt) >= tms(r.updatedAt) ? lp : rp);
+    const la = autoPhoto(l), ra = autoPhoto(r);
+    let photo = lp === rp ? lp : b && lp === bp ? rp : b && rp === bp ? lp
+      // changed on both: one picked by the person beats one YumYum found, whichever came later (3.2)
+      : lp && rp && la !== ra ? (la ? rp : lp) : la && ra ? (lp < rp ? lp : rp)
+      : b ? (stampOf(l, 'photo') > stampOf(r, 'photo') ? lp : rp) : (tms(l.updatedAt) >= tms(r.updatedAt) ? lp : rp);
+    // "No photo" (noPic) is the person's answer too: on either side it beats a photo YumYum found. A photo they picked ends it
+    let auto = !!photo && ((photo === lp && la) || (photo === rp && ra));
+    // (a picked photo that couldn't go in the photo storage is in the recipe itself, as photoData)
+    const kept = (!lp && l.photoData) || (auto && !rp && r.photoData) || null;
+    if (auto && kept) { photo = null; auto = false; }
+    else if (auto && (rec.noPic || l.noPic || r.noPic)) { photo = null; auto = false; rec.noPic = true; }
+    else if (photo && rec.noPic) delete rec.noPic;
+    if (auto) rec.picAuto = photo;
     if (photo) { if (photo === l.photoKey) rec.photoKey = photo; else rec.photoRef = photo; }
-    else if (l.photoData && !r.photoRef) rec.photoData = l.photoData;
+    else if (kept) rec.photoData = kept;
     // made it
     const mm = mergeMade(b, l, r, nb);
     const made = mm.made;
@@ -7184,7 +7204,7 @@ function holQueries(h, course){
     const s = hlcNow(hlc, now);
     fields.forEach(f => { if (prev && !same(prev[f], next[f])) fs[f] = s; });
     if (!prev) fields.forEach(f => { fs[f] = s; });
-    if (photoChanged) fs.photo = s;
+    if (photoChanged) fs.photo = autoPhoto(next) ? AUTO : s;
     out._y = Object.assign({}, y, { v: s, fs });
     if (lb && lb > (y.b || '')) out._y.b = lb;
     if (out.updatedAt) out._y.at = out.updatedAt; else delete out._y.at;
@@ -7470,7 +7490,7 @@ function holQueries(h, course){
   }
 
   const api = { SYNCV, CHAIN, MASS_N, MASS_PCT, REVIEW, SETS, META, canon, same, unset, key, tms, hlcStr, hlcParse, hlcNow, hlcSeen, clockFix, legacyStamp, stampOf,
-    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
+    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, autoPhoto, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -10277,11 +10297,16 @@ const YPic = (function () {
 
   // the words on a photo's page, set against the recipe: 'yes' they name it (by its name, or the same words stand on the recipe's page),
   // 'no' they name something else, '' they say nothing either way
+  const PLAIN = /^(?:images?|img|figures?|fig|illustrations?|graphics?|cover|file|missing|inline|untitled|decorative|descriptions?|alt|text|jpe?g|png|gif|webp|svg)$/;
   function caption(words, title, page) {
-    const w = clean(words).replace(/\b(?:page|opposite|photo(?:graph)?(?:ed)?(?: by [^,.]*)?|recipe)\b|\d+/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 2 && !FILL.test(x)); if (!w.length) return '';
+    const w = clean(words).replace(/\b(?:page|opposite|photo(?:graph)?(?:ed)?(?: by [^,.]*)?|recipe)\b|\d+/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 2 && !FILL.test(x) && !PLAIN.test(x)); if (!w.length) return '';
     if (names(words, title)) return 'yes'; const q = sq(String(words || '').replace(/\b(?:page\s*)?\d+\b/gi, '')); if (q.length >= 8 && sq(page).indexOf(q) >= 0) return 'yes';
-    const t = new Set(clean(title).split(/[^\p{L}\p{N}]+/u)); return w.length >= 2 && !w.some(x => t.has(x)) ? 'no' : '';
+    const t = new Set(clean(title).split(/[^\p{L}\p{N}]+/u)); if (w.length >= 2 && !w.some(x => t.has(x))) return 'no';
+    // a short one that names another kind of dish: "Chicken Pot Pie" shares a word with Chicken Soup and isn't one
+    const a = w.length <= 5 && !w.every(x => t.has(x)) ? dish(words) : '', b = a && dish(title); return a && b && a !== b ? 'no' : '';
   }
+  // a line next to a picture that is its caption, and names a dish that isn't this one
+  const stray = (t, title) => t.split(' ').length <= 10 && !!dish(t) && caption(t, title) === 'no';
 
   /* ---------- pictures to recipes on one page ---------- */
   // a picture with words printed on it is a background for them (a caption of a few words is fine)
@@ -10297,7 +10322,9 @@ const YPic = (function () {
     const all = mine.map(l => l.length ? { x0: Math.min.apply(null, l.map(z => z.x)), y0: Math.min.apply(null, l.map(z => z.y)), x1: Math.max.apply(null, l.map(z => z.x + z.w)), y1: Math.max.apply(null, l.map(z => z.y + z.h)) } : null), big = Math.max.apply(null, P.map(p => p.a));
     const cost = P.map(p => mine.map((l, r) => { if (!l.length) return Infinity; let d = Math.min(Math.min.apply(null, l.map(z => gap(p, z))), name[r].length ? Math.min.apply(null, name[r].map(z => gap(p, z))) * 0.8 : Infinity); const b = all[r], cx = p.x + p.w / 2, cy = p.y + p.h / 2; if (cx > b.x0 && cx < b.x1 && cy > b.y0 && cy < b.y1) d *= 0.4; return d + (1 - p.a / big) * H * (n === 1 ? 0.12 : 0.03); }));
     // a caption under or beside it that names one of the dishes settles it
-    P.forEach((p, k) => { const cap = text.filter((l, j) => own[j].r < 0 && gap(p, l) < H * 0.05).map(l => l.t).join(' '), hit = cap ? recipes.map((r, i) => names(cap, r.title) ? i : -1).filter(i => i >= 0) : []; if (hit.length === 1) { cost[k] = cost[k].map((c, r) => r === hit[0] ? 0 : c + H * 0.3); p.cap = hit[0]; } });
+    P.forEach((p, k) => { const cap = text.filter((l, j) => own[j].r < 0 && gap(p, l) < H * 0.05).map(l => l.t).join(' '), hit = cap ? recipes.map((r, i) => names(cap, r.title) ? i : -1).filter(i => i >= 0) : []; if (hit.length === 1) { cost[k] = cost[k].map((c, r) => r === hit[0] ? 0 : c + H * 0.3); p.cap = hit[0]; p.said = true; }
+      // or names a dish that isn't this one: then the picture is only offered. Running headers at the page's edge and a paragraph of text aren't captions
+      const by = text.filter((l, j) => own[j].r < 0 && gap(p, l) < H * 0.05); p.not = r => by.length <= 3 && by.some(l => gap(p, l) < H * 0.035 && l.y > H * 0.08 && l.y + l.h < H * 0.92 && stray(l.t, recipes[r].title)); });
     // a box around one recipe and a picture, and around no other recipe: they belong together
     const inside = (a, f) => a.x + a.w / 2 > f.x && a.x + a.w / 2 < f.x + f.w && a.y + a.h / 2 > f.y && a.y + a.h / 2 < f.y + f.h;
     P.forEach((p, k) => { if (p.cap != null) return; for (const f of (frames || []).filter(f => inside(p, f) && f.w * f.h > p.w * p.h * 1.3).sort((a, b) => a.w * a.h - b.w * b.h)) { const q = mine.map(l => l.filter(z => inside(z, f)).length), r = q.findIndex((c, i) => c >= 3 && c >= mine[i].length * 0.6); if (r >= 0 && q.every((c, i) => i === r || !c)) { p.cap = r; cost[k] = cost[k].map((c, i) => i === r ? Math.min(c, H * 0.02) * 0.2 + (1 - p.a / big) * H * 0.03 : c + H * 0.3); return; } } });
@@ -10308,7 +10335,7 @@ const YPic = (function () {
     B.o.forEach((r, k) => { if (r < 0) return; const p = P[k], alt = Math.min.apply(null, [Infinity].concat(K.filter(x => x !== r).map(x => solve(k, x, U).c)));
       // words that aren't any recipe's and sit closer than the recipe does: maybe another recipe, or an article
       const near = gap2(p, mine[r]), strange = other.filter(l => gap(p, l) < near - 2).length;
-      res[r] = { pick: p.i, sure: p.cap === r || (B2.o && B2.o[k] === r && alt - B.c > H * 0.03 && cost[k][r] < H * 0.2 && strange < 4) }; });
+      res[r] = { pick: p.i, sure: (p.cap === r || (B2.o && B2.o[k] === r && alt - B.c > H * 0.03 && cost[k][r] < H * 0.2 && strange < 4)) && (p.said || !p.not(r)) }; });
     // recipes left without one still get the closest picture offered
     const taken = res.filter(x => x.sure).map(x => x.pick);
     K.forEach(r => { if (res[r].pick < 0) { const k = P.map((p, i) => i).filter(i => taken.indexOf(P[i].i) < 0).sort((a, b) => cost[a][r] - cost[b][r])[0]; if (k != null && cost[k][r] < U) res[r].pick = P[k].i; } });
@@ -10339,8 +10366,11 @@ const YPic = (function () {
     const len = [0]; tokens.forEach((t, i) => { len[i + 1] = len[i] + (t.s ? t.s.length : 0); });
     const depth = (x, y) => { const a = tokens[x].path || [], b = tokens[y].path || []; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
     const P = tokens.map((t, i) => t.pic != null ? { i: i, pic: t.pic, alt: t.alt || '', area: t.area || 0 } : null).filter(Boolean), K = pos.map((p, r) => p ? Object.assign({ r: r }, p) : null).filter(Boolean).sort((a, b) => a.a - b.a); if (!P.length || !K.length) return res;
+    // a picture whose description, or the short line under it, names something else is offered, never picked by itself. The words
+    // right next to it are left out of "the same words stand on the page": they're often the same caption again
+    const not = (p, r) => { const n = tokens[p.i + 1], said = p.alt.trim() && caption(p.alt, recipes[r].title, tokens.filter((t, i) => t.s && (own[i].r === r || (own[i].r < 0 && Math.abs(i - p.i) > 1))).map(t => t.s).join(' ')); return said === 'no' || (said !== 'yes' && !!n && !!n.s && own[p.i + 1].r < 0 && stray(n.s, recipes[r].title)); };
     // one recipe and one picture, and not much else there
-    if (recipes.length === 1 && P.length === 1 && own.reduce((n, o, i) => n + (o.r < 0 && tokens[i].s ? tokens[i].s.length : 0), 0) < 2500) { res[0] = { pick: P[0].pic, sure: true }; return res; }
+    if (recipes.length === 1 && P.length === 1 && own.reduce((n, o, i) => n + (o.r < 0 && tokens[i].s ? tokens[i].s.length : 0), 0) < 2500) { res[0] = { pick: P[0].pic, sure: !not(P[0], 0) }; return res; }
     const big = Math.max.apply(null, P.map(p => p.area).concat(1)), named = P.map(p => { const h = p.alt ? K.map((k, j) => names(p.alt, recipes[k.r].title) ? j : -1).filter(j => j >= 0) : []; return h.length === 1 ? h[0] : -1; });
     const C = P.map((p, x) => K.map((k, j) => { if (named[x] === j) return 0; let c = p.i > k.a && p.i < k.b ? 0 : p.i < k.a ? (len[k.a] - len[p.i]) / 24 + 0.5 : (len[p.i] - len[k.b + 1]) / 24 + 0.5;
       if (!(p.i > k.a && p.i < k.b)) { const o = K[p.i < k.a ? j - 1 : j + 1]; if (o) { const me = depth(p.i, p.i < k.a ? k.a : k.b), you = depth(p.i, p.i < k.a ? o.b : o.a); if (me < you) c += 8; } } // the other recipe shares its box on the page
@@ -10350,7 +10380,7 @@ const YPic = (function () {
     for (let x = n; x >= 0; x--) { B[x] = []; for (let j = m; j >= 0; j--) B[x][j] = x === n || j === m ? (m - j) * U : Math.min(B[x + 1][j], B[x][j + 1] + U, B[x + 1][j + 1] + C[x][j]); }
     const T = F[n][m], via = (x, j) => F[x][j] + C[x][j] + B[x + 1][j + 1];
     K.forEach((k, j) => { const l = P.map((p, x) => x).filter(x => C[x][j] < U && via(x, j) <= T + 1e-6).sort((a, b) => C[a][j] - C[b][j])[0]; if (l == null) { const c = P.map((p, x) => x).sort((a, b) => C[a][j] - C[b][j])[0]; if (C[c][j] < U) res[k.r].pick = P[c].pic; return; }
-      const alt = Math.min.apply(null, [Infinity].concat(K.map((q, z) => z === j ? Infinity : via(l, z)))); res[k.r] = { pick: P[l].pic, sure: named[l] === j || (alt - T > 2.5 && C[l][j] < 12) }; });
+      const alt = Math.min.apply(null, [Infinity].concat(K.map((q, z) => z === j ? Infinity : via(l, z)))); res[k.r] = { pick: P[l].pic, sure: named[l] === j || (alt - T > 2.5 && C[l][j] < 12 && !not(P[l], k.r)) }; });
     return res;
   }
 
@@ -10565,7 +10595,7 @@ async function startRead(url){
       else if (ph.photoKey) delPhotoKey(ph.photoKey);
     } else if (f.saved && f.savedId) {
       const r = Store.recipes.get(f.savedId);
-      if (r && !hasOwnPhoto(r)) putRecipe(Object.assign({}, r, ph)); else if (ph.photoKey) delPhotoKey(ph.photoKey);
+      if (photoOpen(r)) putRecipe(Object.assign({}, r, foundPhoto(ph))); else if (ph.photoKey) delPhotoKey(ph.photoKey);
     } else if (ph.photoKey) delPhotoKey(ph.photoKey);
   }
 }
@@ -10748,6 +10778,7 @@ function saveEditor(){
   });
   // 3.2: a photo taken off on purpose stays off (none is looked up for it); a new photo ends that
   if (hasOwnPhoto(r)) delete r.noPic; else if (F.noPic) r.noPic = true;
+  if (r.picAuto && r.picAuto !== r.photoKey) delete r.picAuto;
   // details that came with the link (byline, nutrition, jump spot) stay with that link
   const sameLink = base && base.url && d && normUrl(base.url) === normUrl(d.url);
   if (!sameLink) ['description', 'author', 'siteName', 'anchor', 'caption', 'captionCut', 'recipeUrl', 'nutrition', 'prepTime', 'cookTime', 'yieldText', 'importedAt', 'impSig', 'speech', 'speechChecked', 'similar', 'video', 'mediaUrl', 'videoCk'].forEach(k => { delete r[k]; });
@@ -11665,7 +11696,7 @@ async function inboxSaveNow(x, id){
   if (img) {
     let ph = null; try { ph = await savePhotoFromUrl(img); } catch (e) {}
     const c0 = Store.recipes.get(r.id);
-    if (c0 && !hasOwnPhoto(c0)) putRecipe(Object.assign({}, c0, ph || {photoUrl: img})); else if (ph && ph.photoKey) delPhotoKey(ph.photoKey);
+    if (photoOpen(c0)) putRecipe(Object.assign({}, c0, foundPhoto(ph) || {photoUrl: img})); else if (ph && ph.photoKey) delPhotoKey(ph.photoKey);
   }
 }
 // Open now and Edit: the usual Save a recipe form, as the share would have opened it, with what was read already in it
@@ -13212,11 +13243,12 @@ const near4 = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.
 // Only a photo is added, only when there's still none, and nothing else on the recipe changes. What was tried is remembered
 // on this device, so a page with no picture isn't asked about again for two weeks. "Remove photo" is an answer: it stays off.
 const PICTRY = 'yyt-pictry', PIC_WAIT = 14 * 864e5, PICS_A_VISIT = 6;
-const picTried = () => readLS(PICTRY) || {};
-function picTry(id){ const t = picTried(), now = Date.now(); Object.keys(t).forEach(k => { if (now - t[k] > PIC_WAIT) delete t[k]; }); t[id] = now; writeLS(PICTRY, t); }
-const noPhoto = r => !!r && !r.sample && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+const picTried = () => { const t = readLS(PICTRY) || {}, now = Date.now(); Object.keys(t).forEach(k => { if (!(Math.abs(now - t[k]) < PIC_WAIT)) delete t[k]; }); return t; }; // only those still inside their two weeks
+function picTry(id){ const t = picTried(); t[id] = Date.now(); writeLS(PICTRY, t); }
+// a photo that changed to none (fs.photo with no photo) was taken off by hand, also on a version that didn't write noPic yet
+const noPhoto = r => photoOpen(r) && !r.sample && !(r._y && r._y.fs && r._y.fs.photo);
 async function picAdd(id, ph, more){ // the last look before it's kept: a photo added meanwhile wins
-  const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, ph, more || {})); return true;
+  const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, foundPhoto(ph), more || {})); return true;
 }
 let PICB = false;
 // saved from a book that's on this device: look once, and add it only when it's certain
@@ -13253,7 +13285,7 @@ const stockUrl = (k, big) => k ? 'vendor/r2/food/' + k + (big ? '' : '-s') + '.w
 const stockSrc = (r, big) => r.photoKey || r.photoRef || photoSrc(r) ? '' : stockUrl(stockKey(r), big);
 const gemStock = () => { try { return localStorage.getItem(STOCK_ON) === '1'; } catch (e) { return false; } };
 function gemStockSet(on){ try { localStorage.setItem(STOCK_ON, on ? '1' : '0'); } catch (e) {} refresh(); if (on) stockAsk(); }
-function gemStockHTML(){ return YPic.HAVE.length ? '<label class="gemsw"><input type="checkbox" data-gemstock' + (gemStock() ? ' checked' : '') + '><span>Let Gemini pick stock photos for Yums with no picture</span></label><p class="hint">' + (gemStock() ? 'On: the names and main ingredients of those Yums are sent to Google, nothing else.' : 'Off: YumYum picks them itself, on this phone.') + ' The recipe page says \u201cStock photo\u201d either way.</p>' : ''; }
+function gemStockHTML(){ return YPic.HAVE.length ? '<label class="gemsw"><input type="checkbox" data-gemstock' + (gemStock() ? ' checked' : '') + '><span>Let Gemini pick stock photos for Yums with no picture</span></label><p class="hint">' + (gemStock() ? 'On: for each Yum with no picture, its name and up to 8 of its ingredient lines are sent to Google\u2019s Gemini (free tier), nothing else.' : 'Off: YumYum picks them itself, on this device. If you turn it on, the name and up to 8 ingredient lines of each Yum with no picture are sent to Google\u2019s Gemini (free tier). No photos, notes or links.') + ' Google may use what\u2019s sent on the free tier to improve its products. The recipe page says \u201cStock photo\u201d either way.</p>' : ''; }
 let STOCK_BUSY = false;
 async function stockAsk(){
   if (STOCK_BUSY || !gemStock() || !YPic.HAVE.length || !canRead() || navigator.onLine === false) return; const have = readLS(STOCK_AI) || {}, l = list().filter(r => !r.sample && !r.photoKey && !r.photoRef && !photoSrc(r) && (!have[r.id] || have[r.id].s !== stockSig(r))).slice(0, 30); if (!l.length) return; STOCK_BUSY = true;
@@ -13304,7 +13336,7 @@ async function exportBackup(){
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.2.0.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.2.0.2', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -13504,7 +13536,7 @@ async function syncPhotoRename(k, b){
   // a different picture is already saved under this name in the cloud: this one gets a new name and goes up by itself
   const nk = 'p-' + uid();
   await IDB.put('photos', b, nk);
-  list().filter(r => r.photoKey === k && !r.sample).forEach(r => putRecipe(Object.assign({}, r, {photoKey:nk})));
+  list().filter(r => r.photoKey === k && !r.sample).forEach(r => putRecipe(Object.assign({}, r, {photoKey:nk}, r.picAuto === k ? {picAuto:nk} : {})));
   SY.photos[k] = {s:'c', h:(SY.photos[k] || {}).h || ''}; // the cloud's picture under that name belongs to someone else's recipe
   syncLog('Two different photos had the same name. This one was renamed and is being sent again.');
   return nk;

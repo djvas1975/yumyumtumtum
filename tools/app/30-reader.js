@@ -7,6 +7,10 @@ const canRead = () => window.top === window && location.protocol === 'https:' &&
 const isHead = s => /^##\s/.test(s || '');
 const countItems = a => (a || []).filter(x => !isHead(x)).length;
 const joinList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+// 3.2: a photo YumYum finds by itself (the link's, or the book's) goes only on a recipe with none, with none on its way from
+// the other device, and with none taken off on purpose. picAuto marks it, so sync always prefers a photo picked by hand
+const photoOpen = r => !!r && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+const foundPhoto = ph => ph && ph.photoKey ? Object.assign({}, ph, {picAuto:ph.photoKey}) : ph;
 const hasOwnPhoto = r => !!(r.photoKey || r.photoId || r.photoData || (r.photoUrl && !/i\.ytimg\.com/.test(r.photoUrl)));
 function jumpUrl(r){ return (r.platform === 'web' && r.anchor) ? r.url.replace(/#.*$/, '') + '#' + encodeURIComponent(r.anchor) : r.url; }
 async function readLink(url){
@@ -138,12 +142,12 @@ function fromLastRead(r){
 async function enrichRecipe(id, j){
   const r0 = Store.recipes.get(id); if (!r0) return null;
   let photo = null;
-  if (!hasOwnPhoto(r0) && j.image) { try { photo = await savePhotoFromUrl(j.image); } catch (e) {} }
+  if (photoOpen(r0) && j.image) { try { photo = await savePhotoFromUrl(j.image); } catch (e) {} }
   const r = Store.recipes.get(id);
   if (!r) { if (photo && photo.photoKey) delPhotoKey(photo.photoKey); return null; }
   const u = importFields(r, j);
-  if (photo && hasOwnPhoto(r)) { if (photo.photoKey) delPhotoKey(photo.photoKey); photo = null; }
-  putRecipe(Object.assign({}, r, u, photo || {}));
+  if (photo && !photoOpen(r)) { if (photo.photoKey) delPhotoKey(photo.photoKey); photo = null; }
+  putRecipe(Object.assign({}, r, u, foundPhoto(photo) || {}));
   return {u:u, photo:!!photo};
 }
 function foundList(u, photo){

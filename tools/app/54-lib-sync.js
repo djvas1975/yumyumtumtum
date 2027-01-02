@@ -17,8 +17,9 @@
   const REVIEW = ['title', 'ingredients', 'steps', 'notes', 'srcNotes', 'description', 'servings', 'time', 'totalTime', 'prepTime', 'cookTime', 'url', 'source', 'equipment', 'yieldText'];
   // lists merged as sets (added on either side stays, taken off on either side stays off): never a conflict
   const SETS = ['tags', 'collections', 'meal', 'meals', 'cats', 'hols', 'holsOff', 'notDup']; // holsOff: holidays taken off by hand (Batch 2); notDup: recipes this one isn't a duplicate of (Batch 3)
-  // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key)
-  const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData'];
+  // kept apart: bookkeeping, the made-it count, and the photo (one "photo" value: the cloud's photoRef or the local key).
+  // picAuto (3.2) names the photo YumYum found by itself. A photo with any other name was picked by the person
+  const META = ['id', '_y', 'updatedAt', 'createdAt', 'sample', 'madeCount', 'lastMade', 'photoKey', 'photoRef', 'photoId', 'photoData', 'picAuto'];
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const tms = v => typeof v === 'number' ? v : (Date.parse(v || '') || 0);
   function canon(v) {
@@ -119,6 +120,9 @@
   // ctx: { hlc, lastPull (2.6's last pull time, for records with no base), who: { here, there } }
   // Returns { rec, reviews: [{field, kept, other, keptStamp, otherStamp}], logs: [text], changed (rec differs from R) }
   function photoVal(r) { return r ? (r.photoKey || r.photoRef || null) : null; }
+  const autoPhoto = r => !!(r && r.picAuto && r.picAuto === photoVal(r));
+  // the stamp of a photo YumYum found by itself: older than any choice, so a device still on 3.1 prefers the person's too
+  const AUTO = hlcStr(0, 0, 'auto');
   function mergeRecord(b, l, r, ctx) {
     ctx = ctx || {};
     const rec = {}, reviews = [], logs = [];
@@ -179,9 +183,21 @@
     }
     // photo: three-way on the photo's name; this device's key is kept when it's the same picture
     const lp = photoVal(l), rp = photoVal(r), bp = b ? photoVal(b) : null;
-    let photo = lp === rp ? lp : b ? (lp === bp ? rp : rp === bp ? lp : (stampOf(l, 'photo') > stampOf(r, 'photo') ? lp : rp)) : (tms(l.updatedAt) >= tms(r.updatedAt) ? lp : rp);
+    const la = autoPhoto(l), ra = autoPhoto(r);
+    let photo = lp === rp ? lp : b && lp === bp ? rp : b && rp === bp ? lp
+      // changed on both: one picked by the person beats one YumYum found, whichever came later (3.2)
+      : lp && rp && la !== ra ? (la ? rp : lp) : la && ra ? (lp < rp ? lp : rp)
+      : b ? (stampOf(l, 'photo') > stampOf(r, 'photo') ? lp : rp) : (tms(l.updatedAt) >= tms(r.updatedAt) ? lp : rp);
+    // "No photo" (noPic) is the person's answer too: on either side it beats a photo YumYum found. A photo they picked ends it
+    let auto = !!photo && ((photo === lp && la) || (photo === rp && ra));
+    // (a picked photo that couldn't go in the photo storage is in the recipe itself, as photoData)
+    const kept = (!lp && l.photoData) || (auto && !rp && r.photoData) || null;
+    if (auto && kept) { photo = null; auto = false; }
+    else if (auto && (rec.noPic || l.noPic || r.noPic)) { photo = null; auto = false; rec.noPic = true; }
+    else if (photo && rec.noPic) delete rec.noPic;
+    if (auto) rec.picAuto = photo;
     if (photo) { if (photo === l.photoKey) rec.photoKey = photo; else rec.photoRef = photo; }
-    else if (l.photoData && !r.photoRef) rec.photoData = l.photoData;
+    else if (kept) rec.photoData = kept;
     // made it
     const mm = mergeMade(b, l, r, nb);
     const made = mm.made;
@@ -263,7 +279,7 @@
     const s = hlcNow(hlc, now);
     fields.forEach(f => { if (prev && !same(prev[f], next[f])) fs[f] = s; });
     if (!prev) fields.forEach(f => { fs[f] = s; });
-    if (photoChanged) fs.photo = s;
+    if (photoChanged) fs.photo = autoPhoto(next) ? AUTO : s;
     out._y = Object.assign({}, y, { v: s, fs });
     if (lb && lb > (y.b || '')) out._y.b = lb;
     if (out.updatedAt) out._y.at = out.updatedAt; else delete out._y.at;
@@ -549,7 +565,7 @@
   }
 
   const api = { SYNCV, CHAIN, MASS_N, MASS_PCT, REVIEW, SETS, META, canon, same, unset, key, tms, hlcStr, hlcParse, hlcNow, hlcSeen, clockFix, legacyStamp, stampOf,
-    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
+    madeOf, madeTotal, mergeMade, madeAdd, madeUndo, lastMadeId, goneVersion, keepPast, dismissAlt, mergeRecord, sameRecord, stampEdit, autoPhoto, mergeBox, mergeItems, mergeSettings, nextChain, lostWrite, hasWid, shrinkCheck, boxSig, health };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YSync = api;
 })(typeof self !== 'undefined' ? self : this);

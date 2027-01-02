@@ -255,7 +255,7 @@ async function saveDiscovered(id){
     let ph = null;
     try { ph = await savePhotoFromUrl(img); } catch (e) {}
     const cur0 = Store.recipes.get(r.id);
-    if (cur0 && !hasOwnPhoto(cur0)) putRecipe(Object.assign({}, cur0, ph || {photoUrl:img}));
+    if (photoOpen(cur0)) putRecipe(Object.assign({}, cur0, foundPhoto(ph) || {photoUrl:img}));
     else if (ph && ph.photoKey) delPhotoKey(ph.photoKey);
   }
   if (!st.j) { try { const j = await readLink(it.url); DISC.read.set(normUrl(it.url), {j:j}); await enrichRecipe(r.id, j); } catch (e) {} }

@@ -13,7 +13,7 @@
      (confirmed cloud copies), 'syncSent' (a save whose answer may be lost). 2.6's yyt-sync-v1 keeps getting its
      delete markers, setting times and etag, so a rollback to 2.6 carries on from here.
    - In a preview (window.YYT_PREVIEW) every request goes to a pretend cloud kept in this browser (FAKE below). */
-const APP_VER = '3.2.0.1', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
+const APP_VER = '3.2.0.2', PV_CODE = 'YUM-PREV-IEWP-RETE-ND00';
 const CLOUD_LS = PREVIEW ? 'yyt-cloud-preview' : 'yyt-cloud-v1', REV_LS = PREVIEW ? 'yyt-rev-preview' : 'yyt-rev';
 const CLOUD = Object.assign({on:false, key:'', last:'', lastDay:'', lastRev:-1, lastCount:0, err:'', sent:{}}, readLS(CLOUD_LS) || {});
 if (PREVIEW) CLOUD.key = CLOUD.on ? PV_CODE : ''; // a preview never holds a real code
@@ -213,7 +213,7 @@ async function syncPhotoRename(k, b){
   // a different picture is already saved under this name in the cloud: this one gets a new name and goes up by itself
   const nk = 'p-' + uid();
   await IDB.put('photos', b, nk);
-  list().filter(r => r.photoKey === k && !r.sample).forEach(r => putRecipe(Object.assign({}, r, {photoKey:nk})));
+  list().filter(r => r.photoKey === k && !r.sample).forEach(r => putRecipe(Object.assign({}, r, {photoKey:nk}, r.picAuto === k ? {picAuto:nk} : {})));
   SY.photos[k] = {s:'c', h:(SY.photos[k] || {}).h || ''}; // the cloud's picture under that name belongs to someone else's recipe
   syncLog('Two different photos had the same name. This one was renamed and is being sent again.');
   return nk;

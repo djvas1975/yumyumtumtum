@@ -279,7 +279,13 @@ Plan approved by Dave and ChatGPT Jan 1, 2027, 3:17 PM PT: `qa/3.2/PLAN.md` on `
 - **Gemini picks** from the collection only when the switch in Me is on (`yyt-stock-gem`, off at first): names and main ingredients, 30 a request, remembered in `yyt-stock-ai` on the phone. Otherwise, and until it answers, YumYum's own match.
 - **Tested on eight of Dave's own cookbooks** (read only, through his Google Drive connector, 10 MB limit; nothing from them is in the repo). What they taught: photos that run across two pages, page numbers beside a chapter's name, captions that name another
   dish, an ornament repeated on every page, text boxes with a picture behind them, e-books that always put the photo first. Not tested: his magazines (50 MB and more).
-- **Tests:** tests/pictures.test.js, tests/book-pictures.playwright.js, tests/food-pictures.playwright.js (both need a network that isn't cut off, or the browser counts as offline), tests/video.test.js (pick); the bot's made-up cookbooks carry a picture per
+- **3.2.0.2 (Jan 1, 2027), after ChatGPT's review of 3.2.0.1 (`qa/review/2027-01-01-3.2.0.1.md` on `ci-verify`), three corrections:**
+  - **A choice by hand beats an automatic photo in sync.** `r.picAuto` = the name of the photo YumYum found by itself (`foundPhoto(ph)` in 30-reader.js; it counts only while it names the photo that's there, `YSync.autoPhoto`). In `mergeRecord`, changed on
+    both: the picked one wins whatever the clocks say; `noPic` on either side beats an automatic photo; a picked photo ends `noPic`; two picked ones: the later, as before. An automatic photo's stamp is the oldest there is (`AUTO`), so a device still on 3.1 prefers the picked one too.
+    **Anything that adds a photo by itself goes through `photoOpen(r)` (none there, none on its way as `photoRef`, none taken off) and `foundPhoto`**; that now includes Get it and the late photo after a save. A photo changed to none (`_y.fs.photo`) on an older version counts as taken off.
+  - **A picture that says it's another dish is never picked by itself**, only offered: `caption()` says 'no' also when a short one names another kind of dish ("Chicken Pot Pie" for Chicken Soup); `inOrder` checks the description and the line under the picture, `match` (PDF) the caption next to it.
+  - **The two weeks** are checked when a lookup is decided (`picTried`), not only when the next one is written down. And Me says what Gemini would be sent before the switch is on.
+- **Tests:** tests/pictures.test.js, tests/photo-priority.test.js, tests/photo-priority.playwright.js (two devices, and one on 3.1.1.4), tests/book-pictures.playwright.js, tests/food-pictures.playwright.js (all three need a network that isn't cut off, or the browser counts as offline), tests/video.test.js (pick); the bot's made-up cookbooks carry a picture per
   recipe with an answer key (`pictures` check).
 
 ## 3.1.1: the phone's Back button (branch `yumyum-3.1.1`; released Jan 1, 2027 as 3.1.1.4)

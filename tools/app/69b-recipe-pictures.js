@@ -142,11 +142,12 @@ const near4 = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.
 // Only a photo is added, only when there's still none, and nothing else on the recipe changes. What was tried is remembered
 // on this device, so a page with no picture isn't asked about again for two weeks. "Remove photo" is an answer: it stays off.
 const PICTRY = 'yyt-pictry', PIC_WAIT = 14 * 864e5, PICS_A_VISIT = 6;
-const picTried = () => readLS(PICTRY) || {};
-function picTry(id){ const t = picTried(), now = Date.now(); Object.keys(t).forEach(k => { if (now - t[k] > PIC_WAIT) delete t[k]; }); t[id] = now; writeLS(PICTRY, t); }
-const noPhoto = r => !!r && !r.sample && !r.noPic && !r.photoRef && !hasOwnPhoto(r);
+const picTried = () => { const t = readLS(PICTRY) || {}, now = Date.now(); Object.keys(t).forEach(k => { if (!(Math.abs(now - t[k]) < PIC_WAIT)) delete t[k]; }); return t; }; // only those still inside their two weeks
+function picTry(id){ const t = picTried(); t[id] = Date.now(); writeLS(PICTRY, t); }
+// a photo that changed to none (fs.photo with no photo) was taken off by hand, also on a version that didn't write noPic yet
+const noPhoto = r => photoOpen(r) && !r.sample && !(r._y && r._y.fs && r._y.fs.photo);
 async function picAdd(id, ph, more){ // the last look before it's kept: a photo added meanwhile wins
-  const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, ph, more || {})); return true;
+  const r = Store.recipes.get(id); if (!noPhoto(r)) { if (ph.photoKey) delPhotoKey(ph.photoKey); return false; } putRecipe(Object.assign({}, r, foundPhoto(ph), more || {})); return true;
 }
 let PICB = false;
 // saved from a book that's on this device: look once, and add it only when it's certain
@@ -183,7 +184,7 @@ const stockUrl = (k, big) => k ? 'vendor/r2/food/' + k + (big ? '' : '-s') + '.w
 const stockSrc = (r, big) => r.photoKey || r.photoRef || photoSrc(r) ? '' : stockUrl(stockKey(r), big);
 const gemStock = () => { try { return localStorage.getItem(STOCK_ON) === '1'; } catch (e) { return false; } };
 function gemStockSet(on){ try { localStorage.setItem(STOCK_ON, on ? '1' : '0'); } catch (e) {} refresh(); if (on) stockAsk(); }
-function gemStockHTML(){ return YPic.HAVE.length ? '<label class="gemsw"><input type="checkbox" data-gemstock' + (gemStock() ? ' checked' : '') + '><span>Let Gemini pick stock photos for Yums with no picture</span></label><p class="hint">' + (gemStock() ? 'On: the names and main ingredients of those Yums are sent to Google, nothing else.' : 'Off: YumYum picks them itself, on this phone.') + ' The recipe page says \u201cStock photo\u201d either way.</p>' : ''; }
+function gemStockHTML(){ return YPic.HAVE.length ? '<label class="gemsw"><input type="checkbox" data-gemstock' + (gemStock() ? ' checked' : '') + '><span>Let Gemini pick stock photos for Yums with no picture</span></label><p class="hint">' + (gemStock() ? 'On: for each Yum with no picture, its name and up to 8 of its ingredient lines are sent to Google\u2019s Gemini (free tier), nothing else.' : 'Off: YumYum picks them itself, on this device. If you turn it on, the name and up to 8 ingredient lines of each Yum with no picture are sent to Google\u2019s Gemini (free tier). No photos, notes or links.') + ' Google may use what\u2019s sent on the free tier to improve its products. The recipe page says \u201cStock photo\u201d either way.</p>' : ''; }
 let STOCK_BUSY = false;
 async function stockAsk(){
   if (STOCK_BUSY || !gemStock() || !YPic.HAVE.length || !canRead() || navigator.onLine === false) return; const have = readLS(STOCK_AI) || {}, l = list().filter(r => !r.sample && !r.photoKey && !r.photoRef && !photoSrc(r) && (!have[r.id] || have[r.id].s !== stockSig(r))).slice(0, 30); if (!l.length) return; STOCK_BUSY = true;

@@ -354,7 +354,7 @@ async function inboxSaveNow(x, id){
   if (img) {
     let ph = null; try { ph = await savePhotoFromUrl(img); } catch (e) {}
     const c0 = Store.recipes.get(r.id);
-    if (c0 && !hasOwnPhoto(c0)) putRecipe(Object.assign({}, c0, ph || {photoUrl: img})); else if (ph && ph.photoKey) delPhotoKey(ph.photoKey);
+    if (photoOpen(c0)) putRecipe(Object.assign({}, c0, foundPhoto(ph) || {photoUrl: img})); else if (ph && ph.photoKey) delPhotoKey(ph.photoKey);
   }
 }
 // Open now and Edit: the usual Save a recipe form, as the share would have opened it, with what was read already in it
