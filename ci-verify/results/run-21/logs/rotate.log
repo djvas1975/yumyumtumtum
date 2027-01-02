@@ -1,0 +1,62 @@
+PASS [stays] upright, before turning: up ing 6 / step 9
+PASS [fix] upright to sideways and back, twice: ingredient 6 stays at the top of its column -> side ing 6 / step 9 | up ing 6 / step 9 | side ing 6 / step 9 | up ing 6 / step 9
+PASS [stays] and step 9 stays at the top on the right
+PASS [stays] upright, before turning: up ing 13 / step 4
+PASS [fix] upright to sideways and back, twice: ingredient 13 stays at the top of its column -> side ing 13 / step 4 | up ing 13 / step 4 | side ing 13 / step 4 | up ing 13 / step 4
+PASS [stays] and step 4 stays at the top on the right
+PASS [stays] upright, before turning: up ing 20 / step 12
+PASS [fix] upright to sideways and back, twice: ingredient 20 stays at the top of its column -> side ing 20 / step 12 | up ing 20 / step 12 | side ing 20 / step 12 | up ing 20 / step 12
+PASS [stays] and step 12 stays at the top on the right
+PASS [fix] sideways to upright and back, twice: ingredient 3 stays -> up ing 3 / step 8 | side ing 3 / step 8 | up ing 3 / step 8 | side ing 3 / step 8
+PASS [stays] and step 8 stays
+PASS [fix] sideways to upright and back, twice: ingredient 11 stays -> up ing 11 / step 15 | side ing 11 / step 15 | up ing 11 / step 15 | side ing 11 / step 15
+PASS [stays] and step 15 stays
+PASS [fix] sideways to upright and back, twice: ingredient 20 stays -> up ing 20 / step 3 | side ing 20 / step 3 | up ing 20 / step 3 | side ing 20 / step 3
+PASS [stays] and step 3 stays
+PASS [fix] only the ingredients scrolled: ingredient 10 stays -> side ing 10 / step 1 | up ing 10 / step 1
+PASS [stays] and the directions stay at their start
+PASS [stays] only the directions scrolled: step 8 stays, and the ingredients stay at their start with the photo and name -> side ing 1 / step 8 | up ing 1 / step 8
+PASS [stays] nothing scrolled, upright first: both stay at their start
+PASS [stays] nothing scrolled, sideways first: both stay at their start
+PASS [stays] the end of the list, sideways to upright: everything you could see is still in view -> 49,50,51,52,53,54,55,56,57,58,59,60 | 46,47,48,49,50,51,52,53,54,55,56,57,58,59,60
+PASS [fix] and back, with a sync in between: exactly where it was -> side ing 49 / step 5 | side ing 49 / step 5
+PASS [stays] an ingredient partly off the top comes back to the same spot -> 20 px, 20 px
+PASS [stays] checkmarks on both sides stay, turned four times -> 1,12 / 1,8
+PASS [fix] at 2×, with the original amounts under the lines: ingredient 15 stays -> side ing 15 / step 10 | one column step 10 | side ing 15 / step 10 | up ing 15 / step 10
+PASS [stays] the amounts stay at 2×, and step 10 stays
+PASS [stays] Cookware & tips stays open, also after one column -> equip,equip,equip,equip
+PASS [fix] and ingredient 17 stays beside it -> side ing 17 / sec-equip (equip) | up ing 17 / sec-equip (equip) | one column sec-equip | up ing 17 / sec-equip (equip) | side ing 17 / sec-equip (equip)
+PASS [stays] and the same part of it is at the top -> sec-equip 63% past, 63%,63%,63%,63%
+PASS [stays] Notes stays open, also after one column -> notes,notes,notes,notes
+PASS [fix] and ingredient 17 stays beside it -> side ing 17 / sec-notes (notes) | up ing 17 / sec-notes (notes) | one column ing 17 | up ing 17 / sec-notes (notes) | side ing 17 / sec-notes (notes)
+PASS [stays] and the same part of it is at the top -> sec-notes 0% past, 0%,0%,0%,0%
+PASS [stays] upright to one column: step 11 is at the top -> one column step 11
+PASS [fix] upright, one column, back, and turned: ingredient 14 stays -> up ing 14 / step 11 | side ing 14 / step 11
+PASS [stays] and step 11 stays
+PASS [stays] sideways to one column: step 11 is at the top -> one column step 11
+PASS [fix] sideways, one column, back, and turned: ingredient 14 stays -> side ing 14 / step 11 | up ing 14 / step 11
+PASS [stays] and step 11 stays
+PASS [fix] only the ingredients scrolled, to one column and back: ingredient 16 is at the top in both, the directions at their start -> one column ing 16 | side ing 16 / step 1
+PASS [stays] moved on to step 17 in one column: step 17 after turning -> side ing 14 / step 17
+PASS [fix] and the ingredients are where they were
+PASS [fix] went back up to ingredient 22 in one column: ingredient 22 after turning -> one column ing 22 | side ing 22 / step 9
+PASS [fix] and the directions are where they were -> step 9
+PASS [fix] words too big for two columns upright: one column, step 7 at the top -> one column step 7
+PASS [fix] turned back: ingredient 12 stays -> side ing 12 / step 7
+PASS [stays] and step 7 stays
+PASS [stays] phone: step 6 stays, turned and back -> one column step 6 | one column step 6
+PASS [fix] scrolled by hand, each side on its own: the same ingredient after turning -> up ing 8 / step 6 | side ing 8 / step 6
+PASS [stays] and the same step
+PASS [fix] turned three times in a quarter of a second: ingredient 12 stays -> side ing 12 / step 10
+PASS [stays] and step 10 stays
+PASS [fix] turned in cooking mode, then Back: ingredient 12 and step 10 -> side ing 12 / step 10
+PASS [fix] turned with the timers open, then Back: ingredient 12 and step 10 -> side ing 12 / step 10
+PASS [fix] turned with Add to list open, then closed: ingredient 12 and step 10 -> up ing 12 / step 10
+PASS [fix] phone, the address bar hides while you scroll: the page isn't pulled back -> moved 400 of 400 px
+PASS [stays] a short recipe stays at its start
+PASS [stays] a tab opened while scrolled: its start, and still there after turning -> side ing 9 / sec-equip (equip) | up ing 9 / sec-equip (equip)
+PASS [fix] with ingredient 9 beside it
+PASS [stays] no page errors 
+
+fix: 26 passed, 0 failed · stays: 33 passed, 0 failed
+all 59 passed
