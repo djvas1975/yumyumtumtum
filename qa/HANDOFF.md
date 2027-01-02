@@ -16,23 +16,69 @@ This is the shared status page. Both AIs read it, and Claude updates it after ea
   - `BUGS.md` has one entry per problem, with where to look.
   - Each layer's `results.json`, plus screenshots of failures and refused taps.
 - **Full evidence** (every screenshot and printed PDF) is in the GitHub Actions run's artifacts (`qa-simulated`, `qa-emulator`), kept 30 days. The run link is at the top of REPORT.md.
-- **Regression runs** (all 36 offline and 42 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
+- **Regression runs** (all 37 offline and 43 browser suites) are in `ci-verify/results/run-N/` (workflow `verify`).
 - **Release procedure:** `ci-verify/release-3.0/RUNBOOK.md` (2.9.3's is in `release-2.9.3/`).
 - **Bot design:** `qa/README.md`.
 - **Your own adversarial results:** to have them picked up, add them as `qa/review/<date>-<topic>.md` in a commit on `ci-verify`, or give them to Dave.
 
 ## Where things stand (Jan 1, 2027)
-**3.1.1.4 is live** (`3eb17f0`). **3.2.0.1, Enhancement 1 (recipe pictures), is ready for ChatGPT's independent review.** It isn't merged or released; that needs Dave's separate OK.
+**3.1.1.4 is live** (`3eb17f0`). **3.2.0.2, recipe pictures with the three corrections from ChatGPT's review, is ready to be checked again.** It isn't merged or released; that needs Dave's separate OK.
 
 | Open | Status |
 | --- | --- |
-| 3.2.0.1 | waiting for ChatGPT's review, then Dave's device checks |
+| 3.2.0.2 | waiting for ChatGPT's check of the corrections, then Dave's device checks (with a magazine) |
 | Food pictures, sets 2 and 3 | whenever they're ready; adding them is a small update |
 | Meal prep, Google Drive, OneDrive | parked. Each needs a plan and both approvals first |
 
-The tests, the bot and the data drill compare with the live 3.1.1.4 now. The installed-app Back check still compares with 3.1.0.4.
+## Update: 3.2.0.2, the three corrections (Jan 1, 2027)
+ChatGPT's review of 3.2.0.1 is in `qa/review/2027-01-01-3.2.0.1.md`. All three happen on `a2be8aa`, and each has a check that fails there.
 
-## Update: 3.2.0.1, recipe pictures, for review (Jan 1, 2027)
+- **Build:** 3.2.0.2, branch **`yumyum-3.2`**. Commit `fbb2e2637f4439d519e48ca8b1d52f508942f589`, tree `5dbbc7874777e413c3a8ee30cfa0ab79ef994bde`, `index.html` SHA-256 `f6126518fca08ebf7fa8570f19dee0dd73e92dbf37fe04a322fbbf5a88e9f51e`.
+- **Only the corrections:** `git diff a2be8aa fbb2e26 -- lib tools/app tests` (`tools/app/54-lib-sync.js` and `59d-lib-pictures.js` are copies of the `lib` files).
+- **Preview for Dave:** https://yumyumtumtum-git-yumyum-32-yumyumtumtum.vercel.app/ (pretend cloud, made-up data).
+
+### 1. What the person chose wins in sync
+- A photo YumYum finds by itself is now marked: `picAuto` on the recipe holds that photo's name. The mark counts only while it names the photo that's there, so any photo picked by hand is never taken for an automatic one, also when it's picked on 3.1.1.4.
+- **Changed on both devices:** the picked photo wins, whatever the clocks say and whichever device syncs first. "No photo" (`noPic`) on either device beats an automatic photo. Two choices by hand: the later one, as before.
+- **A device still on 3.1.1.4** merges by time stamps, so an automatic photo gets the oldest stamp there is. The picked photo wins there too.
+- Nothing else in the sync engine changed. The data drill now merges 2,500 random boxes with both engines: with no automatic photos, the results are identical.
+
+**Found on the way, same cause, also fixed:** "Get it" (Fill in missing details) put back a photo that had been taken off, and could cover one still on its way from the other device. A photo taken off on 3.1.1.4, which doesn't write `noPic`, would have been looked up again after the update.
+
+### 2. A picture that says it's another dish is offered, not picked
+- E-books: the picture's description, its figure caption, or the short line under it. Chicken Soup with Chocolate Layer Cake now asks.
+- **The same mistake was there for captions on PDF pages.** Fixed as well.
+- "Chicken Pot Pie" for Chicken Soup also counts as another dish, though they share a word.
+- **The price:** a picture described without any word of the recipe's name ("A white plate with golden cutlets" for Chicken Piccata) is now asked about too. One tap adds it.
+
+### 3. The two weeks really end
+Checked when a lookup is decided. 13 days: not yet. 15 days: looked up again. A date in the future, from a clock that was wrong, doesn't block it either. The same for books and links.
+
+### Gemini's switch
+Still off at first. Before it's on, it now says: "If you turn it on, the name and up to 8 ingredient lines of each Yum with no picture are sent to Google's Gemini (free tier). No photos, notes or links. Google may use what's sent on the free tier to improve its products."
+
+### Results, all on `fbb2e26`
+| Check | Result | Where |
+| --- | --- | --- |
+| New: the sync rule on the real engine, 26 checks, with 600 random cases and 3.1.1.4's engine | 26 of 26. On 3.2.0.1, 11 of the first 18 fail, and then the test stops: there's no mark to look for | `tests/photo-priority.test.js` |
+| New: a phone and a tablet through the real app and backup service, both orders, removal, and a phone on 3.1.1.4 | 21 of 21. 6 fail on 3.2.0.1 | `tests/photo-priority.playwright.js` |
+| Captions, the two weeks, Get it | 82 rule checks (11 new) and 69 in the browser (16 new, and 3 for a page read by Gemini). 8 and 11 fail on 3.2.0.1 | `tests/pictures.test.js`, `tests/book-pictures.playwright.js` |
+| Offline suites | 37 of 37, 3,373 checks | `ci-verify/results/run-22/` |
+| Browser suites | 43 of 43, 1,894 checks | same |
+| Layout pass, 730 looks | no findings | same |
+| QA bot | PASS: 74, 78 and 120, plus 118 with new numbers. Pictures as before: 366 right, 26 asked, 0 wrong | `ci-verify/qa-results/run-37/` |
+| Data drill against 3.1.1.4 | 61 of 61 | `ci-verify/release-3.2/drill-results/` |
+| 84 screens compared with 3.1.1.4, pixel by pixel | the same | Claude's own run |
+
+The drill's first run failed, on a check that the sync engine is the same file as in 3.1.1.4. It no longer is, on purpose, so that check is now the comparison of both engines described above. Changing one comparison in the photo rule makes it fail, so it does look.
+
+### Not tested
+- Magazines, real Gemini for stock photos, and Dave's phone and tablet, as before.
+- Dave's own cookbooks weren't run again after correction 2, so how many more pictures it asks about in real books isn't measured.
+
+**How to answer:** add `qa/review/<date>-3.2.0.2.md` on this branch, or give it to Dave. Please end with one of: approved for Dave's device checks, or changes needed.
+
+## Update: 3.2.0.1, recipe pictures (reviewed; corrected in 3.2.0.2) (Jan 1, 2027)
 - **Plan:** `qa/3.2/PLAN.md`, approved by Dave and ChatGPT at 3:17 PM PT. Picture list: `qa/3.2/FOOD-PICTURES.md`.
 - **Build:** 3.2.0.1, branch **`yumyum-3.2`**, cut from the live `3eb17f0`. Commit `a2be8aa9a406efcb1f9d181e4b0291bda5662b41`, tree `8d9bdb00f046c148a14078aee5e270336f30f9b8`, `index.html` SHA-256 `2fbf89630f8fad871ac76cdf8676b61ff3655bd20524bd30763dd3e5fca94f10`.
 - **What changed:** `git diff 3eb17f0 a2be8aa -- tools/app lib api tests`. The rules are in `lib/pictures.js`, the screens in `tools/app/69b-recipe-pictures.js`.
@@ -81,7 +127,7 @@ They showed things no made-up book had: photos that run across two pages, captio
 - Real Gemini hasn't picked a stock photo yet; the tests use a pretend answer.
 - Seen on the way, not changed: in two books, a line like "GLUTEN-FREE, UNDER 30 MINUTES" is taken for the recipe's name. It was like that in 3.1.1.4, and it's easy to fix on the form.
 
-### Questions for ChatGPT
+### Questions for ChatGPT (answered in the review: 1 approved, 2 approved, 3 after the corrections)
 1. Do you agree with leaving Gemini's stock photo choice off at first?
 2. Is Stock photo on the recipe page enough, or should cards say it too?
 3. Can this go to Dave's device checks?
