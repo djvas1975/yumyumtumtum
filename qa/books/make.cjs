@@ -71,27 +71,29 @@ function recipeHTML(r, o) {
   let st = '', run = []; const n = { v: 0 }, flush = () => { if (!run.length) return; st += o.steps === 'ol' ? '<ol' + (n.v ? ' start="' + (n.v + 1) + '"' : '') + '>' + run.map(x => '<li>' + esc(f(x)) + '</li>').join('') + '</ol>' : o.steps === 'br' ? '<p>' + run.map(x => esc(f(x))).join('<br/>') + '</p>' : run.map((x, i) => P((o.steps === 'num' ? (n.v + i + 1) + '. ' : o.steps === 'bare' ? (n.v + i + 1) + ' ' : '') + x)).join(''); n.v += run.length; run = []; };
   r.steps.forEach(s => { if (s.h) { flush(); st += H(4, s.h + (o.colon ? ':' : '')); } else run.push(s); }); flush();
   let dir = (o.noHeads && !r.steps.some(s => s.h) ? '' : H(3, (o.stepWord || 'Directions') + c)) + st + (r.end ? P(r.end) : '') + (r.warning ? P(r.warning) : '') + (r.note ? P('Note: ' + r.note) : '') + (r.nutrition ? P(r.nutrition) : '');
+  const pic = hasPic(r.no, o) && o.src ? o.src(r) : ''; if (o.pic === 'before') top = pic + top; if (o.pic === 'after' || o.pic === 'some') top = top.replace(/^([\s\S]*?<\/(?:h2|p)>)/, '$1' + pic); if (o.pic === 'end') dir += pic; if (o.pic === 'side') dir = pic + dir; if (o.pic === 'top') ing = pic + ing;
   return { top, ing, dir };
 }
 const bold = (n, t) => '<p class="h' + n + '"><b>' + esc(t) + '</b></p>', plain = (n, t) => '<p class="h' + n + '">' + esc(t) + '</p>';
 const EPUBS = {
-  'epub-lists': { name: 'Headings and lists', o: { list: 'ul', steps: 'ol' }, per: 1, toc: true },
-  'epub-paragraphs': { name: 'Plain paragraphs with bold headings and colons', o: { list: 'p', steps: 'p', head: (n, t) => n === 2 ? '<h2>' + esc(t) + '</h2>' : bold(n, t), colon: true, servP: r => 'Servings: ' + r.serves }, per: 1, toc: false, svgCover: true },
-  'epub-plain': { name: 'Every line the same style, no heading tags', o: { list: 'p', steps: 'num', head: plain, colon: true, stepWord: 'Instructions' }, per: 1, toc: true },
+  'epub-lists': { name: 'Headings and lists', o: { list: 'ul', steps: 'ol', pic: 'before' }, per: 1, toc: true },
+  'epub-paragraphs': { name: 'Plain paragraphs with bold headings and colons', o: { list: 'p', steps: 'p', head: (n, t) => n === 2 ? '<h2>' + esc(t) + '</h2>' : bold(n, t), colon: true, servP: r => 'Servings: ' + r.serves, pic: 'after' }, per: 1, toc: false, svgCover: true },
+  'epub-plain': { name: 'Every line the same style, no heading tags', o: { list: 'p', steps: 'num', head: plain, colon: true, stepWord: 'Instructions', pic: 'end' }, per: 1, toc: true },
   'epub-linebreaks': { name: 'Lists written with line breaks', o: { list: 'br', steps: 'br', head: (n, t) => n === 2 ? '<h1>' + esc(t) + '</h1>' : bold(n, t), stepWord: 'Method', colon: true }, per: 1, toc: true },
-  'epub-table': { name: 'Ingredients in a table, fractions as symbols', o: { list: 'table', steps: 'ol', uni: true, stepWord: 'Preparation' }, per: 1, toc: true },
-  'epub-capitals': { name: 'Names in capitals, several recipes in a chapter', o: { list: 'ul', steps: 'num', up: true, uni: true, stepWord: 'Method' }, per: 3, toc: true },
-  'epub-no-headings': { name: 'No Ingredients or Directions headings', o: { list: 'ul', steps: 'ol', noHeads: true }, per: 1, toc: true },
+  'epub-table': { name: 'Ingredients in a table, fractions as symbols', o: { list: 'table', steps: 'ol', uni: true, stepWord: 'Preparation', pic: 'top' }, per: 1, toc: true },
+  'epub-capitals': { name: 'Names in capitals, several recipes in a chapter', o: { list: 'ul', steps: 'num', up: true, uni: true, stepWord: 'Method', pic: 'before' }, per: 3, toc: true },
+  'epub-no-headings': { name: 'No Ingredients or Directions headings', o: { list: 'ul', steps: 'ol', noHeads: true, pic: 'some' }, per: 1, toc: true },
   'epub-one-line': { name: 'Time and servings on one line, no headings, step numbers with no dot', o: { list: 'p', steps: 'bare', noHeads: true, metaLine: true, head: plain }, per: 1, toc: true },
 };
 const PDFS = {
-  'pdf-one-column': { name: 'One column', o: { list: 'ul', steps: 'ol' }, css: '', two: false },
-  'pdf-side-by-side': { name: 'Ingredients left, directions right', o: { list: 'p', steps: 'num', colon: false }, css: '.b{display:grid;grid-template-columns:38% 1fr;gap:26px}.b p{margin:3px 0}', two: true },
-  'pdf-magazine': { name: 'Magazine: narrow columns, symbols, capitals', o: { list: 'p', steps: 'p', up: true, uni: true, stepWord: 'Method' }, css: 'body{font:10.5pt/1.4 Georgia}.b{display:grid;grid-template-columns:42% 1fr;gap:24px}.b p{margin:3px 0}h2{letter-spacing:1px}', two: true },
+  'pdf-one-column': { name: 'One column', o: { list: 'ul', steps: 'ol', pic: 'after' }, css: '', two: false },
+  'pdf-side-by-side': { name: 'Ingredients left, directions right', o: { list: 'p', steps: 'num', colon: false, pic: 'before' }, css: '.b{display:grid;grid-template-columns:38% 1fr;gap:26px}.b p{margin:3px 0}', two: true },
+  'pdf-magazine': { name: 'Magazine: narrow columns, symbols, capitals', o: { list: 'p', steps: 'p', up: true, uni: true, stepWord: 'Method', pic: 'side' }, css: 'body{font:10.5pt/1.4 Georgia}.b{display:grid;grid-template-columns:42% 1fr;gap:24px}.b p{margin:3px 0}h2{letter-spacing:1px}', two: true },
   // two recipes in boxes on a page, each name over the left side only, the directions running from the left column into the right
-  'pdf-boxes': { name: 'Two boxed recipes on a page, text running on into the next column', o: { list: 'p', steps: 'p', noHeads: true, metaLine: true }, css: 'body{font:8.6pt/1.3 Georgia}h2{font-size:12pt;margin:0 0 8px}.box{height:4.35in;margin-bottom:.35in}.b{columns:2;column-gap:24px;column-fill:auto;height:2.35in}.b p{margin:1px 0}h4{font-size:8.6pt;margin:3px 0 0}.edge{position:absolute;right:0;top:1in;writing-mode:vertical-rl;font-size:6pt}', boxes: true },
+  'pdf-boxes': { name: 'Two boxed recipes on a page, text running on into the next column', o: { list: 'p', steps: 'p', noHeads: true, metaLine: true, pic: 'before' }, css: '.box{position:relative;outline:1px solid #888;outline-offset:8px}.box .pic{position:absolute;right:.35in;bottom:.1in;width:1.35in;height:.9in;margin:0}body{font:8.6pt/1.3 Georgia}h2{font-size:12pt;margin:0 0 8px}.box{height:4.35in;margin-bottom:.35in}.b{columns:2;column-gap:24px;column-fill:auto;height:2.35in}.b p{margin:1px 0}h4{font-size:8.6pt;margin:3px 0 0}.edge{position:absolute;right:0;top:1in;writing-mode:vertical-rl;font-size:6pt}', boxes: true },
+  'pdf-loose': { name: 'Two recipes on a page with no boxes drawn, each picture nearer the next recipe: asking is the right answer', o: { loose: true, list: 'p', steps: 'p', noHeads: true, metaLine: true, pic: 'before' }, css: '.box{position:relative}.box .pic{position:absolute;right:.35in;bottom:.1in;width:1.35in;height:.9in;margin:0}body{font:8.6pt/1.3 Georgia}h2{font-size:12pt;margin:0 0 8px}.box{height:4.35in;margin-bottom:.35in}.b{columns:2;column-gap:24px;column-fill:auto;height:2.35in}.b p{margin:1px 0}h4{font-size:8.6pt;margin:3px 0 0}.edge{position:absolute;right:0;top:1in;writing-mode:vertical-rl;font-size:6pt}', boxes: true },
   // every recipe starts on one page and ends on the next, under a running header with the page's number in it
-  'pdf-over-page': { name: 'Recipes that run over onto the next page, with a running header', o: { list: 'ul', steps: 'ol' }, css: 'ol:last-of-type li:last-child{break-before:page}', over: true },
+  'pdf-over-page': { name: 'Recipes that run over onto the next page, with a running header', o: { list: 'ul', steps: 'ol', pic: 'some' }, css: 'ol:last-of-type li:last-child{break-before:page}', over: true },
 };
 
 function zip(files) { // a plain zip, stored; the epub's mimetype is first, as the format asks
@@ -105,33 +107,45 @@ function zip(files) { // a plain zip, stored; the epub's mimetype is first, as t
 }
 function png(w, h, rgb) { // a cover picture: one color with a lighter plate in the middle
   const raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = y * (w * 3 + 1) + 1 + x * 3, on = Math.hypot(x - w / 2, y - h / 2) < w * 0.35; for (let k = 0; k < 3; k++) raw[p + k] = on ? 240 : rgb[k]; }
+  return pack(w, h, raw);
+}
+function pack(w, h, raw) {
   const ch = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(zlib.crc32(b) >>> 0); return Buffer.concat([l, b, c]); }, ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', ih), ch('IDAT', zlib.deflateSync(raw)), ch('IEND', Buffer.alloc(0))]);
 }
 // numbers in the recipes move with the seed, so a run with a new seed is a book nobody has seen: 2 -> 3 tablespoons, 45 -> 50 minutes
 function vary(r, seed) {
-  if (!seed) return r; let s = seed * 7919 + r.title.length * 104729; const rnd = n => (s = (s * 1103515245 + 12345) % 2147483648) % n;
+  if (!seed) return Object.assign({ no: R.indexOf(r) }, r); let s = seed * 7919 + r.title.length * 104729; const rnd = n => (s = (s * 1103515245 + 12345) % 2147483648) % n;
   const g = r.groups.map(x => [x[0], x[1].map(i => i.replace(/^(\d+)(?= (?:tablespoons|teaspoons|cups|pounds|cloves|large|slices|stalks)\b)/, (m, a) => String(+a + 1 + rnd(3))))]);
-  return Object.assign({}, r, { serves: r.makes ? r.serves : 2 + rnd(9), time: 15 + 5 * rnd(30), groups: g });
+  return Object.assign({}, r, { no: R.indexOf(r), serves: r.makes ? r.serves : 2 + rnd(9), time: 15 + 5 * rnd(30), groups: g });
 }
+// 3.2: every recipe has a picture of its own, in a color only it has (the answer key), where real books put one. o.pic says where:
+// before or after the name, at the end, beside the directions, on the page across ("facing"), or "some": only every other recipe has one
+const SIZE = [600, 400], PICS = new Map();
+const colorOf = i => { const h = i * 137.508 % 360, f = k => { const q = (k + h / 30) % 12; return Math.round(255 * (0.47 - 0.36 * Math.max(-1, Math.min(q - 3, 9 - q, 1)))); }; return [f(0), f(8), f(4)]; };
+function foodPng(i) { // a dark table, and a plate of food in the recipe's color, darker and lighter in spots
+  if (!PICS.has(i)) { const [w, h] = SIZE, c = colorOf(i), raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = y * (w * 3 + 1) + 1 + x * 3, on = Math.hypot(x - w / 2, y - h / 2) < h * 0.46, k = on ? 1 + 0.3 * Math.sin(x / 9) * Math.cos(y / 11) : 0.8 + 0.3 * Math.sin(y / 6); for (let j = 0; j < 3; j++) raw[p + j] = Math.max(0, Math.min(255, (on ? c : [62, 42, 30])[j] * k)); } PICS.set(i, pack(w, h, raw)); }
+  return PICS.get(i);
+}
+const hasPic = (i, o) => !!o.pic && (o.pic !== 'some' || i % 2 === 0);
 const X = (t, b) => '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + t + '</title></head><body>' + b + '</body></html>';
 function epub(id, seed) {
-  const st = EPUBS[id], rs = R.map(r => vary(r, seed)), title = 'QA Book ' + id, ch = [];
+  const st = Object.assign({}, EPUBS[id]), rs = R.map(r => vary(r, seed)), title = 'QA Book ' + id, ch = []; st.o = Object.assign({ src: r => '<p class="pic"><img src="food' + r.no + '.png" alt=""/></p>' }, st.o);
   for (let i = 0; i < rs.length; i += st.per) ch.push({ rs: rs.slice(i, i + st.per), html: rs.slice(i, i + st.per).map(r => { const h = recipeHTML(r, st.o); return h.top + h.ing + h.dir; }).join('') });
   const cover = st.svgCover ? '<div style="text-align:center"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" viewBox="0 0 300 400" preserveAspectRatio="none"><image width="300" height="400" xlink:href="cover.png"/></svg></div>' : '<p><img src="cover.png" alt="cover"/></p>';
   const pages = [['Cover', cover], ['Welcome', '<h1>Welcome</h1><p>This is a made-up cookbook for testing. Nothing in it comes from a real book.</p>']].concat(ch.map(c => [c.rs[0].title, c.html]));
   const toc = st.toc ? pages.map((p, i) => [i, p[0]]) : [[0, 'Start']];
-  const opf = '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="i"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="i">' + id + seed + '</dc:identifier><dc:title>' + title + '</dc:title><dc:creator>QA Bot</dc:creator><dc:language>en</dc:language></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="cov" href="cover.png" media-type="image/png" properties="cover-image"/>' + pages.map((p, i) => '<item id="c' + i + '" href="c' + i + '.xhtml" media-type="application/xhtml+xml"/>').join('') + '</manifest><spine>' + pages.map((p, i) => '<itemref idref="c' + i + '"/>').join('') + '</spine></package>';
-  const files = [['mimetype', 'application/epub+zip'], ['META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'], ['OPS/book.opf', opf], ['OPS/nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol>' + toc.map(t => '<li><a href="c' + t[0] + '.xhtml">' + esc(t[1]) + '</a></li>').join('') + '</ol></nav></body></html>'], ['OPS/cover.png', png(300, 400, [180, 90, 40])]].concat(pages.map((p, i) => ['OPS/c' + i + '.xhtml', X('p', p[1])]));
+  const opf = '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="i"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="i">' + id + seed + '</dc:identifier><dc:title>' + title + '</dc:title><dc:creator>QA Bot</dc:creator><dc:language>en</dc:language></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="cov" href="cover.png" media-type="image/png" properties="cover-image"/>' + rs.filter(r => hasPic(r.no, st.o)).map(r => '<item id="f' + r.no + '" href="food' + r.no + '.png" media-type="image/png"/>').join('') + pages.map((p, i) => '<item id="c' + i + '" href="c' + i + '.xhtml" media-type="application/xhtml+xml"/>').join('') + '</manifest><spine>' + pages.map((p, i) => '<itemref idref="c' + i + '"/>').join('') + '</spine></package>';
+  const files = [['mimetype', 'application/epub+zip'], ['META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'], ['OPS/book.opf', opf], ['OPS/nav.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol>' + toc.map(t => '<li><a href="c' + t[0] + '.xhtml">' + esc(t[1]) + '</a></li>').join('') + '</ol></nav></body></html>'], ['OPS/cover.png', png(300, 400, [180, 90, 40])]].concat(rs.filter(r => hasPic(r.no, st.o)).map(r => ['OPS/food' + r.no + '.png', foodPng(r.no)])).concat(pages.map((p, i) => ['OPS/c' + i + '.xhtml', X('p', p[1])]));
   return { id, title, file: title.replace(/ /g, '-') + '.epub', type: 'epub', bytes: zip(files), style: st.name, cover: true, where: ch.map((c, i) => ({ at: i + 2, recipes: c.rs })), o: st.o };
 }
 const FOOT = '<div style="font-size:9px;width:100%;text-align:center">A Made-Up Kitchen Table <span class="pageNumber"></span></div>';
 async function pdf(id, seed, browser) {
-  const st = PDFS[id], rs = R.map(r => vary(r, seed)), title = 'QA Book ' + id;
-  const html = '<!doctype html><meta charset="utf-8"><title>' + title + '</title><style>@page{size:letter;margin:.7in}body{font:11pt/1.45 Helvetica,Arial;margin:0}section{break-after:page}h2{font-size:20pt;margin:0 0 6px}h3{font-size:13pt;margin:10px 0 4px}h4{font-size:11pt;margin:8px 0 3px}ul,ol{margin:0;padding-left:20px}p{margin:5px 0}' + st.css + '</style>' + rs.map(r => { const h = recipeHTML(r, st.o); return '<section>' + h.top + '<div class="b"><div>' + h.ing + '</div><div>' + h.dir + '</div></div></section>'; }).join('');
+  const st = Object.assign({}, PDFS[id]), rs = R.map(r => vary(r, seed)), title = 'QA Book ' + id; st.o = Object.assign({ src: r => '<img class="pic" src="data:image/png;base64,' + foodPng(r.no).toString('base64') + '">' }, st.o);
+  const html = '<!doctype html><meta charset="utf-8"><title>' + title + '</title><style>@page{size:letter;margin:.7in}body{font:11pt/1.45 Helvetica,Arial;margin:0}section{break-after:page}h2{font-size:20pt;margin:0 0 6px}h3{font-size:13pt;margin:10px 0 4px}h4{font-size:11pt;margin:8px 0 3px}.pic{display:block;width:2.7in;height:1.8in;margin:6px 0}ul,ol{margin:0;padding-left:20px}p{margin:5px 0}' + st.css + '</style>' + rs.map(r => { const h = recipeHTML(r, st.o); return '<section>' + h.top + '<div class="b"><div>' + h.ing + '</div><div>' + h.dir + '</div></div></section>'; }).join('');
   const page2 = () => { const out = []; for (let i = 0; i < rs.length; i += 2) out.push(rs.slice(i, i + 2)); return out; };
   if (st.boxes) { const b = r => { const h = recipeHTML(r, st.o); return '<div class="box">' + h.top + '<div class="b">' + h.ing + h.dir + '</div></div>'; }, h2 = html.slice(0, html.indexOf('<section>')) + page2().map(g => '<section style="position:relative"><div class="edge">COOKS &amp; CORNERS COOKS &amp; CORNERS COOKS &amp; CORNERS</div>' + g.map(b).join('') + '</section>').join(''); const p = await browser.newPage(); await p.setContent(h2); const bytes = await p.pdf({ preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: FOOT }); await p.close(); return { id, title, file: title.replace(/ /g, '-') + '.pdf', type: 'pdf', bytes, style: st.name, cover: false, where: page2().map((g, i) => ({ at: i, recipes: g })), o: st.o }; }
   const p = await browser.newPage(); await p.setContent(html); const bytes = await p.pdf({ preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: st.over ? FOOT : '<div style="font-size:9px;width:100%;text-align:center"><span class="pageNumber"></span></div>' }); await p.close();
   return { id, title, file: title.replace(/ /g, '-') + '.pdf', type: 'pdf', bytes, style: st.name, cover: false, where: rs.map((r, i) => ({ at: st.over ? i * 2 : i, recipes: [r] })), o: st.o };
 }
-module.exports = { R, EPUBS, PDFS, epub, pdf, uni };
+module.exports = { R, EPUBS, PDFS, epub, pdf, uni, colorOf, hasPic };

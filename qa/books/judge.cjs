@@ -34,4 +34,11 @@ function judge(r, got, o) { // got: {title, ing[], steps[], notes[], servings, t
   open.forEach(x => asked.push(x));
   return { wrong, asked };
 }
-module.exports = { judge, n };
+// 3.2: the picture. got: {on: its color or null, seen: how many pictures the form offers}. Another recipe's picture, or one for a recipe
+// that has none, is WRONG. Not being sure is fine as long as the form says so and offers the right one
+function judgePic(r, o, got, M) {
+  const near = c => M.R.map((x, i) => [M.hasPic(i, o) ? Math.hypot(...M.colorOf(i).map((v, k) => v - c[k])) : 1e9, i]).sort((a, b) => a[0] - b[0])[0][1], want = M.hasPic(r.no, o);
+  if (got.on) { const k = near(got.on); return !want ? { wrong: 'has a picture, the book has none for it (it\'s from ' + M.R[k].title + ')' } : k !== r.no ? { wrong: 'has the picture of ' + M.R[k].title } : { right: true }; }
+  return !want ? { right: true } : got.seen.some(c => near(c) === r.no) ? { asked: true } : { wrong: 'its picture is neither added nor offered' };
+}
+module.exports = { judge, judgePic, n };

@@ -1,6 +1,6 @@
 # Food picture collection for YumYum 3.2 (for ChatGPT to create)
 
-48 original food pictures, used only for Yums that have no picture of their own. YumYum works with none of them, or with only some, so they can come one set at a time. **Set 1 covers almost everything; sets 2 and 3 make the match closer.**
+48 original food pictures, used only for Yums that have no picture of their own. YumYum works with none of them, or with only some, so they can come one set at a time. **Set 1 covers most dinners, salads and desserts. Sets 2 and 3 add the rest and make the match closer. A dish with no fitting picture keeps its drawing.**
 
 ## Each picture
 | | |

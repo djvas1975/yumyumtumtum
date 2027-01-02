@@ -8,7 +8,7 @@ const { H, assert, netProbe } = require('../lib/harness.cjs');
 
 // a made-up cookbook laid out like the first real one Dave opened (plain paragraphs, bold headings with colons, a cover that is
 // a picture inside a drawing), with its answer key
-const BOOK = require('../books/make.cjs').epub('epub-paragraphs', 0), { judge, n: same } = require('../books/judge.cjs'), person = require('../books/person.cjs');
+const MAKE = require('../books/make.cjs'), BOOK = MAKE.epub('epub-paragraphs', 0), { judge, judgePic, n: same } = require('../books/judge.cjs'), person = require('../books/person.cjs');
 const touch = require('./boxes.cjs');
 const MADE = { 'made.epub': BOOK.bytes, [touch.BOOK.name]: touch.BOOK.bytes };
 
@@ -269,7 +269,7 @@ async function checklist(ctx) {
     assert.ok(Math.abs(m.w / m.h - 0.75) < 0.03 && m.l >= -1 && m.l + m.w <= m.W + 1 && m.h <= m.H + 1, 'the cover is cut off: ' + JSON.stringify(m)); await me.shot('cookbook-cover');
     const all = BOOK.where.length + 2, wrong = [];
     for (const k of [0, 4]) { const w = BOOK.where[k], r = w.recipes[0]; if (!(await p.locator('[data-act="rdconvert"]').count())) await me.openBook(); await me.goTo(w.at, all); await me.convert(); await p.locator('#sheet [data-act="cvuse"]').first().click({ timeout: 30000 }); await p.locator('#f-book').waitFor(); await p.waitForTimeout(100);
-      judge(r, await me.form(), BOOK.o).wrong.forEach(x => wrong.push(r.title + ': ' + x)); const f = await me.save(), s = await me.saved(); assert.deepEqual(s.ing.map(same), f.ing.map(same), 'saved ingredients'); assert.deepEqual(s.steps.map(same), f.steps.map(same), 'saved directions'); await H.noOverflow(p);
+      judge(r, await me.form(), BOOK.o).wrong.forEach(x => wrong.push(r.title + ': ' + x)); if (/^3\.(?:[2-9]|\d\d)/.test(ctx.version)) { const q = judgePic(r, BOOK.o, await me.picture(), MAKE); if (!q.right) wrong.push(r.title + ' ' + (q.wrong || 'had to be asked about its picture')); await me.shot('cookbook-picture'); } const f = await me.save(), s = await me.saved(); assert.deepEqual(s.ing.map(same), f.ing.map(same), 'saved ingredients'); assert.deepEqual(s.steps.map(same), f.steps.map(same), 'saved directions'); await H.noOverflow(p);
       if (!k) { await me.shot('cookbook-saved'); await me.extras(f); assert.equal(me.ex.list, 'ok', 'shopping list: ' + me.ex.list); assert.equal(me.ex.cook, 'ok', 'cooking mode: ' + me.ex.cook); for (let q = 2; q <= 3; q++) assert.equal(await me.cook(f), 'ok', 'cooking mode, time ' + q + ': ' + me.ex.cook); } }
     assert.deepEqual(wrong, []); await tab(p, 'home');
   }, ['library']);

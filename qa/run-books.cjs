@@ -9,12 +9,12 @@ const fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
 const { startServer, recorder, identity, netProbe, H, assert } = require('./lib/harness.cjs');
 const { makeApi } = require('./yumyum/checklist.cjs');
-const M = require('./books/make.cjs'), { judge, n } = require('./books/judge.cjs'), person = require('./books/person.cjs');
+const M = require('./books/make.cjs'), { judge, judgePic, n } = require('./books/judge.cjs'), person = require('./books/person.cjs');
 const root = path.resolve(process.argv[2] || 'candidate'), out = path.resolve(process.argv[3] || 'qa-evidence/books');
 const page = fs.readFileSync(path.join(root, 'index.html')), sha = H.sha256(page);
 if (process.env.EXPECTED_INDEX_SHA256) assert.equal(sha, process.env.EXPECTED_INDEX_SHA256, 'candidate index.html hash');
 const version = process.env.EXPECT_VERSION || '3.0.0.7', only = (process.env.QA_BOOKS || '').split(',').filter(Boolean), seed = +(process.env.QA_SEED || 1);
-const NAMES = { network: 'network isolation verified before testing', open: 'the book is added and opens; its cover shows whole; Convert on a page with no recipe says so', convert: 'every recipe converts right, or asks', saved: 'every saved recipe reads back the same from its own page', list: 'the shopping list gets the foods and nothing else', cook: 'cooking mode shows every step once, and only steps', errors: 'no uncaught app errors' };
+const NAMES = { network: 'network isolation verified before testing', open: 'the book is added and opens; its cover shows whole; Convert on a page with no recipe says so', convert: 'every recipe converts right, or asks', pictures: 'every recipe gets its own picture, or asks; never another recipe\'s (3.2)', saved: 'every saved recipe reads back the same from its own page', list: 'the shopping list gets the foods and nothing else', cook: 'cooking mode shows every step once, and only steps', errors: 'no uncaught app errors' };
 
 (async () => {
   const rec = recorder({ app: 'yumyum', layer: 'books', out, meta: { ...identity(sha, version), browser: 'desktop Chromium (Playwright) at phone size: not Android, not Samsung', seed } }), log = [];
@@ -35,8 +35,9 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
     await c.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort('blockedbyclient'));
     const p = await c.newPage(), errs = []; p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     const T = (id, fn, needs) => rec.run(dev, p, id, NAMES[id], fn, needs), shot = k => p.screenshot({ path: path.join(out, dev + '-' + k + '.png') }).catch(() => {});
-    const { shelf, openBook, goTo, convert, form, save, saved, extras, words, ex } = person(p, book, out, dev);
-    const bad = [], badSaved = []; let kept = [];
+    const { shelf, openBook, goTo, convert, form, picture, save, saved, extras, words, ex } = person(p, book, out, dev);
+    const bad = [], badSaved = [], pics = { right: 0, asked: [], wrong: [] }, has32 = /^3\.(?:[2-9]|\d\d)/.test(version) || !!process.env.QA_PICTURES; // QA_PICTURES=1: the self-check runs the picture check on 3.1.1.4, where it has to fail
+    let kept = [];
     try {
       if (!await T('network', async () => { await p.goto(srv.url); await p.waitForFunction(() => document.querySelector('#tabs .tab')); const r = await netProbe(p); assert.deepEqual(Object.entries(r).filter(([, v]) => v !== 'refused'), []); })) return;
       await T('open', async () => {
@@ -58,6 +59,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
           if (at < 0) { log.push({ dev, who, wrong: ['not found'], asked: [] }); bad.push({ who, wrong: ['not found; YumYum offers: ' + (names.join(', ') || 'nothing')], asked: [] }); await p.screenshot({ path: path.join(out, dev + '-MISS.png') }); await p.locator('#sheet .sheet [data-act="closesheet"]').first().click(); await p.waitForTimeout(350); continue; }
           await p.locator('#sheet [data-act="cvuse"]').nth(at).click(); await p.locator('#f-book').waitFor(); await p.waitForTimeout(60);
           const got = await form(), v = x.r ? judge(x.r, got, book.o) : rules(got, text); log.push({ dev, who, ...v }); if (v.wrong.length) { bad.push({ who, ...v }); if (bad.length < 4) await shot('WRONG-' + who.replace(/\W+/g, '-').slice(0, 30)); }
+          if (x.r && has32) { const q = judgePic(x.r, book.o, await picture(), M); if (q.wrong) { pics.wrong.push(who + ' ' + q.wrong); if (pics.wrong.length < 3) await shot('PICTURE-' + who.replace(/\W+/g, '-').slice(0, 30)); } else if (q.asked) pics.asked.push(who); else pics.right++; if (kept.length === 0) await shot('5-picture'); }
           const f = await save(), s = await saved(), strip = l => l.map(n).filter(Boolean);
           if (JSON.stringify(strip(f.ing)) !== JSON.stringify(strip(s.ing))) badSaved.push(who + ': ingredients on its page differ: ' + strip(f.ing).find((a, i) => a !== strip(s.ing)[i]) + ' / ' + strip(s.ing).find((a, i) => a !== strip(f.ing)[i]));
           if (JSON.stringify(strip(f.steps)) !== JSON.stringify(strip(s.steps))) badSaved.push(who + ': directions on its page differ: ' + strip(f.steps).find((a, i) => a !== strip(s.steps)[i]) + ' / ' + strip(s.steps).find((a, i) => a !== strip(f.steps)[i]));
@@ -67,6 +69,7 @@ const NAMES = { network: 'network isolation verified before testing', open: 'the
         }
         assert.equal(bad.length, 0, bad.length + ' of ' + plan.length + ' went wrong: ' + bad.map(b => b.who + ': ' + b.wrong.join('; ')).join(' || '));
       }, ['open']);
+      if (has32 && book.where) { (rec.result.pictures = rec.result.pictures || {})[dev] = { right: pics.right, asked: pics.asked, wrong: pics.wrong }; await T('pictures', async () => { assert.deepEqual(pics.wrong, []); assert.ok(book.o.loose || pics.right >= kept.length * 0.8, 'only ' + pics.right + ' of ' + kept.length + ' got their picture without asking: ' + pics.asked); }, ['open']); }
       await T('saved', async () => { assert.ok(kept.length, 'nothing was saved'); assert.deepEqual(badSaved, []); }, ['open']);
       if (ex.list) await T('list', async () => { if (ex.list !== 'ok') throw new Error(ex.list); }, ['open']);
       if (ex.cook) await T('cook', async () => { if (ex.cook !== 'ok') throw new Error(ex.cook); }, ['open']);

@@ -14,6 +14,9 @@ module.exports = function person(p, book, out, dev) {
       await p.waitForTimeout(250); await p.waitForFunction(() => { const f = document.querySelector('.rd-flow'); return document.querySelector('.rd-page canvas') || (f && f.style.visibility !== 'hidden' && f.contentDocument && f.contentDocument.body); }); await p.waitForTimeout(book.type === 'pdf' ? 250 : 150); };
     const convert = async () => { await p.locator('[data-act="rdconvert"]').click(); await p.waitForFunction(() => { const s = document.querySelector('#sheet'); return s && !s.querySelector('.readst') && s.querySelector('[data-act="cvuse"],.empty'); }, null, { timeout: 60000 }); await p.waitForTimeout(100); };
     const form = () => p.evaluate(() => { const v = q => document.querySelector(q).value, l = q => v(q).split('\n').filter(x => x.trim()); return { title: v('#f-title'), ing: l('#f-ing'), steps: l('#f-steps'), notes: l('#f-srcnotes'), servings: v('#f-serv'), time: v('#f-time'), open: [...document.querySelectorAll('.bkl.open > p')].map(e => e.textContent), flags: [...document.querySelectorAll('.bkfrom ul li')].map(e => e.textContent) }; });
+    // the picture on the form, by color, and the ones it offers (3.2). The looking up is done before the form opens, the cutting out just after
+    const picture = async () => { await p.waitForFunction(() => !document.querySelector('#f-prev .spin') && (!document.querySelector('#f-bkpics') || !/found this picture/.test(document.querySelector('#f-bkpics').textContent) || document.querySelector('#f-prev img[data-ph]')), null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(150);
+      return p.evaluate(async () => { const col = async i => { if (!i) return null; const m = new Image(); m.src = i.src; await m.decode(); const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(m, m.naturalWidth * 0.36, m.naturalHeight * 0.3, m.naturalWidth * 0.28, m.naturalHeight * 0.4, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, s = [0, 0, 0]; for (let k = 0; k < d.length; k += 4) for (let j = 0; j < 3; j++) s[j] += d[k + j] / 576; return s; }; const seen = []; for (const i of document.querySelectorAll('.bkpi img')) seen.push(await col(i)); return { on: await col(document.querySelector('#f-prev img[data-ph]')), seen, says: (document.querySelector('#f-bkpics .hint') || {}).textContent || '' }; }); };
     const save = async () => { // a person puts every open line in the notes and ticks the box; YumYum may also ask about a look-alike
       if (await p.locator('.bkl.open').count()) { for (let i = 0; i < 40 && await p.locator('.bkl.open').count(); i++) await p.locator('.bkl.open').first().locator('[data-k="notes"]').click(); }
       const k = p.locator('#f-bkok'); if (await k.count() && !(await k.isChecked())) await k.check();
@@ -58,5 +61,5 @@ module.exports = function person(p, book, out, dev) {
       try { require('node:fs').writeFileSync(path.join(out, dev + '-cooking.json'), JSON.stringify(runs, null, 1)); } catch (e) {}
       return ex.cook;
     }
-    return { cook, nav, shelf, openBook, goTo, convert, form, save, saved, extras, words, ex, shot };
+    return { cook, nav, shelf, openBook, goTo, convert, form, picture, save, saved, extras, words, ex, shot };
 };

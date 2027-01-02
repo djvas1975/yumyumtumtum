@@ -19,8 +19,8 @@ const OUT = process.argv[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 
 const BUILD = process.argv[3] === 'prev' ? 'prev' : 'new';
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
 const env = setup({ sp: path.join(OUT, 'work'), rel: BUILD === 'prev' });
-// since the 3.1.1 candidate the baseline is the live 3.1.0.4 (467474a), written over the harness's older one
-const BASE = '3.1.0.4', BASE_COMMIT = '467474a';
+// since the 3.2 candidate the baseline is the live 3.1.1.4 (3eb17f0), written over the harness's older one
+const BASE = '3.1.1.4', BASE_COMMIT = '3eb17f0';
 if (BUILD === 'prev') { const dv = fs.readFileSync(path.join(__dirname, 'lib/devices.js'), 'utf8'), hook = dv.match(/const HOOK_NEW = '([\s\S]*?)';\nconst HOOK_OLD/)[1].replace(/\\'/g, "'"), html = require('child_process').execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', BASE_COMMIT + ':index.html'], { encoding: 'utf8', maxBuffer: 1 << 27 }); fs.writeFileSync(path.join(OUT, 'work', 'rel', 'index.html'), require('./lib/devices').testCopy(html, hook, true)); }
 let fails = 0, checks = 0; const findings = [];
 const ok = (c, m) => { checks++; console.log((c ? 'PASS ' : BUILD === 'prev' ? 'NOTE ' : 'FAIL ') + m); if (!c) fails++; };

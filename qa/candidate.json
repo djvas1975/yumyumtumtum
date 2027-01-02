@@ -1,10 +1,10 @@
 {
   "app": "yumyum",
   "appName": "YumYum",
-  "version": "3.1.1.4",
-  "commit": "b7ff98e70bdd6d8e9da6f4ec9f601f6a8e99606e",
-  "tree": "1a94f5741e245751ebc4d9aaac0cb369331a78c5",
-  "indexSha256": "286b2df31d27c6ccb57ef60f463283c75dbff3b96847bbf4276f94827259b1c9",
+  "version": "3.2.0.1",
+  "commit": "a2be8aa9a406efcb1f9d181e4b0291bda5662b41",
+  "tree": "8d9bdb00f046c148a14078aee5e270336f30f9b8",
+  "indexSha256": "2fbf89630f8fad871ac76cdf8676b61ff3655bd20524bd30763dd3e5fca94f10",
   "layers": {
     "simulated": {
       "label": "Simulated (desktop Chromium, phone and tablet sizes)",
@@ -288,12 +288,13 @@
       ]
     },
     "books": {
-      "label": "Whole cookbooks (made-up books with an answer key, in 13 layouts)",
+      "label": "Whole cookbooks (made-up books with an answer key, in 14 layouts)",
       "devices": {
         "epub-lists": [
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -303,6 +304,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -312,6 +314,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -321,6 +324,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -330,6 +334,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -339,6 +344,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -348,6 +354,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -357,6 +364,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -366,6 +374,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -375,6 +384,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -384,6 +394,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -393,6 +404,7 @@
           "network",
           "open",
           "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -402,6 +414,17 @@
           "network",
           "open",
           "convert",
+          "pictures",
+          "saved",
+          "list",
+          "cook",
+          "errors"
+        ],
+        "pdf-loose": [
+          "network",
+          "open",
+          "convert",
+          "pictures",
           "saved",
           "list",
           "cook",
@@ -556,7 +579,7 @@
       }
     }
   },
-  "advisoryWhy": "YumYum 3.1.1, for review; not approved for production. The width probe compares each finding with the live 3.1.0.4. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
+  "advisoryWhy": "YumYum 3.2, recipe pictures, for review; not approved for production. The width probe compares each finding with the live 3.1.1.4. The \"-new\" books have new numbers every run and the \"real-\" ones are public-domain cookbooks with no answer key, so what they find is listed for fixing but does not decide the verdict.",
   "notRunApproved": [],
   "selfcheck": {
     "version": "3.1.0.3",
@@ -570,19 +593,20 @@
     ]
   },
   "baseline": {
-    "version": "3.1.0.4",
-    "commit": "467474af385b63fb0273636230ea9553967ae3f7",
-    "indexSha256": "35ad101696e1f9da40a0f355aad96d0cb792da505610a3ba4aab8f166ebf3828"
+    "version": "3.1.1.4",
+    "commit": "3eb17f0b4f216d035131b1c6a9528148514ad22a",
+    "indexSha256": "286b2df31d27c6ccb57ef60f463283c75dbff3b96847bbf4276f94827259b1c9"
   },
   "reused": [],
   "physicalOnly": [
     "Share > YumYum from TikTok, Instagram, Chrome and the gallery (the installed app's share target; previews are not installable on purpose)",
-    "The installed app updating itself from 3.1.0.4 to 3.1.1 with your real recipes, photos and sync",
+    "The installed app updating itself from 3.1.1.4 to 3.2 with your real recipes, photos and sync",
     "Samsung's own print screen and Save as PDF from the installed app",
     "Real Gemini reading a real screenshot (tests use a pretend answer)",
     "Choosing a book from the phone's own file picker, and whether the OneDrive app shows up in it",
     "Signing in to the real OneDrive (needs an app registration made by Dave)",
-    "Your tablet's own screen and One UI settings (font size, screen zoom)"
+    "Your tablet's own screen and One UI settings (font size, screen zoom)",
+    "Pictures from your own magazines (too big to fetch for a test), and a real Gemini choosing stock photos"
   ],
   "bookcheck": {
     "version": "3.0.0.9",
