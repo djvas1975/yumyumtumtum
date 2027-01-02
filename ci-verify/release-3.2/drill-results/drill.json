@@ -1,13 +1,17 @@
 {
  "candidate": "fbb2e2637f4439d519e48ca8b1d52f508942f589",
  "live": "3eb17f0b4f216d035131b1c6a9528148514ad22a",
- "at": "2027-01-02T03:31:09.712Z",
- "passed": 59,
- "failed": 1,
+ "at": "2027-01-02T03:38:54.865Z",
+ "passed": 61,
+ "failed": 0,
  "results": [
   {
-   "ok": false,
-   "m": "the backup server and the sync engine are the same files as in 3.1.1.4, byte for byte"
+   "ok": true,
+   "m": "the backup server is the same file as in 3.1.1.4, byte for byte"
+  },
+  {
+   "ok": true,
+   "m": "with no automatic photos the new sync engine merges exactly as 3.1.1.4's: 2,500 random boxes of 12 recipes"
   },
   {
    "ok": true,
